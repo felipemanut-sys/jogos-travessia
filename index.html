@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#080b12" />
+  <title>Jogos — Travessia Educação</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230f172a'/%3E%3Cpath d='M18 22H46V28H35V46H29V28H18V22Z' fill='%2338bdf8'/%3E%3Ccircle cx='46' cy='42' r='5' fill='%23facc15'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,700;1,700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background-color: #070b14;
+      color: #f8fafc;
+      background-image:
+        radial-gradient(ellipse at 15% 10%, rgba(56, 189, 248, 0.14), transparent 45%),
+        radial-gradient(ellipse at 85% 85%, rgba(244, 63, 94, 0.12), transparent 45%),
+        repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.018) 0px, rgba(255, 255, 255, 0.018) 1px, transparent 1px, transparent 60px),
+        repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.018) 0px, rgba(255, 255, 255, 0.018) 1px, transparent 1px, transparent 60px);
+    }
+    .font-display { font-family: 'Chakra Petch', sans-serif; }
+    .game-card {
+      background: linear-gradient(180deg, rgba(17, 24, 39, 0.94) 0%, rgba(10, 14, 24, 0.96) 100%);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .game-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(56, 189, 248, 0.45);
+      box-shadow: 0 18px 36px rgba(0, 0, 0, 0.45);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <!-- Top Bar -->
+  <header class="border-b border-white/10 bg-slate-950/80 backdrop-blur-md sticky top-0 z-20">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-400 to-blue-600 flex items-center justify-center font-display font-bold text-slate-950 text-lg shadow-lg shadow-sky-500/20">
+          T
+        </div>
+        <div>
+          <div class="text-sm sm:text-base font-bold text-white leading-tight">Jogos Travessia</div>
+          <div class="text-[11px] text-slate-400">jogos.travessiaeducacao.com.br</div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2.5">
+        <div id="headerAuthArea" class="flex items-center gap-2">
+          <button id="headerLoginBtn" type="button" class="text-xs font-bold px-4 py-1.5 rounded-xl bg-sky-400 hover:bg-sky-300 text-slate-950 transition cursor-pointer shadow-md shadow-sky-500/20">
+            Entrar
+          </button>
+        </div>
+        <a href="https://travessiaeducacao.com.br" class="hidden sm:inline-block text-xs font-semibold px-3.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+          Portal Travessia
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12">
+    <!-- Hero Intro & Filter -->
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-5 pb-8 border-b border-white/10">
+      <div>
+        <div class="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-widest text-sky-300 mb-2">
+          <span>🎮 Arcade & Estratégia</span>
+        </div>
+        <h1 class="font-display text-3xl sm:text-5xl font-bold text-white tracking-tight">
+          Escolha o seu próximo desafio
+        </h1>
+        <p id="heroSubtext" class="text-slate-400 text-sm mt-2 max-w-xl">
+          Faça login com sua conta do Portal Travessia para jogar e salvar seu progresso automaticamente na nuvem.
+        </p>
+      </div>
+
+      <!-- Category Filter Pills (automatically populated from catalog) -->
+      <div id="filterBar" class="flex items-center gap-1.5 flex-wrap"></div>
+    </div>
+
+    <!-- Games Grid -->
+    <section id="gamesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 mt-8">
+      <!-- Populated dynamically by JS -->
+    </section>
+  </main>
+
+  <!-- Login Modal (Gate before launching any game) -->
+  <div id="loginModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-950/85 backdrop-blur-sm p-4">
+    <div class="w-full max-w-md rounded-2xl bg-slate-900 border border-slate-700/80 shadow-2xl overflow-hidden">
+      <div class="h-1 w-full bg-gradient-to-r from-sky-400 via-blue-500 to-rose-500"></div>
+      <div class="p-6">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <div class="text-[11px] font-semibold uppercase tracking-widest text-sky-300">Acesso Travessia</div>
+            <h2 class="font-display text-2xl font-bold text-white mt-0.5">Entrar para Jogar</h2>
+            <p id="loginModalContext" class="text-xs text-slate-400 mt-1">
+              Use o mesmo login da Biblioteca e do Portal Travessia.
+            </p>
+          </div>
+          <button id="closeLoginModalBtn" type="button" class="text-xs px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 cursor-pointer">
+            ✕
+          </button>
+        </div>
+
+        <form id="loginForm" class="mt-5 space-y-3.5">
+          <div>
+            <label for="loginIdentifier" class="block text-xs font-medium text-slate-300 mb-1">E-mail ou Usuário</label>
+            <input id="loginIdentifier" name="login" type="text" autocomplete="username" required placeholder="seu.email@travessiaeducacao.com.br"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:border-sky-400" />
+          </div>
+          <div>
+            <label for="loginPassword" class="block text-xs font-medium text-slate-300 mb-1">Senha</label>
+            <input id="loginPassword" name="password" type="password" autocomplete="current-password" required placeholder="••••••••"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:border-sky-400" />
+          </div>
+
+          <div id="loginErrorBox" class="hidden rounded-xl bg-rose-500/15 border border-rose-500/40 px-3 py-2 text-xs text-rose-200"></div>
+
+          <button id="loginSubmitBtn" type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-sky-400 to-blue-500 hover:brightness-110 text-slate-950 font-bold text-sm shadow-lg shadow-sky-500/20 cursor-pointer transition">
+            Entrar e Continuar →
+          </button>
+        </form>
+
+        <div class="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between text-[11px] text-slate-400">
+          <span>Seu progresso fica salvo na sua conta.</span>
+          <a href="https://travessiaeducacao.com.br" class="text-sky-300 hover:underline">Ajuda no Portal</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="border-t border-white/5 py-5 px-4 sm:px-6 text-center text-xs text-slate-500">
+    Travessia Educação • Central de Jogos no Navegador
+  </footer>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // =========================================================================
+      // CATÁLOGO DE JOGOS — Basta adicionar novos objetos aqui ao criar jogos!
+      // =========================================================================
+      const GAMES_CATALOG = [
+        {
+          slug: 'gridzero',
+          title: 'Grid Zero',
+          category: 'Corrida & Estratégia',
+          status: 'available', // 'available' | 'soon'
+          href: '/gridzero/',
+          badge: 'NOVO • MODO CARREIRA',
+          description: 'Comece em uma equipe iniciante, gerencie pneus, clima, DRS e boxes em 14 pistas e conquiste propostas das escuderias de ponta.',
+          tags: ['14 Pistas', 'P&D de Equipe', 'Nuvem D1'],
+          accentFrom: '#f43f5e',
+          accentTo: '#f59e0b',
+          coverSvg: `
+            <svg viewBox="0 0 360 160" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="gzBg" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#190c18"/>
+                  <stop offset="100%" stop-color="#0b1224"/>
+                </linearGradient>
+                <linearGradient id="gzRed" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#ff2a4b"/>
+                  <stop offset="100%" stop-color="#f97316"/>
+                </linearGradient>
+              </defs>
+              <rect width="360" height="160" fill="url(#gzBg)"/>
+              <path d="M-20 135 Q120 95 210 120 T390 82" stroke="rgba(255,255,255,0.08)" stroke-width="28" fill="none"/>
+              <path d="M-20 135 Q120 95 210 120 T390 82" stroke="rgba(244,63,94,0.45)" stroke-width="2" stroke-dasharray="10 8" fill="none"/>
+              <g transform="translate(148, 36)">
+                <rect width="64" height="64" rx="14" fill="#090d16" stroke="rgba(255,255,255,0.16)" stroke-width="1.5"/>
+                <path d="M31.5 16H17.5C13.5 16 11.4 18 10.3 21.8L7.2 33.2C6 37.2 8.2 40 12.2 40H25.2L28.8 27.6H19L17.6 32H22.8L21.5 35.4H13.4C12 35.4 11.6 34.4 12.1 32.8L14.8 23.2C15.3 21.5 16.4 20.6 18.2 20.6H30.2L31.5 16Z" fill="#f8fafc"/>
+                <path fill-rule="evenodd" clip-rule="evenodd" d="M42.8 16H52.5C56.8 16 58.8 18.6 57.6 22.8L54.1 34C52.9 38 50 40 46 40H36.2C32 40 30 37.4 31.2 33.2L34.7 22C35.9 18 38.8 16 42.8 16ZM42.6 20.6C40.7 20.6 39.6 21.6 39 23.3L36.2 32.7C35.7 34.4 36.4 35.4 38.3 35.4H45.8C47.7 35.4 48.8 34.4 49.4 32.7L52.2 23.3C52.7 21.6 52 20.6 50.1 20.6H42.6Z" fill="url(#gzRed)"/>
+                <rect x="11" y="46" width="12" height="3.5" rx="1.5" fill="#f8fafc" fill-opacity="0.35"/>
+                <rect x="26" y="46" width="12" height="3.5" rx="1.5" fill="#ff2a4b"/>
+                <rect x="41" y="46" width="12" height="3.5" rx="1.5" fill="#facc15"/>
+              </g>
+              <text x="180" y="128" text-anchor="middle" fill="#f8fafc" font-family="Chakra Petch, sans-serif" font-weight="700" font-style="italic" font-size="22" letter-spacing="2">GRID ZERO</text>
+            </svg>
+          `
+        },
+        {
+          slug: 'em-breve-1',
+          title: 'Próximo Jogo em Desenvolvimento',
+          category: 'Lógica & Quebra-Cabeça',
+          status: 'soon',
+          href: '#',
+          badge: 'EM BREVE',
+          description: 'Espaço reservado para o próximo jogo educativo e estratégico do Travessia, integrado ao mesmo banco de dados.',
+          tags: ['Em breve'],
+          accentFrom: '#38bdf8',
+          accentTo: '#818cf8',
+          coverSvg: `
+            <svg viewBox="0 0 360 160" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+              <rect width="360" height="160" fill="#0b1324"/>
+              <circle cx="180" cy="74" r="30" fill="none" stroke="#38bdf8" stroke-width="2" stroke-dasharray="6 6" opacity="0.5"/>
+              <text x="180" y="82" text-anchor="middle" fill="#38bdf8" font-family="Chakra Petch, sans-serif" font-weight="700" font-size="26">?</text>
+              <text x="180" y="130" text-anchor="middle" fill="#64748b" font-family="Poppins, sans-serif" font-weight="600" font-size="12">NOVA EXPERIÊNCIA EM BREVE</text>
+            </svg>
+          `
+        }
+      ];
+
+      let activeCategory = 'Todos';
+      let currentUser = null;
+      let pendingRedirectHref = null;
+
+      const loginModal = document.getElementById('loginModal');
+      const loginModalContext = document.getElementById('loginModalContext');
+      const loginForm = document.getElementById('loginForm');
+      const loginIdentifier = document.getElementById('loginIdentifier');
+      const loginPassword = document.getElementById('loginPassword');
+      const loginErrorBox = document.getElementById('loginErrorBox');
+      const loginSubmitBtn = document.getElementById('loginSubmitBtn');
+
+      function openLoginModal(targetHref = null, gameTitle = null) {
+        pendingRedirectHref = targetHref;
+        loginErrorBox.classList.add('hidden');
+        loginModalContext.textContent = gameTitle
+          ? `Faça login com sua conta do Portal para abrir ${gameTitle}.`
+          : 'Use o mesmo login da Biblioteca e do Portal Travessia.';
+        loginModal.classList.remove('hidden');
+        setTimeout(() => loginIdentifier.focus(), 40);
+      }
+
+      function closeLoginModal() {
+        loginModal.classList.add('hidden');
+        pendingRedirectHref = null;
+      }
+
+      function renderAuthHeader() {
+        const area = document.getElementById('headerAuthArea');
+        const sub = document.getElementById('heroSubtext');
+        if (currentUser) {
+          const initial = (currentUser.name || currentUser.email || 'T').trim().charAt(0).toUpperCase();
+          area.innerHTML = `
+            <div class="flex items-center gap-2 px-3 py-1 rounded-xl bg-slate-900 border border-emerald-400/30">
+              <span class="w-6 h-6 rounded-full bg-emerald-500/20 text-emerald-300 font-bold text-xs flex items-center justify-center">${initial}</span>
+              <span class="text-xs font-semibold text-white max-w-[130px] truncate">${currentUser.name}</span>
+            </div>
+            <button id="headerLogoutBtn" type="button" class="text-xs font-semibold px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 cursor-pointer transition">
+              Sair
+            </button>
+          `;
+          document.getElementById('headerLogoutBtn').addEventListener('click', handleLogout);
+          sub.textContent = `Bem-vindo(a), ${currentUser.name}! Escolha um jogo abaixo — seu progresso é salvo automaticamente na sua conta.`;
+        } else {
+          area.innerHTML = `
+            <button id="headerLoginBtn" type="button" class="text-xs font-bold px-4 py-1.5 rounded-xl bg-sky-400 hover:bg-sky-300 text-slate-950 transition cursor-pointer shadow-md shadow-sky-500/20">
+              Entrar
+            </button>
+          `;
+          document.getElementById('headerLoginBtn').addEventListener('click', () => openLoginModal());
+          sub.textContent = 'Faça login com sua conta do Portal Travessia para jogar e salvar seu progresso automaticamente na nuvem.';
+        }
+      }
+
+      async function checkSession() {
+        try {
+          const res = await fetch('/api/auth', { method: 'GET', credentials: 'include' });
+          if (res.ok) {
+            const data = await res.json();
+            currentUser = data && data.authenticated ? data.user : null;
+          }
+        } catch (err) {
+          currentUser = null;
+        }
+        renderAuthHeader();
+        renderGames();
+
+        // Se o middleware redirecionou para cá por falta de login, abre o modal automaticamente
+        const params = new URLSearchParams(window.location.search);
+        const nextPath = params.get('next');
+        if (params.get('login') === '1') {
+          if (currentUser && nextPath && nextPath.startsWith('/')) {
+            window.location.href = nextPath;
+          } else if (!currentUser) {
+            openLoginModal(nextPath && nextPath.startsWith('/') ? nextPath : null);
+          }
+        }
+      }
+
+      async function handleLogout() {
+        try {
+          await fetch('/api/auth', {
+            method: 'POST',
+            credentials: 'include',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'logout' })
+          });
+        } catch (err) {}
+        currentUser = null;
+        renderAuthHeader();
+        renderGames();
+      }
+
+      loginForm.addEventListener('submit', async (ev) => {
+        ev.preventDefault();
+        loginErrorBox.classList.add('hidden');
+        loginSubmitBtn.disabled = true;
+        loginSubmitBtn.textContent = 'Entrando...';
+
+        try {
+          const res = await fetch('/api/auth', {
+            method: 'POST',
+            credentials: 'include',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              login: loginIdentifier.value.trim(),
+              password: loginPassword.value
+            })
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok || !data.authenticated) {
+            loginErrorBox.textContent = data.error || 'Não foi possível autenticar. Confira seus dados.';
+            loginErrorBox.classList.remove('hidden');
+          } else {
+            currentUser = data.user;
+            loginPassword.value = '';
+            const redirectTo = pendingRedirectHref;
+            closeLoginModal();
+            renderAuthHeader();
+            renderGames();
+            if (redirectTo) {
+              window.location.href = redirectTo;
+            }
+          }
+        } catch (err) {
+          loginErrorBox.textContent = 'Serviço de login indisponível no modo offline/preview.';
+          loginErrorBox.classList.remove('hidden');
+        } finally {
+          loginSubmitBtn.disabled = false;
+          loginSubmitBtn.textContent = 'Entrar e Continuar →';
+        }
+      });
+
+      document.getElementById('closeLoginModalBtn').addEventListener('click', closeLoginModal);
+      loginModal.addEventListener('click', (ev) => {
+        if (ev.target === loginModal) closeLoginModal();
+      });
+
+      function renderFilters() {
+        const categories = ['Todos', ...new Set(GAMES_CATALOG.map(g => g.category))];
+        const bar = document.getElementById('filterBar');
+        bar.innerHTML = '';
+        categories.forEach(cat => {
+          const active = cat === activeCategory;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `px-3.5 py-1.5 rounded-xl text-xs font-semibold cursor-pointer transition ${
+            active
+              ? 'bg-sky-400 text-slate-950 shadow-lg shadow-sky-500/20'
+              : 'bg-slate-900/90 text-slate-300 border border-slate-800 hover:border-slate-600'
+          }`;
+          btn.textContent = cat;
+          btn.addEventListener('click', () => {
+            activeCategory = cat;
+            renderFilters();
+            renderGames();
+          });
+          bar.appendChild(btn);
+        });
+      }
+
+      function renderGames() {
+        const grid = document.getElementById('gamesGrid');
+        const list = activeCategory === 'Todos'
+          ? GAMES_CATALOG
+          : GAMES_CATALOG.filter(g => g.category === activeCategory);
+
+        grid.innerHTML = list.map(game => {
+          const isReady = game.status === 'available';
+          return `
+            <article class="game-card rounded-2xl overflow-hidden flex flex-col justify-between ${isReady ? '' : 'opacity-70'}">
+              <div>
+                <div class="relative h-44 bg-slate-950 overflow-hidden border-b border-white/10">
+                  ${game.coverSvg}
+                  <span class="absolute top-3 left-3 text-[10px] font-bold tracking-wider uppercase px-2.5 py-1 rounded-full ${
+                    isReady ? 'bg-rose-500/90 text-white' : 'bg-slate-800/90 text-slate-300 border border-white/10'
+                  }">${game.badge}</span>
+                </div>
+                <div class="p-5">
+                  <div class="text-[11px] font-semibold text-sky-300 uppercase tracking-wider">${game.category}</div>
+                  <h2 class="font-display text-2xl font-bold text-white mt-0.5">${game.title}</h2>
+                  <p class="text-xs text-slate-400 leading-relaxed mt-2">${game.description}</p>
+                  <div class="flex flex-wrap gap-1.5 mt-4">
+                    ${game.tags.map(t => `<span class="text-[10px] font-medium px-2 py-0.5 rounded-md bg-slate-900 border border-slate-800 text-slate-300">${t}</span>`).join('')}
+                  </div>
+                </div>
+              </div>
+              <div class="px-5 pb-5">
+                ${isReady
+                  ? `<button type="button" data-launch-href="${game.href}" data-launch-title="${game.title}" class="launch-game-btn block w-full text-center py-3 rounded-xl font-bold text-sm text-slate-950 transition hover:brightness-110 shadow-lg cursor-pointer" style="background: linear-gradient(90deg, ${game.accentFrom}, ${game.accentTo});">${currentUser ? 'Jogar Agora →' : '🔒 Entrar para Jogar →'}</button>`
+                  : `<div class="w-full text-center py-3 rounded-xl font-semibold text-xs text-slate-500 bg-slate-900 border border-slate-800">Em desenvolvimento</div>`
+                }
+              </div>
+            </article>
+          `;
+        }).join('');
+
+        grid.querySelectorAll('.launch-game-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const href = btn.getAttribute('data-launch-href');
+            const title = btn.getAttribute('data-launch-title');
+            if (currentUser) {
+              window.location.href = href;
+            } else {
+              openLoginModal(href, title);
+            }
+          });
+        });
+      }
+
+      renderFilters();
+      renderAuthHeader();
+      renderGames();
+      checkSession();
+    })();
+  </script>
+</body>
+</html>
