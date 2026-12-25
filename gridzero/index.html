@@ -498,6 +498,14 @@
           <div><strong class="text-white">P:</strong> Chamar Box (vire à direita na reta)</div>
           <div><strong class="text-white">1 / 2 / 3:</strong> Ritmo (Poupar / Normal / Ataque)</div>
         </div>
+        <div class="text-left bg-slate-950/70 p-3 rounded-xl border border-slate-800 space-y-2">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Dificuldade da IA</div>
+          <div class="grid grid-cols-3 gap-1.5">
+            <button type="button" data-pause-diff="normal" class="pause-diff-btn py-1.5 rounded-lg border text-xs font-bold cursor-pointer transition">Normal</button>
+            <button type="button" data-pause-diff="hard" class="pause-diff-btn py-1.5 rounded-lg border text-xs font-bold cursor-pointer transition">Difícil</button>
+            <button type="button" data-pause-diff="extreme" class="pause-diff-btn py-1.5 rounded-lg border text-xs font-bold cursor-pointer transition">Extremo</button>
+          </div>
+        </div>
         <div class="space-y-2">
           <button id="resumeRaceBtn" type="button" class="w-full py-3 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-bold text-sm cursor-pointer">Continuar</button>
           <button id="restartSessionBtn" type="button" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs cursor-pointer">Reiniciar Sessão</button>
@@ -748,29 +756,29 @@
       };
 
       const DIFFICULTIES = {
-        normal: { label: 'Normal', aiPace: 0.98, repMult: 0.9 },
-        hard: { label: 'Difícil', aiPace: 1.05, repMult: 1.0 },
-        extreme: { label: 'Extremo', aiPace: 1.12, repMult: 1.2 }
+        normal: { label: 'Normal', aiPace: 1.02, aiCorner: 0.94, repMult: 0.9 },
+        hard: { label: 'Difícil', aiPace: 1.09, aiCorner: 1.05, repMult: 1.0 },
+        extreme: { label: 'Extremo', aiPace: 1.16, aiCorner: 1.14, repMult: 1.25 }
       };
 
       const POINTS_TABLE = [25, 18, 15, 12, 10, 8, 6, 4, 2, 1];
 
-      // 14 Circuits — ALL share a guaranteed straight main straightaway from x=-480 to x=480 on y=0!
+      // 14 Circuits — distinct silhouettes, track widths, biomes, and 4 night races (starting at Stage 4!)
       const TRACKS = [
-        { id: 'sol', name: 'Autódromo do Sol', country: 'Brasil', laps: 10, rainChance: 0.20, wearMult: 1.0, biome: 'grass', theme: ['#163522', '#1e462d'], shape: [[-520,0],[520,0],[760,40],[860,260],[640,460],[220,380],[-120,520],[-620,460],[-820,240],[-740,30]] },
-        { id: 'porto', name: 'Circuito do Porto', country: 'Portugal', laps: 10, rainChance: 0.30, wearMult: 1.05, biome: 'water', theme: ['#1b3b36', '#214d46'], shape: [[-520,0],[520,0],[780,30],[880,220],[680,420],[380,260],[120,480],[-340,520],[-740,340],[-760,40]] },
-        { id: 'serra', name: 'Serra Verde', country: 'Áustria', laps: 11, rainChance: 0.35, wearMult: 1.0, biome: 'grass', theme: ['#133320', '#1b472c'], shape: [[-520,0],[520,0],[820,60],[740,340],[400,220],[180,460],[-260,340],[-580,520],[-860,280],[-740,20]] },
-        { id: 'dunas', name: 'Dunas Douradas', country: 'Bahrein', laps: 11, rainChance: 0.05, wearMult: 1.2, biome: 'desert', theme: ['#4a3723', '#5c442c'], shape: [[-520,0],[520,0],[840,20],[880,280],[520,440],[340,260],[-40,260],[-240,480],[-740,440],[-780,60]] },
-        { id: 'metropole', name: 'Metrópole Noturna', country: 'Singapura', laps: 10, rainChance: 0.25, wearMult: 1.1, biome: 'street', night: true, theme: ['#171c28', '#1f2636'], shape: [[-520,0],[520,0],[760,10],[760,280],[440,280],[440,480],[-160,480],[-160,300],[-680,300],[-680,30]] },
-        { id: 'lagos', name: 'Lagos Azuis', country: 'Canadá', laps: 11, rainChance: 0.40, wearMult: 0.95, biome: 'water', theme: ['#183a2c', '#204d3a'], shape: [[-520,0],[520,0],[860,30],[920,200],[600,320],[280,240],[-60,420],[-540,480],[-820,220],[-740,20]] },
-        { id: 'flores', name: 'Vale das Flores', country: 'Holanda', laps: 11, rainChance: 0.35, wearMult: 1.1, biome: 'grass', theme: ['#1d3b24', '#264d2f'], shape: [[-520,0],[520,0],[760,50],[820,340],[480,520],[140,340],[-180,520],[-620,420],[-780,180],[-720,20]] },
-        { id: 'canion', name: 'Cânion Vermelho', country: 'EUA', laps: 12, rainChance: 0.10, wearMult: 1.15, biome: 'desert', theme: ['#4d281f', '#613328'], shape: [[-520,0],[520,0],[860,60],[780,360],[440,460],[200,240],[-140,240],[-360,500],[-780,380],[-740,30]] },
-        { id: 'baia', name: 'Baía dos Ventos', country: 'Mônaco', laps: 10, rainChance: 0.25, wearMult: 0.9, biome: 'water', street: true, theme: ['#1b2838', '#24354a'], shape: [[-520,0],[520,0],[720,40],[780,240],[500,360],[220,240],[-40,440],[-460,420],[-720,220],[-680,30]] },
-        { id: 'estrela', name: 'Estrela da Noite', country: 'Catar', laps: 12, rainChance: 0.05, wearMult: 1.15, biome: 'desert', night: true, theme: ['#1a1726', '#252036'], shape: [[-520,0],[520,0],[880,20],[920,280],[580,480],[120,360],[-260,520],[-720,380],[-820,160],[-740,20]] },
-        { id: 'picos', name: 'Picos Nevados', country: 'Suíça', laps: 11, rainChance: 0.45, wearMult: 0.95, biome: 'snow', theme: ['#2b3b4e', '#364a61'], shape: [[-520,0],[520,0],[780,70],[860,320],[520,460],[220,300],[-120,480],[-560,460],[-840,240],[-740,30]] },
-        { id: 'real', name: 'Circuito Real', country: 'Reino Unido', laps: 12, rainChance: 0.45, wearMult: 1.1, biome: 'grass', theme: ['#163325', '#1d4532'], shape: [[-520,0],[520,0],[880,40],[820,340],[480,300],[280,520],[-220,480],[-480,280],[-820,320],[-760,30]] },
-        { id: 'selva', name: 'Selva Tropical', country: 'Brasil', laps: 12, rainChance: 0.50, wearMult: 1.05, biome: 'grass', theme: ['#0f2e1e', '#16422b'], shape: [[-520,0],[520,0],[800,50],[720,360],[360,260],[120,500],[-280,440],[-600,500],[-840,240],[-720,20]] },
-        { id: 'final', name: 'Grande Final', country: 'Emirados', laps: 13, rainChance: 0.10, wearMult: 1.1, biome: 'street', night: true, theme: ['#151b2b', '#1e273d'], shape: [[-520,0],[520,0],[900,30],[900,300],[520,480],[200,320],[-180,320],[-340,520],[-780,400],[-740,30]] }
+        { id: 'sol', name: 'Autódromo do Sol', country: 'Brasil', laps: 10, rainChance: 0.20, wearMult: 1.0, width: 156, biome: 'grass', theme: ['#163822', '#204d2f'], shape: [[-520,0],[520,0],[820,40],[940,260],[720,520],[180,480],[-280,580],[-760,460],[-900,220],[-740,30]] },
+        { id: 'porto', name: 'Circuito do Porto', country: 'Portugal', laps: 10, rainChance: 0.30, wearMult: 1.06, width: 134, biome: 'water', street: true, theme: ['#123142', '#184259'], shape: [[-520,0],[520,0],[760,15],[800,180],[580,260],[720,440],[340,520],[180,360],[-120,480],[-520,460],[-780,320],[-720,25]] },
+        { id: 'serra', name: 'Serra Verde', country: 'Áustria', laps: 11, rainChance: 0.35, wearMult: 1.0, width: 146, biome: 'grass', theme: ['#142b1c', '#1c3b27'], shape: [[-520,0],[520,0],[900,80],[720,320],[360,290],[520,560],[120,620],[-180,370],[-480,590],[-880,380],[-740,20]] },
+        { id: 'dunas', name: 'Dunas Douradas', country: 'Bahrein', laps: 11, rainChance: 0.05, wearMult: 1.2, width: 154, biome: 'desert', night: true, theme: ['#211916', '#2d221c'], shape: [[-520,0],[520,0],[920,30],[960,300],[600,320],[680,560],[180,580],[-120,340],[-420,560],[-840,480],[-820,60]] },
+        { id: 'metropole', name: 'Metrópole Noturna', country: 'Singapura', laps: 10, rainChance: 0.25, wearMult: 1.1, width: 134, biome: 'street', night: true, theme: ['#131826', '#1c2438'], shape: [[-520,0],[520,0],[760,10],[760,260],[440,260],[440,520],[-40,520],[-40,340],[-440,340],[-440,500],[-740,500],[-740,30]] },
+        { id: 'lagos', name: 'Lagos Azuis', country: 'Canadá', laps: 11, rainChance: 0.40, wearMult: 0.95, width: 150, biome: 'water', theme: ['#183a34', '#215048'], shape: [[-520,0],[520,0],[900,30],[980,220],[680,350],[320,290],[-20,440],[-460,560],[-860,300],[-760,20]] },
+        { id: 'flores', name: 'Vale das Flores', country: 'Holanda', laps: 11, rainChance: 0.35, wearMult: 1.1, width: 144, biome: 'grass', theme: ['#243b1d', '#314f27'], shape: [[-520,0],[520,0],[780,60],[880,360],[540,580],[200,380],[-60,560],[-380,400],[-680,520],[-820,200],[-720,20]] },
+        { id: 'canion', name: 'Cânion Vermelho', country: 'EUA', laps: 12, rainChance: 0.10, wearMult: 1.15, width: 158, biome: 'desert', theme: ['#4d281f', '#613328'], shape: [[-520,0],[520,0],[920,50],[820,400],[460,520],[180,300],[-180,300],[-380,560],[-840,420],[-740,30]] },
+        { id: 'baia', name: 'Baía dos Ventos', country: 'Mônaco', laps: 10, rainChance: 0.25, wearMult: 0.9, width: 132, biome: 'water', street: true, theme: ['#18293b', '#223a52'], shape: [[-520,0],[520,0],[720,30],[780,210],[520,310],[600,480],[200,460],[-60,350],[-380,500],[-700,340],[-680,30]] },
+        { id: 'estrela', name: 'Estrela da Noite', country: 'Catar', laps: 12, rainChance: 0.05, wearMult: 1.15, width: 152, biome: 'desert', night: true, theme: ['#1a1726', '#252036'], shape: [[-520,0],[520,0],[900,20],[960,290],[620,520],[140,390],[-240,580],[-740,420],[-860,180],[-740,20]] },
+        { id: 'picos', name: 'Picos Nevados', country: 'Suíça', laps: 11, rainChance: 0.45, wearMult: 0.95, width: 146, biome: 'snow', theme: ['#2b3b4e', '#3a506b'], shape: [[-520,0],[520,0],[820,60],[900,320],[560,520],[280,320],[-100,520],[-440,360],[-720,500],[-880,240],[-740,30]] },
+        { id: 'real', name: 'Circuito Real', country: 'Reino Unido', laps: 12, rainChance: 0.45, wearMult: 1.1, width: 156, biome: 'grass', theme: ['#163325', '#1d4532'], shape: [[-520,0],[520,0],[920,40],[860,360],[500,320],[320,580],[-180,560],[-460,340],[-840,380],[-760,30]] },
+        { id: 'selva', name: 'Selva Tropical', country: 'Brasil', laps: 12, rainChance: 0.50, wearMult: 1.05, width: 146, biome: 'grass', theme: ['#0f2e1e', '#16422b'], shape: [[-520,0],[520,0],[820,50],[760,360],[380,300],[160,560],[-260,480],[-580,560],[-860,260],[-720,20]] },
+        { id: 'final', name: 'Grande Final', country: 'Emirados', laps: 13, rainChance: 0.10, wearMult: 1.1, width: 154, biome: 'street', night: true, theme: ['#131a2c', '#1c2640'], shape: [[-520,0],[520,0],[940,30],[920,310],[540,520],[220,340],[-180,340],[-340,580],[-800,440],[-760,30]] }
       ];
 
       // =========================================================================
@@ -1083,19 +1091,35 @@
                 Dificuldade: <strong class="text-amber-300">${DIFFICULTIES[career.difficulty].label}</strong>
               </p>
 
-              <div class="pt-3">
-                <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Pneu de Largada</div>
-                <div class="flex flex-wrap gap-2">
-                  ${Object.keys(TIRES).map(k => {
-                    const tr = TIRES[k];
-                    const active = career.startTire === k;
-                    return `
-                      <button type="button" data-start-tire="${k}" class="start-tire-btn px-3.5 py-2 rounded-xl border text-xs font-bold cursor-pointer transition flex items-center gap-2 ${active ? 'bg-slate-800 border-sky-400 text-white' : 'bg-slate-950 border-slate-800 text-slate-400 hover:border-slate-600'}">
-                        <span class="w-2.5 h-2.5 rounded-full" style="background:${tr.color}"></span>
-                        <span>${tr.name}</span>
-                      </button>
-                    `;
-                  }).join('')}
+              <div class="pt-3 flex flex-wrap gap-6">
+                <div>
+                  <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Pneu de Largada</div>
+                  <div class="flex flex-wrap gap-2">
+                    ${Object.keys(TIRES).map(k => {
+                      const tr = TIRES[k];
+                      const active = career.startTire === k;
+                      return `
+                        <button type="button" data-start-tire="${k}" class="start-tire-btn px-3.5 py-2 rounded-xl border text-xs font-bold cursor-pointer transition flex items-center gap-2 ${active ? 'bg-slate-800 border-sky-400 text-white' : 'bg-slate-950 border-slate-800 text-slate-400 hover:border-slate-600'}">
+                          <span class="w-2.5 h-2.5 rounded-full" style="background:${tr.color}"></span>
+                          <span>${tr.name}</span>
+                        </button>
+                      `;
+                    }).join('')}
+                  </div>
+                </div>
+                <div>
+                  <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Dificuldade</div>
+                  <div class="flex flex-wrap gap-2">
+                    ${Object.keys(DIFFICULTIES).map(k => {
+                      const d = DIFFICULTIES[k];
+                      const active = career.difficulty === k;
+                      return `
+                        <button type="button" data-hub-diff="${k}" class="hub-diff-btn px-3.5 py-2 rounded-xl border text-xs font-bold cursor-pointer transition ${active ? 'bg-amber-500/20 border-amber-400 text-amber-200' : 'bg-slate-950 border-slate-800 text-slate-400 hover:border-slate-600'}">
+                          ${d.label}
+                        </button>
+                      `;
+                    }).join('')}
+                  </div>
                 </div>
               </div>
             </div>
@@ -1169,6 +1193,12 @@
           btn.addEventListener('click', () => {
             career.startTire = btn.dataset.startTire;
             saveCareer(false);
+            renderHubRaceTab();
+          });
+        });
+        document.querySelectorAll('.hub-diff-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            setCareerDifficulty(btn.dataset.hubDiff);
             renderHubRaceTab();
           });
         });
@@ -1741,7 +1771,7 @@
           if (cur.y < minY) minY = cur.y; if (cur.y > maxY) maxY = cur.y;
         }
 
-        const width = 148;
+        const width = def.width || 148;
         // Start/finish line at index ~28 (well into the straight)
         const startIdx = 28;
         // Shift array so index 0 is the start/finish line
@@ -1752,19 +1782,19 @@
           shifted[i].s = sAcc;
         }
 
-        // Build clean parallel Pit Lane on the right side (+Y) of the main straight
-        const straightLen = 1900;
+        // Build smooth parallel Pit Lane on the right side (+Y) of the main straight
         const pitY = width * 0.98;
         const pitStartX = shifted[0].x - 780;
         const pitEndX = shifted[0].x + 760;
         const pitPts = [];
-        const pitSteps = 44;
+        const pitSteps = 56;
+        const smooth = (u) => { const c = clamp(u, 0, 1); return c * c * (3 - 2 * c); };
         for (let i = 0; i <= pitSteps; i++) {
           const t = i / pitSteps;
           const x = lerp(pitStartX, pitEndX, t);
           let y = pitY;
-          if (t < 0.14) y = lerp(width * 0.18, pitY, t / 0.14);
-          else if (t > 0.86) y = lerp(pitY, width * 0.18, (t - 0.86) / 0.14);
+          if (t < 0.2) y = lerp(width * 0.22, pitY, smooth(t / 0.2));
+          else if (t > 0.8) y = lerp(pitY, width * 0.22, smooth((t - 0.8) / 0.2));
           pitPts.push({ x, y, tx: 1, ty: 0 });
         }
 
@@ -1832,7 +1862,10 @@
         }
         const pt = pts[bestIdx];
         const lateral = (x - pt.x) * pt.nx + (y - pt.y) * pt.ny;
-        return { idx: bestIdx, pt, lateral, dist: Math.sqrt(bestD2) };
+        const along = (x - pt.x) * pt.tx + (y - pt.y) * pt.ty;
+        const len = currentTrack.length || 1;
+        const s = ((pt.s + along) % len + len) % len;
+        return { idx: bestIdx, pt, lateral, s, dist: Math.sqrt(bestD2) };
       }
 
       // =========================================================================
@@ -1929,8 +1962,9 @@
           const isPlayer = d.isPlayer;
           const team = getTeam(d.teamId);
           const stats = getEffectiveTeamStats(d.teamId);
-          const baseTop = 445 + (stats.engine - 60) * 2.45;
-          const aiMult = isPlayer ? 1.0 : diff.aiPace * (0.99 + (d.skill - 60) * 0.0032);
+          const baseTop = 430 + (stats.engine - 60) * 3.1;
+          const aiSkillMult = 0.99 + (d.skill - 60) * 0.0038;
+          const aiMult = isPlayer ? 1.0 : diff.aiPace * aiSkillMult;
 
           // Apply player's car setup & balance directly to vehicle physics
           const topBonus = isPlayer ? (1 - setup.aero * 0.011 + setup.gears * 0.012) : 1.0;
@@ -1938,6 +1972,8 @@
           const gripBonus = isPlayer ? (1 + setup.aero * 0.018 + setup.suspension * 0.01) : 1.0;
           const wearBonus = isPlayer ? (1 + setup.suspension * 0.032) : 1.0;
           const brakeBonus = isPlayer ? (1 + setup.brakes * 0.028) : 1.0;
+
+          const baseAccel = 250 + (stats.engine - 60) * 2.8;
 
           return {
             id: d.id,
@@ -1954,9 +1990,12 @@
             visor: isPlayer ? career.driver.visorColor : '#0f172a',
             skill: d.skill,
             stats,
+            baseTop,
+            baseAccel,
+            aiSkillMult,
             topSpeed: baseTop * aiMult * topBonus,
-            accel: (265 + (stats.engine - 60) * 2.25) * aiMult * accelBonus,
-            gripBase: (1.02 + (stats.aero + stats.chassis - 120) * 0.0028) * gripBonus,
+            accel: baseAccel * aiMult * accelBonus,
+            gripBase: (0.98 + (stats.aero + stats.chassis - 120) * 0.0036) * gripBonus,
             brakeMult: brakeBonus,
             wearFactor: (1.08 - (stats.chassis - 60) * 0.004) * track.wearMult * wearBonus,
             fuelFactor: 1.05 - (stats.reliability - 60) * 0.003,
@@ -1978,7 +2017,7 @@
             inPitLane: false,
             pitState: null,
             pitProgress: 0,
-            pitTargetIdx: 10 + Math.max(0, TEAMS.findIndex(t => t.id === d.teamId)) * 3,
+            pitTargetIdx: 14 + Math.max(0, TEAMS.findIndex(t => t.id === d.teamId)) * 4,
             pitTimer: 0,
             pitDuration: 2.5,
             pitRequested: false,
@@ -2017,17 +2056,45 @@
 
       function simulateQualifyingOrder(playerOverrideTime = null) {
         const diff = DIFFICULTIES[career.difficulty] || DIFFICULTIES.hard;
-        const poleRef = (currentTrack.length / 412) * (1.0 / diff.aiPace);
+        const poleRef = (currentTrack.length / 435) * (1.0 / diff.aiPace);
         const entries = career.roster.map(d => {
           const stats = getEffectiveTeamStats(d.teamId);
-          const rating = ((stats.engine + stats.aero + stats.chassis) / 3) * 0.62 + d.skill * 0.38;
-          const gapFromTop = Math.max(0, 90 - rating) * 0.0042;
-          let time = poleRef * (1 + gapFromTop) + (Math.random() - 0.5) * 0.55;
+          const rating = ((stats.engine + stats.aero + stats.chassis) / 3) * 0.66 + d.skill * 0.34;
+          const gapFromTop = Math.max(0, 92 - rating) * 0.0052;
+          let time = poleRef * (1 + gapFromTop) + (Math.random() - 0.5) * 0.45;
           if (d.isPlayer && playerOverrideTime !== null) time = playerOverrideTime;
           return { driver: d, time };
         });
         entries.sort((a, b) => a.time - b.time);
         return entries;
+      }
+
+      function syncPauseDifficultyUI() {
+        if (!career) return;
+        document.querySelectorAll('.pause-diff-btn').forEach(btn => {
+          const active = btn.dataset.pauseDiff === career.difficulty;
+          btn.className = active
+            ? 'pause-diff-btn py-1.5 rounded-lg border text-xs font-bold cursor-pointer transition bg-amber-500/20 border-amber-400 text-amber-200'
+            : 'pause-diff-btn py-1.5 rounded-lg border text-xs font-bold cursor-pointer transition bg-slate-900 border-slate-700 text-slate-400 hover:border-slate-500';
+        });
+      }
+
+      function setCareerDifficulty(nextDiff) {
+        if (!career || !DIFFICULTIES[nextDiff]) return;
+        career.difficulty = nextDiff;
+        saveCareer(false);
+        const diff = DIFFICULTIES[nextDiff];
+        if (race && race.cars && race.cars.length) {
+          race.cars.forEach(c => {
+            if (!c.isPlayer && c.baseTop && c.baseAccel) {
+              const aiMult = diff.aiPace * (c.aiSkillMult || 1.0);
+              c.topSpeed = c.baseTop * aiMult;
+              c.accel = c.baseAccel * aiMult;
+            }
+          });
+        }
+        syncPauseDifficultyUI();
+        showToast(`Dificuldade ajustada para ${diff.label}.`);
       }
 
       let rafId = null;
@@ -2103,7 +2170,7 @@
           race.phase = 'racing';
 
           const diff = DIFFICULTIES[career.difficulty] || DIFFICULTIES.hard;
-          const poleTime = (currentTrack.length / 412) * (1.0 / diff.aiPace);
+          const poleTime = (currentTrack.length / 435) * (1.0 / diff.aiPace);
           race.qualiTargets = { pole: poleTime, s1: poleTime * 0.33, s2: poleTime * 0.66, s3: poleTime };
           race.qualiSplits = [null, null, null];
           $('qualiTargetPole').textContent = formatLapTime(poleTime);
@@ -2146,11 +2213,16 @@
         car.pitState = 'entering';
         car.pitProgress = 0;
         car.pitTimer = 0;
+        car.pitCrossedLine = false;
+        car.pitGunPlayed = false;
         car.drsOpen = false;
-        car.pitDuration = 2.4 + (car.damage < 60 ? 1.4 : 0) + Math.random() * 0.45;
-        car.vx = 0;
-        car.vy = 0;
-        car.speed = 120;
+        car.pitEntryFrom = {
+          x: car.x,
+          y: car.y,
+          angle: car.angle,
+          speed: Math.max(120, car.speed)
+        };
+        car.pitDuration = 2.4 + (car.damage < 60 ? 1.3 : 0) + Math.random() * 0.4;
         if (car.isPlayer) {
           audio.beep(640, 0.08, 0.07);
           showHudBanner('BOXES — Reduzindo velocidade no pit lane!', 2.8);
@@ -2161,21 +2233,44 @@
       function updatePitCar(car, dt) {
         const pitPts = currentTrack.pitPts;
         const maxIdx = pitPts.length - 1;
-        const targetIdx = clamp(car.pitTargetIdx || 12, 8, maxIdx - 8);
-        const speedSteps = 6.5;
+        const targetIdx = clamp(car.pitTargetIdx || 16, 12, maxIdx - 12);
+        const smooth = (u) => { const c = clamp(u, 0, 1); return c * c * (3 - 2 * c); };
 
         if (car.pitState === 'entering') {
+          const remaining = Math.max(0, targetIdx - car.pitProgress);
+          const speedSteps = clamp(2.1 + remaining * 0.65, 1.8, 9.5);
           car.pitProgress += speedSteps * dt;
+          car.speed = lerp(40, Math.min(220, car.pitEntryFrom ? car.pitEntryFrom.speed : 180), clamp(remaining / 10, 0, 1));
           if (car.pitProgress >= targetIdx) {
             car.pitProgress = targetIdx;
             car.pitState = 'box';
             car.pitTimer = 0;
+            car.speed = 0;
             if (car.isPlayer) {
               showHudBanner('PARADA NOS BOXES — Trocando pneus e reabastecendo...', car.pitDuration);
             }
           }
         } else if (car.pitState === 'box') {
           car.pitTimer += dt;
+          car.speed = 0;
+          if (!car.pitGunPlayed && car.pitTimer >= 0.25) {
+            car.pitGunPlayed = true;
+            if (car.isPlayer) audio.wheelGun();
+          }
+          if (car.pitTimer < car.pitDuration - 0.3 && Math.random() < 0.35 && race.particles.length < 180) {
+            const side = Math.random() < 0.5 ? -10 : 10;
+            const fwd = Math.random() < 0.5 ? -11 : 10;
+            const cos = Math.cos(car.angle), sin = Math.sin(car.angle);
+            race.particles.push({
+              x: car.x + cos * fwd - sin * side,
+              y: car.y + sin * fwd + cos * side,
+              vx: (Math.random() - 0.5) * 28,
+              vy: (Math.random() - 0.5) * 28,
+              life: 0.28,
+              color: Math.random() < 0.4 ? '#fde047' : 'rgba(226,232,240,0.65)',
+              size: 2.5 + Math.random() * 2
+            });
+          }
           if (car.pitTimer >= car.pitDuration) {
             car.tire = car.nextTire || (race.wetness > 0.35 ? 'CHU' : 'MED');
             car.tireWear = 100;
@@ -2190,22 +2285,27 @@
             }
           }
         } else {
+          const distFromBox = Math.max(0, car.pitProgress - targetIdx);
+          const speedSteps = clamp(1.9 + distFromBox * 0.72, 1.8, 9.8);
           car.pitProgress += speedSteps * dt;
+          car.speed = lerp(55, 195, clamp(distFromBox / 10, 0, 1));
           if (car.pitProgress >= maxIdx) {
+            const endPt = pitPts[maxIdx];
             car.inPitLane = false;
             car.pitState = null;
             car.pitProgress = 0;
             car.pitCooldown = 14;
-            const endPt = pitPts[maxIdx];
-            const proj = projectToTrack(endPt.x, endPt.y, 0);
-            car.x = proj.pt.x;
-            car.y = proj.pt.y;
+            car.pitEntryFrom = null;
+            // Merge cleanly at the pit lane exit without snapping to track centerline
+            car.x = endPt.x;
+            car.y = endPt.y;
+            const proj = projectToTrack(car.x, car.y, 0);
             car.trackIdx = proj.idx;
-            car.s = proj.pt.s;
-            car.angle = Math.atan2(proj.pt.ty, proj.pt.tx);
-            car.speed = 180;
-            car.vx = proj.pt.tx * 180;
-            car.vy = proj.pt.ty * 180;
+            car.s = proj.s;
+            car.angle = 0;
+            car.speed = 195;
+            car.vx = 195;
+            car.vy = 0;
             if (car.isPlayer) updateHudControlsState();
             return;
           }
@@ -2214,10 +2314,57 @@
         const i0 = clamp(Math.floor(car.pitProgress), 0, maxIdx - 1);
         const f = car.pitProgress - i0;
         const a = pitPts[i0], b = pitPts[i0 + 1];
-        car.x = lerp(a.x, b.x, f);
-        car.y = lerp(a.y, b.y, f);
-        car.angle = Math.atan2(b.y - a.y, b.x - a.x);
-        car.speed = car.pitState === 'box' ? 0 : 120;
+        let nx = lerp(a.x, b.x, f);
+        let ny = lerp(a.y, b.y, f);
+        let nAngle = Math.atan2(b.y - a.y, b.x - a.x);
+
+        // Smooth blend from track position onto pit lane curve over first 6 steps
+        if (car.pitState === 'entering' && car.pitEntryFrom && car.pitProgress < 6) {
+          const blend = smooth(car.pitProgress / 6);
+          nx = lerp(car.pitEntryFrom.x, nx, blend);
+          ny = lerp(car.pitEntryFrom.y, ny, blend);
+          let da = nAngle - car.pitEntryFrom.angle;
+          while (da > Math.PI) da -= Math.PI * 2;
+          while (da < -Math.PI) da += Math.PI * 2;
+          nAngle = car.pitEntryFrom.angle + da * blend;
+        }
+
+        const prevX = car.x;
+        car.x = nx;
+        car.y = ny;
+        car.angle = nAngle;
+
+        // Track start/finish line crossing inside the pit lane so laps & standings stay accurate
+        const startX = currentTrack.pts[0].x;
+        if (!car.pitCrossedLine && prevX < startX && car.x >= startX) {
+          car.pitCrossedLine = true;
+          if (car.lap === 0) {
+            car.lap = 1;
+            car.lapStartTime = race.elapsed;
+            car.maxSReached = 0;
+          } else if (car.maxSReached > currentTrack.length * 0.45) {
+            const lapTime = race.elapsed - car.lapStartTime;
+            if (lapTime > 8 && lapTime < car.bestLap) car.bestLap = lapTime;
+            car.lap += 1;
+            car.lapStartTime = race.elapsed;
+            car.maxSReached = 0;
+            if (car.lap > race.totalLaps && !car.finished) {
+              car.finished = true;
+              car.finishTime = race.elapsed;
+              if (car.isPlayer) { finishSession(); return; }
+            }
+          }
+        }
+
+        // Continuously update s & totalProgress while in pit lane
+        const proj = projectToTrack(car.x, car.y, car.trackIdx);
+        car.trackIdx = proj.idx;
+        car.s = proj.s;
+        const len = currentTrack.length;
+        const effectiveS = (car.lap >= 1 && car.s > len * 0.72 && car.maxSReached < len * 0.35)
+          ? car.s - len
+          : car.s;
+        car.totalProgress = car.lap === 0 ? car.s - len : (car.lap - 1) * len + effectiveS;
       }
 
       function computeAiInputs(car, proj, carAhead, gapAheadDist) {
@@ -2259,7 +2406,7 @@
         let avoidLat = 0;
         let avoidBrake = 0;
         let evading = false;
-        const safeFollowDist = race.scActive ? 98 : 74;
+        const safeFollowDist = race.scActive ? 95 : 54;
 
         for (const other of race.cars) {
           if (other === car || other.inPitLane || other.dnf || other.finished) continue;
@@ -2270,18 +2417,18 @@
           const lat = dx * rx + dy * ry;
 
           // Side-by-side & close-proximity lateral avoidance
-          if (fwd > -28 && fwd < 115 && Math.abs(lat) < 46) {
+          if (fwd > -28 && fwd < 115 && Math.abs(lat) < 44) {
             const pushDir = lat >= 0 ? -1 : 1;
-            const closeness = (1 - Math.abs(lat) / 46) * (1 - Math.max(0, fwd) / 115);
-            avoidLat += pushDir * (26 + closeness * 42);
+            const closeness = (1 - Math.abs(lat) / 44) * (1 - Math.max(0, fwd) / 115);
+            avoidLat += pushDir * (24 + closeness * 38);
             evading = true;
           }
 
-          // Rear-end prevention: lift/brake when boxed in directly behind a slower car
-          if (fwd > 8 && fwd < safeFollowDist && Math.abs(lat) < 28) {
-            if (car.speed > other.speed - 8 || fwd < 42) {
-              const urgency = clamp(1 - (fwd - 8) / (safeFollowDist - 8), 0.12, 1);
-              avoidBrake = Math.max(avoidBrake, urgency * 0.92);
+          // Rear-end prevention: lift/brake only when genuinely boxed in
+          if (fwd > 8 && fwd < safeFollowDist && Math.abs(lat) < 24) {
+            if (car.speed > other.speed + 4 || fwd < 34) {
+              const urgency = clamp(1 - (fwd - 8) / (safeFollowDist - 8), 0.1, 1);
+              avoidBrake = Math.max(avoidBrake, urgency * 0.72);
               evading = true;
             }
           }
@@ -2290,24 +2437,36 @@
         const maxSafeLat = currentTrack.width * 0.41;
         desiredLat = clamp(desiredLat + avoidLat, -maxSafeLat, maxSafeLat);
 
-        car.aiCurLane = lerp(car.aiCurLane, desiredLat, evading ? 0.24 : 0.12);
+        car.aiCurLane = lerp(car.aiCurLane, desiredLat, evading ? 0.24 : 0.14);
         const tx = targetPt.x + targetPt.nx * car.aiCurLane;
         const ty = targetPt.y + targetPt.ny * car.aiCurLane;
         const desiredAngle = Math.atan2(ty - car.y, tx - car.x);
         let diff = desiredAngle - car.angle;
         while (diff > Math.PI) diff -= Math.PI * 2;
         while (diff < -Math.PI) diff += Math.PI * 2;
-        const steer = clamp(diff * (evading ? 3.1 : 2.65), -1, 1);
+        const steer = clamp(diff * (evading ? 3.2 : 2.8), -1, 1);
 
+        // Dynamic AI pace management
+        if (race.mode === 'race') {
+          if (car.tireWear < 30 || car.fuel < 18) car.pace = 0;
+          else if (carAhead && gapAheadDist < 190 && !race.scActive) car.pace = 2;
+          else car.pace = 1;
+        }
+
+        const diffCfg = DIFFICULTIES[career.difficulty] || DIFFICULTIES.hard;
         const upcomingCurv = Math.max(pts[lookIdx].curv, pts[farIdx].curv);
-        const cornerSpeed = clamp(505 - upcomingCurv * 355 + (evading ? 0 : lateBrakeBonus), 205, car.topSpeed);
+        const cornerSpeed = clamp(
+          (545 - upcomingCurv * 285) * (diffCfg.aiCorner || 1.0) * clamp(car.gripBase, 0.92, 1.15) + (evading ? 0 : lateBrakeBonus),
+          225,
+          car.topSpeed
+        );
         let throttle = 1, brake = 0;
         if (avoidBrake > 0) {
           throttle = 0;
           brake = avoidBrake;
-        } else if (car.speed > cornerSpeed + 22) {
+        } else if (car.speed > cornerSpeed + 18) {
           throttle = 0;
-          brake = clamp((car.speed - cornerSpeed) / 125, 0.22, 1);
+          brake = clamp((car.speed - cornerSpeed) / 115, 0.2, 1);
         }
         return { throttle, brake, steer };
       }
@@ -2390,13 +2549,14 @@
         const proj = projectToTrack(car.x, car.y, car.trackIdx);
         const prevS = car.s;
         car.trackIdx = proj.idx;
-        car.s = proj.pt.s;
+        car.s = proj.s;
+        const trackLen = currentTrack.length;
 
-        // Track lap crossing cleanly
-        if (car.s > currentTrack.length * 0.4 && car.s < currentTrack.length * 0.75) {
+        // Track lap progress monotonically (prevents false lap jumps)
+        if (car.s > trackLen * 0.25 && car.s < trackLen * 0.85) {
           car.maxSReached = Math.max(car.maxSReached, car.s);
         }
-        if (prevS > currentTrack.length * 0.78 && car.s < currentTrack.length * 0.22) {
+        if (prevS > trackLen * 0.78 && car.s < trackLen * 0.22) {
           if (car.lap === 0) {
             car.lap = 1;
             car.lapStartTime = race.elapsed;
@@ -2404,7 +2564,7 @@
             if (car.isPlayer && race.mode === 'quali') {
               showHudBanner('CRONÔMETRO ABERTO — VOLTA RÁPIDA!', 2.2);
             }
-          } else if (car.maxSReached > currentTrack.length * 0.45) {
+          } else if (car.maxSReached > trackLen * 0.45) {
             const lapTime = race.elapsed - car.lapStartTime;
             if (lapTime > 8) {
               if (lapTime < car.bestLap) car.bestLap = lapTime;
@@ -2438,8 +2598,11 @@
           }
         }
         car.currentLapTime = car.lap >= 1 ? (race.elapsed - car.lapStartTime) : 0;
-        car.totalProgress = (car.lap - 1) * currentTrack.length + car.s;
-        if (car.lap === 0) car.totalProgress = car.s - currentTrack.length;
+        // Wraparound guard: if on lap 1+ and still just behind the start/finish line, treat s as negative
+        const effectiveS = (car.lap >= 1 && car.s > trackLen * 0.72 && car.maxSReached < trackLen * 0.35)
+          ? car.s - trackLen
+          : car.s;
+        car.totalProgress = car.lap === 0 ? car.s - trackLen : (car.lap - 1) * trackLen + effectiveS;
         updateQualiSectors(car);
 
         // Find car directly ahead on track for DRS & slipstream
@@ -2856,8 +3019,7 @@
         saveCareer(false);
 
         // Render Race Podium (2nd - 1st - 3rd visual layout)
-        const top3 = [sorted[1], sorted[0], sorted[2]].filter(Boolean);
-        const heights = ['h-16', 'h-24', 'h-14'];
+        const heights = ['min-h-[84px]', 'min-h-[108px]', 'min-h-[74px]'];
         const medals = ['🥈 2º', '🥇 1º', '🥉 3º'];
         const borders = ['border-slate-400/50 bg-slate-800/80', 'border-amber-400/70 bg-amber-500/15', 'border-orange-400/50 bg-orange-950/50'];
         podiumWrap.classList.remove('hidden');
@@ -2865,10 +3027,10 @@
           const c = sorted[rankIdx];
           if (!c) return '<div></div>';
           return `
-            <div class="rounded-xl border ${borders[slot]} p-2 flex flex-col justify-end ${heights[slot]}">
-              <div class="text-[11px] font-extrabold text-white">${medals[slot]}</div>
-              <div class="text-xs font-bold text-white truncate">${c.name}</div>
-              <div class="text-[10px] font-semibold" style="color:${c.color}">${getTeam(c.teamId).short}</div>
+            <div class="rounded-xl border ${borders[slot]} px-2.5 py-2.5 flex flex-col justify-center gap-0.5 overflow-hidden ${heights[slot]}">
+              <div class="text-[11px] font-extrabold text-white leading-tight">${medals[slot]}</div>
+              <div class="text-xs font-bold text-white truncate leading-tight">${c.name}</div>
+              <div class="text-[10px] font-semibold leading-tight" style="color:${c.color}">${getTeam(c.teamId).short}</div>
             </div>
           `;
         }).join('');
@@ -3016,7 +3178,7 @@
 
         // Pit Garages for the 8 teams
         TEAMS.forEach((t, idx) => {
-          const pt = pitPts[10 + idx * 3];
+          const pt = pitPts[14 + idx * 4];
           if (!pt) return;
           const isPlayerTeam = career && career.teamId === t.id;
           // Concrete apron & box markings
@@ -3193,6 +3355,35 @@
 
         // 8. Pit Complex
         drawPitComplex();
+
+        // 9. Night Race Stadium Floodlights
+        if (currentTrack.isNight) {
+          ctx.save();
+          const step = Math.max(8, Math.floor(pts.length / 26));
+          for (let i = 0; i < pts.length; i += step) {
+            const p = pts[i];
+            const side = (i / step) % 2 === 0 ? -1 : 1;
+            const lx = p.x + p.nx * side * (w * 0.72);
+            const ly = p.y + p.ny * side * (w * 0.72);
+            const pool = ctx.createRadialGradient(p.x, p.y, 12, p.x, p.y, w * 1.45);
+            pool.addColorStop(0, 'rgba(254, 243, 199, 0.22)');
+            pool.addColorStop(0.55, 'rgba(226, 232, 240, 0.08)');
+            pool.addColorStop(1, 'rgba(226, 232, 240, 0)');
+            ctx.fillStyle = pool;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, w * 1.45, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#fef3c7';
+            ctx.beginPath();
+            ctx.arc(lx, ly, 4.2, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = 'rgba(254, 243, 199, 0.35)';
+            ctx.beginPath();
+            ctx.arc(lx, ly, 10, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        }
       }
 
       function drawCar(car) {
@@ -3205,6 +3396,28 @@
         ctx.beginPath();
         ctx.ellipse(-1, 3, 21, 9.5, 0, 0, Math.PI * 2);
         ctx.fill();
+
+        // Night Race Headlight Cones & Rear Light
+        if (currentTrack.isNight && !car.dnf) {
+          const beam = ctx.createLinearGradient(18, 0, 145, 0);
+          beam.addColorStop(0, 'rgba(254, 249, 195, 0.42)');
+          beam.addColorStop(1, 'rgba(254, 249, 195, 0)');
+          ctx.fillStyle = beam;
+          ctx.beginPath();
+          ctx.moveTo(18, -5);
+          ctx.lineTo(145, -34);
+          ctx.lineTo(145, 34);
+          ctx.lineTo(18, 5);
+          ctx.closePath();
+          ctx.fill();
+
+          if (car.braking || race.wetness > 0.25) {
+            ctx.fillStyle = car.braking ? 'rgba(244, 63, 94, 0.72)' : 'rgba(244, 63, 94, 0.42)';
+            ctx.beginPath();
+            ctx.arc(-21, 0, car.braking ? 9 : 6, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
 
         // Slipstream wind streaks
         if (car.slipstream > 0.2 && !car.inPitLane) {
@@ -3383,11 +3596,13 @@
         ctx.globalAlpha = 1;
         ctx.restore();
 
-        // Night Vignette
+        // Night Vignette & Atmosphere
         if (currentTrack.isNight) {
-          const grad = ctx.createRadialGradient(w / 2, h / 2, h * 0.25, w / 2, h / 2, Math.max(w, h) * 0.72);
+          ctx.fillStyle = 'rgba(2, 6, 23, 0.28)';
+          ctx.fillRect(0, 0, w, h);
+          const grad = ctx.createRadialGradient(w / 2, h / 2, h * 0.22, w / 2, h / 2, Math.max(w, h) * 0.72);
           grad.addColorStop(0, 'rgba(0,0,0,0)');
-          grad.addColorStop(1, 'rgba(2,6,23,0.62)');
+          grad.addColorStop(1, 'rgba(2,6,23,0.72)');
           ctx.fillStyle = grad;
           ctx.fillRect(0, 0, w, h);
         }
@@ -3713,8 +3928,14 @@
         race.paused = !race.paused;
         resetKeys();
         $('pauseModal').classList.toggle('hidden', !race.paused);
-        if (race.paused) audio.updateEngine(0, false);
+        if (race.paused) {
+          syncPauseDifficultyUI();
+          audio.updateEngine(0, false);
+        }
       }
+      document.querySelectorAll('.pause-diff-btn').forEach(btn => {
+        btn.addEventListener('click', () => setCareerDifficulty(btn.dataset.pauseDiff));
+      });
       $('pauseBtn').addEventListener('click', togglePause);
       $('resumeRaceBtn').addEventListener('click', togglePause);
       $('restartSessionBtn').addEventListener('click', () => {
