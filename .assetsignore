@@ -1,0 +1,8 @@
+.git
+.gitignore
+.assetsignore
+functions
+worker.js
+wrangler.toml
+schema.sql
+README.md

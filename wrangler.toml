@@ -1,26 +1,31 @@
-# Cloudflare Pages — jogos.travessiaeducacao.com.br
+# Cloudflare Worker com Assets — jogos.travessiaeducacao.com.br
 #
-# Configure no painel da Cloudflare Pages:
-# 1) Associações (Settings -> Bindings -> Add -> D1 database):
-#    - Variable name: DB
-#    - D1 database: travessia-portal-db
+# Configure no painel da Cloudflare (Workers e Pages -> jogos-travessia):
+# 1) Configurações -> Associações -> Adicionar -> Banco de dados D1:
+#    - Nome da variável: DB
+#    - Banco de dados D1: travessia-portal-db
 #    (Opcional, se preferir bancos separados: aponte DB para travessia-jogos-db
 #    e adicione AUTH_DB apontando para travessia-portal-db.)
 #
-# 2) Variáveis e segredos (Settings -> Variables and Secrets):
-#    - SESSION_SECRET (Segredo, obrigatório): chave aleatória longa para assinar
+# 2) Configurações -> Variáveis e segredos -> Adicionar (Segredo):
+#    - SESSION_SECRET (obrigatório): chave aleatória longa para assinar
 #      o cookie HttpOnly `travessia_jogos_session` (HMAC-SHA256).
-#    - PORTAL_JWT_SECRET (Segredo, opcional): apenas se o Portal emitir cookie JWT
+#    - PORTAL_JWT_SECRET (opcional): apenas se o Portal emitir cookie JWT
 #      compartilhado em `.travessiaeducacao.com.br`.
-#    - PORTAL_COOKIE_NAME (Texto, opcional): nome do cookie JWT compartilhado.
-#    - PORTAL_ME_URL (Texto, opcional): URL de verificação de sessão remota.
-#    - PORTAL_LOGIN_URL (Texto, opcional): URL alternativa de login remoto.
+#    - PORTAL_COOKIE_NAME (opcional): nome do cookie JWT compartilhado.
+#    - PORTAL_ME_URL (opcional): URL de verificação de sessão remota.
+#    - PORTAL_LOGIN_URL (opcional): URL alternativa de login remoto.
 #
 # Nunca salve valores reais de secrets neste arquivo.
 
 name = "jogos-travessia"
+main = "worker.js"
 compatibility_date = "2026-08-22"
-pages_build_output_dir = "."
+
+[assets]
+directory = "."
+binding = "ASSETS"
+run_worker_first = true
 
 # Se preferir declarar o D1 aqui em vez do painel, descomente o bloco abaixo
 # e substitua `database_id` pelo ID real de `travessia-portal-db`:
