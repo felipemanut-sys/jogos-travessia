@@ -2030,6 +2030,20 @@
         return entries;
       }
 
+      let rafId = null;
+
+      function updateStartLightsUI(count, text) {
+        const lamps = document.querySelectorAll('#startLightsRow .light-lamp');
+        lamps.forEach((lamp, i) => {
+          const on = i < count;
+          lamp.className = on
+            ? 'light-lamp w-8 h-8 rounded-full bg-rose-500 border-2 border-rose-300 shadow-[0_0_16px_rgba(244,63,94,0.85)]'
+            : 'light-lamp w-8 h-8 rounded-full bg-slate-800 border-2 border-slate-700';
+        });
+        const label = $('startLightsText');
+        if (label && text !== undefined) label.textContent = text;
+      }
+
       function startSession(mode, presetGrid = null) {
         resetKeys();
         const trackDef = TRACKS[career.raceIndex] || TRACKS[0];
@@ -2122,7 +2136,8 @@
         resizeCanvas();
         updateHudControlsState();
         race.lastFrame = performance.now();
-        requestAnimationFrame(gameLoop);
+        if (rafId !== null) cancelAnimationFrame(rafId);
+        rafId = requestAnimationFrame(gameLoop);
       }
 
       function enterPitLane(car) {
@@ -3554,7 +3569,7 @@
       // 9. MAIN GAME LOOP
       // =========================================================================
       function gameLoop(now) {
-        if (!race.running) return;
+        if (!race.running) { rafId = null; return; }
         const dt = Math.min(0.05, (now - race.lastFrame) / 1000);
         race.lastFrame = now;
 
@@ -3639,14 +3654,14 @@
           updateHud(sortedAfter);
         }
 
-        requestAnimationFrame(gameLoop);
+        rafId = requestAnimationFrame(gameLoop);
       }
 
       // =========================================================================
       // 10. EVENT LISTENERS & INITIALIZATION
       // =========================================================================
       $('backToPortalLink').addEventListener('click', (e) => {
-        if (!/travessiaeducacao\.com\.br$/i.test(window.location.hostname)) {
+        if (window.location.protocol === 'file:') {
           e.preventDefault();
           showToast('No site publicado, este botão volta para a vitrine de Todos os Jogos.');
         }
