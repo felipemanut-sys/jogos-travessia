@@ -1,14 +1,20 @@
 # Cloudflare Pages — jogos.travessiaeducacao.com.br
 #
-# Secrets e variáveis para cadastrar no painel da Cloudflare Pages
-# (Settings -> Variables and Secrets):
-#   - SESSION_SECRET (Secret, obrigatório): chave aleatória longa para assinar
-#     o cookie HttpOnly `travessia_jogos_session` (HMAC-SHA256).
-#   - PORTAL_JWT_SECRET (Secret, opcional): apenas se o Portal emitir cookie JWT
-#     compartilhado em `.travessiaeducacao.com.br`.
-#   - PORTAL_COOKIE_NAME (Text, opcional): nome do cookie JWT compartilhado.
-#   - PORTAL_ME_URL (Text, opcional): URL de verificação de sessão remota.
-#   - PORTAL_LOGIN_URL (Text, opcional): URL alternativa de login remoto.
+# Configure no painel da Cloudflare Pages:
+# 1) Associações (Settings -> Bindings -> Add -> D1 database):
+#    - Variable name: DB
+#    - D1 database: travessia-portal-db
+#    (Opcional, se preferir bancos separados: aponte DB para travessia-jogos-db
+#    e adicione AUTH_DB apontando para travessia-portal-db.)
+#
+# 2) Variáveis e segredos (Settings -> Variables and Secrets):
+#    - SESSION_SECRET (Segredo, obrigatório): chave aleatória longa para assinar
+#      o cookie HttpOnly `travessia_jogos_session` (HMAC-SHA256).
+#    - PORTAL_JWT_SECRET (Segredo, opcional): apenas se o Portal emitir cookie JWT
+#      compartilhado em `.travessiaeducacao.com.br`.
+#    - PORTAL_COOKIE_NAME (Texto, opcional): nome do cookie JWT compartilhado.
+#    - PORTAL_ME_URL (Texto, opcional): URL de verificação de sessão remota.
+#    - PORTAL_LOGIN_URL (Texto, opcional): URL alternativa de login remoto.
 #
 # Nunca salve valores reais de secrets neste arquivo.
 
@@ -16,16 +22,14 @@ name = "jogos-travessia"
 compatibility_date = "2026-08-22"
 pages_build_output_dir = "."
 
-# Opção A (recomendada): usar diretamente o D1 `travessia-portal-db`
-# (execute `schema.sql` nesse banco para criar apenas a tabela `game_saves`).
-[[d1_databases]]
-binding = "DB"
-database_name = "travessia-portal-db"
-database_id = "SUBSTITUIR_PELO_ID_DO_D1"
-
-# Opção B (opcional, se preferir separar os saves em outro banco D1):
-# - Aponte `DB` acima para `travessia-jogos-db` (com `schema.sql`).
-# - Descomente o bloco abaixo apontando `AUTH_DB` para `travessia-portal-db`.
+# Se preferir declarar o D1 aqui em vez do painel, descomente o bloco abaixo
+# e substitua `database_id` pelo ID real de `travessia-portal-db`:
+# [[d1_databases]]
+# binding = "DB"
+# database_name = "travessia-portal-db"
+# database_id = "SUBSTITUIR_PELO_ID_DO_D1"
+#
+# Opção B (bancos separados):
 # [[d1_databases]]
 # binding = "AUTH_DB"
 # database_name = "travessia-portal-db"
