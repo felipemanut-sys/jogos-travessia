@@ -1,41 +1,29 @@
 # Cloudflare Worker com Assets — jogos.travessiaeducacao.com.br
 #
-# Configure no painel da Cloudflare (Workers e Pages -> jogos-travessia):
-# 1) Configurações -> Associações -> Adicionar -> Banco de dados D1:
-#    - Nome da variável: DB
-#    - Banco de dados D1: travessia-portal-db
-#    (Opcional, se preferir bancos separados: aponte DB para travessia-jogos-db
-#    e adicione AUTH_DB apontando para travessia-portal-db.)
+# Segredo obrigatório para cadastrar no painel da Cloudflare
+# (Workers e Pages -> jogos-travessia -> Configurações -> Variáveis e segredos):
+#   - SESSION_SECRET (Segredo): chave aleatória longa para assinar o cookie
+#     HttpOnly `travessia_jogos_session` (HMAC-SHA256).
 #
-# 2) Configurações -> Variáveis e segredos -> Adicionar (Segredo):
-#    - SESSION_SECRET (obrigatório): chave aleatória longa para assinar
-#      o cookie HttpOnly `travessia_jogos_session` (HMAC-SHA256).
-#    - PORTAL_JWT_SECRET (opcional): apenas se o Portal emitir cookie JWT
-#      compartilhado em `.travessiaeducacao.com.br`.
-#    - PORTAL_COOKIE_NAME (opcional): nome do cookie JWT compartilhado.
-#    - PORTAL_ME_URL (opcional): URL de verificação de sessão remota.
-#    - PORTAL_LOGIN_URL (opcional): URL alternativa de login remoto.
-#
+# O domínio personalizado e o binding D1 (`travessia-portal-db`) são declarados
+# abaixo no mesmo padrão de `travessia-portal/wrangler.jsonc`.
+# `keep_vars = true` preserva os segredos cadastrados no painel a cada deploy.
 # Nunca salve valores reais de secrets neste arquivo.
 
 name = "jogos-travessia"
 main = "worker.js"
 compatibility_date = "2026-08-22"
+keep_vars = true
 
 [assets]
 directory = "."
 binding = "ASSETS"
 run_worker_first = true
 
-# Se preferir declarar o D1 aqui em vez do painel, descomente o bloco abaixo
-# e substitua `database_id` pelo ID real de `travessia-portal-db`:
-# [[d1_databases]]
-# binding = "DB"
-# database_name = "travessia-portal-db"
-# database_id = "SUBSTITUIR_PELO_ID_DO_D1"
-#
-# Opção B (bancos separados):
-# [[d1_databases]]
-# binding = "AUTH_DB"
-# database_name = "travessia-portal-db"
-# database_id = "SUBSTITUIR_PELO_ID_DO_D1_DO_PORTAL"
+[[routes]]
+pattern = "jogos.travessiaeducacao.com.br"
+custom_domain = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "travessia-portal-db"
