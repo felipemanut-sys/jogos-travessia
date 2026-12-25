@@ -1,0 +1,1331 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#080b12" />
+  <title>Grid Zero — Modo Carreira</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='r' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23ff2a4b'/%3E%3Cstop offset='100%25' stop-color='%23f97316'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='%23090d16'/%3E%3Cpath d='M31.5 16H17.5C13.5 16 11.4 18 10.3 21.8L7.2 33.2C6 37.2 8.2 40 12.2 40H25.2L28.8 27.6H19L17.6 32H22.8L21.5 35.4H13.4C12 35.4 11.6 34.4 12.1 32.8L14.8 23.2C15.3 21.5 16.4 20.6 18.2 20.6H30.2L31.5 16Z' fill='%23f8fafc'/%3E%3Cpath fill-rule='evenodd' clip-rule='evenodd' d='M42.8 16H52.5C56.8 16 58.8 18.6 57.6 22.8L54.1 34C52.9 38 50 40 46 40H36.2C32 40 30 37.4 31.2 33.2L34.7 22C35.9 18 38.8 16 42.8 16ZM42.6 20.6C40.7 20.6 39.6 21.6 39 23.3L36.2 32.7C35.7 34.4 36.4 35.4 38.3 35.4H45.8C47.7 35.4 48.8 34.4 49.4 32.7L52.2 23.3C52.7 21.6 52 20.6 50.1 20.6H42.6Z' fill='url(%23r)'/%3E%3Crect x='11' y='46' width='12' height='3.5' rx='1.5' fill='%23f8fafc' fill-opacity='0.35'/%3E%3Crect x='26' y='46' width='12' height='3.5' rx='1.5' fill='%23ff2a4b'/%3E%3Crect x='41' y='46' width='12' height='3.5' rx='1.5' fill='%23facc15'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,600;0,700;1,700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #080b12;
+      color: #f8fafc;
+      font-family: 'Poppins', sans-serif;
+    }
+    h1, h2, h3, .font-title {
+      font-weight: 600;
+    }
+    .font-display {
+      font-family: 'Chakra Petch', sans-serif;
+    }
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+    /* Carbon-fiber motorsport paddock backdrop */
+    .bg-paddock {
+      background-color: #07090f;
+      background-image:
+        radial-gradient(ellipse at 12% 8%, rgba(244, 63, 94, 0.16), transparent 42%),
+        radial-gradient(ellipse at 88% 90%, rgba(245, 158, 11, 0.12), transparent 42%),
+        radial-gradient(circle at 52% 45%, rgba(56, 189, 248, 0.06), transparent 55%),
+        repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.018) 0px, rgba(255, 255, 255, 0.018) 2px, transparent 2px, transparent 8px),
+        repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.015) 0px, rgba(255, 255, 255, 0.015) 2px, transparent 2px, transparent 8px);
+    }
+    .racing-stripe {
+      height: 3px;
+      background: linear-gradient(90deg, #f43f5e 0%, #ea580c 38%, #facc15 62%, #38bdf8 100%);
+    }
+    canvas#gameCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+    .hud-panel {
+      background: linear-gradient(180deg, rgba(13, 17, 28, 0.92) 0%, rgba(8, 11, 19, 0.90) 100%);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+    .glass-card {
+      background: linear-gradient(180deg, rgba(18, 24, 38, 0.95) 0%, rgba(10, 14, 24, 0.96) 100%);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+    .license-card {
+      background:
+        radial-gradient(circle at 85% 15%, rgba(244, 63, 94, 0.16), transparent 55%),
+        linear-gradient(135deg, rgba(15, 23, 42, 0.96) 0%, rgba(9, 13, 24, 0.98) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.09);
+    }
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.5);
+      border-radius: 999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.35);
+      border-radius: 999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb:hover {
+      background: rgba(148, 163, 184, 0.55);
+    }
+    .nav-tab {
+      position: relative;
+      transition: color 0.15s ease, background-color 0.15s ease;
+    }
+    .nav-tab.active {
+      color: #ffffff;
+      background: rgba(244, 63, 94, 0.14);
+    }
+    .nav-tab.active::after {
+      content: '';
+      position: absolute;
+      left: 10px;
+      right: 10px;
+      bottom: -1px;
+      height: 2.5px;
+      background: linear-gradient(90deg, #f43f5e, #facc15);
+      border-radius: 999px;
+    }
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(250, 204, 21, 0.55); }
+      50% { box-shadow: 0 0 0 8px rgba(250, 204, 21, 0); }
+    }
+    .pit-active-glow {
+      animation: pulseGlow 1.4s infinite;
+    }
+    .start-pod {
+      background: linear-gradient(180deg, #181c26 0%, #0b0e16 100%);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 10px;
+      padding: 6px 5px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.8);
+    }
+    .light-dot {
+      width: 22px;
+      height: 22px;
+      border-radius: 9999px;
+      background: radial-gradient(circle at 35% 35%, #272e3f 0%, #111520 75%);
+      border: 2px solid #2b3447;
+      transition: background 0.06s ease, box-shadow 0.06s ease, border-color 0.06s ease;
+    }
+    .light-dot.on {
+      background: radial-gradient(circle at 35% 35%, #fecaca 0%, #ef4444 45%, #991b1b 100%);
+      border-color: #fca5a5;
+      box-shadow: 0 0 16px #ef4444, 0 0 34px rgba(239, 68, 68, 0.85);
+    }
+    .rpm-led {
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(30, 41, 59, 0.9);
+      transition: background-color 0.05s ease, box-shadow 0.05s ease;
+    }
+    @keyframes scPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(250, 204, 21, 0.55); }
+      50% { box-shadow: 0 0 18px 2px rgba(250, 204, 21, 0.35); }
+    }
+    .sc-banner-pulse {
+      animation: scPulse 1.15s infinite;
+    }
+    @keyframes radioBar {
+      0%, 100% { transform: scaleY(0.35); }
+      50% { transform: scaleY(1); }
+    }
+    .radio-eq-bar {
+      width: 3px;
+      height: 14px;
+      border-radius: 999px;
+      background: #38bdf8;
+      transform-origin: bottom;
+      animation: radioBar 0.7s ease-in-out infinite;
+    }
+    @keyframes drsReadyGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.55); }
+      50% { box-shadow: 0 0 14px 2px rgba(34, 197, 94, 0.35); }
+    }
+    .drs-ready-pulse {
+      animation: drsReadyGlow 1.1s infinite;
+    }
+    /* Hero Title Screen ambient track lines */
+    .hero-grid-bg {
+      background-color: #060911;
+      background-image:
+        radial-gradient(ellipse at 50% 24%, rgba(244, 63, 94, 0.22), transparent 52%),
+        radial-gradient(ellipse at 82% 84%, rgba(245, 158, 11, 0.14), transparent 46%),
+        radial-gradient(ellipse at 16% 80%, rgba(56, 189, 248, 0.12), transparent 46%),
+        repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.02) 0px, rgba(255, 255, 255, 0.02) 1px, transparent 1px, transparent 56px),
+        repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.02) 0px, rgba(255, 255, 255, 0.02) 1px, transparent 1px, transparent 56px);
+    }
+    /* Compact Mobile HUD so bottom cards and touch controls never overlap */
+    @media (max-width: 639px) {
+      #hudTopLeft { width: 146px !important; top: 8px !important; left: 8px !important; }
+      #hudTopRight { top: 8px !important; right: 8px !important; }
+      #minimapCanvas { width: 108px !important; height: 80px !important; }
+      #teamRadioBox { width: 176px !important; }
+      #hudBottomLeft { width: 162px !important; bottom: 8px !important; left: 8px !important; gap: 4px !important; }
+      #hudBottomRight { bottom: 8px !important; right: 8px !important; }
+      #hudTireCard { width: 168px !important; padding: 8px !important; }
+      #hudSpeedCard { padding: 8px !important; gap: 5px !important; }
+      #hudSpeedMain { flex-direction: column !important; align-items: stretch !important; gap: 6px !important; }
+      #hudSpeedDivider { display: none !important; }
+      #hudSpeedLeft { width: 100% !important; }
+      #hudSpeed { font-size: 1.45rem !important; }
+      #hudPaceStrip, #hudPitExtras { display: none !important; }
+      #drsBtn { padding: 4px 8px !important; font-size: 10px !important; }
+      #touchControls { bottom: 176px !important; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Main Game Canvas -->
+  <canvas id="gameCanvas"></canvas>
+
+  <!-- ==================== HERO TITLE SCREEN ==================== -->
+  <div id="titleScreen" class="fixed inset-0 z-50 flex flex-col items-center justify-between hero-grid-bg p-4 sm:p-8 overflow-y-auto custom-scroll">
+    <div class="w-full max-w-4xl flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
+      <div class="flex items-center gap-2">
+        <a href="/" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-900/90 hover:bg-slate-800 border border-white/15 text-slate-200 font-semibold transition">
+          <span>←</span>
+          <span>Todos os Jogos</span>
+        </a>
+        <div class="hidden sm:inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-900/80 border border-white/10">
+          <span class="w-2 h-2 rounded-full bg-rose-500"></span>
+          <span class="font-semibold tracking-wider uppercase text-slate-300">Temporada Mundial • 14 Etapas</span>
+        </div>
+      </div>
+      <div id="titleCloudStatus" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-900/80 border border-white/10 text-slate-300">
+        <span class="w-2 h-2 rounded-full bg-sky-400"></span>
+        <span>Nuvem Cloudflare pronta</span>
+      </div>
+    </div>
+
+    <!-- Center Hero Brand & Actions -->
+    <div class="w-full max-w-md my-auto py-6 flex flex-col items-center text-center">
+      <div id="titleBrandLogo" class="mb-4"></div>
+      <h1 class="font-display italic text-5xl sm:text-6xl font-bold tracking-wider text-white leading-none drop-shadow-[0_6px_28px_rgba(244,63,94,0.3)]">
+        GRID <span class="bg-gradient-to-r from-rose-400 via-orange-400 to-amber-300 bg-clip-text text-transparent">ZERO</span>
+      </h1>
+      <p class="text-slate-400 text-xs sm:text-sm mt-2.5 max-w-sm">
+        Comece por baixo, domine pneus, clima e boxes, e conquiste seu lugar nas equipes de ponta.
+      </p>
+
+      <!-- Active Career Card (shown only when a save exists) -->
+      <div id="titleSavedCard" class="hidden w-full mt-6 glass-card rounded-2xl p-4 text-left border-sky-400/30">
+        <!-- Populated by JS -->
+      </div>
+
+      <!-- Primary Actions -->
+      <div class="w-full mt-5 space-y-2.5">
+        <button id="titleContinueBtn" class="hidden w-full py-3.5 px-5 rounded-xl bg-gradient-to-r from-rose-500 via-orange-500 to-amber-400 hover:brightness-110 active:scale-[0.99] text-slate-950 font-bold text-sm sm:text-base shadow-xl shadow-rose-500/25 cursor-pointer transition flex items-center justify-center gap-2">
+          <span>Continuar Carreira</span>
+          <span>→</span>
+        </button>
+
+        <button id="titleNewGameBtn" class="w-full py-3.5 px-5 rounded-xl bg-gradient-to-r from-rose-500 via-orange-500 to-amber-400 hover:brightness-110 active:scale-[0.99] text-slate-950 font-bold text-sm sm:text-base shadow-xl shadow-rose-500/25 cursor-pointer transition">
+          Novo Jogo
+        </button>
+
+        <button id="titleCloudToggleBtn" type="button" class="w-full py-2.5 px-4 rounded-xl bg-slate-900/85 hover:bg-slate-800 text-slate-300 font-medium text-xs border border-slate-700/90 cursor-pointer transition flex items-center justify-center gap-2">
+          <span>☁</span>
+          <span>Carregar Carreira da Nuvem (Código)</span>
+        </button>
+      </div>
+
+      <!-- Expandable Cloudflare Sync Code Panel -->
+      <div id="titleCloudPanel" class="hidden w-full mt-3 glass-card rounded-2xl p-3.5 text-left">
+        <label class="block text-[11px] font-semibold text-slate-300 mb-1.5">Código da Carreira (Cloudflare D1)</label>
+        <div class="flex gap-2">
+          <input id="titleCloudCodeInput" type="text" maxlength="12" placeholder="Ex: GZ-7K4M2P"
+            class="flex-1 px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white uppercase tracking-wider font-mono focus:outline-none focus:border-sky-400" />
+          <button id="titleCloudLoadBtn" type="button" class="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs cursor-pointer transition">
+            Buscar
+          </button>
+        </div>
+        <p id="titleCloudMsg" class="hidden text-[11px] mt-2"></p>
+      </div>
+    </div>
+
+    <div class="w-full max-w-4xl flex items-center justify-between text-[11px] text-slate-500 pt-2 border-t border-white/5">
+      <span>Grid Zero • Travessia</span>
+      <span>Teclado (WASD / Setas) & Toque</span>
+    </div>
+  </div>
+
+  <!-- ==================== DRIVER CREATION SCREEN ==================== -->
+  <div id="createScreen" class="fixed inset-0 z-40 hidden flex items-center justify-center bg-paddock p-3 sm:p-5 overflow-y-auto custom-scroll">
+    <div class="w-full max-w-5xl glass-card rounded-2xl shadow-2xl overflow-hidden my-auto">
+      <div class="racing-stripe w-full"></div>
+      <div class="p-5 sm:p-7">
+        <!-- Clean Header with Back Navigation -->
+        <div class="flex items-center justify-between gap-4 border-b border-slate-800/90 pb-4">
+          <div class="flex items-center gap-3.5">
+            <div id="createBrandLogo" class="shrink-0"></div>
+            <div>
+              <div class="text-[10px] font-bold tracking-[0.2em] uppercase text-rose-300">Nova Carreira • Super-Licença</div>
+              <h2 class="font-display italic text-2xl sm:text-3xl font-bold tracking-wide text-white leading-tight">
+                Configure seu Piloto e Equipe
+              </h2>
+            </div>
+          </div>
+          <button id="createBackBtn" type="button" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 text-xs font-semibold border border-slate-700 cursor-pointer shrink-0">
+            ← Início
+          </button>
+        </div>
+
+        <!-- Split Layout: Left = Live Super-License Showcase, Right = Form & Starter Teams -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 mt-5">
+          <!-- Left Column: Live Super-License + Car Blueprint -->
+          <div class="lg:col-span-5 flex flex-col gap-3">
+            <div id="createShowcase" class="license-card rounded-2xl p-4 flex flex-col justify-between h-full">
+              <!-- Populated dynamically by JS -->
+            </div>
+          </div>
+
+          <!-- Right Column: Driver Inputs & Starter Team Selection -->
+          <div class="lg:col-span-7 flex flex-col justify-between">
+            <div>
+              <div class="grid grid-cols-1 sm:grid-cols-6 gap-3">
+                <div class="sm:col-span-2">
+                  <label class="block text-xs font-medium text-slate-300 mb-1">Nome do Piloto</label>
+                  <input id="inputDriverName" type="text" maxlength="20" value="Alex Silva" placeholder="Seu nome"
+                    class="w-full px-3 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700 text-sm text-white focus:outline-none focus:border-rose-400" />
+                </div>
+                <div class="sm:col-span-2">
+                  <label class="block text-xs font-medium text-slate-300 mb-1">Nacionalidade</label>
+                  <select id="inputDriverNat" class="w-full px-2.5 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700 text-sm text-white focus:outline-none focus:border-rose-400 cursor-pointer"></select>
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-slate-300 mb-1">Sigla</label>
+                  <input id="inputDriverCode" type="text" maxlength="3" value="SIL" placeholder="SIL"
+                    class="w-full px-3 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700 text-sm text-white uppercase focus:outline-none focus:border-rose-400" />
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-slate-300 mb-1">Nº</label>
+                  <input id="inputDriverNum" type="number" min="1" max="99" value="27"
+                    class="w-full px-3 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700 text-sm text-white tabular focus:outline-none focus:border-rose-400" />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-4">
+                <div>
+                  <label class="block text-xs font-medium text-slate-300 mb-1.5">Cor do Capacete</label>
+                  <div id="helmetPicker" class="flex items-center gap-1.5 flex-wrap"></div>
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-slate-300 mb-1.5">Estilo & Viseira</label>
+                  <div class="flex flex-col gap-1.5">
+                    <div id="helmetStylePicker" class="grid grid-cols-3 gap-1"></div>
+                    <div id="visorPicker" class="flex items-center gap-1.5"></div>
+                  </div>
+                </div>
+                <div class="space-y-2">
+                  <div>
+                    <label class="block text-xs font-medium text-slate-300 mb-1">Dificuldade</label>
+                    <div class="grid grid-cols-3 gap-1">
+                      <button type="button" data-create-diff="normal" class="create-diff-btn py-1.5 rounded-lg text-[10px] font-semibold bg-slate-900 border border-slate-700 text-slate-300 cursor-pointer">Normal</button>
+                      <button type="button" data-create-diff="hard" class="create-diff-btn py-1.5 rounded-lg text-[10px] font-semibold bg-rose-500/20 border border-rose-400 text-white cursor-pointer">Difícil</button>
+                      <button type="button" data-create-diff="extreme" class="create-diff-btn py-1.5 rounded-lg text-[10px] font-semibold bg-slate-900 border border-slate-700 text-slate-300 cursor-pointer">Extremo</button>
+                    </div>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-medium text-slate-300 mb-1">Voltas / Prova</label>
+                    <div class="grid grid-cols-3 gap-1">
+                      <button type="button" data-create-laps="8" class="create-laps-btn py-1.5 rounded-lg text-[10px] font-semibold bg-slate-900 border border-slate-700 text-slate-300 cursor-pointer">8v</button>
+                      <button type="button" data-create-laps="15" class="create-laps-btn py-1.5 rounded-lg text-[10px] font-semibold bg-rose-500/20 border border-rose-400 text-white cursor-pointer">15v</button>
+                      <button type="button" data-create-laps="28" class="create-laps-btn py-1.5 rounded-lg text-[10px] font-semibold bg-slate-900 border border-slate-700 text-slate-300 cursor-pointer">28v</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="mt-4">
+                <div class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Escolha sua Equipe Iniciante</div>
+                <div id="starterTeamsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+              </div>
+            </div>
+
+            <div class="mt-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-4 border-t border-slate-800/90">
+              <div class="space-y-0.5">
+                <p id="createError" class="text-xs text-rose-400 hidden">Preencha nome, sigla e número válidos.</p>
+                <p id="createOverwriteWarn" class="text-[11px] text-amber-300/90 hidden">⚠ Ao assinar, sua carreira local anterior será substituída.</p>
+              </div>
+              <button id="createCareerBtn" class="sm:ml-auto px-6 py-3 rounded-xl bg-gradient-to-r from-rose-500 via-orange-500 to-amber-400 hover:brightness-110 active:scale-[0.99] text-slate-950 font-bold text-sm shadow-lg shadow-rose-500/25 cursor-pointer transition">
+                Assinar Contrato e Começar →
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== CAREER HUB SCREEN ==================== -->
+  <div id="hubScreen" class="fixed inset-0 z-40 hidden flex flex-col bg-paddock overflow-hidden">
+    <div class="racing-stripe w-full shrink-0"></div>
+    <!-- Unified Top Bar (Decluttered & Objective) -->
+    <header class="shrink-0 bg-slate-950/90 backdrop-blur-md border-b border-slate-800/90 px-3 sm:px-6 py-2.5">
+      <div class="max-w-6xl mx-auto flex flex-col md:flex-row md:items-center justify-between gap-2.5">
+        <div class="flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div id="hubBrandLogo" class="shrink-0"></div>
+            <div>
+              <div class="flex items-center gap-2">
+                <h1 class="font-display italic text-lg font-bold tracking-wider text-white leading-tight">
+                  GRID <span class="bg-gradient-to-r from-rose-400 to-amber-300 bg-clip-text text-transparent">ZERO</span>
+                </h1>
+                <span id="hubSeasonBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-300 border border-rose-400/30">Temp. 1</span>
+              </div>
+              <div id="hubDriverSummary" class="text-[11px] text-slate-400 truncate flex items-center gap-1.5">Piloto • Equipe</div>
+            </div>
+          </div>
+          <div class="flex md:hidden items-center gap-1.5">
+            <span id="cloudStatusPillMobile" class="text-[10px] px-2 py-1 rounded-lg bg-slate-900 border border-slate-800 text-slate-300">💾 Local</span>
+            <button id="backToTitleBtnMobile" class="text-xs px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 cursor-pointer">
+              Início
+            </button>
+          </div>
+        </div>
+
+        <!-- Unified Navigation Tabs -->
+        <nav class="flex items-center gap-1 overflow-x-auto pb-0.5 md:pb-0">
+          <button data-tab="next" class="nav-tab active px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium text-slate-300 hover:text-white cursor-pointer whitespace-nowrap">
+            Próxima Etapa
+          </button>
+          <button data-tab="team" class="nav-tab px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium text-slate-300 hover:text-white cursor-pointer whitespace-nowrap flex items-center gap-1.5">
+            <span>Equipe & P&D</span>
+            <span id="devPointsTabBadge" class="hidden text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 tabular">0 PD</span>
+          </button>
+          <button data-tab="standings" class="nav-tab px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium text-slate-300 hover:text-white cursor-pointer whitespace-nowrap">
+            Campeonato
+          </button>
+          <button data-tab="career" class="nav-tab px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium text-slate-300 hover:text-white cursor-pointer whitespace-nowrap">
+            Carreira
+          </button>
+          <button data-tab="offers" id="tabOffersBtn" class="nav-tab px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium text-slate-300 hover:text-white cursor-pointer whitespace-nowrap flex items-center gap-1.5">
+            <span>Propostas</span>
+            <span id="offersBadge" class="hidden w-2 h-2 rounded-full bg-amber-400"></span>
+          </button>
+        </nav>
+
+        <div class="hidden md:flex items-center gap-2.5">
+          <span id="cloudStatusPill" class="text-[11px] font-medium px-2.5 py-1 rounded-lg bg-slate-900/90 border border-slate-800 text-slate-300 whitespace-nowrap" title="Status de sincronização com o banco da Cloudflare">
+            💾 Salvo local
+          </span>
+          <div class="px-2.5 py-1 rounded-lg bg-slate-900/90 border border-slate-800 text-xs tabular whitespace-nowrap">
+            <span class="text-slate-400 mr-1">Rep.</span>
+            <strong id="hubRepTop" class="text-amber-300">20</strong>
+          </div>
+          <button id="backToTitleBtn" class="text-xs px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 cursor-pointer whitespace-nowrap">
+            ⌂ Início
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Tab Content -->
+    <main class="flex-1 overflow-y-auto custom-scroll p-3 sm:p-5">
+      <div class="max-w-6xl mx-auto">
+        <!-- TAB 1: PRÓXIMA ETAPA -->
+        <section id="tab-next" class="hub-tab-section space-y-4">
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+            <!-- Track Card with Illustrated Scenic Banner -->
+            <div class="lg:col-span-2 glass-card rounded-2xl overflow-hidden flex flex-col justify-between">
+              <div class="relative">
+                <!-- Procedural Scenic Panorama SVG -->
+                <div id="nextTrackBanner" class="w-full h-32 sm:h-36 overflow-hidden bg-slate-950"></div>
+                <div class="absolute inset-0 bg-gradient-to-t from-[#0d121f] via-[#0d121f]/55 to-transparent"></div>
+                <div class="absolute inset-x-0 bottom-0 p-4 sm:p-5 pb-3">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span id="nextStageBadge" class="text-[11px] font-bold tracking-wider px-2.5 py-0.5 rounded-full bg-rose-500/20 border border-rose-400/40 text-rose-200">ETAPA 1 / 14</span>
+                    <span id="nextTrackTypeBadge" class="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-slate-900/80 text-slate-200 border border-white/15 backdrop-blur-sm">Autódromo</span>
+                  </div>
+                  <h2 id="nextTrackName" class="font-display italic text-2xl sm:text-3xl font-bold tracking-wide text-white mt-1 drop-shadow">Autódromo do Vento</h2>
+                  <p id="nextTrackDesc" class="text-xs text-slate-300 mt-0.5">Litoral ensolarado, pista equilibrada para abrir a temporada.</p>
+                </div>
+              </div>
+
+              <div class="p-4 sm:p-5 pt-3 flex-1 flex flex-col justify-between gap-3">
+                <div class="grid grid-cols-3 gap-2.5">
+                  <div class="bg-slate-900/85 border border-slate-800 rounded-xl px-3 py-2.5">
+                    <div class="text-[10px] uppercase tracking-wider text-slate-400">Chuva</div>
+                    <div id="nextTrackRain" class="text-sm font-semibold text-sky-300 mt-0.5">20%</div>
+                  </div>
+                  <div class="bg-slate-900/85 border border-slate-800 rounded-xl px-3 py-2.5">
+                    <div class="text-[10px] uppercase tracking-wider text-slate-400">Desgaste</div>
+                    <div id="nextTrackWear" class="text-sm font-semibold text-amber-300 mt-0.5">Médio</div>
+                  </div>
+                  <div class="bg-slate-900/85 border border-slate-800 rounded-xl px-3 py-2.5">
+                    <div class="text-[10px] uppercase tracking-wider text-slate-400">Meta Equipe</div>
+                    <div id="nextTeamGoal" class="text-sm font-semibold text-emerald-300 mt-0.5">Top 13</div>
+                  </div>
+                </div>
+
+                <!-- Telemetry Track Blueprint Canvas -->
+                <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-3 flex flex-col items-center justify-center relative">
+                  <div class="absolute top-2.5 left-3 flex items-center gap-2 text-[10px] uppercase tracking-widest text-slate-400 font-semibold">
+                    <span>Traçado</span>
+                    <span class="text-rose-400">● S1</span>
+                    <span class="text-sky-400">● S2</span>
+                    <span class="text-amber-400">● S3</span>
+                  </div>
+                  <canvas id="hubTrackPreview" width="480" height="164" class="max-w-full h-auto mt-3"></canvas>
+                </div>
+              </div>
+            </div>
+
+            <!-- Race Setup & Launch Card (Focused & Objective) -->
+            <div class="glass-card rounded-2xl p-5 flex flex-col justify-between gap-4">
+              <div class="space-y-3.5">
+                <div class="flex items-center justify-between">
+                  <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-300">Preparação da Prova</h3>
+                  <button id="openControlsModalBtn" type="button" class="text-[11px] font-medium px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-sky-300 border border-slate-700 cursor-pointer">
+                    ⌨ Comandos
+                  </button>
+                </div>
+
+                <div>
+                  <div class="text-[11px] font-medium text-slate-400 mb-1.5">Dificuldade</div>
+                  <div class="grid grid-cols-3 gap-1.5">
+                    <button data-diff="normal" class="hub-diff-btn py-1.5 px-2 rounded-xl text-xs font-semibold bg-slate-900 border border-slate-700 text-slate-300 hover:bg-slate-800 cursor-pointer">Normal</button>
+                    <button data-diff="hard" class="hub-diff-btn py-1.5 px-2 rounded-xl text-xs font-semibold bg-slate-900 border border-slate-700 text-slate-300 hover:bg-slate-800 cursor-pointer">Difícil</button>
+                    <button data-diff="extreme" class="hub-diff-btn py-1.5 px-2 rounded-xl text-xs font-semibold bg-slate-900 border border-slate-700 text-slate-300 hover:bg-slate-800 cursor-pointer">Extremo</button>
+                  </div>
+                </div>
+
+                <div>
+                  <div class="text-[11px] font-medium text-slate-400 mb-1.5">Duração</div>
+                  <div class="grid grid-cols-3 gap-1.5">
+                    <button data-laps="8" class="hub-laps-btn py-1.5 px-2 rounded-xl text-xs font-medium bg-slate-900 border border-slate-700 text-slate-300 hover:bg-slate-800 cursor-pointer">
+                      <div class="font-semibold">Curta</div>
+                      <div class="text-[10px] text-slate-400">8 voltas</div>
+                    </button>
+                    <button data-laps="15" class="hub-laps-btn py-1.5 px-2 rounded-xl text-xs font-medium bg-slate-900 border border-slate-700 text-slate-300 hover:bg-slate-800 cursor-pointer">
+                      <div class="font-semibold">Média</div>
+                      <div class="text-[10px] text-slate-400">15 voltas</div>
+                    </button>
+                    <button data-laps="28" class="hub-laps-btn py-1.5 px-2 rounded-xl text-xs font-medium bg-slate-900 border border-slate-700 text-slate-300 hover:bg-slate-800 cursor-pointer">
+                      <div class="font-semibold">Completa</div>
+                      <div class="text-[10px] text-slate-400">28 voltas</div>
+                    </button>
+                  </div>
+                </div>
+
+                <div>
+                  <div class="text-[11px] font-medium text-slate-400 mb-1.5">Pneu de Largada</div>
+                  <div class="grid grid-cols-3 gap-1.5">
+                    <button data-tire="MAC" class="hub-tire-btn py-2 px-2 rounded-xl text-xs font-semibold bg-slate-900 border border-slate-700 text-red-400 hover:bg-slate-800 cursor-pointer">Macio</button>
+                    <button data-tire="MED" class="hub-tire-btn py-2 px-2 rounded-xl text-xs font-semibold bg-slate-900 border border-slate-700 text-yellow-300 hover:bg-slate-800 cursor-pointer">Médio</button>
+                    <button data-tire="DUR" class="hub-tire-btn py-2 px-2 rounded-xl text-xs font-semibold bg-slate-900 border border-slate-700 text-slate-100 hover:bg-slate-800 cursor-pointer">Duro</button>
+                  </div>
+                </div>
+
+                <div>
+                  <div class="flex items-center justify-between mb-1.5">
+                    <span class="text-[11px] font-medium text-slate-400">Acerto Aerodinâmico</span>
+                    <span id="hubSetupHint" class="text-[10px] font-semibold text-sky-300">Ideal: Equilibrado</span>
+                  </div>
+                  <div class="grid grid-cols-3 gap-1.5">
+                    <button data-setup="speed" class="hub-setup-btn py-1.5 px-1.5 rounded-xl text-[11px] font-semibold bg-slate-900 border border-slate-700 text-slate-300 hover:bg-slate-800 cursor-pointer">
+                      <div>Vel. Reta</div>
+                      <div class="text-[9px] text-slate-400 font-normal">+Reta / -Curva</div>
+                    </button>
+                    <button data-setup="balanced" class="hub-setup-btn py-1.5 px-1.5 rounded-xl text-[11px] font-semibold bg-slate-900 border border-slate-700 text-slate-300 hover:bg-slate-800 cursor-pointer">
+                      <div>Equilibrado</div>
+                      <div class="text-[9px] text-slate-400 font-normal">Neutro</div>
+                    </button>
+                    <button data-setup="grip" class="hub-setup-btn py-1.5 px-1.5 rounded-xl text-[11px] font-semibold bg-slate-900 border border-slate-700 text-slate-300 hover:bg-slate-800 cursor-pointer">
+                      <div>Alta Carga</div>
+                      <div class="text-[9px] text-slate-400 font-normal">+Curva / -Reta</div>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="space-y-2 pt-2 border-t border-slate-800/80">
+                <button id="btnStartQuali" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-rose-500 via-orange-500 to-amber-400 hover:brightness-110 active:scale-[0.99] text-slate-950 font-bold text-sm shadow-lg shadow-rose-500/20 cursor-pointer transition">
+                  Ir para Classificação (1 Volta) →
+                </button>
+                <button id="btnSimQuali" class="w-full py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs border border-slate-700 cursor-pointer">
+                  Simular Classificação e Largar
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Season Calendar Strip -->
+          <div class="glass-card rounded-2xl p-4">
+            <div class="flex items-center justify-between mb-2.5">
+              <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Calendário da Temporada (14 Etapas)</h3>
+              <span id="calendarProgressText" class="text-xs text-slate-400 tabular">0 / 14 concluídas</span>
+            </div>
+            <div id="calendarStrip" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 1B: EQUIPE & P&D (DECLUTTERED: STATS INTEGRATED INTO HEADER) -->
+        <section id="tab-team" class="hub-tab-section hidden space-y-4">
+          <div class="glass-card rounded-2xl p-5 space-y-4">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div class="flex items-center gap-3.5 min-w-0">
+                <div id="rdTeamBadge"></div>
+                <div class="min-w-0">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <h2 id="rdTeamName" class="font-display italic text-xl sm:text-2xl font-bold text-white">Oficina Calango</h2>
+                    <span id="rdTeamTier" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700">Nível 1</span>
+                  </div>
+                  <p id="rdTeamDesc" class="text-xs text-slate-400 mt-0.5">Invista Pontos de Desenvolvimento (PD) para evoluir seu carro.</p>
+                </div>
+              </div>
+              <div class="rounded-xl bg-emerald-500/15 border border-emerald-400/35 px-4 py-2 text-center shrink-0">
+                <div class="text-[10px] uppercase tracking-wider text-emerald-300 font-semibold">Saldo P&D</div>
+                <div id="rdDevPointsVal" class="font-display text-2xl font-bold text-emerald-300 tabular leading-tight">0 PD</div>
+              </div>
+            </div>
+            <!-- Compact 4-Metric Chassis Telemetry Strip (no duplicate block below!) -->
+            <div id="rdStatsSummary" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-3 border-t border-slate-800/80 text-xs"></div>
+          </div>
+
+          <!-- 4 R&D Departments Grid -->
+          <div id="rdDepartmentsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+
+          <!-- Compact Silly Season Transfer Feed -->
+          <div class="glass-card rounded-2xl p-4 sm:p-5">
+            <div class="flex items-center justify-between mb-2.5">
+              <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-300">Bastidores do Mercado (Silly Season)</h3>
+              <span id="rdMarketSeason" class="text-[10px] text-slate-400 uppercase tracking-wider">Temp. 1</span>
+            </div>
+            <div id="rdTransferNews" class="space-y-1.5 text-xs text-slate-400"></div>
+          </div>
+        </section>
+
+        <!-- TAB 2: CAMPEONATO -->
+        <section id="tab-standings" class="hub-tab-section hidden space-y-4">
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+            <!-- Drivers Championship -->
+            <div class="lg:col-span-2 glass-card rounded-2xl p-4">
+              <div class="flex items-center justify-between mb-3">
+                <h2 class="text-base font-semibold text-white">Campeonato de Pilotos</h2>
+                <span class="text-[10px] text-slate-400">Top 10 pontuam (+1 Volta Rápida)</span>
+              </div>
+              <div class="overflow-x-auto custom-scroll">
+                <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                  <thead class="text-[11px] uppercase tracking-wider text-slate-400 border-b border-slate-800">
+                    <tr>
+                      <th class="py-2 px-2">Pos</th>
+                      <th class="py-2 px-2">Piloto</th>
+                      <th class="py-2 px-2">Equipe</th>
+                      <th class="py-2 px-2 text-right">Vit</th>
+                      <th class="py-2 px-2 text-right">Pód</th>
+                      <th class="py-2 px-2 text-right">Pts</th>
+                    </tr>
+                  </thead>
+                  <tbody id="driversStandingsBody" class="divide-y divide-slate-800/70 tabular"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Constructors Championship -->
+            <div class="glass-card rounded-2xl p-4">
+              <h2 class="text-base font-semibold text-white mb-3">Construtores</h2>
+              <div class="overflow-x-auto custom-scroll">
+                <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                  <thead class="text-[11px] uppercase tracking-wider text-slate-400 border-b border-slate-800">
+                    <tr>
+                      <th class="py-2 px-2">Pos</th>
+                      <th class="py-2 px-2">Equipe</th>
+                      <th class="py-2 px-2 text-right">Pts</th>
+                    </tr>
+                  </thead>
+                  <tbody id="teamsStandingsBody" class="divide-y divide-slate-800/70 tabular"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 3: CARREIRA (CONSOLIDATED — ZERO DUPLICATED LICENSE/CAR CARDS) -->
+        <section id="tab-career" class="hub-tab-section hidden space-y-4">
+          <!-- Unified Super-License + Customization Studio -->
+          <div class="glass-card rounded-2xl p-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-800">
+              <div>
+                <h2 class="text-base font-semibold text-white">Piloto, Pintura & Nuvem</h2>
+                <p id="careerSubMeta" class="text-xs text-slate-400 mt-0.5">Personalize seu capacete e pintura ou sincronize sua carreira.</p>
+              </div>
+              <!-- Cloudflare D1 Sync Code Strip -->
+              <div class="flex items-center gap-1.5 bg-slate-950/90 border border-slate-800 rounded-xl px-2.5 py-1.5 text-[11px]">
+                <span class="text-slate-400">☁ Código:</span>
+                <strong id="careerCloudCode" class="font-mono text-sky-300 tracking-wider">GZ-000000</strong>
+                <button id="copyCloudCodeBtn" type="button" class="ml-1 px-2 py-0.5 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold cursor-pointer">Copiar</button>
+                <button id="syncCloudNowBtn" type="button" class="px-2 py-0.5 rounded-md bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-400/30 font-semibold cursor-pointer">Salvar</button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 mt-4 items-center">
+              <div id="customizerLivePreview" class="lg:col-span-5 license-card rounded-2xl p-4"></div>
+              <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-xs">
+                <div>
+                  <label class="block text-[11px] font-medium text-slate-300 mb-1.5">Nacionalidade / Bandeira</label>
+                  <select id="hubNatSelect" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white focus:outline-none focus:border-sky-400 cursor-pointer"></select>
+                </div>
+                <div>
+                  <label class="block text-[11px] font-medium text-slate-300 mb-1.5">Estilo do Capacete</label>
+                  <div id="hubHelmetStylePicker" class="grid grid-cols-3 gap-1.5"></div>
+                </div>
+                <div>
+                  <label class="block text-[11px] font-medium text-slate-300 mb-1.5">Cor do Capacete</label>
+                  <div id="hubHelmetColorPicker" class="flex items-center gap-1.5 flex-wrap"></div>
+                </div>
+                <div>
+                  <label class="block text-[11px] font-medium text-slate-300 mb-1.5">Cor da Viseira</label>
+                  <div id="hubVisorPicker" class="flex items-center gap-1.5 flex-wrap"></div>
+                </div>
+                <div>
+                  <label class="block text-[11px] font-medium text-slate-300 mb-1.5">Padrão da Pintura</label>
+                  <div id="hubLiveryPatternPicker" class="grid grid-cols-3 gap-1.5"></div>
+                </div>
+                <div>
+                  <label class="block text-[11px] font-medium text-slate-300 mb-1.5">Faixa / Detalhe</label>
+                  <div id="hubLiveryAccentPicker" class="flex items-center gap-1.5 flex-wrap"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Reputation & Career Stats (2 Clean Balanced Cards) -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="glass-card rounded-2xl p-5 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-1">
+                  <h3 class="text-sm font-semibold text-white">Reputação no Paddock</h3>
+                  <span id="careerRepTier" class="text-[11px] font-semibold text-amber-300">Novato</span>
+                </div>
+                <div class="flex items-baseline gap-1 mt-1">
+                  <span id="careerRepValue" class="font-display text-3xl font-bold text-amber-300 tabular">20</span>
+                  <span class="text-xs text-slate-400">/ 100</span>
+                </div>
+                <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden mt-3 border border-white/10">
+                  <div id="careerRepBar" class="h-full bg-gradient-to-r from-amber-500 to-amber-300 transition-all duration-300" style="width: 20%"></div>
+                </div>
+              </div>
+              <p class="text-[11px] text-slate-400 mt-3">Supere seu companheiro e cumpra a meta da equipe para desbloquear propostas de nível superior.</p>
+            </div>
+
+            <div class="glass-card rounded-2xl p-5">
+              <h3 class="text-sm font-semibold text-white mb-3">Números da Carreira</h3>
+              <div id="careerStatsGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+            </div>
+          </div>
+
+          <!-- Trophy Room & Season History (Unified Side-by-Side) -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div class="glass-card rounded-2xl p-5">
+              <h3 class="text-sm font-semibold text-white mb-3">Sala de Troféus</h3>
+              <div id="careerTrophiesGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs text-slate-400">
+                Complete uma temporada para começar sua coleção.
+              </div>
+            </div>
+            <div class="glass-card rounded-2xl p-5">
+              <h3 class="text-sm font-semibold text-white mb-3">Histórico de Temporadas</h3>
+              <div id="careerHistoryList" class="text-xs text-slate-400">Nenhuma temporada concluída ainda.</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 4: PROPOSTAS -->
+        <section id="tab-offers" class="hub-tab-section hidden space-y-4">
+          <div class="glass-card rounded-2xl p-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-800">
+              <div>
+                <h2 class="text-lg font-semibold text-white">Mercado de Pilotos & Propostas</h2>
+                <p id="offersSubtitle" class="text-xs text-slate-400 mt-0.5">As propostas para a próxima temporada abrem a partir da Etapa 11.</p>
+              </div>
+              <div id="offersStatusBadge" class="text-xs font-semibold px-3 py-1 rounded-full bg-slate-800 text-slate-300 border border-slate-700">
+                Janela Fechada
+              </div>
+            </div>
+            <div id="offersContainer" class="grid grid-cols-1 md:grid-cols-3 gap-3 mt-4">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- ==================== IN-RACE HUD ==================== -->
+  <div id="raceHud" class="fixed inset-0 z-20 pointer-events-none hidden">
+    <!-- Top-Left: Live Leaderboard + Direct Target Card -->
+    <div id="hudTopLeft" class="absolute top-3 left-3 pointer-events-auto flex flex-col gap-2 w-56 sm:w-64">
+      <!-- Fixed Target Ahead Card -->
+      <div id="hudTargetCard" class="hud-panel rounded-xl px-3 py-2 border-amber-400/40 hidden">
+        <div id="hudTargetLabel" class="text-[10px] uppercase tracking-wider font-semibold text-amber-300">Alvo 1 pos. à frente</div>
+        <div class="flex items-center justify-between gap-2 mt-0.5">
+          <div class="flex items-center gap-1.5 min-w-0">
+            <span id="hudTargetPos" class="text-xs font-bold px-1.5 py-0.5 rounded bg-amber-400 text-slate-950 tabular">P7</span>
+            <span id="hudTargetName" class="text-xs font-semibold text-white truncate">Kenji Sato</span>
+          </div>
+          <span id="hudTargetGap" class="text-xs font-bold text-amber-300 tabular shrink-0">+1.4s</span>
+        </div>
+      </div>
+
+      <!-- Leaderboard -->
+      <div class="hud-panel rounded-xl p-2.5">
+        <div class="flex items-center justify-between pb-1.5 mb-1.5 border-b border-white/10">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-300">Classificação</span>
+          <button id="toggleTowerBtn" class="text-[10px] font-medium px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-sky-300 border border-white/10 cursor-pointer">
+            Ver 16
+          </button>
+        </div>
+        <div id="leaderboardList" class="flex flex-col gap-0.5 text-xs tabular max-h-[48vh] overflow-y-auto custom-scroll"></div>
+      </div>
+    </div>
+
+    <!-- Top-Center: Position, Lap, Timers, Weather -->
+    <div class="absolute top-3 left-1/2 -translate-x-1/2 pointer-events-none flex flex-col items-center gap-1.5">
+      <div class="hud-panel rounded-xl px-4 py-2 flex items-center gap-3 sm:gap-5">
+        <div class="text-center">
+          <div class="text-[10px] uppercase tracking-wider text-slate-400 font-medium">Pos</div>
+          <div id="hudPos" class="font-display text-2xl sm:text-3xl font-bold text-white tabular leading-none">P16</div>
+        </div>
+        <div class="h-8 w-px bg-white/10"></div>
+        <div class="text-center">
+          <div id="hudLapLabel" class="text-[10px] uppercase tracking-wider text-slate-400 font-medium">Volta</div>
+          <div id="hudLap" class="font-display text-lg sm:text-xl font-bold text-sky-300 tabular leading-tight">1 / 12</div>
+        </div>
+        <div class="h-8 w-px bg-white/10 hidden md:block"></div>
+        <div class="text-center hidden md:block">
+          <div class="text-[10px] uppercase tracking-wider text-slate-400 font-medium">Volta / Melhor</div>
+          <div class="text-xs font-medium tabular text-slate-100">
+            <span id="hudCurTime">0:00.0</span>
+            <span class="text-slate-500 mx-1">|</span>
+            <span id="hudBestTime" class="text-emerald-400">--:--.-</span>
+          </div>
+        </div>
+        <div class="h-8 w-px bg-white/10"></div>
+        <div class="text-center min-w-[84px]">
+          <div class="text-[10px] uppercase tracking-wider text-slate-400 font-medium">Clima</div>
+          <div id="hudWeather" class="text-xs font-semibold text-amber-300 leading-tight">☀ Sol</div>
+          <div id="hudForecast" class="text-[10px] text-slate-400 leading-tight truncate max-w-[130px]">Pista seca</div>
+        </div>
+      </div>
+      <div id="hudBanner" class="hidden hud-panel rounded-full px-4 py-1 text-xs font-semibold text-amber-300 border-amber-400/40"></div>
+      <!-- Safety Car / Yellow Flag Broadcast Banner (Compact) -->
+      <div id="hudScBanner" class="hidden rounded-xl px-3.5 py-1 bg-amber-400 text-slate-950 border-2 border-slate-950 shadow-xl sc-banner-pulse flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-slate-950 animate-ping"></span>
+        <span id="hudScTitle" class="font-display text-xs font-bold tracking-wider uppercase">SAFETY CAR</span>
+        <span class="opacity-40 font-bold">•</span>
+        <span id="hudScSub" class="text-[11px] font-semibold">Bandeira amarela — Boxes abertos</span>
+      </div>
+    </div>
+
+    <!-- Top-Right: Minimap + Legend + Controls + Compact Team Radio -->
+    <div id="hudTopRight" class="absolute top-3 right-3 pointer-events-auto flex flex-col items-end gap-2">
+      <div class="hud-panel rounded-xl p-2 flex flex-col items-center">
+        <canvas id="minimapCanvas" width="152" height="114" class="block"></canvas>
+        <div class="w-full flex items-center justify-between text-[9px] text-slate-400 px-1 pt-1 border-t border-white/10 mt-1">
+          <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-sky-400 border border-white inline-block"></span>Você</span>
+          <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-amber-400 inline-block"></span>Alvo</span>
+          <span class="flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-slate-400 opacity-50 inline-block"></span>Ret.</span>
+        </div>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button id="muteBtn" class="hud-panel hover:bg-slate-800/90 text-xs font-medium px-2.5 py-1.5 rounded-lg text-slate-200 cursor-pointer">🔊 Som</button>
+        <button id="touchToggleBtn" class="hud-panel hover:bg-slate-800/90 text-xs font-medium px-2.5 py-1.5 rounded-lg text-slate-200 cursor-pointer" title="Controles na tela">📱</button>
+        <button id="pauseBtn" class="hud-panel hover:bg-slate-800/90 text-xs font-medium px-2.5 py-1.5 rounded-lg text-slate-200 cursor-pointer">⏸ Pausa</button>
+      </div>
+      <!-- Compact Team Radio Toast (Top-Right, Clear of Center & Safety Car) -->
+      <div id="teamRadioBox" class="hidden hud-panel rounded-xl px-2.5 py-1.5 border-sky-400/50 w-56 sm:w-64 flex items-start gap-2 shadow-xl pointer-events-none">
+        <div class="flex items-end gap-0.5 h-3.5 shrink-0 mt-1" aria-hidden="true">
+          <span class="radio-eq-bar" style="animation-delay:0s"></span>
+          <span class="radio-eq-bar" style="animation-delay:0.18s"></span>
+          <span class="radio-eq-bar" style="animation-delay:0.36s"></span>
+        </div>
+        <div class="min-w-0 text-left">
+          <div class="flex items-center gap-1">
+            <span class="text-[8px] font-bold uppercase tracking-widest px-1 py-0.2 rounded bg-sky-500/20 text-sky-300 border border-sky-400/30">RÁDIO</span>
+            <span id="teamRadioSender" class="text-[9px] font-semibold text-slate-400 truncate">Engenheiro</span>
+          </div>
+          <div id="teamRadioMsg" class="text-[11px] font-medium text-white leading-snug mt-0.5">DRS liberado!</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom-Left: Speedometer, RPM Shift Lights, Fuel, Integrity, Slipstream, Engine Pace -->
+    <div id="hudBottomLeft" class="absolute bottom-3 left-3 pointer-events-auto flex flex-col gap-2 w-64 sm:w-72">
+      <div id="hudSpeedCard" class="hud-panel rounded-xl px-3.5 py-2.5 flex flex-col gap-2 w-full">
+        <!-- Broadcast RPM LED Shift-Light Strip -->
+        <div id="rpmLedBar" class="grid grid-cols-10 gap-1 w-full">
+          <div id="rpmLed0" class="rpm-led"></div>
+          <div id="rpmLed1" class="rpm-led"></div>
+          <div id="rpmLed2" class="rpm-led"></div>
+          <div id="rpmLed3" class="rpm-led"></div>
+          <div id="rpmLed4" class="rpm-led"></div>
+          <div id="rpmLed5" class="rpm-led"></div>
+          <div id="rpmLed6" class="rpm-led"></div>
+          <div id="rpmLed7" class="rpm-led"></div>
+          <div id="rpmLed8" class="rpm-led"></div>
+          <div id="rpmLed9" class="rpm-led"></div>
+        </div>
+        <div id="hudSpeedMain" class="flex items-center gap-3 w-full">
+          <div id="hudSpeedLeft" class="w-[116px] shrink-0">
+            <div class="flex items-center justify-between gap-1 h-4">
+              <span class="text-[10px] uppercase tracking-wider text-slate-400 font-medium">Velocidade</span>
+              <span id="hudVacuo" class="opacity-0 transition-opacity duration-150 px-1.5 py-0.5 rounded bg-sky-500/25 border border-sky-400/50 text-sky-300 text-[9px] font-bold tracking-wider">VÁCUO</span>
+            </div>
+            <div class="flex items-baseline gap-1 mt-0.5">
+              <span id="hudSpeed" class="font-display inline-block w-[3.1ch] text-right text-3xl font-bold text-white tabular leading-none">0</span>
+              <span class="text-xs text-slate-400 font-medium shrink-0">km/h</span>
+            </div>
+          </div>
+          <div id="hudSpeedDivider" class="h-10 w-px bg-white/10 shrink-0"></div>
+          <div class="flex-1 min-w-0 space-y-1.5">
+            <div>
+              <div class="flex items-center justify-between text-[10px] uppercase tracking-wider text-slate-400">
+                <span>Comb.</span>
+                <span id="hudFuelPct" class="font-bold text-emerald-400 tabular">100%</span>
+              </div>
+              <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden mt-0.5 border border-white/10">
+                <div id="hudFuelBar" class="h-full bg-emerald-400 transition-all duration-150" style="width: 100%"></div>
+              </div>
+            </div>
+            <div>
+              <div class="flex items-center justify-between text-[10px] uppercase tracking-wider text-slate-400">
+                <span id="hudDmgState" class="truncate">Intacto</span>
+                <span id="hudDmgPct" class="font-bold text-emerald-400 tabular shrink-0">100%</span>
+              </div>
+              <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden mt-0.5 border border-white/10">
+                <div id="hudDmgBar" class="h-full bg-emerald-400 transition-all duration-150" style="width: 100%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- DRS Control Strip (Fixed Width, Never Resizes Card) -->
+      <button id="drsBtn" type="button" class="hud-panel rounded-xl px-3 py-1.5 w-full flex items-center justify-between text-xs font-bold tracking-wider transition cursor-pointer border-slate-700/80 text-slate-500">
+        <span class="flex items-center gap-2">
+          <span id="drsDot" class="w-2.5 h-2.5 rounded-full bg-slate-600"></span>
+          <span class="font-display">DRS [E / SHIFT]</span>
+        </span>
+        <span id="drsStateText" class="text-[10px] uppercase tracking-wider">FECHADO</span>
+      </button>
+
+      <!-- Engine Pace Pills -->
+      <div id="hudPaceStrip" class="hud-panel rounded-xl p-1.5 grid grid-cols-3 gap-1 w-full">
+        <button data-pace="0" class="pace-btn py-1.5 rounded-lg text-[11px] font-semibold text-emerald-300 bg-emerald-500/10 border border-emerald-500/20 hover:bg-emerald-500/20 cursor-pointer text-center">
+          1 Poupar
+        </button>
+        <button data-pace="1" class="pace-btn py-1.5 rounded-lg text-[11px] font-semibold text-sky-300 bg-sky-500/20 border border-sky-400/50 cursor-pointer text-center">
+          2 Normal
+        </button>
+        <button data-pace="2" class="pace-btn py-1.5 rounded-lg text-[11px] font-semibold text-rose-300 bg-rose-500/10 border border-rose-500/20 hover:bg-rose-500/20 cursor-pointer text-center">
+          3 Ataque
+        </button>
+      </div>
+    </div>
+
+    <!-- Bottom-Right: Tire Wear + Pit Stop Panel -->
+    <div id="hudBottomRight" class="absolute bottom-3 right-3 pointer-events-auto flex flex-col gap-2 items-end">
+      <div id="hudTireCard" class="hud-panel rounded-xl p-3 w-64 sm:w-72">
+        <div class="flex items-center justify-between mb-1.5">
+          <div class="flex items-center gap-2">
+            <span id="hudTireDot" class="w-3.5 h-3.5 rounded-full bg-yellow-400 border border-white/30"></span>
+            <span id="hudTireName" class="text-xs font-semibold text-white">Pneu Médio</span>
+          </div>
+          <span id="hudTirePct" class="text-sm font-bold tabular text-emerald-400">100%</span>
+        </div>
+        <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden border border-white/10">
+          <div id="hudTireBar" class="h-full bg-emerald-400 transition-all duration-150" style="width: 100%"></div>
+        </div>
+
+        <!-- Tire Thermal Telemetry -->
+        <div class="mt-2">
+          <div class="flex items-center justify-between text-[10px] mb-0.5">
+            <span class="uppercase tracking-wider text-slate-400">Temp. Pneu</span>
+            <span id="hudTireTempText" class="font-semibold text-emerald-400 tabular">84°C • Ideal</span>
+          </div>
+          <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden border border-white/10">
+            <div id="hudTireTempBar" class="h-full bg-emerald-400 transition-all duration-150" style="width: 55%"></div>
+          </div>
+        </div>
+
+        <div class="mt-2.5 pt-2 border-t border-white/10">
+          <div class="flex items-center justify-between text-[10px] uppercase tracking-wider text-slate-400 mb-1.5">
+            <span>Próximo Box</span>
+            <span>Teclas Z X C V</span>
+          </div>
+          <div class="grid grid-cols-4 gap-1">
+            <button data-next="MAC" class="next-tire-btn py-1 rounded-md text-[11px] font-bold bg-slate-800 border border-slate-700 text-red-400 hover:bg-slate-700 cursor-pointer">MAC</button>
+            <button data-next="MED" class="next-tire-btn py-1 rounded-md text-[11px] font-bold bg-slate-800 border border-slate-700 text-yellow-300 hover:bg-slate-700 cursor-pointer">MED</button>
+            <button data-next="DUR" class="next-tire-btn py-1 rounded-md text-[11px] font-bold bg-slate-800 border border-slate-700 text-slate-100 hover:bg-slate-700 cursor-pointer">DUR</button>
+            <button data-next="CHU" class="next-tire-btn py-1 rounded-md text-[11px] font-bold bg-slate-800 border border-slate-700 text-sky-300 hover:bg-slate-700 cursor-pointer">CHU</button>
+          </div>
+          <!-- Refuel Strategy & Repair (hidden on ultra-compact mobile to avoid overlap) -->
+          <div id="hudPitExtras">
+            <div class="mt-2">
+              <div class="flex items-center justify-between text-[10px] uppercase tracking-wider text-slate-400 mb-1">
+                <span>Combustível Box</span>
+                <span id="pitFuelEstText" class="text-sky-300 font-semibold tabular">Auto</span>
+              </div>
+              <div class="grid grid-cols-3 gap-1">
+                <button data-fuel="AUTO" class="pit-fuel-btn py-1 rounded-md text-[10px] font-bold bg-sky-500/20 border border-sky-400 text-white cursor-pointer">Auto</button>
+                <button data-fuel="50" class="pit-fuel-btn py-1 rounded-md text-[10px] font-bold bg-slate-800 border border-slate-700 text-slate-300 hover:bg-slate-700 cursor-pointer">50%</button>
+                <button data-fuel="100" class="pit-fuel-btn py-1 rounded-md text-[10px] font-bold bg-slate-800 border border-slate-700 text-slate-300 hover:bg-slate-700 cursor-pointer">100%</button>
+              </div>
+            </div>
+            <label class="mt-2 flex items-center justify-between text-[11px] text-slate-300 bg-slate-900/70 px-2.5 py-1.5 rounded-lg border border-slate-800 cursor-pointer">
+              <span class="flex items-center gap-1.5">
+                <input id="pitRepairCheckbox" type="checkbox" class="accent-amber-400 rounded cursor-pointer" />
+                <span>Reparar Carro</span>
+              </span>
+              <span id="pitRepairExtraText" class="text-[10px] font-semibold text-amber-300 tabular">+0.0s</span>
+            </label>
+          </div>
+          <button id="pitCallBtn" class="mt-2 w-full py-1.5 px-3 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-100 transition cursor-pointer">
+            Chamar Boxes (P)
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pit Stop Progress Overlay -->
+    <div id="pitOverlay" class="hidden fixed bottom-28 left-1/2 -translate-x-1/2 hud-panel rounded-2xl px-6 py-4 text-center border-amber-400/50 min-w-[290px]">
+      <div class="flex items-center justify-between gap-3">
+        <div class="text-xs uppercase tracking-widest text-amber-300 font-semibold">Parada nos Boxes</div>
+        <!-- 3-Stage Pit Gantry Lights -->
+        <div class="flex items-center gap-1.5 bg-slate-950/90 px-2 py-1 rounded-full border border-white/10">
+          <span id="pitGantryRed" class="w-2.5 h-2.5 rounded-full bg-rose-500 shadow-[0_0_8px_#f43f5e]"></span>
+          <span id="pitGantryAmber" class="w-2.5 h-2.5 rounded-full bg-slate-700"></span>
+          <span id="pitGantryGreen" class="w-2.5 h-2.5 rounded-full bg-slate-700"></span>
+        </div>
+      </div>
+      <div id="pitStatusText" class="text-sm font-medium text-slate-100 mt-1.5">Trocando pneus e reabastecendo...</div>
+      <div id="pitSubDetail" class="text-[11px] text-slate-400 mt-0.5">Equipe posicionada na garagem</div>
+      <div class="w-full h-3 bg-slate-800 rounded-full overflow-hidden mt-2.5 border border-white/10">
+        <div id="pitProgressBar" class="h-full bg-gradient-to-r from-amber-400 to-emerald-400 transition-all duration-75" style="width: 0%"></div>
+      </div>
+      <div id="pitTimerText" class="font-display text-xl font-bold tabular text-white mt-1.5">0.0s</div>
+    </div>
+
+    <!-- Start Lights Gantry Overlay -->
+    <div id="startLightsOverlay" class="hidden fixed top-24 left-1/2 -translate-x-1/2 hud-panel rounded-2xl px-4 py-3 flex flex-col items-center gap-2 border-rose-500/30">
+      <div class="flex items-center gap-2.5">
+        <div class="start-pod"><div class="light-dot opacity-25"></div><div class="light-dot" id="light1"></div></div>
+        <div class="start-pod"><div class="light-dot opacity-25"></div><div class="light-dot" id="light2"></div></div>
+        <div class="start-pod"><div class="light-dot opacity-25"></div><div class="light-dot" id="light3"></div></div>
+        <div class="start-pod"><div class="light-dot opacity-25"></div><div class="light-dot" id="light4"></div></div>
+        <div class="start-pod"><div class="light-dot opacity-25"></div><div class="light-dot" id="light5"></div></div>
+      </div>
+      <div id="startLightsText" class="font-display text-xs font-bold uppercase tracking-[0.22em] text-slate-300">Prepare-se no Grid...</div>
+    </div>
+
+    <!-- Mobile Touch Controls -->
+    <div id="touchControls" class="hidden fixed inset-x-3 bottom-32 sm:bottom-28 z-30 flex items-end justify-between pointer-events-none">
+      <div class="flex flex-col gap-2 pointer-events-auto">
+        <div class="flex gap-1.5">
+          <button id="touchPaceBtn" class="px-2.5 py-1.5 rounded-xl hud-panel text-[11px] font-semibold text-sky-300 active:bg-sky-500/30">Motor: Normal</button>
+          <button id="touchDrsBtn" class="px-2.5 py-1.5 rounded-xl hud-panel text-[11px] font-bold text-slate-400 active:bg-emerald-500/30">DRS</button>
+          <button id="touchPitBtn" class="px-2.5 py-1.5 rounded-xl hud-panel text-[11px] font-semibold text-amber-300 active:bg-amber-500/30">Boxes</button>
+        </div>
+        <div class="flex gap-2">
+          <button id="touchLeft" class="w-16 h-16 rounded-2xl hud-panel text-2xl font-bold text-white active:bg-sky-500/40">◀</button>
+          <button id="touchRight" class="w-16 h-16 rounded-2xl hud-panel text-2xl font-bold text-white active:bg-sky-500/40">▶</button>
+        </div>
+      </div>
+      <div class="flex gap-2 pointer-events-auto">
+        <button id="touchBrake" class="w-16 h-16 rounded-2xl hud-panel text-xs font-bold text-rose-300 active:bg-rose-500/40">FREIO</button>
+        <button id="touchGas" class="w-20 h-16 rounded-2xl hud-panel text-xs font-bold text-emerald-300 active:bg-emerald-500/40">ACEL</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODALS ==================== -->
+  <!-- Controls Cheat-Sheet Modal -->
+  <div id="controlsModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
+    <div class="hud-panel rounded-2xl p-6 w-full max-w-md">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+        <h2 class="text-lg font-semibold text-white">Comandos na Pista</h2>
+        <button id="closeControlsModalBtn" type="button" class="text-xs px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 cursor-pointer">Fechar</button>
+      </div>
+      <div class="mt-4 grid grid-cols-2 gap-2.5 text-xs">
+        <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-3">
+          <div class="text-sky-300 font-bold">WASD / Setas</div>
+          <div class="text-slate-400 mt-0.5">Acelerar, frear e virar</div>
+        </div>
+        <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-3">
+          <div class="text-emerald-300 font-bold">E / Shift</div>
+          <div class="text-slate-400 mt-0.5">Abrir asa DRS na zona verde</div>
+        </div>
+        <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-3">
+          <div class="text-amber-300 font-bold">1 / 2 / 3</div>
+          <div class="text-slate-400 mt-0.5">Motor: Poupar / Normal / Ataque</div>
+        </div>
+        <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-3">
+          <div class="text-rose-300 font-bold">Z / X / C / V</div>
+          <div class="text-slate-400 mt-0.5">Próximo pneu (Mac/Med/Dur/Chu)</div>
+        </div>
+        <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-3">
+          <div class="text-amber-300 font-bold">P / B</div>
+          <div class="text-slate-400 mt-0.5">Chamar parada nos boxes</div>
+        </div>
+        <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-3">
+          <div class="text-slate-200 font-bold">Esc / Espaço / M</div>
+          <div class="text-slate-400 mt-0.5">Pausar corrida / Silenciar som</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pause Modal -->
+  <div id="pauseModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 backdrop-blur-sm p-4">
+    <div class="hud-panel rounded-2xl p-6 w-full max-w-sm text-center">
+      <h2 class="text-2xl font-semibold text-white">Corrida Pausada</h2>
+      <p id="pauseTrackSub" class="text-xs text-slate-400 mt-1">Grid Zero</p>
+      <div class="mt-3 rounded-xl bg-slate-900/75 border border-slate-800 p-2.5 text-[11px] text-slate-400">
+        <span class="text-sky-300">WASD/Setas</span> Dirigir • <span class="text-emerald-300">E/Shift</span> DRS • <span class="text-amber-300">1/2/3</span> Motor • <span class="text-amber-300">P</span> Boxes
+      </div>
+      <div class="flex flex-col gap-2.5 mt-4">
+        <button id="resumeBtn" class="w-full py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-sm cursor-pointer">Continuar (Esc / Espaço)</button>
+        <button id="abandonToHubBtn" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-sm border border-slate-700 cursor-pointer">Abandonar e Voltar ao Painel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quali Result Modal -->
+  <div id="qualiModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
+    <div class="hud-panel rounded-2xl p-6 w-full max-w-md text-center">
+      <div class="text-xs uppercase tracking-widest text-sky-400 font-semibold">Classificação Encerrada</div>
+      <h2 id="qualiPosTitle" class="text-3xl font-semibold text-white mt-1">Você larga em P9!</h2>
+      <p id="qualiTimeSub" class="text-sm text-slate-300 tabular mt-1">Seu tempo: 0:34.2</p>
+      <div id="qualiTeammateNote" class="mt-3 text-xs bg-slate-800/80 border border-slate-700 rounded-xl px-3 py-2 text-slate-300"></div>
+      <button id="startFromQualiBtn" class="mt-5 w-full py-3 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-sm cursor-pointer">
+        Ir para o Grid de Largada →
+      </button>
+    </div>
+  </div>
+
+  <!-- New Career Confirmation Modal -->
+  <div id="confirmNewCareerModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
+    <div class="hud-panel rounded-2xl p-6 w-full max-w-sm text-center">
+      <h2 class="text-xl font-semibold text-white">Iniciar Nova Carreira?</h2>
+      <p class="text-xs text-slate-400 mt-2">O progresso da carreira atual será apagado permanentemente.</p>
+      <div class="flex gap-2.5 mt-5">
+        <button id="cancelNewCareerBtn" class="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-sm border border-slate-700 cursor-pointer">Cancelar</button>
+        <button id="confirmNewCareerBtn" class="flex-1 py-2.5 rounded-xl bg-rose-500 hover:bg-rose-400 text-white font-bold text-sm cursor-pointer">Apagar e Criar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Season Summary & Trophy Modal -->
+  <div id="seasonSummaryModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-950/88 backdrop-blur-sm p-4 overflow-y-auto">
+    <div class="hud-panel rounded-2xl p-6 sm:p-7 w-full max-w-lg text-center border-amber-400/35 my-auto">
+      <div id="seasonSummaryBadge" class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-300 text-xs font-semibold">
+        FIM DA TEMPORADA 1
+      </div>
+      <div id="seasonSummaryIcon" class="mt-4 flex justify-center"></div>
+      <h2 id="seasonSummaryTitle" class="text-2xl sm:text-3xl font-semibold text-white mt-3">Temporada Encerrada!</h2>
+      <p id="seasonSummarySub" class="text-xs sm:text-sm text-slate-300 mt-1"></p>
+
+      <div id="seasonSummaryGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mt-5 text-center"></div>
+
+      <div id="seasonSummaryTeamLine" class="mt-4 rounded-xl bg-slate-900/80 border border-slate-800 px-4 py-3 text-xs text-slate-300"></div>
+
+      <button id="seasonSummaryContinueBtn" class="mt-5 w-full py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-sm shadow-lg shadow-amber-500/20 cursor-pointer">
+        Ver Propostas para a Próxima Temporada →
+      </button>
+    </div>
+  </div>
+
+  <!-- Post-Race Results Screen -->
+  <div id="resultsScreen" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-950/94 p-3 sm:p-5 overflow-y-auto custom-scroll">
+    <div class="w-full max-w-4xl glass-card rounded-2xl shadow-2xl p-4 sm:p-6 my-auto">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-slate-800">
+        <div>
+          <div id="resultsStageLabel" class="text-xs uppercase tracking-widest text-sky-400 font-semibold">Bandeirada Final</div>
+          <h2 id="resultsHeadline" class="text-2xl sm:text-3xl font-semibold text-white mt-0.5">Resultado da Corrida</h2>
+        </div>
+        <button id="advanceCalendarBtn" class="px-5 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs sm:text-sm cursor-pointer">
+          Avançar no Calendário →
+        </button>
+      </div>
+
+      <!-- Podium Strip -->
+      <div id="podiumStrip" class="grid grid-cols-3 gap-2.5 mt-4"></div>
+
+      <!-- Career Summary Card (Teammate, Goal, Reputation) -->
+      <div id="duelCard" class="mt-4 rounded-xl bg-slate-900/80 border border-slate-800 p-3.5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3"></div>
+
+      <!-- Full Classification Table -->
+      <div class="mt-4 overflow-x-auto custom-scroll max-h-[42vh] overflow-y-auto rounded-xl border border-slate-800">
+        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+          <thead class="bg-slate-800/90 text-slate-400 text-[11px] uppercase tracking-wider sticky top-0">
+            <tr>
+              <th class="py-2 px-3">Pos</th>
+              <th class="py-2 px-3">Piloto</th>
+              <th class="py-2 px-3">Equipe</th>
+              <th class="py-2 px-3 text-right">Tempo / Dif.</th>
+              <th class="py-2 px-3 text-right">Melhor Volta</th>
+              <th class="py-2 px-3 text-right">Pts</th>
+            </tr>
+          </thead>
+          <tbody id="resultsTableBody" class="divide-y divide-slate-800/80 tabular"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // =========================================================================
+      // 1. CORE DATA: TEAMS, DRIVERS, 14 TRACKS, TIRES, DIFFICULTIES & RULES
+      // =========================================================================
+      const STORAGE_KEY = 'grid_zero_career_v2';
+      const GAME_SLUG = 'gridzero';
+      const CLOUD_API_URL = '/api/saves';
+      const POINTS_TABLE = [25, 18, 15, 12, 10, 8, 6, 4, 2, 1];
+      const cloudSync = {
+        status: 'local',
+        setStatus(nextStatus) {
+          this.status = nextStatus;
+          if (typeof updateCloudStatusPills === 'function') updateCloudStatusPills();
+        },
+        async pushNow(careerObj) {
+          if (!careerObj || !careerObj.cloudId) return false;
+          this.setStatus('syncing');
+          const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+          const timer = ctrl ? setTimeout(() => ctrl.abort(), 4500) : null;
+          try {
+            const res = await fetch(CLOUD_API_URL, {
+              method: 'PUT',
+              credentials: 'include',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                game: GAME_SLUG,
+                code: careerObj.cloudId,
+                updatedAt: careerObj.updatedAt || Date.now(),
+                data: careerObj
+              }),
+              signal: ctrl ? ctrl.signal : undefined
+            });
+            if (timer) clearTimeout(timer);
+            if (res.ok) {
+              this.setStatus('synced');
+              return true;
+            }
+            this.setStatus('local');
+            return false;
+          } catch (e) {
+            if (timer) clearTimeout(timer);
+            this.setStatus('local');
+            return false;
+          }
+        },
+        async pullByCode(rawCode) {
+          const clean = String(rawCode || '').trim().toUpperCase();
+          if (clean.length < 4) return { ok: false, reason: 'invalid' };
+          const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+          const timer = ctrl ? setTimeout(() => ctrl.abort(), 5000) : null;
+          try {
+            const res = await fetch(`${CLOUD_API_URL}?game=${encodeURIComponent(GAME_SLUG)}&code=${encodeURIComponent(clean)}`, {
+              method: 'GET',
+              credentials: 'include',
+              headers: { 'Accept': 'application/json' },
+              signal: ctrl ? ctrl.signal : undefined
+            });
+            if (timer) clearTimeout(timer);
+            if (res.status === 404) return { ok: false, reason: 'not_found' };
+            if (!res.ok) return { ok: false, reason: 'unavailable' };
+            const payload = await res.json();
+            const parsed = payload && payload.data ? payload.data : payload;
+            if (!parsed || !parsed.driver || !parsed.teamId) return { ok: false, reason: 'invalid_data' };
+            this.setStatus('synced');
+            return { ok: true, data: parsed };
+          } catch (e) {
+            if (timer) clearTimeout(timer);
+            return { ok: false, reason: 'unavailable' };
+          }
+        },
+        // Ready for future Portal Login: auto-fetches logged-in user's save without needing a code
+        async pullAuto() {
+          const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+          const timer = ctrl ? setTimeout(() => ctrl.abort(), 4000) : null;
+          try {
+            const res = await fetch(`${CLOUD_API_URL}?game=${encodeURIComponent(GAME_SLUG)}`, {
+              method: 'GET',
+              credentials: 'include',
+              headers: { 'Accept': 'application/json' },
+              signal: ctrl ? ctrl.signal : undefined
+            });
+            if (timer) clearTimeout(timer);
+            if (!res.ok) return { ok: false };
+            const payload = await res.json();
+            const parsed = payload && payload.data ? payload.data : null;
+            if (!parsed || !parsed.driver || !parsed.teamId) return { ok: false };
+            this.setStatus('synced');
+            return { ok: true, data: parsed };
+          } catch (e) {
+            if (timer) clearTimeout(timer);
+            return { ok: false };
+          }
+        }
+      };
+// ... existing code ... -->
+        career.offers = [];
+        career.signedNextTeamId = null;
+        resetSeasonStandings();
+        saveCareer(true);
+      }
+      function placeCarsOnGrid(cars) {
+        const trackLen = currentTrack.length;
+        cars.forEach((car, i) => {
+          const distBack = 95 + i * 58;
+          const s = (trackLen - distBack + trackLen) % trackLen;
+          const pt = getPointAtS(s);
+          const laneOffset = (i % 2 === 0 ? -1 : 1) * 34;
+          car.x = pt.x + pt.nx * laneOffset;
+          car.y = pt.y + pt.ny * laneOffset;
+          car.prevX = car.x;
+          car.prevY = car.y;
+          car.angle = Math.atan2(pt.ty, pt.tx);
+          car.vx = 0; car.vy = 0; car.speed = 0;
+          car.trackIdx = pt.idx; car.s = pt.s;
+          car.lap = 0; car.totalProgress = -distBack;
+          car.lapStartTime = 0; car.bestLap = Infinity;
+          car.currentLapTime = 0;
+          car.finished = false;
+          car.finishTime = 0;
+          car.dnf = false;
+          car.inPitLane = false;
+          car.pitRequested = false;
+          car.pitCooldown = 0;
+        });
+      }
+// ... existing code ... -->
