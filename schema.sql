@@ -1,14 +1,24 @@
 -- =============================================================================
 -- Tabela única de salvamento para jogos.travessiaeducacao.com.br (Cloudflare D1)
--- Suporta salvamento imediato por código (save_code) e transição automática
--- para contas do Portal Travessia (user_id) sem precisar recriar o banco.
+--
+-- Autenticação:
+--   A validação de usuários reutiliza diretamente as tabelas do banco D1 do
+--   Portal Travessia (`travessia-portal-db`): users, password_credentials,
+--   student_accounts, children, families, family_memberships, user_roles e
+--   auth_sessions. Nenhuma tabela `users` é criada aqui.
+--
+-- Implantação:
+--   - Opção A (recomendada): execute este SQL no console do D1 `travessia-portal-db`
+--     e configure um único binding `DB` no projeto Cloudflare Pages.
+--   - Opção B (bancos separados): execute este SQL em um banco `travessia-jogos-db`
+--     ligado ao binding `DB` e ligue `travessia-portal-db` ao binding `AUTH_DB`.
 -- =============================================================================
 
 CREATE TABLE IF NOT EXISTS game_saves (
   id          INTEGER PRIMARY KEY AUTOINCREMENT,
   game_slug   TEXT NOT NULL,               -- Ex.: 'gridzero', 'xadrez', etc.
-  user_id     TEXT,                        -- Preenchido quando o login do portal estiver ativo
-  save_code   TEXT,                        -- Código de sincronização (ex.: 'GZ-7K4M2P')
+  user_id     TEXT,                        -- users.id autenticado no Portal Travessia
+  save_code   TEXT,                        -- Código opcional de sincronização (ex.: 'GZ-7K4M2P')
   data_json   TEXT NOT NULL,               -- Estado completo salvo pelo jogo em JSON
   updated_at  INTEGER NOT NULL             -- Timestamp (ms) para manter o save mais recente
 );
@@ -24,18 +34,3 @@ CREATE UNIQUE INDEX IF NOT EXISTS idx_game_saves_slug_user
 
 CREATE INDEX IF NOT EXISTS idx_game_saves_updated
   ON game_saves (game_slug, updated_at DESC);
-
--- =============================================================================
--- Tabela de usuários (OPCIONAL — use apenas se o subdomínio de jogos não for
--- consultar diretamente o endpoint ou o banco D1 da Biblioteca/Portal).
--- =============================================================================
-CREATE TABLE IF NOT EXISTS users (
-  id            INTEGER PRIMARY KEY AUTOINCREMENT,
-  name          TEXT NOT NULL,
-  email         TEXT NOT NULL UNIQUE,
-  username      TEXT UNIQUE,
-  password_hash TEXT NOT NULL,             -- Formato recomendado: pbkdf2$<iter>$<saltHex>$<hashHex>
-  role          TEXT NOT NULL DEFAULT 'student',
-  active        INTEGER NOT NULL DEFAULT 1,
-  created_at    INTEGER NOT NULL
-);

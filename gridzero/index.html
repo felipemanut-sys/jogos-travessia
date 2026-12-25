@@ -1218,21 +1218,22 @@
           if (typeof updateCloudStatusPills === 'function') updateCloudStatusPills();
         },
         async pushNow(careerObj) {
-          if (!careerObj || !careerObj.cloudId) return false;
+          if (!careerObj) return false;
           this.setStatus('syncing');
           const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
           const timer = ctrl ? setTimeout(() => ctrl.abort(), 4500) : null;
           try {
+            const payload = {
+              game: GAME_SLUG,
+              updatedAt: careerObj.updatedAt || Date.now(),
+              data: careerObj
+            };
+            if (careerObj.cloudId) payload.code = careerObj.cloudId;
             const res = await fetch(CLOUD_API_URL, {
               method: 'PUT',
               credentials: 'include',
               headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({
-                game: GAME_SLUG,
-                code: careerObj.cloudId,
-                updatedAt: careerObj.updatedAt || Date.now(),
-                data: careerObj
-              }),
+              body: JSON.stringify(payload),
               signal: ctrl ? ctrl.signal : undefined
             });
             if (timer) clearTimeout(timer);

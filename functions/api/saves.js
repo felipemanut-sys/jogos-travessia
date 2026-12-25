@@ -100,7 +100,7 @@ export async function onRequestPut(context) {
 
     const body = JSON.parse(rawText);
     const game = sanitizeSlug(body.game);
-    const code = sanitizeCode(body.code || body.id);
+    const code = body.code || body.id ? sanitizeCode(body.code || body.id) : null;
     const updatedAt = Number(body.updatedAt) || Date.now();
 
     if (!game || !body.data || typeof body.data !== 'object') {
@@ -110,7 +110,7 @@ export async function onRequestPut(context) {
     const dataJson = JSON.stringify(body.data);
 
     const existing = await env.DB.prepare(
-      'SELECT id, updated_at FROM game_saves WHERE game_slug = ? AND user_id = ? LIMIT 1'
+      'SELECT id, save_code, updated_at FROM game_saves WHERE game_slug = ? AND user_id = ? LIMIT 1'
     ).bind(game, userId).first();
 
     if (existing) {
@@ -120,6 +120,7 @@ export async function onRequestPut(context) {
       await env.DB.prepare(
         'UPDATE game_saves SET save_code = COALESCE(?, save_code), data_json = ?, updated_at = ? WHERE id = ?'
       ).bind(code, dataJson, updatedAt, existing.id).run();
+      return jsonResponse({ ok: true, game, userId, code: code || existing.save_code, updatedAt });
     } else {
       await env.DB.prepare(
         'INSERT INTO game_saves (game_slug, user_id, save_code, data_json, updated_at) VALUES (?, ?, ?, ?, ?)'
