@@ -213,7 +213,7 @@ export async function onRequest(context) {
     return next();
   }
 
-  if (path.startsWith('/api/saves') || path.startsWith('/api/records')) {
+  if (path.startsWith('/api/saves') || path.startsWith('/api/records') || path.startsWith('/api/games/')) {
     if (!user) {
       return new Response(JSON.stringify({ error: 'Faça login para acessar seus dados.' }), {
         status: 401,

@@ -10,6 +10,7 @@ import { onRequest as middleware } from './functions/_middleware.js';
 import { onRequestGet as authGet, onRequestPost as authPost } from './functions/api/auth.js';
 import { onRequestGet as savesGet, onRequestPut as savesPut } from './functions/api/saves.js';
 import { onRequestGet as recordsGet, onRequestPost as recordsPost } from './functions/api/records.js';
+import { onRequestGet as gameProgressGet, onRequestPut as gameProgressPut } from './functions/api/games/[slug]/progress.js';
 
 const BLOCKED_EXACT_PATHS = new Set([
   '/worker.js',
@@ -66,6 +67,13 @@ export default {
           if (method === 'GET') return recordsGet(context);
           if (method === 'POST') return recordsPost(context);
           return methodNotAllowed('GET, POST');
+        }
+        const gameProgressMatch = path.match(/^\/api\/games\/([a-z0-9_-]{2,40})\/progress$/);
+        if (gameProgressMatch) {
+          context.params = { slug: gameProgressMatch[1] };
+          if (method === 'GET') return gameProgressGet(context);
+          if (method === 'PUT') return gameProgressPut(context);
+          return methodNotAllowed('GET, PUT');
         }
         if (!env || !env.ASSETS || typeof env.ASSETS.fetch !== 'function') {
           return new Response('Binding ASSETS não configurado.', { status: 500 });
