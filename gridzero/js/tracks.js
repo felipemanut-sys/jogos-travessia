@@ -252,10 +252,20 @@ export function sampleTrackAtS(track, s) {
   const f = fIdx - Math.floor(fIdx);
   const a = pts[i0];
   const b = pts[i1];
+  const angle = Math.atan2(b.y - a.y, b.x - a.x);
+  const tx = Math.cos(angle);
+  const ty = Math.sin(angle);
+  const nx = -ty;
+  const ny = tx;
   return {
     x: lerp(a.x, b.x, f),
     y: lerp(a.y, b.y, f),
-    angle: Math.atan2(b.y - a.y, b.x - a.x)
+    angle,
+    tx,
+    ty,
+    nx,
+    ny,
+    idx: i0
   };
 }
 

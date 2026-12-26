@@ -606,7 +606,7 @@ export function renderHubRaceTab() {
       renderHubRaceTab();
     });
   });
-  $('btnStartQuali').addEventListener('click', () => state.onStartSession && state.onStartSession('quali'));
+  $('btnStartQuali').addEventListener('click', () => state.onStartSession && state.onStartSession('qualifying'));
   $('btnStartRaceDirect').addEventListener('click', () => state.onStartSession && state.onStartSession('race'));
 }
 
@@ -667,7 +667,7 @@ export function renderHubTeamTab() {
     { key: 'reliability', name: 'Confiabilidade & Pit Crew', desc: 'Reduz consumo de combustível e risco de avarias.' }
   ];
 
-  $('upgradesGrid').innerHTML = areas.map((a) => {
+  $('teamUpgradesGrid').innerHTML = areas.map((a) => {
     const lvl = c.upgrades[a.key] || 0;
     const cost = 45 + lvl * 35;
     const maxed = lvl >= 6;
@@ -746,6 +746,7 @@ export function renderHubTeamTab() {
 export function renderHubStandingsTab() {
   const c = state.career;
   const isDrv = state.standingsMode === 'drivers';
+  $('standingsSubtitle').textContent = `Temporada ${c.season} • Etapa ${Math.min(c.raceIndex + 1, TRACKS.length)}/${TRACKS.length}`;
   $('standDriversBtn').className = `px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer ${isDrv ? 'bg-sky-400 text-slate-950' : 'text-slate-400 hover:text-white'}`;
   $('standTeamsBtn').className = `px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer ${!isDrv ? 'bg-sky-400 text-slate-950' : 'text-slate-400 hover:text-white'}`;
 
@@ -792,7 +793,7 @@ export function renderHubStandingsTab() {
     `;
   }
 
-  $('seasonCalendarGrid').innerHTML = TRACKS.map((tr, idx) => {
+  $('calendarStrip').innerHTML = TRACKS.map((tr, idx) => {
     const done = idx < c.raceIndex;
     const cur = idx === c.raceIndex;
     return `

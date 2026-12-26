@@ -446,6 +446,7 @@ function rowDist(gridPos) {
 
 export function startSession(mode = 'race') {
   if (!state.career) return;
+  if (mode === 'quali') mode = 'qualifying';
   resetKeys();
   race.showRacingLine = Boolean(state.career?.options?.racingLine);
   race.repairInPit = state.career?.options?.repairInPit !== false;
@@ -471,7 +472,7 @@ export function startSession(mode = 'race') {
   race.scLeaderCar = null;
   race.radioTimer = 0;
   race.liveEventTimer = 0;
-  race.qualiPhase = 'flying';
+  race.qualiPhase = 'outlap';
   race.qualiSectorBest = [Infinity, Infinity, Infinity];
   race.qualiSectorTimes = [0, 0, 0];
   race.qualiLastSector = 0;
@@ -577,6 +578,8 @@ export function startSession(mode = 'race') {
   $('seasonEndModal').classList.add('hidden');
   $('hudScBanner').classList.add('hidden');
   updateHudControlsState();
+  updateHUD();
+  renderMinimap();
   audio.init();
 
   if (race.rafId) cancelAnimationFrame(race.rafId);
@@ -955,7 +958,7 @@ function updateCarPhysics(car, dt, throttle, brake, steer) {
   car.inTunnel = isInTunnel(track, car.s);
 
   const halfW = track.width * 0.5;
-  const absDist = Math.abs(proj.dist);
+  const absDist = Math.abs(proj.lateral);
   car.onCurb = absDist > halfW - 10 && absDist <= halfW + 10;
   car.offTrack = absDist > halfW + 6;
 
@@ -978,15 +981,15 @@ function updateCarPhysics(car, dt, throttle, brake, steer) {
   // Outer barrier limit (slide along wall — never trap or shake!)
   const barrierLimit = halfW + (track.isStreet ? 16 : 68);
   const canEnterPit = car.pitRequested && !car.inPit && car.pitCooldown <= 0 &&
-    car.s >= track.pitEntryS - 80 && car.s <= track.pitEntryS + 260 && proj.dist > halfW * 0.28;
+    car.s >= track.pitEntryS - 80 && car.s <= track.pitEntryS + 260 && proj.lateral > halfW * 0.28;
 
-  if (canEnterPit && (car.isPlayer ? steer > 0.1 || proj.dist > halfW - 12 : true)) {
+  if (canEnterPit && (car.isPlayer ? steer > 0.1 || proj.lateral > halfW - 12 : true)) {
     enterPitLane(car);
     return;
   }
 
   if (absDist > barrierLimit && !car.inPit) {
-    const sign = Math.sign(proj.dist) || 1;
+    const sign = Math.sign(proj.lateral) || 1;
     const pt = track.pts[proj.idx];
     car.x = pt.x + pt.nx * sign * (barrierLimit - 1);
     car.y = pt.y + pt.ny * sign * (barrierLimit - 1);
@@ -1041,24 +1044,18 @@ function updateCarPhysics(car, dt, throttle, brake, steer) {
   car.tireTemp = lerp(car.tireTemp, targetTemp, dt * warmupSpeed);
 
   // Qualifying sector splits (S1 / S2 / S3)
-  if (race.mode === 'qualifying' && car.isPlayer) {
+  if (race.mode === 'qualifying' && car.isPlayer && race.qualiPhase === 'flying' && car.lapStartTime > 0) {
     const sFrac = car.s / track.length;
-    if (race.qualiPhase === 'flying' && prevS > track.length * 0.8 && car.s < track.length * 0.2) {
-      car.lapStartTime = race.sessionTime;
-      race.qualiLastSector = 0;
-    }
-    if (car.lapStartTime > 0) {
-      const elapsed = race.sessionTime - car.lapStartTime;
-      if (race.qualiLastSector === 0 && sFrac >= 0.333 && sFrac < 0.6) {
-        race.qualiLastSector = 1;
-        race.qualiSectorTimes[0] = elapsed;
-        updateQualiSectorBadge(1, elapsed, race.qualiTargetPole * 0.333);
-      } else if (race.qualiLastSector === 1 && sFrac >= 0.666 && sFrac < 0.92) {
-        race.qualiLastSector = 2;
-        const s2 = elapsed - race.qualiSectorTimes[0];
-        race.qualiSectorTimes[1] = s2;
-        updateQualiSectorBadge(2, s2, race.qualiTargetPole * 0.333);
-      }
+    const elapsed = race.sessionTime - car.lapStartTime;
+    if (race.qualiLastSector === 0 && sFrac >= 0.333 && sFrac < 0.6) {
+      race.qualiLastSector = 1;
+      race.qualiSectorTimes[0] = elapsed;
+      updateQualiSectorBadge(1, elapsed, race.qualiTargetPole * 0.333);
+    } else if (race.qualiLastSector === 1 && sFrac >= 0.666 && sFrac < 0.92) {
+      race.qualiLastSector = 2;
+      const s2 = elapsed - race.qualiSectorTimes[0];
+      race.qualiSectorTimes[1] = s2;
+      updateQualiSectorBadge(2, s2, race.qualiTargetPole * 0.333);
     }
   }
 
@@ -1066,17 +1063,27 @@ function updateCarPhysics(car, dt, throttle, brake, steer) {
   const ds = car.s - prevS;
   if (ds < -track.length * 0.55) {
     // Crossed finish line forward!
-    const lapTime = race.sessionTime - car.lapStartTime;
-    if (race.mode === 'qualifying' && car.isPlayer && car.lapStartTime > 0 && lapTime > 8) {
-      const s3 = lapTime - race.qualiSectorTimes[0] - race.qualiSectorTimes[1];
-      race.qualiSectorTimes[2] = s3;
-      updateQualiSectorBadge(3, s3, race.qualiTargetPole * 0.334);
-      car.bestLapTime = lapTime;
-      car.lastLapTime = lapTime;
-      car.finished = true;
-      finishSession();
-      return;
+    if (race.mode === 'qualifying' && car.isPlayer) {
+      if (race.qualiPhase === 'outlap') {
+        race.qualiPhase = 'flying';
+        car.lapStartTime = race.sessionTime;
+        race.qualiLastSector = 0;
+        showLiveEvent('VOLTA RÁPIDA VALENDO!', 'bg-emerald-400 text-slate-950 border-emerald-200', 2.0);
+      } else if (race.qualiPhase === 'flying' && car.lapStartTime > 0) {
+        const lapTime = race.sessionTime - car.lapStartTime;
+        if (lapTime > 8) {
+          const s3 = lapTime - race.qualiSectorTimes[0] - race.qualiSectorTimes[1];
+          race.qualiSectorTimes[2] = s3;
+          updateQualiSectorBadge(3, s3, race.qualiTargetPole * 0.334);
+          car.bestLapTime = lapTime;
+          car.lastLapTime = lapTime;
+          car.finished = true;
+          finishSession();
+          return;
+        }
+      }
     }
+    const lapTime = race.sessionTime - car.lapStartTime;
     if (race.mode === 'race' && race.sessionTime > 12) {
       if (car.lapStartTime > 0 && lapTime > 10) {
         car.lastLapTime = lapTime;
@@ -2021,6 +2028,17 @@ function updateHUD() {
         <span class="text-[10px] ${c.dnf ? 'text-rose-400' : 'text-slate-400'}">${c.dnf ? 'OUT' : c.inPit ? 'BOX' : TIRES[c.tire].code}</span>
       </div>
     `).join('');
+  } else if (tower && race.mode === 'qualifying') {
+    tower.innerHTML = `
+      <div class="px-1.5 py-1 rounded bg-sky-500/15 text-sky-200">
+        <div class="font-bold">Volta Lançada</div>
+        <div class="text-[10px] text-slate-300">Fase: ${race.qualiPhase === 'outlap' ? 'Preparação' : 'Cronometrada'}</div>
+      </div>
+      <div class="flex items-center justify-between px-1.5 py-0.5 text-slate-300">
+        <span>Alvo Pole</span>
+        <span class="font-bold text-purple-300">${formatLapTime(race.qualiTargetPole)}</span>
+      </div>
+    `;
   }
 
   updateHudControlsState();
