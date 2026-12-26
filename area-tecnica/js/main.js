@@ -31,6 +31,7 @@ import {
   renderHome,
   renderClubSelect,
   renderHub,
+  renderCentral,
   highlightWeekStripDate,
   renderCalendar,
   renderCalendarDayDetail,
@@ -45,7 +46,8 @@ import {
   renderYouth,
   renderFinance,
   renderCareer,
-  openSettingsModal
+  openSettingsModal,
+  openHowToPlayModal
 } from './ui.js';
 
 // Conexão de callbacks para manter os módulos sem importação circular
@@ -82,6 +84,14 @@ document.addEventListener('click', e => {
       break;
     case 'go-home': closeSidebar(); renderHome(); break;
     case 'open-settings': closeSidebar(); openSettingsModal(); break;
+    case 'open-guide': closeSidebar(); openHowToPlayModal(); break;
+    case 'dismiss-guide':
+      if (App.save) {
+        App.save.guideDismissed = true;
+        CloudSync.save(App.save);
+        renderCentral();
+      }
+      break;
     case 'close-modal': closeModal(); break;
     case 'toggle-sound': AudioFX.toggle(); break;
     case 'toggle-sound-modal': AudioFX.toggle(); openSettingsModal(); break;

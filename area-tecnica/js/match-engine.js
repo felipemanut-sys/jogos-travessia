@@ -23,6 +23,7 @@ import {
   getClubTacticalProfile,
   resolveOnPitchRole,
   getMatchImportance,
+  updateCareerRecordsAfterMatch,
   advanceCalendarAfterMyMatch,
   maybeTriggerBetweenRoundEvent
 } from './season.js';
@@ -110,7 +111,7 @@ const MatchEngine = (() => {
       cornersH: 0, cornersA: 0,
       foulsH: 0, foulsA: 0,
       redsH: 0, redsA: 0,
-      homeEvents: [], awayEvents: [],
+      homeEvents: [], awayEvents: [], userMatchScorers: {},
       ball: { x: 0.5, y: 0.5, tx: 0.5, ty: 0.5, team: 'h', idx: 6 },
       hNodes: [], aNodes: [], bannerTimer: 0
     };
@@ -400,6 +401,11 @@ const MatchEngine = (() => {
       if (r2 < gProb) {
         if (homeBall) { st.hg++; st.shotsOnH++; st.homeEvents.push({ type: 'goal', name: shooter.short, min: Math.floor(st.min), pen: isPen }); }
         else { st.ag++; st.shotsOnA++; st.awayEvents.push({ type: 'goal', name: shooter.short, min: Math.floor(st.min), pen: isPen }); }
+        if (isUserAtt && shooter && shooter.id) {
+          if (!st.userMatchScorers) st.userMatchScorers = {};
+          const prev = st.userMatchScorers[shooter.id];
+          st.userMatchScorers[shooter.id] = { id: shooter.id, name: shooter.short, goals: (prev ? prev.goals : 0) + 1 };
+        }
         st.ball.tx = homeBall ? 0.97 : 0.03; st.ball.ty = 0.5;
         shooter.goals++;
         let assister = att11.find(p => p !== shooter && (p.trait === 'maestro' || p.pos === 'MEI' || p.pos === 'PON'));
@@ -712,14 +718,22 @@ const MatchEngine = (() => {
     }
 
     let ticketHtml = '';
+    let homeFans = 0, homeRev = 0;
     if (st.userIsHome) {
-      const { fans, rev } = calcMatchTicketRevenue(s, st.hClub, oppClub, imp.ticketMult || 1);
-      addLedger(`Bilheteria (${fans.toLocaleString('pt-BR')} torc.)`, rev);
-      ticketHtml = `<div style="margin-top:10px;padding:8px 10px;border-radius:8px;background:rgba(16,185,129,0.14);font-size:0.8rem;">🎟️ Público: <strong>${fans.toLocaleString('pt-BR')}</strong> • Renda: <strong style="color:var(--gold);">${fmtMoney(rev)}</strong></div>`;
+      const tk = calcMatchTicketRevenue(s, st.hClub, oppClub, imp.ticketMult || 1);
+      homeFans = tk.fans; homeRev = tk.rev;
+      addLedger(`Bilheteria (${homeFans.toLocaleString('pt-BR')} torc.)`, homeRev);
+      ticketHtml = `<div style="margin-top:10px;padding:8px 10px;border-radius:8px;background:rgba(16,185,129,0.14);font-size:0.8rem;">🎟️ Público: <strong>${homeFans.toLocaleString('pt-BR')}</strong> • Renda: <strong style="color:var(--gold);">${fmtMoney(homeRev)}</strong></div>`;
     }
 
     const others = advanceCalendarAfterMyMatch(st.ctx, { hg: st.hg, ag: st.ag, penH, penA });
     updateBoardConfidenceAfterMatch(s, st.ctx, win, draw, st.userIsHome, imp);
+    updateCareerRecordsAfterMatch(s, {
+      myClub, oppClub, myG, oppG, win, draw,
+      isHome: st.userIsHome, fans: homeFans, rev: homeRev,
+      matchScorers: Object.values(st.userMatchScorers || {}),
+      year: s.season.year
+    });
     CloudSync.save(s);
     const tot = st.possH + st.possA, hp = Math.round(st.possH / tot * 100);
 

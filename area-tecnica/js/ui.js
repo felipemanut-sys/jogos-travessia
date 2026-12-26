@@ -220,6 +220,23 @@ function renderCentral() {
   const s = App.save, sea = s.season, myClub = getClub(s.myClubId);
   const sq = s.squads[s.myClubId];
 
+  const wb = document.getElementById('centralWelcomeBanner');
+  if (wb) {
+    if (!s.guideDismissed) {
+      wb.classList.remove('hidden');
+      wb.innerHTML = `
+        <span>👋 Primeira vez por aqui? Aprenda a comandar seu clube em menos de 1 minuto.</span>
+        <div class="welcome-strip-actions">
+          <button type="button" class="btn btn-gold btn-sm" data-action="open-guide">📖 Ver guia rápido</button>
+          <button type="button" class="btn btn-secondary btn-sm" data-action="dismiss-guide">Entendi</button>
+        </div>
+      `;
+    } else {
+      wb.classList.add('hidden');
+      wb.innerHTML = '';
+    }
+  }
+
   // Faixa horizontal de 7 dias
   const week = getWeekEvents(sea.date);
   document.getElementById('centralWeekStrip').innerHTML = week.map(d => {
@@ -1449,15 +1466,82 @@ function renderCareer() {
       <div style="font-size:0.72rem;color:var(--muted);">${t.club} • ${t.year}</div>
     </div>`).join('') : '<p style="font-size:0.84rem;color:var(--muted);">Conquiste títulos nacionais para preencher sua estante de taças.</p>';
 
+  const rec = c.records || { biggestWin: c.biggestWin || { txt: '—' }, bestStreak: c.bestStreak || 0, topScorer: { name: '—', goals: 0, club: '' }, biggestCrowd: { fans: 0, rev: 0, txt: '—' } };
+  const bigWinTxt = (rec.biggestWin && rec.biggestWin.txt) || (c.biggestWin && c.biggestWin.txt) || '—';
+  const bestStr = Math.max(Number(rec.bestStreak) || 0, Number(c.bestStreak) || 0);
+  const topSc = rec.topScorer && rec.topScorer.goals > 0 ? `${rec.topScorer.name} (${rec.topScorer.goals} gols · ${rec.topScorer.club})` : '—';
+  const bigCrowdTxt = (rec.biggestCrowd && rec.biggestCrowd.fans > 0 && rec.biggestCrowd.txt) ? rec.biggestCrowd.txt : '—';
+
   document.getElementById('careerRecords').innerHTML = `
-    <div>🔥 <strong>Maior goleada:</strong> ${c.biggestWin.txt}</div>
-    <div style="margin-top:4px;">📈 <strong>Maior série invicta:</strong> ${c.bestStreak} vitórias seguidas</div>
-    <div style="margin-top:4px;">💰 <strong>Maior venda:</strong> ${c.biggestSale.txt}</div>
+    <span class="kicker">🏅 Recordes da Carreira</span>
+    <div class="records-grid tabular">
+      <div class="record-tile">
+        <span class="record-lbl">🔥 Maior Goleada</span>
+        <span class="record-val">${bigWinTxt}</span>
+      </div>
+      <div class="record-tile">
+        <span class="record-lbl">📈 Sequência de Vitórias</span>
+        <span class="record-val">${bestStr} seguida(s)</span>
+        <span class="record-sub">Atual: ${c.streak || 0} vitória(s)</span>
+      </div>
+      <div class="record-tile">
+        <span class="record-lbl">⚽ Maior Artilheiro</span>
+        <span class="record-val">${topSc}</span>
+      </div>
+      <div class="record-tile">
+        <span class="record-lbl">🎟️ Maior Público / Renda</span>
+        <span class="record-val">${bigCrowdTxt}</span>
+      </div>
+      <div class="record-tile">
+        <span class="record-lbl">💰 Maior Venda</span>
+        <span class="record-val">${c.biggestSale.txt}</span>
+      </div>
+      <div class="record-tile">
+        <span class="record-lbl">📊 Resumo Geral</span>
+        <span class="record-val">${c.games}J • ${c.wins}V ${c.draws}E ${c.losses}D</span>
+        <span class="record-sub">Aproveitamento: ${apr}%</span>
+      </div>
+    </div>
   `;
   document.getElementById('careerHistory').innerHTML = c.history.length ? `
     <table><thead><tr><th>Ano</th><th>Clube</th><th>Divisão</th><th>Pos.</th></tr></thead><tbody>
     ${c.history.map(h => `<tr><td>${h.year}</td><td>${h.club}</td><td>Série ${h.div}</td><td><strong>${h.pos}</strong></td></tr>`).join('')}
     </tbody></table>` : '<p style="font-size:0.78rem;color:var(--muted);margin-top:8px;">Complete uma temporada para registrar seu histórico.</p>';
+}
+
+function openHowToPlayModal() {
+  openModal(`
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;">
+      <div>
+        <span class="kicker">Guia Rápido</span>
+        <h3 style="margin:2px 0 0;">📖 Como Jogar</h3>
+      </div>
+      <button class="btn btn-secondary btn-sm" data-action="close-modal">Fechar</button>
+    </div>
+    <div class="guide-cards">
+      <div class="guide-card">
+        <strong>1. ⏩ Ritmo da Temporada</strong>
+        <p>Na <strong>Central</strong>, acompanhe a faixa de 7 dias e clique em <strong>⏩ Avançar</strong>. O tempo avança sozinho e para automaticamente em dias de jogo, abertura/fechamento de janela e decisões importantes.</p>
+      </div>
+      <div class="guide-card">
+        <strong>2. 📋 Tática, Elenco e Treinos</strong>
+        <p>Na <strong>Prancheta</strong>, consulte o <strong>Relatório do Rival</strong>, escolha formação e instruções táticas, defina <strong>Capitão</strong> e batedores de pênalti/falta e ajuste o <strong>Foco e Intensidade</strong> dos treinos.</p>
+      </div>
+      <div class="guide-card">
+        <strong>3. ⚽ Partida ao Vivo</strong>
+        <p>Altere postura e velocidade (1x, 2x ou 4x) durante o jogo. Fique de olho nas barrinhas de energia para substituir no momento certo e use a <strong>Conversa no Intervalo</strong> para mudar o 2º tempo.</p>
+      </div>
+      <div class="guide-card">
+        <strong>4. 🔁 Mercado, Base e Empréstimos</strong>
+        <p>Use os filtros do <strong>Mercado</strong> para contratar durante as janelas abertas. Fora da janela, <strong>Agentes Livres</strong>, renovações e a <strong>Base</strong> seguem disponíveis. Você também pode emprestar jovens ou trazer reforços por 1 temporada.</p>
+      </div>
+      <div class="guide-card">
+        <strong>5. 💰 Finanças e Diretoria</strong>
+        <p>Acompanhe a folha salarial mensal contra suas receitas (Bilheteria, Sócio-Torcedor, TV e Patrocínio Máster). Evolua Estádio, CT e Base e mantenha a <strong>Confiança da Diretoria</strong> alta para evitar ultimato e demissão.</p>
+      </div>
+    </div>
+    <button class="btn btn-primary" style="width:100%;margin-top:12px;" data-action="close-modal">Entendi, vamos jogar!</button>
+  `);
 }
 
 function openSettingsModal() {
@@ -1510,5 +1594,6 @@ export {
   renderYouth,
   renderFinance,
   renderCareer,
+  openHowToPlayModal,
   openSettingsModal
 };

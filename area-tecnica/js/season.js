@@ -960,6 +960,94 @@ function buyLoanedPlayer(save, idx) {
   return { ok: true, player: p, cost };
 }
 
+/* =====================================================================
+   RECORDES DA CARREIRA (PRESERVADOS ENTRE CLUBES E DEMISSÕES)
+   ===================================================================== */
+function createDefaultRecords(career = null) {
+  const bw = career && career.biggestWin && career.biggestWin.diff > 0
+    ? { diff: Number(career.biggestWin.diff) || 0, gf: Number(career.biggestWin.gf) || 0, txt: career.biggestWin.txt || '—' }
+    : { diff: 0, gf: 0, txt: '—' };
+  return {
+    biggestWin: bw,
+    bestStreak: (career && Number(career.bestStreak)) || 0,
+    topScorer: { name: '—', goals: 0, club: '' },
+    topScorersMap: {},
+    biggestCrowd: { fans: 0, rev: 0, txt: '—' }
+  };
+}
+
+function ensureCareerRecords(save) {
+  if (!save || !save.career) return;
+  const c = save.career;
+  if (!c.records || typeof c.records !== 'object') {
+    c.records = createDefaultRecords(c);
+    return;
+  }
+  const r = c.records;
+  if (!r.biggestWin || typeof r.biggestWin !== 'object') {
+    r.biggestWin = (c.biggestWin && c.biggestWin.diff > 0) ? { ...c.biggestWin, gf: 0 } : { diff: 0, gf: 0, txt: '—' };
+  }
+  r.bestStreak = Math.max(Number(r.bestStreak) || 0, Number(c.bestStreak) || 0);
+  if (!r.topScorer || typeof r.topScorer !== 'object') r.topScorer = { name: '—', goals: 0, club: '' };
+  if (!r.topScorersMap || typeof r.topScorersMap !== 'object') r.topScorersMap = {};
+  if (!r.biggestCrowd || typeof r.biggestCrowd !== 'object') r.biggestCrowd = { fans: 0, rev: 0, txt: '—' };
+}
+
+function updateCareerRecordsAfterMatch(save, info) {
+  if (!save || !save.career || !info) return;
+  ensureCareerRecords(save);
+  const c = save.career;
+  const rec = c.records;
+  const { myClub, oppClub, myG = 0, oppG = 0, win, isHome, fans = 0, rev = 0, matchScorers = [], year } = info;
+  const yr = year || (save.season && save.season.year) || 2026;
+  const myAbbr = (myClub && myClub.abbr) || '—';
+  const oppAbbr = (oppClub && oppClub.abbr) || '—';
+
+  // 1. Maior Goleada
+  if (win) {
+    const diff = myG - oppG;
+    if (diff > (rec.biggestWin.diff || 0) || (diff === (rec.biggestWin.diff || 0) && myG > (rec.biggestWin.gf || 0))) {
+      const txt = `${myG}×${oppG} vs. ${oppAbbr} (${myAbbr} · ${yr})`;
+      rec.biggestWin = { diff, gf: myG, txt };
+      c.biggestWin = { diff, txt };
+    }
+  }
+
+  // 2. Maior Sequência de Vitórias
+  rec.bestStreak = Math.max(Number(rec.bestStreak) || 0, Number(c.bestStreak) || 0);
+
+  // 3. Maior Artilheiro sob seu Comando (mapa compacto, podado no top 25)
+  if (Array.isArray(matchScorers) && matchScorers.length > 0) {
+    matchScorers.forEach(sc => {
+      if (!sc || !sc.id || !sc.goals) return;
+      const prev = rec.topScorersMap[sc.id];
+      const total = (prev ? (Number(prev.g) || 0) : 0) + Number(sc.goals);
+      rec.topScorersMap[sc.id] = { n: sc.name || 'Atleta', g: total, c: myAbbr };
+    });
+    const entries = Object.entries(rec.topScorersMap).sort((a, b) => (b[1].g || 0) - (a[1].g || 0));
+    if (entries.length > 25) {
+      rec.topScorersMap = Object.fromEntries(entries.slice(0, 25));
+    }
+    const top = entries[0];
+    if (top && top[1].g > (rec.topScorer.goals || 0)) {
+      rec.topScorer = { name: top[1].n, goals: top[1].g, club: top[1].c };
+    }
+  }
+
+  // 4. Maior Público / Bilheteria em Casa
+  if (isHome && fans > 0) {
+    if (fans > (rec.biggestCrowd.fans || 0) || rev > (rec.biggestCrowd.rev || 0)) {
+      const bestFans = Math.max(fans, rec.biggestCrowd.fans || 0);
+      const bestRev = Math.max(rev, rec.biggestCrowd.rev || 0);
+      rec.biggestCrowd = {
+        fans: bestFans,
+        rev: bestRev,
+        txt: `${fans.toLocaleString('pt-BR')} torc. • ${fmtMoney(rev)} vs. ${oppAbbr} (${yr})`
+      };
+    }
+  }
+}
+
 function migrateSave(save) {
   if (!save || !save.season) return save;
   const sea = save.season;
@@ -1069,6 +1157,12 @@ function migrateSave(save) {
       });
     });
   }
+  if (save.guideDismissed === undefined) {
+    save.guideDismissed = false;
+  } else {
+    save.guideDismissed = Boolean(save.guideDismissed);
+  }
+  ensureCareerRecords(save);
   ensureValidRoles(save);
   seedAiForSale(save);
   return save;
@@ -1169,6 +1263,7 @@ function createNewCareer(clubId, managerOpts = null) {
     board: { confidence: 68, ultimatum: null, fired: false },
     leagueTransfers: [],
     loansOut: [],
+    guideDismissed: false,
     roles: pickDefaultRoles(squads[clubId] || []),
     ledger: [{ txt: 'Orçamento inicial da diretoria', val: club.budget, date: season.date }],
     season,
@@ -1176,6 +1271,7 @@ function createNewCareer(clubId, managerOpts = null) {
       rep,
       games: 0, wins: 0, draws: 0, losses: 0, streak: 0, bestStreak: 0,
       biggestWin: { diff: 0, txt: '—' }, biggestSale: { val: 0, txt: '—' },
+      records: createDefaultRecords(),
       trophies: [], history: []
     }
   };
@@ -2035,6 +2131,9 @@ export {
   loanOutPlayer,
   loanInPlayer,
   buyLoanedPlayer,
+  createDefaultRecords,
+  ensureCareerRecords,
+  updateCareerRecordsAfterMatch,
   migrateSave,
   App,
   createNewCareer,
