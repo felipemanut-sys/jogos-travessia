@@ -118,11 +118,12 @@ export function getTintedCarSprite(primaryHex) {
       const sat = maxC - minC;
       const lum = (r + g + b) / 3;
 
-      // Only tint neutral bright bodywork pixels (white/light silver paint)
-      if (lum > 135 && sat < 42) {
-        const tRaw = Math.max(0, Math.min(1, (lum - 135) / 58));
-        const blend = tRaw * tRaw * (3 - 2 * tRaw) * 0.92;
-        const shade = lum / 240;
+      // Tint neutral bright/mid-bright bodywork pixels (white/light silver paint)
+      // while preserving dark carbon fiber floor, wings, halo, suspension and tires
+      if (lum > 118 && sat < 45) {
+        const tRaw = Math.max(0, Math.min(1, (lum - 118) / 52));
+        const blend = tRaw * tRaw * (3 - 2 * tRaw) * 0.96;
+        const shade = Math.min(1.12, (lum / 228));
         const nr = Math.min(255, tr * shade);
         const ng = Math.min(255, tg * shade);
         const nb = Math.min(255, tb * shade);

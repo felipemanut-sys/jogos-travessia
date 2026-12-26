@@ -226,6 +226,7 @@ export function togglePlayerDrs() {
   if (p.inDrsZone && p.drsEligible) {
     p.drsOpen = !p.drsOpen;
     p.drsArmed = p.drsOpen;
+    if (p.drsOpen) audio.drsWhoosh();
     showToast(p.drsOpen ? 'DRS ABERTO!' : 'DRS fechado.');
   } else {
     p.drsArmed = !p.drsArmed;
@@ -387,10 +388,10 @@ function makeCar(entry, idx, gridPos, track, mode, startTire) {
     num: entry.num || (idx + 1),
     teamId: entry.teamId,
     isPlayer,
-    primary: isPlayer ? team.primary : team.primary,
-    secondary: isPlayer ? team.secondary : team.secondary,
+    primary: team.color || '#ef4444',
+    secondary: team.secondary || '#111827',
     accent: isPlayer ? (state.career.driver.liveryAccent || team.accent) : team.accent,
-    helmet: isPlayer ? (state.career.driver.helmetColor || '#38bdf8') : '#f8fafc',
+    helmet: isPlayer ? (state.career.driver.helmetColor || '#38bdf8') : (entry.helmet || '#f8fafc'),
     visor: isPlayer ? (state.career.driver.visorColor || '#0f172a') : '#0f172a',
     liveryPattern: isPlayer ? (state.career.driver.liveryPattern || 'stripe') : (team.liveryPattern || 'stripe'),
     rimColor: isPlayer ? (state.career.driver.rimColor || '#cbd5e1') : '#cbd5e1',
@@ -894,6 +895,7 @@ function updateCarPhysics(car, dt, throttle, brake, steer) {
   car.drsEligible = race.mode === 'qualifying' || (race.scState === 'none' && race.wetness < 0.45 && race.sessionTime > 4);
   if (car.isPlayer && car.drsArmed && car.inDrsZone && car.drsEligible && !car.drsOpen) {
     car.drsOpen = true;
+    audio.drsWhoosh();
   }
   if ((!car.inDrsZone || !car.drsEligible) && car.drsOpen) {
     car.drsOpen = false;
@@ -975,16 +977,20 @@ function updateCarPhysics(car, dt, throttle, brake, steer) {
   car.y += car.vy * dt;
   car.speed = Math.hypot(car.vx, car.vy);
 
-  // Slip & audio
+  // Slip & dynamic 8-gear hybrid audio
   if (car.isPlayer) {
+    const speedNorm = car.speed / Math.max(480, baseTopSpeed * 1.02);
     audio.updateEngine(
-      car.speed / 500,
+      speedNorm,
       race.active && !race.paused && !race.finished && !car.dnf,
       car.drsOpen,
       {
+        throttle,
         slip: Math.abs(lat),
         braking: brake > 0,
         onCurb: car.onCurb,
+        inGravel: car.inGravel,
+        wetness: race.wetness,
         rain: race.rainIntensity
       }
     );
@@ -1048,6 +1054,7 @@ function updateCarPhysics(car, dt, throttle, brake, steer) {
         spawnSparks(car.x, car.y, car.angle, 8);
         if (car.isPlayer) {
           race.camera.shake = Math.min(7, vOut * 0.032);
+          audio.impact(clamp(vOut / 180, 0.25, 1));
           showLiveEvent(`COLISÃO! CHASSI ${Math.round(car.damage)}%`, 'bg-rose-500 text-white border-rose-300', 1.6);
         }
         if (car.damage <= 0) {
@@ -1295,7 +1302,10 @@ function resolveCarCollisions() {
             a.damage = Math.max(0, a.damage - dmg);
             b.damage = Math.max(0, b.damage - dmg);
             spawnSparks((a.x + b.x) * 0.5, (a.y + b.y) * 0.5, a.angle, 5);
-            if (a.isPlayer || b.isPlayer) race.camera.shake = Math.min(5, Math.abs(relNorm) * 0.03);
+            if (a.isPlayer || b.isPlayer) {
+              race.camera.shake = Math.min(5, Math.abs(relNorm) * 0.03);
+              audio.impact(clamp(Math.abs(relNorm) / 160, 0.2, 0.9));
+            }
             if (a.damage <= 0) handleCarDnf(a, 'colisão');
             if (b.damage <= 0) handleCarDnf(b, 'colisão');
           }
@@ -1732,7 +1742,7 @@ function drawTrackSurface(ctx, track) {
       // Team bay canopy badge at front of pit building
       ctx.fillStyle = 'rgba(15, 23, 42, 0.86)';
       ctx.fillRect(cx - 28, pb.garageY + 2, 56, 22);
-      ctx.fillStyle = team.primary;
+      ctx.fillStyle = team.color || '#ef4444';
       ctx.fillRect(cx - 28, pb.garageY + 2, 56, 6);
 
       // Team code on garage front
