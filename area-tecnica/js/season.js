@@ -272,7 +272,7 @@ function getMonthlyTvRights(div) {
 function getMonthlySocioRevenue(save) {
   if (!save || !save.season) return { rev: 0, members: 0 };
   const club = getClub(save.myClubId) || { cap: 20000 };
-  const divBase = save.myDiv === 'A' ? 420000 : save.myDiv === 'B' ? 165000 : 60000;
+  const divBase = save.myDiv === 'A' ? 380000 : save.myDiv === 'B' ? 150000 : 55000;
   const sizeFactor = 0.72 + Math.min(0.65, ((club.cap || 20000) / 60000) * 0.65);
   const fansFactor = 0.65 + ((save.fansSupport || 70) / 100) * 0.7;
 
@@ -292,13 +292,44 @@ function getMonthlySocioRevenue(save) {
   return { rev, members };
 }
 
+function calcMatchTicketRevenue(save, homeClub, oppClub = null) {
+  const club = homeClub || getClub(save.myClubId) || { cap: 20000, initDiv: 'C' };
+  const stadLv = (save && save.infra && save.infra.stadium) || 1;
+  const cap = Math.round((club.cap || 20000) * (1 + (stadLv - 1) * 0.12));
+  const div = (save && save.myDiv) || club.initDiv || 'C';
+  const fansSup = (save && save.fansSupport) || 70;
+
+  const baseOcc = div === 'A'
+    ? 0.30 + (fansSup / 100) * 0.34
+    : div === 'B'
+      ? 0.25 + (fansSup / 100) * 0.30
+      : 0.20 + (fansSup / 100) * 0.26;
+
+  const divRef = div === 'A' ? 78 : div === 'B' ? 71 : 66;
+  const oppOvr = oppClub ? (oppClub.baseOvr || divRef) : divRef;
+  const oppFactor = Math.max(0.80, Math.min(1.22, 0.96 + ((oppOvr - divRef) / 14) * 0.24));
+
+  const fans = Math.max(1200, Math.min(cap, Math.round(cap * baseOcc * oppFactor)));
+  const netYield = div === 'A'
+    ? 26 + (stadLv - 1) * 2.5
+    : div === 'B'
+      ? 15 + (stadLv - 1) * 1.5
+      : 9.5 + (stadLv - 1) * 1.0;
+
+  const rawRev = Math.round(fans * netYield);
+  const ceil = div === 'A' ? 2150000 : div === 'B' ? 550000 : 180000;
+  const floor = div === 'A' ? 320000 : div === 'B' ? 110000 : 35000;
+  const rev = Math.min(ceil, Math.max(fans > 6000 || div !== 'A' ? floor : rawRev, rawRev));
+  return { fans, rev };
+}
+
 function generateSponsorOffers(div, rep = 50) {
-  const base = div === 'A' ? 980000 : div === 'B' ? 420000 : 165000;
+  const base = div === 'A' ? 900000 : div === 'B' ? 380000 : 150000;
   const repMult = 0.92 + Math.min(0.24, Math.max(0, (rep - 35) / 260));
   const m = v => Math.round((v * repMult) / 1000) * 1000;
   const stamp = `${div}_${Math.floor(Math.random() * 999)}`;
-  const winBase = div === 'A' ? 140000 : div === 'B' ? 65000 : 28000;
-  const titleBase = div === 'A' ? 3000000 : div === 'B' ? 1200000 : 500000;
+  const winBase = div === 'A' ? 120000 : div === 'B' ? 55000 : 24000;
+  const titleBase = div === 'A' ? 2600000 : div === 'B' ? 1050000 : 450000;
 
   return [
     {
@@ -338,11 +369,8 @@ function getFinanceForecast(save) {
   const fixedExpense = payroll + maintenance;
   const netMonthly = fixedIncome - fixedExpense;
 
-  const club = getClub(save.myClubId) || { cap: 20000 };
-  const cap = Math.round((club.cap || 20000) * (1 + (((save.infra && save.infra.stadium) || 1) - 1) * 0.18));
-  const occ = Math.min(0.96, 0.35 + ((save.fansSupport || 70) / 160));
-  const price = save.myDiv === 'A' ? 65 : save.myDiv === 'B' ? 42 : 28;
-  const avgTicketHome = Math.round(cap * occ * price);
+  const club = getClub(save.myClubId) || { cap: 20000, initDiv: 'C' };
+  const avgTicketHome = calcMatchTicketRevenue(save, club, null).rev;
 
   return {
     payroll,
@@ -427,6 +455,243 @@ function grantManagerXp(save, amount, reason = '') {
     pushNews(save, `🏅 Nível ${mgr.level} alcançado! +1 ponto de habilidade${reason ? ` (${reason})` : ''}.`);
   }
   return { leveledUp, newLevel: mgr.level, gainedPoints };
+}
+
+/* =====================================================================
+   MERCADO VIVO ENTRE CLUBES DA IA & CONFIANÇA DA DIRETORIA / ULTIMATO
+   ===================================================================== */
+function simulateAiTransfers(save) {
+  if (!save || !save.season || !getTransferWindowStatus(save.season.date).open) return null;
+  if (!Array.isArray(save.leagueTransfers)) save.leagueTransfers = [];
+
+  const aiClubs = CLUBS.filter(c => c.id !== save.myClubId && save.squads[c.id] && save.squads[c.id].length > 0);
+  if (aiClubs.length < 4) return null;
+
+  const myDivIds = (save.divMap && save.divMap[save.myDiv]) || [];
+  let record = null;
+
+  // ~30% chance de contratação de Agente Livre; ~70% transferência entre clubes da IA
+  if (Math.random() < 0.30 && Array.isArray(save.freeAgents) && save.freeAgents.length > 0) {
+    const candidates = aiClubs.filter(c => save.squads[c.id].length < 23);
+    if (!candidates.length) return null;
+    const buyer = candidates[Math.floor(Math.random() * candidates.length)];
+    const idx = Math.floor(Math.random() * save.freeAgents.length);
+    const [p] = save.freeAgents.splice(idx, 1);
+    if (!p) return null;
+    p.forSale = false;
+    p.num = 22 + Math.floor(Math.random() * 68);
+    save.squads[buyer.id].push(p);
+    record = { date: save.season.date, name: p.short, pos: p.pos, ovr: p.ovr, fromId: 'FA', toId: buyer.id, fee: 0 };
+  } else {
+    const buyers = aiClubs.filter(c => save.squads[c.id].length < 23);
+    const sellers = aiClubs.filter(c => save.squads[c.id].length >= 18);
+    if (!buyers.length || !sellers.length) return null;
+    const buyer = buyers[Math.floor(Math.random() * buyers.length)];
+    const seller = sellers.filter(c => c.id !== buyer.id)[Math.floor(Math.random() * Math.max(1, sellers.length - 1))];
+    if (!seller || seller.id === buyer.id) return null;
+
+    const sSq = save.squads[seller.id];
+    const maxBudget = Math.max(300000, Math.round((buyer.budget || 1200000) * 0.75));
+    // Prioriza atletas listados à venda ou reservas/bons nomes que caibam no orçamento aproximado
+    const pool = sSq.map((p, i) => ({ p, i }))
+      .filter(({ p }) => p && p.value > 0 && p.value <= maxBudget);
+    if (!pool.length) return null;
+    const pick = pool.find(x => x.p.forSale) || pool[Math.floor(Math.random() * pool.length)];
+    const [p] = sSq.splice(pick.i, 1);
+    p.forSale = false;
+    p.num = 22 + Math.floor(Math.random() * 68);
+    save.squads[buyer.id].push(p);
+    const fee = Math.round(pick.p.value * (0.92 + Math.random() * 0.22));
+    record = { date: save.season.date, name: p.short, pos: p.pos, ovr: p.ovr, fromId: seller.id, toId: buyer.id, fee };
+  }
+
+  if (record) {
+    save.leagueTransfers.unshift(record);
+    if (save.leagueTransfers.length > 18) save.leagueTransfers.length = 18;
+    const inMyDiv = myDivIds.includes(record.toId) || myDivIds.includes(record.fromId);
+    if (inMyDiv && (record.ovr >= 76 || record.fee >= 6000000)) {
+      const fromLbl = record.fromId === 'FA' ? 'Livre' : getClub(record.fromId).abbr;
+      const toLbl = getClub(record.toId).abbr;
+      const feeLbl = record.fee > 0 ? fmtMoney(record.fee) : 'Grátis';
+      pushNews(save, `🔁 Mercado: ${record.name} (${record.ovr}) • ${fromLbl} → ${toLbl} (${feeLbl}).`);
+    }
+  }
+  return record;
+}
+
+function updateBoardConfidenceAfterMatch(save, ctx, win, draw, isHome) {
+  if (!save || !save.season) return;
+  if (!save.board || typeof save.board !== 'object') {
+    save.board = { confidence: 68, ultimatum: null, fired: false };
+  }
+  const b = save.board;
+  if (b.fired) return;
+
+  const club = getClub(save.myClubId) || { goal: 'Permanência' };
+  const lg = save.season.leagues && save.season.leagues[save.myDiv];
+  const tbl = lg && lg.table ? sortTable(lg.table) : [];
+  const myRow = tbl.find(x => x.id === save.myClubId);
+  const myPos = tbl.findIndex(x => x.id === save.myClubId) + 1;
+  const leagueGames = myRow ? myRow.j : 0;
+
+  // 1. Ajuste por resultado da partida
+  let delta = 0;
+  if (win) {
+    delta += 4;
+    if (!isHome) delta += 2;
+    if (ctx && ctx.type === 'COPA') delta += 3;
+  } else if (draw) {
+    delta += isHome ? -1 : 1;
+  } else {
+    delta -= 5;
+    if (save.career && save.career.streak === 0 && (save.career.losses || 0) >= 2) {
+      delta -= 2;
+    }
+    if (ctx && ctx.type === 'COPA') delta -= 4;
+  }
+
+  // 2. Ajuste por posição relativa à meta da diretoria (apenas após 6 rodadas)
+  if (leagueGames >= 6 && myPos > 0) {
+    const goal = club.goal || 'Permanência';
+    if (goal === 'Título') {
+      if (myPos <= 2) delta += 3;
+      else if (myPos > 8) delta -= 3;
+    } else if (goal === 'G-4' || goal === 'Acesso') {
+      if (myPos <= 4) delta += 2;
+      else if (myPos > 10) delta -= 3;
+    } else {
+      if (myPos <= 12) delta += 1;
+      else if (myPos >= 17) delta -= 3;
+    }
+  }
+
+  b.confidence = Math.max(0, Math.min(100, Math.round((Number(b.confidence) || 68) + delta)));
+
+  // 3. Avaliação do Ultimato ativo (se houver)
+  if (b.ultimatum) {
+    const pts = win ? 3 : draw ? 1 : 0;
+    b.ultimatum.earnedPts = (Number(b.ultimatum.earnedPts) || 0) + pts;
+    b.ultimatum.gamesLeft = Math.max(0, (Number(b.ultimatum.gamesLeft) || 1) - 1);
+
+    if (b.ultimatum.earnedPts >= b.ultimatum.targetPts) {
+      b.confidence = Math.max(48, b.confidence);
+      b.ultimatum = null;
+      pushNews(save, `✅ Ultimato superado! A diretoria renovou a confiança no seu trabalho.`);
+    } else if (b.ultimatum.gamesLeft <= 0) {
+      b.fired = true;
+      pushNews(save, `🚨 Você foi demitido do ${club.name} após não cumprir o ultimato.`);
+    }
+    return;
+  }
+
+  // 4. Disparo de demissão ou Ultimato após início justo (>= 6 rodadas)
+  if (b.confidence <= 0) {
+    b.fired = true;
+    pushNews(save, `🚨 A diretoria perdeu totalmente a confiança e encerrou seu ciclo no ${club.name}.`);
+  } else if (leagueGames >= 6 && b.confidence <= 25) {
+    b.ultimatum = {
+      targetPts: 4,
+      gamesLeft: 3,
+      earnedPts: 0,
+      reason: 'Desempenho abaixo da meta da diretoria'
+    };
+    pushNews(save, `🚨 ULTIMATO: Conquiste pelo menos 4 pontos nos próximos 3 jogos ou será demitido.`);
+  }
+}
+
+function getFiredRecoveryClubs(save) {
+  const curId = save.myClubId;
+  const curDiv = save.myDiv || 'C';
+  const nextDiv = curDiv === 'A' ? 'B' : 'C';
+  const sameDivLow = (save.divMap[curDiv] || [])
+    .filter(id => id !== curId)
+    .map(id => getClub(id))
+    .sort((a, b) => a.baseOvr - b.baseOvr)
+    .slice(0, 3);
+  const lowerDiv = (save.divMap[nextDiv] || [])
+    .filter(id => id !== curId)
+    .map(id => getClub(id))
+    .sort((a, b) => b.baseOvr - a.baseOvr)
+    .slice(0, 3);
+
+  const pool = [...sameDivLow.slice(0, 1), ...lowerDiv.slice(0, 2)];
+  const unique = [];
+  const seen = new Set();
+  pool.forEach(c => {
+    if (c && !seen.has(c.id)) { seen.add(c.id); unique.push(c); }
+  });
+  return unique.length ? unique : CLUBS.filter(c => c.id !== curId && c.initDiv === 'C').slice(0, 3);
+}
+
+function openFiredModal() {
+  const s = App.save;
+  if (!s) return;
+  const oldClub = getClub(s.myClubId);
+  const lg = s.season.leagues && s.season.leagues[s.myDiv];
+  const tbl = lg && lg.table ? sortTable(lg.table) : [];
+  const pos = Math.max(1, tbl.findIndex(x => x.id === s.myClubId) + 1);
+
+  if (!s._firedLogged) {
+    s.career.history.unshift({ year: s.season.year, club: oldClub.name, div: s.myDiv, pos: `${pos}º (Demitido)` });
+    s.career.rep = Math.max(25, (Number(s.career.rep) || 50) - 8);
+    s._firedLogged = true;
+    CloudSync.save(s);
+  }
+
+  const offers = getFiredRecoveryClubs(s);
+  const mgr = s.manager || { name: 'Técnico', level: 1 };
+  openModal(`
+    <div style="text-align:center;margin-bottom:10px;">
+      <span class="kicker" style="color:#fca5a5;">🚨 Fim de Ciclo</span>
+      <h3 style="font-size:1.3rem;margin:6px 0;">Você foi demitido do ${oldClub.name}</h3>
+      <p style="font-size:0.84rem;color:var(--muted);">
+        A diretoria optou por uma troca no comando. Seu perfil (<strong>${mgr.name}</strong> • Nível ${mgr.level}), habilidades, XP, histórico e <strong>${s.career.trophies.length}</strong> troféu(s) continuam intactos!
+      </p>
+    </div>
+    <div style="margin-top:12px;">
+      <span class="kicker">Escolha um novo clube para seguir carreira</span>
+      <div style="display:flex;flex-direction:column;gap:8px;margin-top:8px;">
+        ${offers.map(o => {
+          const oDiv = s.divMap.A.includes(o.id) ? 'A' : s.divMap.B.includes(o.id) ? 'B' : 'C';
+          return `<button type="button" class="btn btn-primary" style="justify-content:space-between;" data-action="accept-fired-job" data-cid="${o.id}">
+            <span>${o.name}</span>
+            <span style="font-size:0.74rem;opacity:0.9;">Série ${oDiv} • OVR ${o.baseOvr}</span>
+          </button>`;
+        }).join('')}
+      </div>
+    </div>
+  `);
+}
+
+function acceptNewJobAfterFiring(newClubId) {
+  const s = App.save;
+  if (!s) return;
+  const club = getClub(newClubId);
+  if (!club) return;
+
+  s.myClubId = newClubId;
+  s.myDiv = s.divMap.A.includes(newClubId) ? 'A' : s.divMap.B.includes(newClubId) ? 'B' : 'C';
+  s.cash = club.budget;
+  s.fansSupport = 65;
+  s.board = { confidence: 62, ultimatum: null, fired: false };
+  s._firedLogged = false;
+  s.finance = {
+    sponsor: null,
+    sponsorOffers: generateSponsorOffers(s.myDiv, s.career.rep),
+    lastProcessedMonth: s.season.date.slice(0, 7),
+    totalMonthlyClosings: (s.finance && s.finance.totalMonthlyClosings) || 0
+  };
+  s.trainingBonus = { type: s.trainingFocus || 'equilibrado', val: 0 };
+  s.ledger = [{ txt: `Orçamento inicial no ${club.name}`, val: club.budget, date: s.season.date }];
+  pushNews(s, `👔 Novo desafio! Você assumiu o comando do ${club.name} (Série ${s.myDiv}).`);
+
+  App.activeTab = 'central';
+  App.compView = s.myDiv;
+  App.selectedSquadIdx = null;
+  closeModal();
+  CloudSync.save(s);
+  showToast(`Bem-vindo ao ${club.name}!`);
+  seasonHooks.onRenderHub();
 }
 
 function migrateSave(save) {
@@ -516,6 +781,16 @@ function migrateSave(save) {
       });
     }
     save.calendarMigrated = true;
+  }
+  if (!save.board || typeof save.board !== 'object') {
+    save.board = { confidence: 68, ultimatum: null, fired: false };
+  } else {
+    save.board.confidence = Math.max(0, Math.min(100, Number(save.board.confidence) ?? 68));
+    if (save.board.ultimatum === undefined) save.board.ultimatum = null;
+    save.board.fired = Boolean(save.board.fired);
+  }
+  if (!Array.isArray(save.leagueTransfers)) {
+    save.leagueTransfers = [];
   }
   seedAiForSale(save);
   return save;
@@ -613,6 +888,8 @@ function createNewCareer(clubId, managerOpts = null) {
       totalMonthlyClosings: 0
     },
     manager: createDefaultManager(mgrName, mgrOrigin, mgrAvatar),
+    board: { confidence: 68, ultimatum: null, fired: false },
+    leagueTransfers: [],
     ledger: [{ txt: 'Orçamento inicial da diretoria', val: club.budget, date: season.date }],
     season,
     career: {
@@ -1097,6 +1374,10 @@ function advanceDaysAnimated(onDateTick) {
       summary.monthlyClose = processMonthlyClosing(s, prevYM);
     }
 
+    if (getTransferWindowStatus(sea.date).open && Math.random() < 0.32) {
+      simulateAiTransfers(s);
+    }
+
     // Se caiu numa rodada SIM_ONLY (usuário fora da fase atual), simula silenciosamente
     let nxt = getMyNextMatch();
     while (nxt && nxt.type === 'SIM_ONLY' && nxt.date && sea.date >= nxt.date && !sea.seasonEnded) {
@@ -1415,12 +1696,17 @@ export {
   getMonthlyMaintenance,
   getMonthlyTvRights,
   getMonthlySocioRevenue,
+  calcMatchTicketRevenue,
   generateSponsorOffers,
   getFinanceForecast,
   processMonthlyClosing,
   xpForNextLevel,
   createDefaultManager,
   grantManagerXp,
+  simulateAiTransfers,
+  updateBoardConfidenceAfterMatch,
+  openFiredModal,
+  acceptNewJobAfterFiring,
   migrateSave,
   App,
   createNewCareer,

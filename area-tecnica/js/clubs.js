@@ -374,9 +374,9 @@ const MANAGER_AVATARS = [
 ];
 
 const TV_RIGHTS_MONTHLY = {
-  A: 1650000,
-  B: 680000,
-  C: 240000
+  A: 1450000,
+  B: 580000,
+  C: 210000
 };
 
 function calcTeamPower(starters, formKey, postureKey, styleKey, isHome, trainingBonus = null, instructions = null, managerTaticaLvl = 1) {

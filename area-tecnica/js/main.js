@@ -20,6 +20,7 @@ import {
   advanceDaysAnimated,
   openEndOfSeasonModal,
   startNextSeason,
+  acceptNewJobAfterFiring,
   registerSeasonHooks
 } from './season.js';
 import { MatchEngine, registerMatchHooks } from './match-engine.js';
@@ -367,6 +368,7 @@ document.addEventListener('click', e => {
     }
     case 'open-eos': openEndOfSeasonModal(); break;
     case 'next-season': startNextSeason(el.dataset.cid); break;
+    case 'accept-fired-job': acceptNewJobAfterFiring(el.dataset.cid); break;
     case 'pick-dilemma':
       if (App._dilemma) { App._dilemma.opts[Number(el.dataset.idx)].fn(App.save); CloudSync.save(App.save); closeModal(); renderHub(); }
       break;

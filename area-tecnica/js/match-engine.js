@@ -8,6 +8,7 @@ import {
   STYLES,
   DEFAULT_TACTICS,
   getTacticProfile,
+  posCompat,
   calcTeamPower,
   clamp,
   fmtMoney
@@ -15,7 +16,10 @@ import {
 import {
   App,
   addLedger,
+  calcMatchTicketRevenue,
   grantManagerXp,
+  updateBoardConfidenceAfterMatch,
+  openFiredModal,
   advanceCalendarAfterMyMatch,
   maybeTriggerBetweenRoundEvent
 } from './season.js';
@@ -94,6 +98,7 @@ const MatchEngine = (() => {
       min: 0, acc: 0, extra: 2 + Math.floor(Math.random() * 3),
       period: '1º Tempo', speed: defSpd, _prevSpd: defSpd, _inSubs: false,
       hg: 0, ag: 0, subs: 0,
+      aiSubs: 0, aiLastSubMin: 0, aiPostureLog: '',
       possH: 1, possA: 1,
       shotsH: 0, shotsOnH: 0, shotsA: 0, shotsOnA: 0,
       cornersH: 0, cornersA: 0,
@@ -216,7 +221,84 @@ const MatchEngine = (() => {
     el.prepend(d);
   }
 
+  function runAiCoachMinute() {
+    if (!st || st.period === 'Intervalo' || st.period === 'Fim de Jogo') return;
+    const aiIsHome = !st.userIsHome;
+    const aiClub = aiIsHome ? st.hClub : st.aClub;
+    const aiSq = aiIsHome ? st.hSq : st.aSq;
+    const aiNodes = aiIsHome ? st.hNodes : st.aNodes;
+    const diff = aiIsHome ? (st.hg - st.ag) : (st.ag - st.hg);
+
+    // 1. Mudança de postura tática conforme placar e minuto
+    if (st.min >= 60 && diff < 0) {
+      const curPost = aiIsHome ? st.hPost : st.aPost;
+      if (curPost !== 'pressao') {
+        if (aiIsHome) st.hPost = 'pressao'; else st.aPost = 'pressao';
+        if (st.aiPostureLog !== 'pressao') {
+          st.aiPostureLog = 'pressao';
+          addFeed(st.min, '📋', `${aiClub.abbr} adianta o time e vai para a pressão!`);
+        }
+      }
+      if (st.min >= 72) {
+        if (aiIsHome) st.hStyle = 'aerea'; else st.aStyle = 'aerea';
+      }
+    } else if (st.min >= 75 && diff === 1) {
+      const curPost = aiIsHome ? st.hPost : st.aPost;
+      if (curPost !== 'retranca') {
+        if (aiIsHome) { st.hPost = 'retranca'; st.hStyle = 'contra'; }
+        else { st.aPost = 'retranca'; st.aStyle = 'contra'; }
+        if (st.aiPostureLog !== 'retranca') {
+          st.aiPostureLog = 'retranca';
+          addFeed(st.min, '📋', `${aiClub.abbr} fecha a defesa para segurar a vitória!`);
+        }
+      }
+    }
+
+    // 2. Substituições reais da IA no 2º tempo (até 5, sem travar o relógio)
+    if (st.min < 54 || st.min > 88 || st.aiSubs >= 5) return;
+    if (st.min - st.aiLastSubMin < 6) return;
+
+    // Prioridade: lesionado -> cansado (<64%) ou amarelado -> energia <76% após 68'
+    let outIdx = -1;
+    let worstScore = -999;
+    for (let i = 1; i < 11; i++) {
+      const p = aiSq[i];
+      if (!p || p.red || p.subbedOut) continue;
+      let urgency = 0;
+      if (p.injury > 0) urgency = 1000;
+      else if (p.energy < 64) urgency = 200 + (64 - p.energy);
+      else if (p.yCard) urgency = 140 + (100 - p.energy);
+      else if (st.min >= 68 && st.aiSubs < 3 && p.energy < 76) urgency = 80 + (76 - p.energy);
+      if (urgency > worstScore) { worstScore = urgency; outIdx = i; }
+    }
+    if (outIdx < 1 || worstScore <= 0) return;
+
+    const outP = aiSq[outIdx];
+    const maxBench = Math.min(18, aiSq.length);
+    let inIdx = -1;
+    let bestScore = -1;
+    for (let j = 11; j < maxBench; j++) {
+      const cand = aiSq[j];
+      if (!cand || cand.subbedOut || cand.red || cand.pos === 'GOL') continue;
+      const comp = posCompat(cand.pos, outP.pos);
+      if (comp < 0.65) continue;
+      const score = comp * (cand.ovr + cand.energy * 0.15);
+      if (score > bestScore) { bestScore = score; inIdx = j; }
+    }
+    if (inIdx < 11) return;
+
+    const inP = aiSq[inIdx];
+    aiSq[outIdx] = inP;
+    aiSq[inIdx] = outP;
+    outP.subbedOut = true;
+    st.aiSubs++;
+    st.aiLastSubMin = st.min;
+    if (aiNodes[outIdx]) aiNodes[outIdx].num = inP.num;
+    addFeed(st.min, '🔄', `${aiClub.abbr}: Entra ${inP.short}, sai ${outP.short}.`, 'sub');
+  }
+
   function simMinute() {
+    runAiCoachMinute();
     const h11 = st.hSq.slice(0, 11), a11 = st.aSq.slice(0, 11);
     const tb = App.save && App.save.trainingBonus ? App.save.trainingBonus : null;
     const hProf = getTacticProfile(st.hPost, st.hStyle, st.hTac);
@@ -566,17 +648,14 @@ const MatchEngine = (() => {
 
     let ticketHtml = '';
     if (st.userIsHome) {
-      const cap = Math.round(st.hClub.cap * (1 + (s.infra.stadium - 1) * 0.18));
-      const occ = Math.min(0.96, 0.35 + (s.fansSupport / 160));
-      const oppFactor = 0.85 + Math.max(0, (oppClub.baseOvr - 62) / 30) * 0.35;
-      const fans = Math.min(cap, Math.round(cap * occ * oppFactor));
-      const ticketPrice = s.myDiv === 'A' ? 65 : s.myDiv === 'B' ? 42 : 28;
-      const rev = Math.round(fans * ticketPrice);
+      const { fans, rev } = calcMatchTicketRevenue(s, st.hClub, oppClub);
       addLedger(`Bilheteria (${fans.toLocaleString('pt-BR')} torc.)`, rev);
       ticketHtml = `<div style="margin-top:10px;padding:8px 10px;border-radius:8px;background:rgba(16,185,129,0.14);font-size:0.8rem;">🎟️ Público: <strong>${fans.toLocaleString('pt-BR')}</strong> • Renda: <strong style="color:var(--gold);">${fmtMoney(rev)}</strong></div>`;
     }
 
     const others = advanceCalendarAfterMyMatch(st.ctx, { hg: st.hg, ag: st.ag, penH, penA });
+    updateBoardConfidenceAfterMatch(s, st.ctx, win, draw, st.userIsHome);
+    CloudSync.save(s);
     const tot = st.possH + st.possA, hp = Math.round(st.possH / tot * 100);
 
     openModal(`
@@ -769,6 +848,9 @@ const MatchEngine = (() => {
       st = null;
       closeModal();
       matchHooks.onExit();
+      if (App.save && App.save.board && App.save.board.fired) {
+        openFiredModal();
+      }
     }
   };
 })();

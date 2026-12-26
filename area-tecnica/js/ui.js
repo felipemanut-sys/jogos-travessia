@@ -329,11 +329,23 @@ function renderCentral() {
   const injuredCount = sq.filter(p => p.injury > 0).length;
   const suspCount = sq.filter(p => p.susp > 0).length;
 
+  const board = s.board || { confidence: 68, ultimatum: null };
+  const bConf = Math.max(0, Math.min(100, Number(board.confidence) ?? 68));
+  const bCol = bConf >= 60 ? '#10b981' : bConf >= 35 ? '#f59e0b' : '#ef4444';
+  const ultHtml = board.ultimatum
+    ? `<div class="ultimatum-box"><strong>🚨 ULTIMATO DA DIRETORIA:</strong> Conquiste pelo menos <strong>${board.ultimatum.targetPts} pts</strong> nos próximos <strong>${board.ultimatum.gamesLeft}</strong> jogo(s) (atual: ${board.ultimatum.earnedPts} pts).</div>`
+    : '';
+
   document.getElementById('centralClubSummary').innerHTML = `
     <div class="central-card-head">
       <span class="kicker">📊 Resumo do Clube</span>
       <span class="window-pill ${win.open ? 'open' : 'closed'}">${win.open ? '🟢 Janela Aberta' : '🔴 Janela Fechada'}</span>
     </div>
+    <div class="board-conf-box tabular">
+      <div class="board-conf-head"><span>🏛️ Confiança da Diretoria</span><strong style="color:${bCol};">${bConf}%</strong></div>
+      <div class="board-conf-track"><div class="board-conf-fill" style="width:${bConf}%;background:${bCol};"></div></div>
+    </div>
+    ${ultHtml}
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;" class="tabular">
       <div style="background:var(--bg-2);padding:8px 10px;border-radius:9px;">
         <div style="font-size:0.68rem;color:var(--muted);">Caixa Atual</div>
@@ -356,6 +368,7 @@ function renderCentral() {
 
   // Card 4: Caixa de Avisos / Pendências
   const alerts = [];
+  if (board.ultimatum) alerts.push({ date: 'Urgente', txt: `🚨 Ultimato: faça ${board.ultimatum.targetPts} pts em ${board.ultimatum.gamesLeft} jogo(s) (atual: ${board.ultimatum.earnedPts}).`, hl: true });
   if (isTodayMatchDay()) alerts.push({ date: 'Hoje', txt: '⚽ Dia de jogo! Confira sua escalação e entre em campo.', hl: true });
   else if (sea.seasonEnded) alerts.push({ date: 'Fim', txt: '🏁 Temporada encerrada — veja o resumo e propostas.', hl: true });
   if (win.open) alerts.push({ date: formatDayMonth(win.ends), txt: `🟢 ${win.label}`, hl: false });
@@ -1025,6 +1038,32 @@ function renderMarket() {
       </tr>`;
     }).join('') || '<tr><td colspan="7" style="color:var(--muted);text-align:center;padding:18px;">Nenhum atleta encontrado com esses filtros.</td></tr>'}
     </tbody></table>`;
+
+  const ltCard = document.getElementById('leagueTransfersCard');
+  if (ltCard) {
+    const moves = Array.isArray(s.leagueTransfers) ? s.leagueTransfers : [];
+    ltCard.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <span class="kicker">📰 Últimas Transferências da Liga</span>
+        <span class="tabular" style="font-size:0.72rem;color:var(--muted);">${moves.length} movimentação${moves.length === 1 ? '' : 'ões'}</span>
+      </div>
+      <div class="lt-list">
+        ${moves.length ? moves.map(mv => {
+          const fromLbl = mv.fromId === 'FA' ? 'Livre' : getClub(mv.fromId).abbr;
+          const toLbl = getClub(mv.toId).abbr;
+          const feeTxt = mv.fee > 0 ? fmtMoney(mv.fee) : 'Livre';
+          return `<div class="lt-row tabular">
+            <span style="font-size:0.68rem;color:var(--muted);min-width:44px;">${mv.date ? formatDayMonth(mv.date) : ''}</span>
+            <span class="pos-b pos-${mv.pos}">${mv.pos}</span>
+            <strong>${mv.name}</strong>
+            <span style="color:var(--gold);font-weight:800;font-size:0.72rem;">${mv.ovr}</span>
+            <span class="lt-route">${fromLbl} → ${toLbl}</span>
+            <span class="lt-fee ${mv.fee === 0 ? 'free' : ''}">${feeTxt}</span>
+          </div>`;
+        }).join('') : `<p style="font-size:0.8rem;color:var(--muted);margin-top:6px;">Nenhuma movimentação registrada ainda. Avance os dias durante a janela aberta para acompanhar o mercado!</p>`}
+      </div>
+    `;
+  }
 }
 
 function openNegotiation(pid, cid) {
@@ -1197,6 +1236,12 @@ function renderCareer() {
   const needXp = xpForNextLevel(mgr.level);
   const xpPct = Math.min(100, Math.round((mgr.xp / Math.max(1, needXp)) * 100));
   const club = getClub(s.myClubId);
+  const board = s.board || { confidence: 68, ultimatum: null };
+  const bConf = Math.max(0, Math.min(100, Number(board.confidence) ?? 68));
+  const bCol = bConf >= 60 ? '#10b981' : bConf >= 35 ? '#f59e0b' : '#ef4444';
+  const ultHtml = board.ultimatum
+    ? `<div class="ultimatum-box"><strong>🚨 ULTIMATO:</strong> Conquiste <strong>${board.ultimatum.targetPts} pts</strong> em <strong>${board.ultimatum.gamesLeft}</strong> jogo(s) (atual: ${board.ultimatum.earnedPts}).</div>`
+    : '';
 
   const profCard = document.getElementById('managerProfileCard');
   if (profCard) {
@@ -1217,6 +1262,11 @@ function renderCareer() {
               <div style="font-size:0.7rem;color:var(--muted);">Objetivo: ${club.goal}</div>
             </div>
           </div>
+          <div class="board-conf-box tabular">
+            <div class="board-conf-head"><span>🏛️ Confiança da Diretoria</span><strong style="color:${bCol};">${bConf}%</strong></div>
+            <div class="board-conf-track"><div class="board-conf-fill" style="width:${bConf}%;background:${bCol};"></div></div>
+          </div>
+          ${ultHtml}
           <div class="mgr-xp-wrap tabular">
             <div style="display:flex;justify-content:space-between;font-size:0.7rem;color:var(--muted);">
               <span>Progresso de Nível</span><span>${mgr.xp} / ${needXp} XP</span>
