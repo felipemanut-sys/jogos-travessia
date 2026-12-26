@@ -3,6 +3,8 @@ import { getClubBadgeSVG, getTrophySVG, openModal, closeModal, showToast } from 
 import {
   CLUBS,
   getClub,
+  POSTURES,
+  STYLES,
   DEFAULT_TACTICS,
   TRAINING_INTENSITIES,
   MANAGER_ORIGINS,
@@ -682,6 +684,7 @@ function acceptNewJobAfterFiring(newClubId) {
     totalMonthlyClosings: (s.finance && s.finance.totalMonthlyClosings) || 0
   };
   s.trainingBonus = { type: s.trainingFocus || 'equilibrado', val: 0 };
+  s.roles = pickDefaultRoles(s.squads[newClubId] || []);
   s.ledger = [{ txt: `Orçamento inicial no ${club.name}`, val: club.budget, date: s.season.date }];
   pushNews(s, `👔 Novo desafio! Você assumiu o comando do ${club.name} (Série ${s.myDiv}).`);
 
@@ -692,6 +695,142 @@ function acceptNewJobAfterFiring(newClubId) {
   CloudSync.save(s);
   showToast(`Bem-vindo ao ${club.name}!`);
   seasonHooks.onRenderHub();
+}
+
+/* =====================================================================
+   RELATÓRIO DO ADVERSÁRIO (PRÉ-JOGO) & FUNÇÕES DO ELENCO (CAPITÃO/BATEDORES)
+   ===================================================================== */
+const AI_FORMATIONS = ['4-3-3', '4-4-2', '4-2-3-1', '3-5-2', '4-1-4-1'];
+
+function getClubTacticalProfile(club) {
+  const c = club || { id: 'fla', baseOvr: 72 };
+  const hash = Array.from(String(c.id || 'x')).reduce((a, ch) => a + ch.charCodeAt(0), 0);
+  const formation = AI_FORMATIONS[hash % AI_FORMATIONS.length];
+  let posture = 'equilibrado';
+  if (c.baseOvr >= 79) posture = hash % 3 === 0 ? 'equilibrado' : 'pressao';
+  else if (c.baseOvr <= 68) posture = hash % 3 === 0 ? 'equilibrado' : 'retranca';
+  else posture = ['retranca', 'equilibrado', 'pressao'][hash % 3];
+  const style = ['toque', 'contra', 'aerea'][(hash + (c.baseOvr || 70)) % 3];
+  return { formation, posture, style };
+}
+
+function getOpponentReport(save, oppId) {
+  const club = getClub(oppId);
+  const prof = getClubTacticalProfile(club);
+  const sq = (save && save.squads && save.squads[oppId]) || [];
+  const starP = [...sq].sort((a, b) => (b.ovr || 0) - (a.ovr || 0))[0] || null;
+  const star = starP ? { name: starP.short || starP.name, pos: starP.pos, ovr: starP.ovr } : { name: '—', pos: '—', ovr: club.baseOvr };
+
+  // Posição e últimos 5 resultados na liga do adversário
+  const div = save && save.divMap
+    ? (save.divMap.A.includes(oppId) ? 'A' : save.divMap.B.includes(oppId) ? 'B' : 'C')
+    : club.initDiv || 'C';
+  const lg = save && save.season && save.season.leagues && save.season.leagues[div];
+  let pos = null, pts = 0, games = 0;
+  const form = [];
+  if (lg && lg.table) {
+    const tbl = sortTable(lg.table);
+    const idx = tbl.findIndex(x => x.id === oppId);
+    if (idx >= 0) {
+      pos = idx + 1;
+      pts = tbl[idx].pts;
+      games = tbl[idx].j;
+    }
+    if (Array.isArray(lg.rounds)) {
+      const played = [];
+      for (let r = 0; r < lg.rounds.length; r++) {
+        const m = lg.rounds[r].find(x => (x.h === oppId || x.a === oppId) && x.hg !== null && x.ag !== null);
+        if (m) played.push(m);
+      }
+      played.slice(-5).forEach(m => {
+        const isH = m.h === oppId;
+        const mg = isH ? m.hg : m.ag;
+        const og = isH ? m.ag : m.hg;
+        form.push(mg > og ? 'W' : mg < og ? 'L' : 'D');
+      });
+    }
+  }
+
+  let tip = 'Jogo equilibrado — mantenha boa compactação e aproveite o mando de campo.';
+  if (prof.posture === 'pressao') {
+    tip = 'Time de pressão alta — contra-ataque em passe direto pode explorar os espaços nas costas.';
+  } else if (prof.posture === 'retranca') {
+    tip = 'Defesa fechada — posse de bola, toque curto e paciência ajudam a furar o bloqueio.';
+  } else if (prof.style === 'aerea') {
+    tip = 'Forte no jogo aéreo — evite faltas perto da área e dispute a segunda bola.';
+  } else if (prof.style === 'contra') {
+    tip = 'Aposta em contra-ataques rápidos — evite linha defensiva muito alta.';
+  }
+
+  return {
+    clubId: oppId,
+    clubName: club.name,
+    abbr: club.abbr,
+    div,
+    formation: prof.formation,
+    posture: prof.posture,
+    postureLbl: (POSTURES[prof.posture] && POSTURES[prof.posture].lbl) || 'Equilibrado',
+    style: prof.style,
+    styleLbl: (STYLES[prof.style] && STYLES[prof.style].lbl) || 'Toque Curto',
+    star,
+    pos,
+    pts,
+    games,
+    form,
+    tip
+  };
+}
+
+function pickDefaultRoles(squad) {
+  const list = Array.isArray(squad) ? squad.filter(Boolean) : [];
+  if (!list.length) return { captainId: null, penaltyId: null, freeKickId: null };
+  const outfield = list.filter(p => p.pos !== 'GOL');
+  const pool = outfield.length ? outfield : list;
+
+  const cap = [...list].sort((a, b) => {
+    const sa = (a.trait === 'lider' ? 20 : 0) + (a.age || 24) * 0.6 + (a.ovr || 60) * 0.8;
+    const sb = (b.trait === 'lider' ? 20 : 0) + (b.age || 24) * 0.6 + (b.ovr || 60) * 0.8;
+    return sb - sa;
+  })[0];
+  const pen = [...pool].sort((a, b) => (b.atq || 0) - (a.atq || 0) || (b.ovr || 0) - (a.ovr || 0))[0];
+  const fk = [...pool].sort((a, b) => ((b.mei || 0) * 0.55 + (b.atq || 0) * 0.45) - ((a.mei || 0) * 0.55 + (a.atq || 0) * 0.45))[0];
+
+  return {
+    captainId: cap ? cap.id : null,
+    penaltyId: pen ? pen.id : null,
+    freeKickId: fk ? fk.id : null
+  };
+}
+
+function ensureValidRoles(save) {
+  if (!save || !save.squads) return;
+  const sq = save.squads[save.myClubId] || [];
+  const ids = new Set(sq.map(p => p && p.id));
+  const defs = pickDefaultRoles(sq);
+  const cur = (save.roles && typeof save.roles === 'object') ? save.roles : {};
+  save.roles = {
+    captainId: ids.has(cur.captainId) ? cur.captainId : defs.captainId,
+    penaltyId: ids.has(cur.penaltyId) ? cur.penaltyId : defs.penaltyId,
+    freeKickId: ids.has(cur.freeKickId) ? cur.freeKickId : defs.freeKickId
+  };
+}
+
+function resolveOnPitchRole(onPitch11, roleId, kind = 'penalty') {
+  const active = (Array.isArray(onPitch11) ? onPitch11 : []).filter(p => p && !p.red);
+  if (!active.length) return null;
+  if (roleId) {
+    const chosen = active.find(p => p.id === roleId);
+    if (chosen) return chosen;
+  }
+  const outfield = active.filter(p => p.pos !== 'GOL');
+  const pool = outfield.length ? outfield : active;
+  if (kind === 'captain') {
+    return [...active].sort((a, b) => ((b.trait === 'lider' ? 20 : 0) + (b.age || 24) * 0.6 + (b.ovr || 60) * 0.8) - ((a.trait === 'lider' ? 20 : 0) + (a.age || 24) * 0.6 + (a.ovr || 60) * 0.8))[0];
+  }
+  if (kind === 'freeKick') {
+    return [...pool].sort((a, b) => ((b.mei || 0) * 0.55 + (b.atq || 0) * 0.45) - ((a.mei || 0) * 0.55 + (a.atq || 0) * 0.45))[0];
+  }
+  return [...pool].sort((a, b) => (b.atq || 0) - (a.atq || 0) || (b.ovr || 0) - (a.ovr || 0))[0];
 }
 
 function migrateSave(save) {
@@ -792,6 +931,7 @@ function migrateSave(save) {
   if (!Array.isArray(save.leagueTransfers)) {
     save.leagueTransfers = [];
   }
+  ensureValidRoles(save);
   seedAiForSale(save);
   return save;
 }
@@ -890,6 +1030,7 @@ function createNewCareer(clubId, managerOpts = null) {
     manager: createDefaultManager(mgrName, mgrOrigin, mgrAvatar),
     board: { confidence: 68, ultimatum: null, fired: false },
     leagueTransfers: [],
+    roles: pickDefaultRoles(squads[clubId] || []),
     ledger: [{ txt: 'Orçamento inicial da diretoria', val: club.budget, date: season.date }],
     season,
     career: {
@@ -1620,6 +1761,7 @@ function startNextSeason(chosenClubId) {
 
   s.myClubId = chosenClubId;
   s.myDiv = s.divMap.A.includes(chosenClubId) ? 'A' : s.divMap.B.includes(chosenClubId) ? 'B' : 'C';
+  ensureValidRoles(s);
   addLedger(`Premiação de encerramento ${sea.year}`, s.myDiv === 'A' ? 3000000 : s.myDiv === 'B' ? 1200000 : 500000);
   s.season = createSeasonData(s.divMap, s.squads, sea.year + 1);
   s.finance = {
@@ -1707,6 +1849,11 @@ export {
   updateBoardConfidenceAfterMatch,
   openFiredModal,
   acceptNewJobAfterFiring,
+  getClubTacticalProfile,
+  getOpponentReport,
+  pickDefaultRoles,
+  ensureValidRoles,
+  resolveOnPitchRole,
   migrateSave,
   App,
   createNewCareer,

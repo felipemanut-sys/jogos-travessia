@@ -294,10 +294,21 @@
           </div>
 
           <div style="display:flex;flex-direction:column;gap:14px;">
+            <details class="card rival-report-details" id="tacticsRivalReport"></details>
+
             <div class="card">
               <span class="kicker">🎛 Instruções Táticas</span>
               <div id="tacticInstructionsBox" class="tactic-inst-grid"></div>
               <div id="tacticImpactSummary" class="tactic-impact-bars tabular"></div>
+            </div>
+
+            <div class="card" id="squadRolesCard">
+              <span class="kicker">🏅 Funções do Elenco</span>
+              <div class="roles-grid">
+                <label class="role-field"><span>©️ Capitão</span><select id="roleCaptainSelect"></select></label>
+                <label class="role-field"><span>⚽ Batedor de Pênaltis</span><select id="rolePenaltySelect"></select></label>
+                <label class="role-field"><span>🎯 Batedor de Faltas</span><select id="roleFreeKickSelect"></select></label>
+              </div>
             </div>
 
             <div class="card">
@@ -570,9 +581,28 @@
           <button class="btn btn-secondary btn-sm" data-action="open-subs">🔄 Subs (<span id="subLbl" class="tabular">0/5</span>)</button>
         </div>
 
-        <div id="halftimeBar" class="hidden" style="margin-top:10px;padding:10px 12px;border-radius:10px;background:rgba(16,185,129,0.16);border:1px solid var(--emerald);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
-          <span style="font-size:0.84rem;font-weight:700;">⏸ Intervalo! Ajuste a tática ou faça substituições.</span>
-          <button class="btn btn-primary btn-sm" data-action="resume-2h">Iniciar 2º Tempo</button>
+        <div id="halftimeBar" class="ht-talk-card hidden">
+          <div class="ht-talk-head">
+            <div>
+              <span class="kicker">⏸ Intervalo • Conversa no Vestiário</span>
+              <div id="htScoreLbl" class="tabular" style="font-weight:900;font-size:0.98rem;margin-top:2px;">CAS 0 × 0 VIS</div>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm" data-action="ht-talk" data-val="skip">Pular conversa →</button>
+          </div>
+          <div class="ht-talk-grid">
+            <button type="button" class="ht-talk-btn" data-action="ht-talk" data-val="raca">
+              <strong>🔥 Cobrar mais raça</strong>
+              <span>Mais ímpeto ofensivo no 2º tempo, leve custo extra de energia.</span>
+            </button>
+            <button type="button" class="ht-talk-btn" data-action="ht-talk" data-val="calma">
+              <strong>🧠 Manter a calma e a posse</strong>
+              <span>Melhora organização defensiva e precisão nos passes/finalizações.</span>
+            </button>
+            <button type="button" class="ht-talk-btn" data-action="ht-talk" data-val="elogio">
+              <strong>👏 Elogiar e motivar o grupo</strong>
+              <span>Recupera +5% de energia dos titulares e eleva a confiança.</span>
+            </button>
+          </div>
         </div>
 
         <div class="xray-box tabular">

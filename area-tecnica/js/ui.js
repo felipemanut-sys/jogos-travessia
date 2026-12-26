@@ -29,6 +29,8 @@ import {
   getTransferWindowStatus,
   getFinanceForecast,
   xpForNextLevel,
+  getOpponentReport,
+  ensureValidRoles,
   migrateSave,
   getMyNextMatch,
   isTodayMatchDay,
@@ -260,6 +262,10 @@ function renderCentral() {
     const tacLvl = (s.manager && s.manager.skills && s.manager.skills.tatica) || 1;
     const myPow = calcTeamPower(sq.slice(0, 11), s.formation, s.posture, s.style, isHome, s.trainingBonus, s.tactics, tacLvl);
     const oppPow = calcTeamPower(s.squads[opp.id].slice(0, 11), '4-3-3', 'equilibrado', 'toque', !isHome);
+    const rep = getOpponentReport(s, opp.id);
+    const formHtml = rep.form.length
+      ? rep.form.map(r => `<span class="form-pill ${r}">${r === 'W' ? 'V' : r === 'D' ? 'E' : 'D'}</span>`).join('')
+      : `<span style="font-size:0.68rem;color:var(--muted);">${rep.pos ? `${rep.pos}º na Série ${rep.div}` : 'Início de temporada'}</span>`;
     nextBox.innerHTML = `
       <div class="central-card-head">
         <span class="kicker">⚽ Próxima Partida</span>
@@ -276,6 +282,17 @@ function renderCentral() {
           <div><div style="font-weight:900;font-size:0.86rem;">${opp.abbr}</div><div class="tabular" style="font-size:0.72rem;color:#fde68a;">OVR ${oppPow.ovr}</div></div>
           ${getClubBadgeSVG(opp, 36)}
         </div>
+      </div>
+      <div class="rival-report-mini">
+        <div class="rr-row">
+          <span><strong>${rep.formation}</strong> • ${rep.postureLbl} (${rep.styleLbl})</span>
+          <span class="tabular" style="color:var(--gold);font-weight:800;">⭐ ${rep.star.name} (${rep.star.pos} ${rep.star.ovr})</span>
+        </div>
+        <div class="rr-row">
+          <span style="color:var(--muted);">${rep.pos ? `${rep.pos}º (${rep.pts} pts)` : `Série ${rep.div}`}</span>
+          <div class="form-pills">${formHtml}</div>
+        </div>
+        <div class="rr-tip">💡 ${rep.tip}</div>
       </div>
       <div style="display:flex;gap:8px;">
         <button class="btn btn-secondary btn-sm" style="flex:1;" data-action="switch-tab" data-tab="tactics">📋 Ir para Prancheta</button>
@@ -632,6 +649,46 @@ function renderTacticsBoard() {
     `).join('');
   }
 
+  // Relatório do Rival expansível
+  ensureValidRoles(s);
+  const roles = s.roles || {};
+  const rrEl = document.getElementById('tacticsRivalReport');
+  if (rrEl) {
+    const nxt = getMyNextMatch();
+    if (nxt && nxt.match) {
+      const oppId = nxt.match.h === s.myClubId ? nxt.match.a : nxt.match.h;
+      const rep = getOpponentReport(s, oppId);
+      const fHtml = rep.form.length
+        ? rep.form.map(r => `<span class="form-pill ${r}">${r === 'W' ? 'V' : r === 'D' ? 'E' : 'D'}</span>`).join('')
+        : `<span style="color:var(--muted);font-size:0.72rem;">Sem jogos ainda</span>`;
+      rrEl.innerHTML = `
+        <summary>
+          <span>🔍 Relatório do Rival: ${rep.clubName}</span>
+          <span class="rr-chev">▼</span>
+        </summary>
+        <div class="rr-body tabular">
+          <div class="rr-row"><span><strong>Formação / Estilo:</strong> ${rep.formation} • ${rep.postureLbl} (${rep.styleLbl})</span></div>
+          <div class="rr-row"><span><strong>Principal Destaque:</strong> ⭐ ${rep.star.name} (${rep.star.pos} • OVR ${rep.star.ovr})</span></div>
+          <div class="rr-row"><span><strong>Situação:</strong> ${rep.pos ? `${rep.pos}º na Série ${rep.div} (${rep.pts} pts)` : `Série ${rep.div}`}</span><div class="form-pills">${fHtml}</div></div>
+          <div class="rr-tip">💡 ${rep.tip}</div>
+        </div>
+      `;
+    } else {
+      rrEl.innerHTML = `<summary><span>🔍 Relatório do Rival</span><span class="rr-chev">▼</span></summary><div class="rr-body" style="color:var(--muted);">Nenhum adversário agendado no momento.</div>`;
+    }
+  }
+
+  // Seletores de Capitão, Pênalti e Falta
+  const fillRoleSelect = (elId, selectedId, filterOutfield = false) => {
+    const sel = document.getElementById(elId);
+    if (!sel) return;
+    const pool = sq.filter(p => !filterOutfield || p.pos !== 'GOL');
+    sel.innerHTML = pool.map(p => `<option value="${p.id}" ${p.id === selectedId ? 'selected' : ''}>${p.pos} • ${p.short} (${p.ovr})</option>`).join('');
+  };
+  fillRoleSelect('roleCaptainSelect', roles.captainId, false);
+  fillRoleSelect('rolePenaltySelect', roles.penaltyId, true);
+  fillRoleSelect('roleFreeKickSelect', roles.freeKickId, true);
+
   const pitch = document.getElementById('tacticalPitch');
   pitch.querySelectorAll('.pitch-node').forEach(n => n.remove());
   const slots = FORMATIONS[s.formation];
@@ -639,13 +696,14 @@ function renderTacticsBoard() {
     const sl = slots[i];
     const comp = posCompat(p.pos, sl.r);
     const dotCol = (p.susp > 0 || p.injury > 0) ? '#ef4444' : comp === 1 ? '#10b981' : comp >= 0.85 ? '#f59e0b' : '#ef4444';
+    const isCap = p.id === roles.captainId;
     const div = document.createElement('div');
     div.className = `pitch-node ${App.selectedSquadIdx === i ? 'selected' : ''}`;
     div.style.left = `${sl.x}%`; div.style.top = `${sl.y}%`;
     div.dataset.action = 'click-player'; div.dataset.idx = i;
     div.innerHTML = `
       <div class="jersey tabular" style="background:${sl.r === 'GOL' ? '#d97706' : c.c1};">
-        ${p.num}<span class="compat-dot" style="background:${dotCol};"></span>
+        ${p.num}<span class="compat-dot" style="background:${dotCol};"></span>${isCap ? `<span class="cap-badge" title="Capitão">C</span>` : ''}
       </div>
       <div class="node-lbl">${p.short} <span style="color:var(--gold);">${p.ovr}</span></div>
       <div class="e-bar"><div style="width:${p.energy}%;background:${p.energy > 65 ? '#10b981' : p.energy > 38 ? '#f59e0b' : '#ef4444'};"></div></div>
@@ -658,7 +716,7 @@ function renderTacticsBoard() {
       <span class="pos-b pos-${p.pos}">${p.pos}</span>
       <div style="flex:1;min-width:0;">
         <div style="font-size:0.82rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
-          ${i < 11 ? '★ ' : ''}${p.short} ${p.trait ? TRAITS[p.trait].icon : ''} ${p.susp ? `<span style="color:#fca5a5;font-size:0.68rem;">🟥${p.susp}j</span>` : ''} ${p.injury ? `<span style="color:#fcd34d;font-size:0.68rem;">🚑${p.injury}d</span>` : ''}
+          ${i < 11 ? '★ ' : ''}${p.short}${p.id === roles.captainId ? `<span class="cap-pill" title="Capitão">C</span>` : ''} ${p.trait ? TRAITS[p.trait].icon : ''} ${p.susp ? `<span style="color:#fca5a5;font-size:0.68rem;">🟥${p.susp}j</span>` : ''} ${p.injury ? `<span style="color:#fcd34d;font-size:0.68rem;">🚑${p.injury}d</span>` : ''}
         </div>
       </div>
       <span class="tabular" style="font-weight:800;font-size:0.82rem;color:var(--gold);">${p.ovr}</span>

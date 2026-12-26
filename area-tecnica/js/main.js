@@ -390,6 +390,7 @@ document.addEventListener('click', e => {
     case 'm-posture': MatchEngine.setPosture(el.dataset.val); break;
     case 'm-style': MatchEngine.setStyle(el.dataset.val); break;
     case 'resume-2h': MatchEngine.resume2H(); break;
+    case 'ht-talk': MatchEngine.halftimeTalk(el.dataset.val); break;
     case 'open-subs': MatchEngine.openSubs(); break;
     case 'pick-sub-out': MatchEngine.pickSubOut(Number(el.dataset.idx)); break;
     case 'pick-sub-in': MatchEngine.pickSubIn(Number(el.dataset.idx)); break;
@@ -413,6 +414,22 @@ document.addEventListener('click', e => {
 
 // Filtros e Importação
 ['mktPos', 'mktOvr', 'mktAge', 'mktPrice'].forEach(id => document.getElementById(id).addEventListener('change', renderMarket));
+const roleMap = [
+  ['roleCaptainSelect', 'captainId', 'Capitão definido!'],
+  ['rolePenaltySelect', 'penaltyId', 'Batedor de pênaltis definido!'],
+  ['roleFreeKickSelect', 'freeKickId', 'Batedor de faltas definido!']
+];
+roleMap.forEach(([elId, key, msg]) => {
+  const sel = document.getElementById(elId);
+  if (sel) sel.addEventListener('change', e => {
+    if (!App.save) return;
+    if (!App.save.roles) App.save.roles = {};
+    App.save.roles[key] = e.target.value;
+    CloudSync.save(App.save);
+    renderTacticsBoard();
+    showToast(msg);
+  });
+});
 const mktSearchEl = document.getElementById('mktSearch');
 if (mktSearchEl) mktSearchEl.addEventListener('input', renderMarket);
 const mktSortEl = document.getElementById('mktSort');

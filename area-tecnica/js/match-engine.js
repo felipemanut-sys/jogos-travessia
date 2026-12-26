@@ -20,6 +20,8 @@ import {
   grantManagerXp,
   updateBoardConfidenceAfterMatch,
   openFiredModal,
+  getClubTacticalProfile,
+  resolveOnPitchRole,
   advanceCalendarAfterMyMatch,
   maybeTriggerBetweenRoundEvent
 } from './season.js';
@@ -84,19 +86,22 @@ const MatchEngine = (() => {
     const hSq = s.squads[m.h].map(p => ({ ...p, yCard: false, red: false, subbedOut: false }));
     const aSq = s.squads[m.a].map(p => ({ ...p, yCard: false, red: false, subbedOut: false }));
     const defSpd = CloudSync.getSpeed() || 1;
+    const aiClub = userIsHome ? aClub : hClub;
+    const aiProf = getClubTacticalProfile(aiClub);
 
     st = {
       ctx, hClub, aClub, userIsHome, hSq, aSq,
-      hForm: userIsHome ? s.formation : '4-3-3',
-      aForm: !userIsHome ? s.formation : '4-3-3',
-      hPost: userIsHome ? s.posture : 'equilibrado',
-      aPost: !userIsHome ? s.posture : 'equilibrado',
-      hStyle: userIsHome ? s.style : 'toque',
-      aStyle: !userIsHome ? s.style : 'toque',
+      hForm: userIsHome ? s.formation : aiProf.formation,
+      aForm: !userIsHome ? s.formation : aiProf.formation,
+      hPost: userIsHome ? s.posture : aiProf.posture,
+      aPost: !userIsHome ? s.posture : aiProf.posture,
+      hStyle: userIsHome ? s.style : aiProf.style,
+      aStyle: !userIsHome ? s.style : aiProf.style,
       hTac: userIsHome ? { ...DEFAULT_TACTICS, ...(s.tactics || {}) } : { ...DEFAULT_TACTICS },
       aTac: !userIsHome ? { ...DEFAULT_TACTICS, ...(s.tactics || {}) } : { ...DEFAULT_TACTICS },
       min: 0, acc: 0, extra: 2 + Math.floor(Math.random() * 3),
-      period: '1º Tempo', speed: defSpd, _prevSpd: defSpd, _inSubs: false,
+      period: '1º Tempo', speed: defSpd, _prevSpd: defSpd, _htPrevSpd: defSpd, _inSubs: false,
+      htTalk: null,
       hg: 0, ag: 0, subs: 0,
       aiSubs: 0, aiLastSubMin: 0, aiPostureLog: '',
       possH: 1, possA: 1,
@@ -307,14 +312,19 @@ const MatchEngine = (() => {
     const hp = calcTeamPower(h11, st.hForm, st.hPost, st.hStyle, true, st.userIsHome ? tb : null, st.hTac, st.userIsHome ? tacLvl : 1);
     const ap = calcTeamPower(a11, st.aForm, st.aPost, st.aStyle, false, !st.userIsHome ? tb : null, st.aTac, !st.userIsHome ? tacLvl : 1);
 
-    // Desgaste físico (respeitando traço Pulmão e instruções táticas)
-    const fatH = 0.27 * POSTURES[st.hPost].fat * hProf.fatMult;
-    const fatA = 0.27 * POSTURES[st.aPost].fat * aProf.fatMult;
+    // Desgaste físico (respeitando traço Pulmão, instruções táticas e conversa no intervalo)
+    const uTalk = st.period === '2º Tempo' ? st.htTalk : null;
+    const talkFatH = (st.userIsHome && uTalk === 'raca') ? 1.12 : 1;
+    const talkFatA = (!st.userIsHome && uTalk === 'raca') ? 1.12 : 1;
+    const fatH = 0.27 * POSTURES[st.hPost].fat * hProf.fatMult * talkFatH;
+    const fatA = 0.27 * POSTURES[st.aPost].fat * aProf.fatMult * talkFatA;
     h11.forEach((p, i) => { if (!p.red) p.energy = Math.max(12, p.energy - fatH * (i === 0 ? 0.3 : p.trait === 'pulmao' ? 0.7 : 1)); });
     a11.forEach((p, i) => { if (!p.red) p.energy = Math.max(12, p.energy - fatA * (i === 0 ? 0.3 : p.trait === 'pulmao' ? 0.7 : 1)); });
 
-    const hPossW = hp.mei * hProf.possMult;
-    const aPossW = ap.mei * aProf.possMult;
+    const talkPossH = (st.userIsHome && uTalk === 'calma') ? 1.09 : 1;
+    const talkPossA = (!st.userIsHome && uTalk === 'calma') ? 1.09 : 1;
+    const hPossW = hp.mei * hProf.possMult * talkPossH;
+    const aPossW = ap.mei * aProf.possMult * talkPossA;
     const homeBall = Math.random() < (hPossW / (hPossW + aPossW));
     if (homeBall) st.possH++; else st.possA++;
     st.ball.team = homeBall ? 'h' : 'a';
@@ -328,18 +338,52 @@ const MatchEngine = (() => {
     const roll = Math.random();
     if (roll < atkThresh) {
       // Lance de ataque
+      const isUserAtt = homeBall === st.userIsHome;
       const attC = homeBall ? st.hClub : st.aClub, defC = homeBall ? st.aClub : st.hClub;
       const att11 = (homeBall ? h11 : a11).filter(p => !p.red), def11 = (homeBall ? a11 : h11).filter(p => !p.red);
       const attP = homeBall ? hp : ap, defP = homeBall ? ap : hp;
       const attTac = homeBall ? st.hTac : st.aTac;
       const defProf = homeBall ? aProf : hProf;
-      const shooter = att11[Math.min(att11.length - 1, 5 + Math.floor(Math.random() * 6))] || att11[att11.length - 1];
       const keeper = def11[0];
+      const roles = (App.save && App.save.roles) || {};
 
       if (homeBall) st.shotsH++; else st.shotsA++;
       st.ball.tx = homeBall ? 0.91 : 0.09; st.ball.ty = 0.36 + Math.random() * 0.28;
 
+      const r2 = Math.random();
+      const isPen = r2 < 0.025;
+      const isSetPiece = !isPen && r2 < 0.08;
+
+      // Prioridade real de batedores (com fallback seguro se não estiver em campo)
+      let shooter = att11[Math.min(att11.length - 1, 5 + Math.floor(Math.random() * 6))] || att11[att11.length - 1];
+      if (isUserAtt && isPen) {
+        shooter = resolveOnPitchRole(att11, roles.penaltyId, 'penalty') || shooter;
+      } else if (isUserAtt && isSetPiece) {
+        shooter = resolveOnPitchRole(att11, roles.freeKickId, 'freeKick') || shooter;
+      }
+
       let gProb = 0.15 + (attP.atq - defP.def) / 180;
+      if (isPen) {
+        gProb += isUserAtt ? (0.04 + Math.max(0, (shooter.atq - 65) / 400)) : 0.02;
+      } else if (isSetPiece && isUserAtt) {
+        gProb += 0.025 + Math.max(0, ((shooter.mei || 65) - 65) / 500);
+      }
+      // Efeito da conversa no intervalo
+      if (isUserAtt && uTalk === 'raca') gProb += 0.035;
+      else if (isUserAtt && uTalk === 'calma') gProb += 0.015;
+      else if (isUserAtt && uTalk === 'elogio') gProb += 0.02;
+      else if (!isUserAtt && uTalk === 'calma') gProb -= 0.025;
+
+      // Estabilidade emocional do Capitão quando o time do usuário está atrás no placar
+      const userDiff = st.userIsHome ? (st.hg - st.ag) : (st.ag - st.hg);
+      if (userDiff < 0) {
+        const user11 = st.userIsHome ? h11 : a11;
+        const cap = resolveOnPitchRole(user11, roles.captainId, 'captain');
+        if (cap && (cap.trait === 'lider' || (cap.age || 24) >= 27 || (cap.moral || 75) >= 80)) {
+          if (isUserAtt) gProb += 0.02; else gProb -= 0.015;
+        }
+      }
+
       // Risco de contra-ataque quando linha defensiva adversária é Alta
       if (defProf.counterRisk > 0 && (attTac.passing === 'direto' || (homeBall ? st.hStyle : st.aStyle) === 'contra')) {
         gProb += defProf.counterRisk;
@@ -347,19 +391,19 @@ const MatchEngine = (() => {
       if (shooter.trait === 'matador') gProb += 0.04;
       if (shooter.trait === 'decisivo' && st.min >= 75) gProb += 0.05;
       if (keeper && keeper.trait === 'paredao') gProb -= 0.035;
-      gProb = Math.max(0.06, Math.min(0.36, gProb));
-
-      const r2 = Math.random();
-      const isPen = r2 < 0.025;
-      const isSetPiece = !isPen && r2 < 0.08;
+      gProb = Math.max(0.06, Math.min(0.42, gProb));
 
       if (r2 < gProb) {
         if (homeBall) { st.hg++; st.shotsOnH++; st.homeEvents.push({ type: 'goal', name: shooter.short, min: Math.floor(st.min), pen: isPen }); }
         else { st.ag++; st.shotsOnA++; st.awayEvents.push({ type: 'goal', name: shooter.short, min: Math.floor(st.min), pen: isPen }); }
         st.ball.tx = homeBall ? 0.97 : 0.03; st.ball.ty = 0.5;
         shooter.goals++;
-        const assister = att11.find(p => p !== shooter && (p.trait === 'maestro' || p.pos === 'MEI' || p.pos === 'PON'));
-        if (assister && !isPen && Math.random() < 0.72) assister.assists++;
+        let assister = att11.find(p => p !== shooter && (p.trait === 'maestro' || p.pos === 'MEI' || p.pos === 'PON'));
+        if (isUserAtt && isSetPiece) {
+          const fk = resolveOnPitchRole(att11, roles.freeKickId, 'freeKick');
+          if (fk && fk !== shooter) assister = fk;
+        }
+        if (assister && !isPen && Math.random() < (isSetPiece && isUserAtt ? 0.85 : 0.72)) assister.assists++;
         const tInfo = shooter.trait && TRAITS[shooter.trait] ? TRAITS[shooter.trait] : null;
         const tTag = tInfo ? ` (${tInfo.icon} ${tInfo.name})` : '';
         const extraTxt = isPen ? 'de pênalti!' : isSetPiece ? 'em cobrança ensaiada!' : 'com categoria!';
@@ -384,7 +428,7 @@ const MatchEngine = (() => {
         addFeed(st.min, '🧤', `${keeper ? keeper.short : 'Goleiro'}${kTag} (${defC.abbr}) faz grande defesa no chute de ${shooter.short}!`, 'save');
       } else if (isSetPiece) {
         if (homeBall) st.cornersH++; else st.cornersA++;
-        addFeed(st.min, '🚩', `Escanteio perigoso para o ${attC.abbr}, mas a zaga afasta.`);
+        addFeed(st.min, '🚩', `Cobrança perigosa de ${shooter.short} (${attC.abbr}), mas a zaga afasta.`);
       } else {
         if (Math.random() < 0.25) {
           if (homeBall) st.cornersH++; else st.cornersA++;
@@ -447,9 +491,13 @@ const MatchEngine = (() => {
         simMinute();
         if (st.period === '1º Tempo' && st.min >= 45) {
           st.min = 45; st.period = 'Intervalo';
+          st._htPrevSpd = st.speed > 0 ? st.speed : (st._prevSpd || CloudSync.getSpeed() || 1);
           AudioFX.whistle(true);
           addFeed(45, '⏸', 'Fim do 1º tempo!');
-          document.getElementById('halftimeBar').classList.remove('hidden');
+          const htLbl = document.getElementById('htScoreLbl');
+          if (htLbl) htLbl.textContent = `${st.hClub.abbr} ${st.hg} × ${st.ag} ${st.aClub.abbr}`;
+          const htBar = document.getElementById('halftimeBar');
+          if (htBar) htBar.classList.remove('hidden');
           break;
         }
         if (st.period === '2º Tempo' && st.min >= 90 + st.extra) {
@@ -564,11 +612,18 @@ const MatchEngine = (() => {
 
   function runPenaltyShootout() {
     const log = [];
+    const user11 = st.userIsHome ? st.hSq.slice(0, 11) : st.aSq.slice(0, 11);
+    const roles = (App.save && App.save.roles) || {};
+    const penTaker = resolveOnPitchRole(user11, roles.penaltyId, 'penalty');
+    const takerProb = penTaker ? Math.min(0.92, 0.72 + Math.max(0, (penTaker.atq - 65) / 160)) : 0.76;
+
     let ph = 0, pa = 0;
     for (let i = 1; i <= 5; i++) {
-      const gh = Math.random() < 0.76, ga = Math.random() < 0.76;
+      const gh = Math.random() < (i === 1 && st.userIsHome ? takerProb : 0.76);
+      const ga = Math.random() < (i === 1 && !st.userIsHome ? takerProb : 0.76);
       if (gh) ph++; if (ga) pa++;
-      log.push(`Cobrança ${i}: ${st.hClub.abbr} ${gh ? '⚽' : '❌'} × ${ga ? '⚽' : '❌'} ${st.aClub.abbr}`);
+      const tag = (i === 1 && penTaker) ? ` (${penTaker.short})` : '';
+      log.push(`Cobrança ${i}${tag}: ${st.hClub.abbr} ${gh ? '⚽' : '❌'} × ${ga ? '⚽' : '❌'} ${st.aClub.abbr}`);
     }
     let alt = 6;
     while (ph === pa && alt < 12) {
@@ -774,16 +829,37 @@ const MatchEngine = (() => {
       updateUI();
       addFeed(st.min, '📋', `Estilo alterado para ${STYLES[v].lbl}.`);
     },
-    resume2H: () => {
+    halftimeTalk: (choice = 'skip') => {
       if (!st) return;
+      const user11 = st.userIsHome ? st.hSq.slice(0, 11) : st.aSq.slice(0, 11);
+      if (choice === 'raca') {
+        st.htTalk = 'raca';
+        addFeed(45, '🗣️', 'Intervalo: Técnico cobra mais raça e intensidade do elenco!');
+      } else if (choice === 'calma') {
+        st.htTalk = 'calma';
+        addFeed(45, '🗣️', 'Intervalo: Técnico pede calma, posse de bola e organização defensiva!');
+      } else if (choice === 'elogio') {
+        st.htTalk = 'elogio';
+        user11.forEach(p => { if (p && !p.red) p.energy = Math.min(100, Math.round(p.energy + 5)); });
+        addFeed(45, '🗣️', 'Intervalo: Técnico elogia o grupo e renova o fôlego dos titulares (+5% energia)!');
+      } else {
+        st.htTalk = null;
+      }
+
       st.period = '2º Tempo';
-      if (st.speed === 0) st.speed = st._prevSpd || CloudSync.getSpeed() || 1;
-      document.getElementById('halftimeBar').classList.add('hidden');
+      st.speed = st._htPrevSpd || st._prevSpd || CloudSync.getSpeed() || 1;
+      const htBar = document.getElementById('halftimeBar');
+      if (htBar) htBar.classList.add('hidden');
       AudioFX.whistle(false);
       addFeed(45, '⚽', 'Começa o 2º tempo!');
       lastT = performance.now();
       updateUI();
       ensureLoop();
+    },
+    resume2H: () => {
+      if (MatchEngine && typeof MatchEngine.halftimeTalk === 'function') {
+        MatchEngine.halftimeTalk('skip');
+      }
     },
     openSubs,
     pickSubOut: i => {
