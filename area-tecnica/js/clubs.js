@@ -246,10 +246,115 @@ const TRAINING_FOCUSES = {
   }
 };
 
-function calcTeamPower(starters, formKey, postureKey, styleKey, isHome, trainingBonus = null) {
+const TACTIC_INSTRUCTIONS = {
+  lineHeight: {
+    lbl: 'Altura da Linha Defensiva',
+    opts: [
+      { val: 'baixa', lbl: 'Baixa' },
+      { val: 'media', lbl: 'Média' },
+      { val: 'alta', lbl: 'Alta' }
+    ]
+  },
+  passing: {
+    lbl: 'Estilo de Passe',
+    opts: [
+      { val: 'curto', lbl: 'Curto' },
+      { val: 'misto', lbl: 'Misto' },
+      { val: 'direto', lbl: 'Direto' }
+    ]
+  },
+  tempo: {
+    lbl: 'Ritmo de Jogo',
+    opts: [
+      { val: 'cadenciado', lbl: 'Cadenciado' },
+      { val: 'equilibrado', lbl: 'Equilibrado' },
+      { val: 'intenso', lbl: 'Intenso' }
+    ]
+  },
+  pressing: {
+    lbl: 'Marcação / Pressão',
+    opts: [
+      { val: 'zonal', lbl: 'Zonal' },
+      { val: 'bola', lbl: 'Pressão na Bola' },
+      { val: 'alta', lbl: 'Pressão Alta' }
+    ]
+  }
+};
+
+const DEFAULT_TACTICS = {
+  lineHeight: 'media',
+  passing: 'misto',
+  tempo: 'equilibrado',
+  pressing: 'zonal'
+};
+
+const TRAINING_INTENSITIES = {
+  leve: {
+    key: 'leve',
+    icon: '🟢',
+    lbl: 'Leve',
+    desc: 'Recupera energia mais rápido, zero risco de lesão',
+    energyMult: 1.35,
+    injuryRisk: 0,
+    bonusCap: 3
+  },
+  normal: {
+    key: 'normal',
+    icon: '🟡',
+    lbl: 'Normal',
+    desc: 'Equilíbrio ideal entre forma física e evolução',
+    energyMult: 1.0,
+    injuryRisk: 0.004,
+    bonusCap: 4
+  },
+  pesada: {
+    key: 'pesada',
+    icon: '🔴',
+    lbl: 'Pesada',
+    desc: 'Maior bônus tático, mas recupera menos energia',
+    energyMult: 0.65,
+    injuryRisk: 0.012,
+    bonusCap: 5
+  }
+};
+
+function getTacticProfile(postureKey, styleKey, instructions = null) {
+  const t = { ...DEFAULT_TACTICS, ...(instructions || {}) };
+  let atqMult = 1, meiMult = 1, defMult = 1;
+  let possMult = 1, tempoMult = 1, fatMult = 1, foulMult = 1, counterRisk = 0;
+
+  if (t.lineHeight === 'alta') { atqMult *= 1.03; meiMult *= 1.03; defMult *= 0.96; possMult *= 1.05; counterRisk += 0.04; fatMult *= 1.05; }
+  else if (t.lineHeight === 'baixa') { defMult *= 1.05; atqMult *= 0.96; possMult *= 0.93; counterRisk -= 0.03; fatMult *= 0.94; }
+
+  if (t.passing === 'curto') { possMult *= 1.12; meiMult *= 1.04; tempoMult *= 0.94; }
+  else if (t.passing === 'direto') { possMult *= 0.88; atqMult *= 1.04; tempoMult *= 1.09; counterRisk += 0.01; }
+
+  if (t.tempo === 'intenso') { tempoMult *= 1.18; atqMult *= 1.04; fatMult *= 1.2; foulMult *= 1.08; }
+  else if (t.tempo === 'cadenciado') { tempoMult *= 0.86; possMult *= 1.05; fatMult *= 0.84; foulMult *= 0.92; }
+
+  if (t.pressing === 'alta') { defMult *= 1.03; meiMult *= 1.04; possMult *= 1.07; fatMult *= 1.22; foulMult *= 1.3; }
+  else if (t.pressing === 'bola') { meiMult *= 1.02; possMult *= 1.02; fatMult *= 1.08; foulMult *= 1.12; }
+  else { fatMult *= 0.92; foulMult *= 0.9; }
+
+  // Incorpora postura/estilo nos indicadores visuais (0-100)
+  const po = POSTURES[postureKey] || POSTURES.equilibrado;
+  const st = STYLES[styleKey] || STYLES.toque;
+  const norm = v => clamp(v, 18, 98);
+  const summary = {
+    atq: norm(52 + (po.atq * st.atq * atqMult - 1) * 210 + (tempoMult - 1) * 45),
+    def: norm(52 + (po.def * st.def * defMult - 1) * 220),
+    poss: norm(50 + (possMult - 1) * 190 + (styleKey === 'toque' ? 12 : styleKey === 'contra' ? -10 : -4)),
+    fat: norm(46 + (po.fat * fatMult - 1) * 120)
+  };
+
+  return { atqMult, meiMult, defMult, possMult, tempoMult, fatMult, foulMult, counterRisk, summary };
+}
+
+function calcTeamPower(starters, formKey, postureKey, styleKey, isHome, trainingBonus = null, instructions = null) {
   const slots = FORMATIONS[formKey] || FORMATIONS['4-3-3'];
   const po = POSTURES[postureKey] || POSTURES.equilibrado;
   const st = STYLES[styleKey] || STYLES.toque;
+  const tac = getTacticProfile(postureKey, styleKey, instructions);
   let atq = 0, mei = 0, def = 0, count = 0;
   const hasLeader = starters.some(p => p && !p.red && p.trait === 'lider');
 
@@ -265,13 +370,13 @@ function calcTeamPower(starters, formKey, postureKey, styleKey, isHome, training
   const div = Math.max(1, count);
   const penRed = count < 11 ? (count / 11) : 1;
   const home = isHome ? 1.035 : 1;
-  const bVal = trainingBonus && trainingBonus.val > 0 ? Math.min(4, Number(trainingBonus.val) || 0) : 0;
+  const bVal = trainingBonus && trainingBonus.val > 0 ? Math.min(5, Number(trainingBonus.val) || 0) : 0;
   const bAtq = trainingBonus && trainingBonus.type === 'ofensivo' ? bVal : 0;
   const bDef = trainingBonus && trainingBonus.type === 'defensivo' ? bVal : 0;
 
-  const finalAtq = Math.round((atq / div) * po.atq * st.atq * home * penRed + bAtq);
-  const finalMei = Math.round((mei / div) * po.mei * st.mei * home * penRed);
-  const finalDef = Math.round((def / div) * po.def * st.def * home * penRed + bDef);
+  const finalAtq = Math.round((atq / div) * po.atq * st.atq * tac.atqMult * home * penRed + bAtq);
+  const finalMei = Math.round((mei / div) * po.mei * st.mei * tac.meiMult * home * penRed);
+  const finalDef = Math.round((def / div) * po.def * st.def * tac.defMult * home * penRed + bDef);
   const finalOvr = Math.round(((atq + mei + def) / (div * 3)) * home * penRed + (bAtq + bDef) / 3);
   return { atq: finalAtq, mei: finalMei, def: finalDef, ovr: finalOvr };
 }
@@ -286,6 +391,10 @@ export {
   POSTURES,
   STYLES,
   TRAINING_FOCUSES,
+  TACTIC_INSTRUCTIONS,
+  DEFAULT_TACTICS,
+  TRAINING_INTENSITIES,
+  getTacticProfile,
   FNAMES,
   LNAMES,
   FEET,

@@ -239,53 +239,115 @@
       </div>
     </section>
 
-    <!-- ABA 3: PRANCHETA TÁTICA -->
+    <!-- ABA 3: PRANCHETA (TÁTICA, ELENCO E TREINOS) -->
     <section id="tabTactics" class="hidden">
-      <div class="hub-grid">
-        <div class="card">
-          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
-            <div class="seg-group" id="formGroup">
-              <button class="seg-btn" data-action="set-form" data-val="4-3-3">4-3-3</button>
-              <button class="seg-btn" data-action="set-form" data-val="4-4-2">4-4-2</button>
-              <button class="seg-btn" data-action="set-form" data-val="3-5-2">3-5-2</button>
-              <button class="seg-btn" data-action="set-form" data-val="4-2-3-1">4-2-3-1</button>
-              <button class="seg-btn" data-action="set-form" data-val="4-1-4-1">4-1-4-1</button>
-            </div>
-            <button class="btn btn-gold btn-sm" data-action="auto-lineup">✨ Auto-Escalar</button>
-          </div>
-          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center;justify-content:space-between;">
-            <div class="seg-group" id="postureGroup">
-              <button class="seg-btn" data-action="set-posture" data-val="retranca">Retranca</button>
-              <button class="seg-btn" data-action="set-posture" data-val="equilibrado">Equilibrado</button>
-              <button class="seg-btn" data-action="set-posture" data-val="pressao">Pressão Alta</button>
-            </div>
-            <div class="seg-group" id="styleGroup">
-              <button class="seg-btn" data-action="set-style" data-val="toque">Toque Curto</button>
-              <button class="seg-btn" data-action="set-style" data-val="contra">Contra-Ataque</button>
-              <button class="seg-btn" data-action="set-style" data-val="aerea">Bola Aérea</button>
-            </div>
-          </div>
-          <div id="teamRatingsBar" class="tabular" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;font-size:0.78rem;color:var(--muted);"></div>
+      <div class="subtab-bar" id="tacticsSubTabBar">
+        <button type="button" class="subtab-btn active" data-action="set-tactics-subtab" data-val="tatica">🧭 Tática</button>
+        <button type="button" class="subtab-btn" data-action="set-tactics-subtab" data-val="elenco">👥 Elenco</button>
+        <button type="button" class="subtab-btn" data-action="set-tactics-subtab" data-val="treinos">🏋️ Treinos</button>
+      </div>
 
-          <div class="pitch-2d" id="tacticalPitch">
-            <div class="p-line"></div><div class="p-circ"></div><div class="p-box-t"></div><div class="p-box-b"></div>
-          </div>
-          <p style="font-size:0.74rem;color:var(--muted);text-align:center;margin-top:8px;">
-            Toque em dois jogadores para trocar. Clique em ℹ️ para abrir a ficha completa.
-          </p>
-        </div>
-
-        <div style="display:flex;flex-direction:column;gap:14px;">
-          <!-- Próximo Jogo -->
-          <div class="card" id="nextMatchCard"></div>
-          <!-- Reservas e Elenco -->
+      <!-- SUB-ABA 1: TÁTICA -->
+      <div id="subTacticsTatica">
+        <div class="hub-grid">
           <div class="card">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-              <span class="kicker">Banco &amp; Elenco</span>
-              <span style="font-size:0.72rem;color:var(--muted);">Pos • Nome • OVR • Energia</span>
+            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
+              <div class="seg-group" id="formGroup">
+                <button class="seg-btn" data-action="set-form" data-val="4-3-3">4-3-3</button>
+                <button class="seg-btn" data-action="set-form" data-val="4-4-2">4-4-2</button>
+                <button class="seg-btn" data-action="set-form" data-val="3-5-2">3-5-2</button>
+                <button class="seg-btn" data-action="set-form" data-val="4-2-3-1">4-2-3-1</button>
+                <button class="seg-btn" data-action="set-form" data-val="4-1-4-1">4-1-4-1</button>
+              </div>
+              <button class="btn btn-gold btn-sm" data-action="auto-lineup">✨ Auto-Escalar</button>
             </div>
-            <div id="benchList" style="display:flex;flex-direction:column;gap:6px;max-height:430px;overflow-y:auto;"></div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center;justify-content:space-between;">
+              <div class="seg-group" id="postureGroup">
+                <button class="seg-btn" data-action="set-posture" data-val="retranca">Retranca</button>
+                <button class="seg-btn" data-action="set-posture" data-val="equilibrado">Equilibrado</button>
+                <button class="seg-btn" data-action="set-posture" data-val="pressao">Pressão Alta</button>
+              </div>
+              <div class="seg-group" id="styleGroup">
+                <button class="seg-btn" data-action="set-style" data-val="toque">Toque Curto</button>
+                <button class="seg-btn" data-action="set-style" data-val="contra">Contra-Ataque</button>
+                <button class="seg-btn" data-action="set-style" data-val="aerea">Bola Aérea</button>
+              </div>
+            </div>
+            <div id="teamRatingsBar" class="tabular" style="display:flex;flex-wrap:wrap;gap:10px;margin-top:10px;font-size:0.78rem;color:var(--muted);"></div>
+
+            <div class="pitch-2d" id="tacticalPitch">
+              <div class="p-line"></div><div class="p-circ"></div><div class="p-box-t"></div><div class="p-box-b"></div>
+            </div>
+            <p style="font-size:0.74rem;color:var(--muted);text-align:center;margin-top:8px;">
+              Toque em dois jogadores para trocar. Clique em ℹ️ para abrir a ficha completa.
+            </p>
           </div>
+
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <div class="card">
+              <span class="kicker">🎛 Instruções Táticas</span>
+              <div id="tacticInstructionsBox" class="tactic-inst-grid"></div>
+              <div id="tacticImpactSummary" class="tactic-impact-bars tabular"></div>
+            </div>
+
+            <div class="card">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+                <span class="kicker">Banco &amp; Reservas</span>
+                <span style="font-size:0.72rem;color:var(--muted);">Pos • Nome • OVR • Energia</span>
+              </div>
+              <div id="benchList" style="display:flex;flex-direction:column;gap:6px;max-height:360px;overflow-y:auto;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUB-ABA 2: ELENCO COMPLETO -->
+      <div id="subTacticsElenco" class="hidden">
+        <div class="card">
+          <div class="squad-toolbar">
+            <div class="seg-group" id="squadSectorGroup">
+              <button type="button" class="seg-btn active" data-action="set-squad-sector" data-val="ALL">Todos</button>
+              <button type="button" class="seg-btn" data-action="set-squad-sector" data-val="GOL">GOL</button>
+              <button type="button" class="seg-btn" data-action="set-squad-sector" data-val="DEF">DEF</button>
+              <button type="button" class="seg-btn" data-action="set-squad-sector" data-val="MEI">MEI</button>
+              <button type="button" class="seg-btn" data-action="set-squad-sector" data-val="ATA">ATA</button>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
+              <label style="font-size:0.74rem;color:var(--muted);font-weight:700;">Ordenar:
+                <select id="squadSortSelect" style="margin-left:4px;">
+                  <option value="pos">Posição</option>
+                  <option value="ovr">Força (OVR)</option>
+                  <option value="age">Idade</option>
+                  <option value="energy">Energia</option>
+                  <option value="moral">Moral</option>
+                </select>
+              </label>
+              <span id="squadCountBadge" class="window-pill open" style="font-size:0.7rem;">0 atletas</span>
+            </div>
+          </div>
+          <div id="fullSquadContainer"></div>
+        </div>
+      </div>
+
+      <!-- SUB-ABA 3: TREINOS & CONDIÇÃO FÍSICA -->
+      <div id="subTacticsTreinos" class="hidden">
+        <div class="hub-grid">
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <div class="card">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                <span class="kicker">🏋️ Foco da Semana</span>
+                <span id="pranchetaBonusBadge" style="font-size:0.72rem;font-weight:800;color:var(--gold);"></span>
+              </div>
+              <div id="pranchetaFocusBox" class="focus-grid"></div>
+            </div>
+
+            <div class="card">
+              <span class="kicker">⚡ Intensidade do Treino</span>
+              <div id="trainingIntensityBox" class="intensity-grid"></div>
+            </div>
+          </div>
+
+          <div class="card" id="trainingFitnessPanel"></div>
         </div>
       </div>
     </section>
@@ -311,13 +373,62 @@
     <section id="tabMarket" class="hidden">
       <div class="card">
         <div id="marketWindowBanner" class="window-banner open"></div>
-        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:12px;">
-          <span class="kicker" style="margin-right:6px;">🔁 Mercado de Transferências</span>
-          <select id="mktPos"><option value="ALL">Todas Posições</option><option value="GOL">GOL</option><option value="ZAG">ZAG</option><option value="LAT">LAT</option><option value="VOL">VOL</option><option value="MEI">MEI</option><option value="PON">PON</option><option value="ATA">ATA</option></select>
-          <select id="mktOvr"><option value="0">Qualquer OVR</option><option value="65">OVR 65+</option><option value="72">OVR 72+</option><option value="78">OVR 78+</option></select>
-          <select id="mktAge"><option value="99">Qualquer Idade</option><option value="22">Até 22 anos</option><option value="27">Até 27 anos</option><option value="31">Até 31 anos</option></select>
-          <select id="mktPrice"><option value="999999999">Qualquer Preço</option><option value="0">Agentes Livres</option><option value="1500000">Até R$ 1,5M</option><option value="5000000">Até R$ 5M</option><option value="15000000">Até R$ 15M</option></select>
+
+        <div class="mkt-toolbar">
+          <div class="mkt-top-row">
+            <input id="mktSearch" type="search" placeholder="🔍 Buscar jogador ou clube..." class="mkt-search-input" />
+            <div class="seg-group" id="mktModeGroup">
+              <button type="button" class="seg-btn active" data-action="set-mkt-mode" data-val="all">Todos</button>
+              <button type="button" class="seg-btn" data-action="set-mkt-mode" data-val="fa">Apenas Agentes Livres</button>
+              <button type="button" class="seg-btn" data-action="set-mkt-mode" data-val="sale">À Venda / Transferíveis</button>
+            </div>
+          </div>
+
+          <div class="mkt-filters-grid">
+            <select id="mktPos">
+              <option value="ALL">Posição: Todas</option>
+              <option value="GOL">GOL</option>
+              <option value="ZAG">ZAG</option>
+              <option value="LAT">LAT</option>
+              <option value="VOL">VOL</option>
+              <option value="MEI">MEI</option>
+              <option value="PON">PON</option>
+              <option value="ATA">ATA</option>
+            </select>
+            <select id="mktAge">
+              <option value="ALL">Idade: Todas</option>
+              <option value="21">Até 21 anos</option>
+              <option value="25">Até 25 anos</option>
+              <option value="29">Até 29 anos</option>
+              <option value="30+">30+ anos</option>
+            </select>
+            <select id="mktOvr">
+              <option value="0">OVR: Qualquer</option>
+              <option value="65">OVR 65+</option>
+              <option value="70">OVR 70+</option>
+              <option value="75">OVR 75+</option>
+              <option value="80">OVR 80+</option>
+            </select>
+            <select id="mktPrice">
+              <option value="ALL">Valor: Qualquer</option>
+              <option value="2000000">Até R$ 2M</option>
+              <option value="5000000">Até R$ 5M</option>
+              <option value="15000000">Até R$ 15M</option>
+              <option value="CASH">Até meu caixa atual</option>
+            </select>
+            <select id="mktSort">
+              <option value="ovr">Ordenar: Maior OVR</option>
+              <option value="price">Ordenar: Menor Preço</option>
+              <option value="age">Ordenar: Mais Jovem</option>
+            </select>
+            <button type="button" class="btn btn-secondary btn-sm" data-action="clear-mkt-filters">Limpar filtros</button>
+          </div>
+
+          <div class="mkt-meta-row">
+            <span id="mktResultCount" class="tabular">0 jogadores encontrados</span>
+          </div>
         </div>
+
         <div id="marketList" class="table-wrap"></div>
       </div>
     </section>

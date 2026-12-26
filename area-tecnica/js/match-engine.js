@@ -6,6 +6,8 @@ import {
   FORMATIONS,
   POSTURES,
   STYLES,
+  DEFAULT_TACTICS,
+  getTacticProfile,
   calcTeamPower,
   clamp,
   fmtMoney
@@ -35,9 +37,11 @@ const MatchEngine = (() => {
     return m > 90 ? `90+${Math.floor(m - 90)}'` : `${String(Math.floor(m)).padStart(2, '0')}'`;
   }
 
-  function horizPos(formKey, isHome, posture) {
+  function horizPos(formKey, isHome, posture, tac = null) {
     const slots = FORMATIONS[formKey] || FORMATIONS['4-3-3'];
-    const sh = posture === 'pressao' ? 0.08 : posture === 'retranca' ? -0.08 : 0;
+    const shPost = posture === 'pressao' ? 0.08 : posture === 'retranca' ? -0.08 : 0;
+    const shLine = tac && tac.lineHeight === 'alta' ? 0.05 : tac && tac.lineHeight === 'baixa' ? -0.05 : 0;
+    const sh = shPost + shLine;
     return slots.map((s, i) => {
       let hx = Math.max(0.06, Math.min(0.86, (1 - s.y / 100) + (i === 0 ? 0 : sh)));
       let hy = s.x / 100;
@@ -84,6 +88,8 @@ const MatchEngine = (() => {
       aPost: !userIsHome ? s.posture : 'equilibrado',
       hStyle: userIsHome ? s.style : 'toque',
       aStyle: !userIsHome ? s.style : 'toque',
+      hTac: userIsHome ? { ...DEFAULT_TACTICS, ...(s.tactics || {}) } : { ...DEFAULT_TACTICS },
+      aTac: !userIsHome ? { ...DEFAULT_TACTICS, ...(s.tactics || {}) } : { ...DEFAULT_TACTICS },
       min: 0, acc: 0, extra: 2 + Math.floor(Math.random() * 3),
       period: '1º Tempo', speed: defSpd, _prevSpd: defSpd, _inSubs: false,
       hg: 0, ag: 0, subs: 0,
@@ -97,8 +103,8 @@ const MatchEngine = (() => {
       hNodes: [], aNodes: [], bannerTimer: 0
     };
 
-    st.hNodes = horizPos(st.hForm, true, st.hPost).map((p, i) => ({ ...p, num: hSq[i].num }));
-    st.aNodes = horizPos(st.aForm, false, st.aPost).map((p, i) => ({ ...p, num: aSq[i].num }));
+    st.hNodes = horizPos(st.hForm, true, st.hPost, st.hTac).map((p, i) => ({ ...p, num: hSq[i].num }));
+    st.aNodes = horizPos(st.aForm, false, st.aPost, st.aTac).map((p, i) => ({ ...p, num: aSq[i].num }));
 
     document.getElementById('sbHomeBadge').innerHTML = getClubBadgeSVG(hClub, 44);
     document.getElementById('sbAwayBadge').innerHTML = getClubBadgeSVG(aClub, 44);
@@ -212,27 +218,37 @@ const MatchEngine = (() => {
   function simMinute() {
     const h11 = st.hSq.slice(0, 11), a11 = st.aSq.slice(0, 11);
     const tb = App.save && App.save.trainingBonus ? App.save.trainingBonus : null;
-    const hp = calcTeamPower(h11, st.hForm, st.hPost, st.hStyle, true, st.userIsHome ? tb : null);
-    const ap = calcTeamPower(a11, st.aForm, st.aPost, st.aStyle, false, !st.userIsHome ? tb : null);
+    const hProf = getTacticProfile(st.hPost, st.hStyle, st.hTac);
+    const aProf = getTacticProfile(st.aPost, st.aStyle, st.aTac);
+    const hp = calcTeamPower(h11, st.hForm, st.hPost, st.hStyle, true, st.userIsHome ? tb : null, st.hTac);
+    const ap = calcTeamPower(a11, st.aForm, st.aPost, st.aStyle, false, !st.userIsHome ? tb : null, st.aTac);
 
-    // Desgaste físico (respeitando traço Pulmão)
-    const fatH = 0.27 * POSTURES[st.hPost].fat, fatA = 0.27 * POSTURES[st.aPost].fat;
+    // Desgaste físico (respeitando traço Pulmão e instruções táticas)
+    const fatH = 0.27 * POSTURES[st.hPost].fat * hProf.fatMult;
+    const fatA = 0.27 * POSTURES[st.aPost].fat * aProf.fatMult;
     h11.forEach((p, i) => { if (!p.red) p.energy = Math.max(12, p.energy - fatH * (i === 0 ? 0.3 : p.trait === 'pulmao' ? 0.7 : 1)); });
     a11.forEach((p, i) => { if (!p.red) p.energy = Math.max(12, p.energy - fatA * (i === 0 ? 0.3 : p.trait === 'pulmao' ? 0.7 : 1)); });
 
-    const homeBall = Math.random() < (hp.mei / (hp.mei + ap.mei));
+    const hPossW = hp.mei * hProf.possMult;
+    const aPossW = ap.mei * aProf.possMult;
+    const homeBall = Math.random() < (hPossW / (hPossW + aPossW));
     if (homeBall) st.possH++; else st.possA++;
     st.ball.team = homeBall ? 'h' : 'a';
     st.ball.idx = 4 + Math.floor(Math.random() * 7);
     st.ball.tx = homeBall ? (0.5 + Math.random() * 0.36) : (0.14 + Math.random() * 0.36);
     st.ball.ty = 0.16 + Math.random() * 0.68;
 
+    const avgTempo = (hProf.tempoMult + aProf.tempoMult) / 2;
+    const atkThresh = 0.21 * avgTempo;
+    const cardThresh = atkThresh + 0.035 * ((hProf.foulMult + aProf.foulMult) / 2);
     const roll = Math.random();
-    if (roll < 0.21) {
+    if (roll < atkThresh) {
       // Lance de ataque
       const attC = homeBall ? st.hClub : st.aClub, defC = homeBall ? st.aClub : st.hClub;
       const att11 = (homeBall ? h11 : a11).filter(p => !p.red), def11 = (homeBall ? a11 : h11).filter(p => !p.red);
       const attP = homeBall ? hp : ap, defP = homeBall ? ap : hp;
+      const attTac = homeBall ? st.hTac : st.aTac;
+      const defProf = homeBall ? aProf : hProf;
       const shooter = att11[Math.min(att11.length - 1, 5 + Math.floor(Math.random() * 6))] || att11[att11.length - 1];
       const keeper = def11[0];
 
@@ -240,10 +256,14 @@ const MatchEngine = (() => {
       st.ball.tx = homeBall ? 0.91 : 0.09; st.ball.ty = 0.36 + Math.random() * 0.28;
 
       let gProb = 0.15 + (attP.atq - defP.def) / 180;
+      // Risco de contra-ataque quando linha defensiva adversária é Alta
+      if (defProf.counterRisk > 0 && (attTac.passing === 'direto' || (homeBall ? st.hStyle : st.aStyle) === 'contra')) {
+        gProb += defProf.counterRisk;
+      }
       if (shooter.trait === 'matador') gProb += 0.04;
       if (shooter.trait === 'decisivo' && st.min >= 75) gProb += 0.05;
       if (keeper && keeper.trait === 'paredao') gProb -= 0.035;
-      gProb = Math.max(0.06, Math.min(0.34, gProb));
+      gProb = Math.max(0.06, Math.min(0.36, gProb));
 
       const r2 = Math.random();
       const isPen = r2 < 0.025;
@@ -287,9 +307,9 @@ const MatchEngine = (() => {
         }
         addFeed(st.min, '🎯', `${shooter.short} (${attC.abbr}) finaliza forte, mas a bola sai por cima.`);
       }
-    } else if (roll < 0.245) {
+    } else if (roll < cardThresh) {
       // Cartões (amarelo / 2º amarelo / vermelho direto)
-      const isH = Math.random() < 0.5;
+      const isH = Math.random() < (hProf.foulMult / (hProf.foulMult + aProf.foulMult));
       if (isH) st.foulsH++; else st.foulsA++;
       const sq = (isH ? h11 : a11).filter(p => !p.red && p.pos !== 'GOL');
       const p = sq[Math.floor(Math.random() * sq.length)];
@@ -363,7 +383,7 @@ const MatchEngine = (() => {
     const spd = st.speed === 0 ? 0.5 : (2.6 + st.speed * 0.7);
     st.ball.x = lerp(st.ball.x, st.ball.tx, dt * spd * 1.4);
     st.ball.y = lerp(st.ball.y, st.ball.ty, dt * spd * 1.4);
-    const hb = horizPos(st.hForm, true, st.hPost), ab = horizPos(st.aForm, false, st.aPost);
+    const hb = horizPos(st.hForm, true, st.hPost, st.hTac), ab = horizPos(st.aForm, false, st.aPost, st.aTac);
     const bx = (st.ball.x - 0.5) * 0.22, by = (st.ball.y - 0.5) * 0.14;
     st.hNodes.forEach((n, i) => { n.x = lerp(n.x, clamp((hb[i].x + (i ? bx : 0)) * 100, 4, 96) / 100, dt * spd); n.y = lerp(n.y, clamp((hb[i].y + (i ? by : 0)) * 100, 6, 94) / 100, dt * spd); n.num = st.hSq[i].num; });
     st.aNodes.forEach((n, i) => { n.x = lerp(n.x, clamp((ab[i].x + (i ? bx : 0)) * 100, 4, 96) / 100, dt * spd); n.y = lerp(n.y, clamp((ab[i].y + (i ? by : 0)) * 100, 6, 94) / 100, dt * spd); n.num = st.aSq[i].num; });

@@ -8,6 +8,10 @@ import {
   POSTURES,
   STYLES,
   TRAINING_FOCUSES,
+  TACTIC_INSTRUCTIONS,
+  DEFAULT_TACTICS,
+  TRAINING_INTENSITIES,
+  getTacticProfile,
   fmtMoney,
   posCompat,
   calcTeamPower
@@ -242,7 +246,7 @@ function renderCentral() {
     const h = getClub(nxt.match.h), a = getClub(nxt.match.a);
     const isHome = nxt.match.h === s.myClubId;
     const opp = isHome ? a : h;
-    const myPow = calcTeamPower(sq.slice(0, 11), s.formation, s.posture, s.style, isHome, s.trainingBonus);
+    const myPow = calcTeamPower(sq.slice(0, 11), s.formation, s.posture, s.style, isHome, s.trainingBonus, s.tactics);
     const oppPow = calcTeamPower(s.squads[opp.id].slice(0, 11), '4-3-3', 'equilibrado', 'toque', !isHome);
     nextBox.innerHTML = `
       <div class="central-card-head">
@@ -526,19 +530,81 @@ function renderCalendarDayDetail(iso, eventsMap = null) {
   `;
 }
 
+const SQUAD_SECTOR_MAP = {
+  GOL: ['GOL'],
+  DEF: ['ZAG', 'LAT'],
+  MEI: ['VOL', 'MEI'],
+  ATA: ['PON', 'ATA']
+};
+const POS_ORDER = { GOL: 0, ZAG: 1, LAT: 2, VOL: 3, MEI: 4, PON: 5, ATA: 6 };
+
 function renderTactics() {
+  const sub = App.tacticsSubTab || 'tatica';
+  document.querySelectorAll('#tacticsSubTabBar .subtab-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.val === sub);
+  });
+  const elTac = document.getElementById('subTacticsTatica');
+  const elEle = document.getElementById('subTacticsElenco');
+  const elTre = document.getElementById('subTacticsTreinos');
+  if (elTac) elTac.classList.toggle('hidden', sub !== 'tatica');
+  if (elEle) elEle.classList.toggle('hidden', sub !== 'elenco');
+  if (elTre) elTre.classList.toggle('hidden', sub !== 'treinos');
+
+  if (sub === 'elenco') renderSquadFull();
+  else if (sub === 'treinos') renderTrainingSubTab();
+  else renderTacticsBoard();
+}
+
+function renderTacticsBoard() {
   const s = App.save, c = getClub(s.myClubId), sq = s.squads[s.myClubId];
+  const tactics = { ...DEFAULT_TACTICS, ...(s.tactics || {}) };
+  s.tactics = tactics;
+
   document.querySelectorAll('#formGroup .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.val === s.formation));
   document.querySelectorAll('#postureGroup .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.val === s.posture));
   document.querySelectorAll('#styleGroup .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.val === s.style));
 
-  const pow = calcTeamPower(sq.slice(0, 11), s.formation, s.posture, s.style, true, s.trainingBonus);
+  const pow = calcTeamPower(sq.slice(0, 11), s.formation, s.posture, s.style, true, s.trainingBonus, tactics);
   document.getElementById('teamRatingsBar').innerHTML = `
     <span>ATQ <strong style="color:var(--text);">${pow.atq}</strong></span>
     <span>MEI <strong style="color:var(--text);">${pow.mei}</strong></span>
     <span>DEF <strong style="color:var(--text);">${pow.def}</strong></span>
     <span>OVR <strong style="color:var(--gold);">${pow.ovr}</strong></span>
   `;
+
+  // 4 novas instruções táticas
+  const instBox = document.getElementById('tacticInstructionsBox');
+  if (instBox) {
+    instBox.innerHTML = Object.entries(TACTIC_INSTRUCTIONS).map(([key, cfg]) => `
+      <div class="tactic-inst-row">
+        <div class="tactic-inst-lbl">${cfg.lbl}</div>
+        <div class="seg-group" style="width:100%;">
+          ${cfg.opts.map(opt => `
+            <button type="button" class="seg-btn ${tactics[key] === opt.val ? 'active' : ''}" data-action="set-tactic-inst" data-key="${key}" data-val="${opt.val}">${opt.lbl}</button>
+          `).join('')}
+        </div>
+      </div>
+    `).join('');
+  }
+
+  // Resumo visual de impacto da tática
+  const impactBox = document.getElementById('tacticImpactSummary');
+  if (impactBox) {
+    const { summary } = getTacticProfile(s.posture, s.style, tactics);
+    const items = [
+      { lbl: 'Ataque', val: summary.atq, col: '#10b981' },
+      { lbl: 'Defesa', val: summary.def, col: '#38bdf8' },
+      { lbl: 'Posse', val: summary.poss, col: '#f59e0b' },
+      { lbl: 'Desgaste Físico', val: summary.fat, col: summary.fat >= 72 ? '#ef4444' : summary.fat >= 55 ? '#f59e0b' : '#10b981' }
+    ];
+    impactBox.innerHTML = items.map(it => `
+      <div class="ti-row">
+        <span class="ti-lbl">${it.lbl}</span>
+        <div class="ti-track"><div class="ti-fill" style="width:${it.val}%;background:${it.col};"></div></div>
+        <span class="ti-val">${it.val}</span>
+      </div>
+    `).join('');
+  }
 
   const pitch = document.getElementById('tacticalPitch');
   pitch.querySelectorAll('.pitch-node').forEach(n => n.remove());
@@ -574,29 +640,197 @@ function renderTactics() {
       <button class="icon-pill" style="width:28px;height:28px;font-size:0.76rem;" data-action="open-player" data-idx="${i}" title="Ficha">ℹ️</button>
     </div>
   `).join('');
+}
 
-  const nxt = getMyNextMatch();
-  const box = document.getElementById('nextMatchCard');
-  if (!nxt) {
-    box.innerHTML = `<span class="kicker">Temporada Concluída</span><button class="btn btn-gold" style="width:100%;margin-top:10px;" data-action="open-eos">🏁 Encerrar Temporada ${s.season.year}</button>`;
-  } else if (nxt.type === 'SIM_ONLY') {
-    box.innerHTML = `<span class="kicker">${nxt.label}</span><p style="font-size:0.82rem;color:var(--muted);margin:8px 0 12px;">Seu time não atua nesta data. Avance o calendário.</p><button class="btn btn-primary" style="width:100%;" data-action="advance-days">⏩ Avançar Calendário</button>`;
-  } else {
-    const h = getClub(nxt.match.h), a = getClub(nxt.match.a);
-    const matchToday = isTodayMatchDay();
-    box.innerHTML = `
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
-        <span class="kicker">${nxt.label}</span>
-        ${nxt.date ? `<span style="font-size:0.7rem;color:var(--gold);font-weight:700;">${formatShortDate(nxt.date)}</span>` : ''}
+function getSquadStatusInfo(p, origIdx) {
+  if (p.injury > 0) return { cls: 'inj', lbl: `🚑 ${p.injury}d` };
+  if (p.susp > 0) return { cls: 'susp', lbl: `🟥 ${p.susp}j` };
+  if (origIdx < 11) return { cls: 'starter', lbl: 'Titular' };
+  return { cls: 'bench', lbl: 'Banco' };
+}
+
+function renderSquadFull() {
+  const s = App.save, sq = s.squads[s.myClubId];
+  const sector = App.squadSector || 'ALL';
+  const sortBy = App.squadSort || 'pos';
+
+  document.querySelectorAll('#squadSectorGroup .seg-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.val === sector);
+  });
+  const sortSel = document.getElementById('squadSortSelect');
+  if (sortSel && sortSel.value !== sortBy) sortSel.value = sortBy;
+
+  const list = sq
+    .map((p, origIdx) => ({ p, origIdx }))
+    .filter(({ p }) => sector === 'ALL' || (SQUAD_SECTOR_MAP[sector] && SQUAD_SECTOR_MAP[sector].includes(p.pos)));
+
+  list.sort((a, b) => {
+    if (sortBy === 'ovr') return b.p.ovr - a.p.ovr || a.origIdx - b.origIdx;
+    if (sortBy === 'age') return a.p.age - b.p.age || b.p.ovr - a.p.ovr;
+    if (sortBy === 'energy') return b.p.energy - a.p.energy || b.p.ovr - a.p.ovr;
+    if (sortBy === 'moral') return b.p.moral - a.p.moral || b.p.ovr - a.p.ovr;
+    return (POS_ORDER[a.p.pos] ?? 9) - (POS_ORDER[b.p.pos] ?? 9) || b.p.ovr - a.p.ovr;
+  });
+
+  const badge = document.getElementById('squadCountBadge');
+  if (badge) badge.textContent = `${list.length} atleta${list.length === 1 ? '' : 's'}`;
+
+  const container = document.getElementById('fullSquadContainer');
+  if (!container) return;
+
+  const desktopRows = list.map(({ p, origIdx }) => {
+    const st = getSquadStatusInfo(p, origIdx);
+    const eCol = p.energy > 65 ? '#10b981' : p.energy > 40 ? '#f59e0b' : '#ef4444';
+    const tr = p.trait ? `<span title="${TRAITS[p.trait].name}">${TRAITS[p.trait].icon}</span>` : '—';
+    return `<tr class="sq-table-row" data-action="open-player" data-idx="${origIdx}">
+      <td><span class="pos-b pos-${p.pos}">${p.pos}</span></td>
+      <td><strong>#${p.num} ${p.name}</strong>${p.forSale ? ` <span class="sale-badge">À venda</span>` : ''}</td>
+      <td>${p.age}</td>
+      <td>${p.foot}</td>
+      <td><strong style="color:var(--gold);">${p.ovr}</strong></td>
+      <td>
+        <div class="sq-energy-wrap">
+          <div class="sq-energy-bar"><div style="width:${p.energy}%;background:${eCol};"></div></div>
+          <span>${p.energy}%</span>
+        </div>
+      </td>
+      <td>${p.moral}%</td>
+      <td>${tr}</td>
+      <td><span class="sq-status-pill ${st.cls}">${st.lbl}</span></td>
+      <td>${fmtMoney(p.salary)}</td>
+      <td>${p.contract}a</td>
+    </tr>`;
+  }).join('');
+
+  const mobileCards = list.map(({ p, origIdx }) => {
+    const st = getSquadStatusInfo(p, origIdx);
+    const eCol = p.energy > 65 ? '#10b981' : p.energy > 40 ? '#f59e0b' : '#ef4444';
+    const tr = p.trait ? `${TRAITS[p.trait].icon} ${TRAITS[p.trait].name}` : '';
+    return `<button type="button" class="sq-card" data-action="open-player" data-idx="${origIdx}">
+      <div class="sq-card-top">
+        <span class="pos-b pos-${p.pos}">${p.pos}</span>
+        <strong class="sq-card-name">#${p.num} ${p.name}</strong>
+        <span class="tabular" style="font-weight:900;color:var(--gold);">${p.ovr}</span>
       </div>
-      <div style="display:flex;align-items:center;justify-content:space-between;margin:12px 0;background:var(--bg-2);padding:12px;border-radius:10px;">
-        <div style="text-align:center;flex:1;">${getClubBadgeSVG(h, 44)}<div style="font-weight:800;font-size:0.82rem;margin-top:4px;">${h.name}</div></div>
-        <div style="font-weight:900;color:var(--muted);padding:0 8px;">×</div>
-        <div style="text-align:center;flex:1;">${getClubBadgeSVG(a, 44)}<div style="font-weight:800;font-size:0.82rem;margin-top:4px;">${a.name}</div></div>
+      <div class="sq-card-mid">
+        <span class="sq-status-pill ${st.cls}">${st.lbl}</span>
+        ${p.forSale ? `<span class="sale-badge">À venda</span>` : ''}
+        <span>${p.age}a • ${p.foot}</span>
+        <span>Moral ${p.moral}%</span>
+        ${tr ? `<span>${tr}</span>` : ''}
       </div>
-      ${matchToday
-        ? `<button class="btn btn-primary" style="width:100%;" data-action="play-next">⚽ Jogar Partida ao Vivo</button>`
-        : `<button class="btn btn-secondary" style="width:100%;" data-action="advance-days">⏩ Avançar até o Jogo</button>`}
+      <div class="sq-card-bot tabular">
+        <div class="sq-energy-wrap" style="flex:1;">
+          <div class="sq-energy-bar"><div style="width:${p.energy}%;background:${eCol};"></div></div>
+          <span>${p.energy}%</span>
+        </div>
+        <span style="color:var(--muted);">${fmtMoney(p.salary)}/r • ${p.contract}a</span>
+      </div>
+    </button>`;
+  }).join('');
+
+  container.innerHTML = list.length ? `
+    <div class="table-wrap squad-desktop-wrap">
+      <table class="tabular">
+        <thead>
+          <tr><th>Pos</th><th>Jogador</th><th>Ida</th><th>Pé</th><th>OVR</th><th>Energia</th><th>Moral</th><th>Traço</th><th>Status</th><th>Salário</th><th>Cont.</th></tr>
+        </thead>
+        <tbody>${desktopRows}</tbody>
+      </table>
+    </div>
+    <div class="squad-mobile-cards">${mobileCards}</div>
+  ` : `<p style="font-size:0.84rem;color:var(--muted);padding:12px 0;">Nenhum atleta encontrado neste setor.</p>`;
+}
+
+function renderTrainingSubTab() {
+  const s = App.save, sq = s.squads[s.myClubId];
+  const activeFocus = s.trainingFocus || 'equilibrado';
+  const activeInt = s.trainingIntensity || 'normal';
+  const intCfg = TRAINING_INTENSITIES[activeInt] || TRAINING_INTENSITIES.normal;
+  const tb = s.trainingBonus;
+
+  const badge = document.getElementById('pranchetaBonusBadge');
+  if (badge) {
+    badge.textContent = tb && tb.val > 0
+      ? (tb.type === 'ofensivo' ? `+${tb.val} ATQ temp.` : `+${tb.val} DEF temp.`)
+      : '';
+  }
+
+  const focusBox = document.getElementById('pranchetaFocusBox');
+  if (focusBox) {
+    focusBox.innerHTML = Object.values(TRAINING_FOCUSES).map(f => `
+      <button type="button" class="focus-card ${activeFocus === f.key ? 'active' : ''}" data-action="set-training" data-val="${f.key}">
+        <div class="focus-card-title">${f.icon} ${f.lbl}</div>
+        <div class="focus-card-desc">${f.desc}</div>
+      </button>
+    `).join('');
+  }
+
+  const intBox = document.getElementById('trainingIntensityBox');
+  if (intBox) {
+    intBox.innerHTML = Object.values(TRAINING_INTENSITIES).map(it => `
+      <button type="button" class="focus-card ${activeInt === it.key ? 'active' : ''}" data-action="set-training-intensity" data-val="${it.key}">
+        <div class="focus-card-title">${it.icon} ${it.lbl}</div>
+        <div class="focus-card-desc">${it.desc}</div>
+      </button>
+    `).join('');
+  }
+
+  const panel = document.getElementById('trainingFitnessPanel');
+  if (panel) {
+    const starters = sq.slice(0, 11);
+    const avgE = Math.round(starters.reduce((a, p) => a + p.energy, 0) / Math.max(1, starters.length));
+    const avgCol = avgE > 75 ? '#10b981' : avgE > 55 ? '#f59e0b' : '#ef4444';
+    const tired = sq.filter(p => p.energy < 70).sort((a, b) => a.energy - b.energy);
+    const injured = sq.filter(p => p.injury > 0).sort((a, b) => b.injury - a.injury);
+    const focusObj = TRAINING_FOCUSES[activeFocus] || TRAINING_FOCUSES.equilibrado;
+
+    const ctLv = (s.infra && s.infra.ct) || 1;
+    const baseRec = Math.round(((activeFocus === 'recuperacao' ? 6 : 3.5) + ctLv * 0.8) * intCfg.energyMult * 10) / 10;
+
+    panel.innerHTML = `
+      <span class="kicker">🩺 Condição Física do Elenco</span>
+      <div class="fitness-kpi-row tabular">
+        <div class="fit-kpi">
+          <span class="kicker">Energia Titulares</span>
+          <div style="font-size:1.5rem;font-weight:900;color:${avgCol};">${avgE}%</div>
+        </div>
+        <div class="fit-kpi">
+          <span class="kicker">Cansados (&lt;70%)</span>
+          <div style="font-size:1.5rem;font-weight:900;color:${tired.length ? '#fcd34d' : '#10b981'};">${tired.length}</div>
+        </div>
+        <div class="fit-kpi">
+          <span class="kicker">Dep. Médico</span>
+          <div style="font-size:1.5rem;font-weight:900;color:${injured.length ? '#fca5a5' : '#10b981'};">${injured.length}</div>
+        </div>
+      </div>
+
+      <div class="fit-effect-box">
+        <strong>Efeito prático (${focusObj.icon} ${focusObj.lbl} • ${intCfg.icon} ${intCfg.lbl}):</strong>
+        <div>• Recuperação estimada: ~<strong>+${baseRec}% energia/dia</strong> (CT Nv.${ctLv})</div>
+        <div>• Limite de bônus tático: até <strong>+${intCfg.bonusCap}</strong> em ${activeFocus === 'ofensivo' ? 'ATQ' : activeFocus === 'defensivo' ? 'DEF' : 'ATQ/DEF'}</div>
+        <div>• Risco de pequena lesão em treino: <strong>${intCfg.injuryRisk === 0 ? 'Nenhum' : intCfg.injuryRisk < 0.008 ? 'Baixo' : 'Moderado'}</strong></div>
+      </div>
+
+      <div class="fit-sub-block">
+        <span class="kicker">😮‍💨 Jogadores Cansados (&lt; 70%)</span>
+        ${tired.length ? tired.slice(0, 6).map(p => `
+          <div class="fit-list-row">
+            <span><span class="pos-b pos-${p.pos}">${p.pos}</span> ${p.short}</span>
+            <strong class="tabular" style="color:${p.energy < 45 ? '#ef4444' : '#f59e0b'};">${p.energy}%</strong>
+          </div>
+        `).join('') : `<div class="fit-empty">Todo o elenco está com boa energia!</div>`}
+      </div>
+
+      <div class="fit-sub-block">
+        <span class="kicker">🚑 Departamento Médico</span>
+        ${injured.length ? injured.map(p => `
+          <div class="fit-list-row">
+            <span><span class="pos-b pos-${p.pos}">${p.pos}</span> ${p.short}</span>
+            <strong class="tabular" style="color:#fcd34d;">${p.injury} dia(s)</strong>
+          </div>
+        `).join('') : `<div class="fit-empty">Departamento médico vazio.</div>`}
+      </div>
     `;
   }
 }
@@ -706,28 +940,76 @@ function renderMarket() {
       : `<span><strong>🔴 ${win.label}</strong></span><span style="font-size:0.72rem;opacity:0.9;">Apenas Agentes Livres, renovações e base liberados</span>`;
   }
 
-  const pos = document.getElementById('mktPos').value, minO = Number(document.getElementById('mktOvr').value);
-  const maxA = Number(document.getElementById('mktAge').value), maxP = Number(document.getElementById('mktPrice').value);
+  const mode = App.mktMode || 'all';
+  const sortBy = App.mktSort || 'ovr';
+  document.querySelectorAll('#mktModeGroup .seg-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.val === mode);
+  });
+  const sortEl = document.getElementById('mktSort');
+  if (sortEl && sortEl.value !== sortBy) sortEl.value = sortBy;
+
+  const q = ((document.getElementById('mktSearch') && document.getElementById('mktSearch').value) || '').trim().toLowerCase();
+  const pos = document.getElementById('mktPos').value;
+  const ageVal = document.getElementById('mktAge').value;
+  const minO = Number(document.getElementById('mktOvr').value) || 0;
+  const priceVal = document.getElementById('mktPrice').value;
+  const maxP = priceVal === 'ALL' ? Infinity : (priceVal === 'CASH' ? s.cash : Number(priceVal));
+
+  // Monta pool amplo: todos os agentes livres + top 6 e todos os transferíveis dos outros clubes
   const pool = [];
   s.freeAgents.forEach(p => pool.push({ p, cid: 'FA' }));
-  Object.entries(s.squads).forEach(([cid, sq]) => { if (cid !== s.myClubId) sq.slice(0, 3).forEach(p => pool.push({ p, cid })); });
-  const list = pool.filter(x => (pos === 'ALL' || x.p.pos === pos) && x.p.ovr >= minO && x.p.age <= maxA && x.p.value <= maxP)
-    .sort((a, b) => b.p.ovr - a.p.ovr).slice(0, 22);
+  Object.entries(s.squads).forEach(([cid, sq]) => {
+    if (cid === s.myClubId) return;
+    const seen = new Set();
+    sq.slice(0, 6).forEach(p => {
+      if (!seen.has(p.id)) { seen.add(p.id); pool.push({ p, cid }); }
+    });
+    sq.forEach(p => {
+      if (p.forSale && !seen.has(p.id)) { seen.add(p.id); pool.push({ p, cid }); }
+    });
+  });
 
+  const list = pool.filter(({ p, cid }) => {
+    if (mode === 'fa' && cid !== 'FA') return false;
+    if (mode === 'sale' && !p.forSale) return false;
+    if (pos !== 'ALL' && p.pos !== pos) return false;
+    if (ageVal === '30+' && p.age < 30) return false;
+    if (ageVal !== 'ALL' && ageVal !== '30+' && p.age > Number(ageVal)) return false;
+    if (p.ovr < minO) return false;
+    if (p.value > maxP) return false;
+    if (q) {
+      const club = cid === 'FA' ? null : getClub(cid);
+      const hay = `${p.name} ${p.short} ${club ? `${club.name} ${club.abbr}` : 'agente livre'}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  list.sort((a, b) => {
+    if (sortBy === 'price') return a.p.value - b.p.value || b.p.ovr - a.p.ovr;
+    if (sortBy === 'age') return a.p.age - b.p.age || b.p.ovr - a.p.ovr;
+    return b.p.ovr - a.p.ovr || a.p.value - b.p.value;
+  });
+
+  const countEl = document.getElementById('mktResultCount');
+  if (countEl) countEl.textContent = `${list.length} jogador${list.length === 1 ? '' : 'es'} encontrado${list.length === 1 ? '' : 's'}`;
+
+  const shown = list.slice(0, 60);
   document.getElementById('marketList').innerHTML = `
     <table class="tabular"><thead><tr><th>Pos</th><th>Jogador</th><th>Clube</th><th>Ida</th><th>OVR</th><th>Preço</th><th></th></tr></thead><tbody>
-    ${list.map(x => {
+    ${shown.map(x => {
       const locked = x.cid !== 'FA' && !win.open;
+      const saleTag = x.p.forSale ? ` <span class="sale-badge">À venda</span>` : '';
       return `
       <tr>
         <td><span class="pos-b pos-${x.p.pos}">${x.p.pos}</span></td>
-        <td><strong>${x.p.short}</strong> ${x.p.trait ? TRAITS[x.p.trait].icon : ''}</td>
+        <td><strong>${x.p.short}</strong> ${x.p.trait ? TRAITS[x.p.trait].icon : ''}${saleTag}</td>
         <td>${x.cid === 'FA' ? '<span style="color:#6ee7b7;">Livre</span>' : getClub(x.cid).abbr}</td>
         <td>${x.p.age}</td><td><strong style="color:var(--gold);">${x.p.ovr}</strong></td>
         <td>${x.p.value === 0 ? 'Grátis' : fmtMoney(x.p.value)}</td>
         <td><button class="btn ${locked ? 'btn-secondary' : 'btn-primary'} btn-sm" data-action="open-nego" data-pid="${x.p.id}" data-cid="${x.cid}" ${locked ? 'disabled' : ''}>${locked ? '🔒 Fechada' : 'Negociar'}</button></td>
       </tr>`;
-    }).join('') || '<tr><td colspan="7">Nenhum atleta encontrado.</td></tr>'}
+    }).join('') || '<tr><td colspan="7" style="color:var(--muted);text-align:center;padding:18px;">Nenhum atleta encontrado com esses filtros.</td></tr>'}
     </tbody></table>`;
 }
 
@@ -878,6 +1160,9 @@ export {
   renderCalendar,
   renderCalendarDayDetail,
   renderTactics,
+  renderTacticsBoard,
+  renderSquadFull,
+  renderTrainingSubTab,
   openPlayerModal,
   renderComps,
   buildTableHTML,

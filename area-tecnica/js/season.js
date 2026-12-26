@@ -3,6 +3,8 @@ import { getClubBadgeSVG, getTrophySVG, openModal, closeModal, showToast } from 
 import {
   CLUBS,
   getClub,
+  DEFAULT_TACTICS,
+  TRAINING_INTENSITIES,
   makePlayer,
   generateSquad,
   autoLineupSquad,
@@ -281,6 +283,10 @@ function migrateSave(save) {
   if (!Array.isArray(save.recentNews)) {
     save.recentNews = [];
   }
+  save.tactics = { ...DEFAULT_TACTICS, ...(save.tactics || {}) };
+  if (!save.trainingIntensity || !TRAINING_INTENSITIES[save.trainingIntensity]) {
+    save.trainingIntensity = 'normal';
+  }
   if (!save.calendarMigrated) {
     // Converte lesões antigas (contadas em rodadas 1..3) para dias corridos.
     // Suspensões (p.susp) permanecem estritamente por PARTIDAS!
@@ -296,7 +302,22 @@ function migrateSave(save) {
     }
     save.calendarMigrated = true;
   }
+  seedAiForSale(save);
   return save;
+}
+
+function seedAiForSale(save) {
+  if (!save || !save.squads) return;
+  const hasAny = Object.entries(save.squads).some(([cid, sq]) => cid !== save.myClubId && Array.isArray(sq) && sq.some(p => p && p.forSale));
+  if (hasAny) return;
+  const others = Object.keys(save.squads).filter(cid => cid !== save.myClubId);
+  let marked = 0;
+  for (let i = 0; i < others.length && marked < 18; i++) {
+    const sq = save.squads[others[i]];
+    if (!Array.isArray(sq) || sq.length < 15) continue;
+    const p = sq[11 + (i % 4)] || sq[sq.length - 1];
+    if (p) { p.forSale = true; marked++; }
+  }
 }
 
 /* =====================================================================
@@ -307,6 +328,11 @@ const App = {
   divFilter: 'A',
   selectedClubId: null,
   activeTab: 'central',
+  tacticsSubTab: 'tatica',
+  squadSector: 'ALL',
+  squadSort: 'pos',
+  mktMode: 'all',
+  mktSort: 'ovr',
   compView: 'A',
   selectedSquadIdx: null,
   calViewYear: null,
@@ -346,7 +372,9 @@ function createNewCareer(clubId) {
     formation: '4-3-3',
     posture: 'equilibrado',
     style: 'toque',
+    tactics: { ...DEFAULT_TACTICS },
     trainingFocus: 'equilibrado',
+    trainingIntensity: 'normal',
     trainingBonus: { type: 'equilibrado', val: 0 },
     lastEventDate: null,
     recentNews: [{ date: season.date, txt: `🏁 Temporada ${season.year} iniciada no ${club.name}.` }],
@@ -363,7 +391,9 @@ function createNewCareer(clubId) {
       trophies: [], history: []
     }
   };
+  seedAiForSale(App.save);
   App.activeTab = 'central';
+  App.tacticsSubTab = 'tatica';
   App.compView = club.initDiv;
   App.selectedSquadIdx = null;
   App.calViewYear = pDate.y;
@@ -762,13 +792,15 @@ function advanceCalendarAfterMyMatch(playedCtx, result) {
 function applyDailyTick(s, dayIdx, summary) {
   const ct = (s.infra && s.infra.ct) || 1;
   const focus = s.trainingFocus || 'equilibrado';
+  const inten = TRAINING_INTENSITIES[s.trainingIntensity || 'normal'] || TRAINING_INTENSITIES.normal;
   const mySq = s.squads[s.myClubId] || [];
 
-  const eGain = focus === 'recuperacao'
+  const baseGain = focus === 'recuperacao'
     ? 9 + ct * 2
     : focus === 'equilibrado'
       ? 5 + ct * 1.5
       : 4 + ct * 1.2;
+  const eGain = baseGain * inten.energyMult;
 
   mySq.forEach(p => {
     if (p.energy < 100) {
@@ -785,9 +817,20 @@ function applyDailyTick(s, dayIdx, summary) {
     }
   });
 
+  // Pequeno risco de desconforto leve apenas em treino Pesado para atleta cansado
+  if (inten.injuryRisk > 0 && Math.random() < inten.injuryRisk) {
+    const tired = mySq.filter(p => p.injury === 0 && p.energy < 55);
+    if (tired.length) {
+      const victim = tired[Math.floor(Math.random() * tired.length)];
+      victim.injury = 3 + Math.floor(Math.random() * 3);
+      pushNews(s, `🚑 ${victim.short} sentiu desconforto no treino (${victim.injury}d).`);
+    }
+  }
+
   if (focus === 'ofensivo' || focus === 'defensivo') {
     const prev = (s.trainingBonus && s.trainingBonus.type === focus) ? (Number(s.trainingBonus.val) || 0) : 0;
-    s.trainingBonus = { type: focus, val: Math.min(4, prev + 1) };
+    const step = inten.key === 'leve' ? (dayIdx % 2 === 0 ? 1 : 0) : 1;
+    s.trainingBonus = { type: focus, val: Math.min(inten.bonusCap, prev + step) };
   } else {
     s.trainingBonus = { type: focus, val: 0 };
   }

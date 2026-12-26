@@ -2,6 +2,7 @@ import { CloudSync, AudioFX } from './cloud-audio.js';
 import { closeModal, toggleSidebar, closeSidebar, showToast } from './visual.js';
 import {
   getClub,
+  DEFAULT_TACTICS,
   makePlayer,
   autoLineupSquad,
   fmtMoney
@@ -30,6 +31,9 @@ import {
   renderCalendar,
   renderCalendarDayDetail,
   renderTactics,
+  renderTacticsBoard,
+  renderSquadFull,
+  renderTrainingSubTab,
   openPlayerModal,
   renderComps,
   renderMarket,
@@ -129,8 +133,17 @@ document.addEventListener('click', e => {
         App.save.trainingBonus = { type: val, val: 0 };
       }
       CloudSync.save(App.save);
-      renderCalendar();
+      if (App.activeTab === 'calendar') renderCalendar();
+      if (App.activeTab === 'tactics' && App.tacticsSubTab === 'treinos') renderTrainingSubTab();
       showToast('Foco de treino atualizado!');
+      break;
+    }
+    case 'set-training-intensity': {
+      if (!App.save) break;
+      App.save.trainingIntensity = el.dataset.val;
+      CloudSync.save(App.save);
+      renderTrainingSubTab();
+      showToast('Intensidade do treino atualizada!');
       break;
     }
 
@@ -161,21 +174,39 @@ document.addEventListener('click', e => {
       break;
     }
 
-    case 'set-form': App.save.formation = el.dataset.val; CloudSync.save(App.save); renderTactics(); break;
-    case 'set-posture': App.save.posture = el.dataset.val; CloudSync.save(App.save); renderTactics(); break;
-    case 'set-style': App.save.style = el.dataset.val; CloudSync.save(App.save); renderTactics(); break;
+    // Prancheta (3 sub-abas: Tática, Elenco, Treinos)
+    case 'set-tactics-subtab':
+      App.tacticsSubTab = el.dataset.val;
+      renderTactics();
+      break;
+    case 'set-tactic-inst': {
+      if (!App.save) break;
+      App.save.tactics = { ...DEFAULT_TACTICS, ...(App.save.tactics || {}) };
+      App.save.tactics[el.dataset.key] = el.dataset.val;
+      CloudSync.save(App.save);
+      renderTacticsBoard();
+      break;
+    }
+    case 'set-squad-sector':
+      App.squadSector = el.dataset.val;
+      renderSquadFull();
+      break;
+
+    case 'set-form': App.save.formation = el.dataset.val; CloudSync.save(App.save); renderTacticsBoard(); break;
+    case 'set-posture': App.save.posture = el.dataset.val; CloudSync.save(App.save); renderTacticsBoard(); break;
+    case 'set-style': App.save.style = el.dataset.val; CloudSync.save(App.save); renderTacticsBoard(); break;
     case 'auto-lineup':
       App.save.squads[App.save.myClubId] = autoLineupSquad(App.save.squads[App.save.myClubId], App.save.formation);
-      App.selectedSquadIdx = null; CloudSync.save(App.save); renderTactics(); showToast('Escalação otimizada!');
+      App.selectedSquadIdx = null; CloudSync.save(App.save); renderTacticsBoard(); showToast('Escalação otimizada!');
       break;
     case 'click-player': {
       const idx = Number(el.dataset.idx);
-      if (App.selectedSquadIdx === null) { App.selectedSquadIdx = idx; renderTactics(); }
-      else if (App.selectedSquadIdx === idx) { App.selectedSquadIdx = null; renderTactics(); }
+      if (App.selectedSquadIdx === null) { App.selectedSquadIdx = idx; renderTacticsBoard(); }
+      else if (App.selectedSquadIdx === idx) { App.selectedSquadIdx = null; renderTacticsBoard(); }
       else {
         const sq = App.save.squads[App.save.myClubId];
         [sq[App.selectedSquadIdx], sq[idx]] = [sq[idx], sq[App.selectedSquadIdx]];
-        App.selectedSquadIdx = null; CloudSync.save(App.save); renderTactics();
+        App.selectedSquadIdx = null; CloudSync.save(App.save); renderTacticsBoard();
       }
       break;
     }
@@ -189,6 +220,7 @@ document.addEventListener('click', e => {
     case 'toggle-sale': {
       const idx = Number(el.dataset.idx), p = App.save.squads[App.save.myClubId][idx];
       p.forSale = !p.forSale; CloudSync.save(App.save); openPlayerModal(idx);
+      if (App.activeTab === 'tactics' && App.tacticsSubTab === 'elenco') renderSquadFull();
       break;
     }
     case 'sell-p': {
@@ -203,6 +235,19 @@ document.addEventListener('click', e => {
       break;
     }
     case 'set-comp-view': App.compView = el.dataset.val; renderComps(); break;
+    case 'set-mkt-mode': App.mktMode = el.dataset.val; renderMarket(); break;
+    case 'clear-mkt-filters': {
+      const sEl = document.getElementById('mktSearch'); if (sEl) sEl.value = '';
+      const pEl = document.getElementById('mktPos'); if (pEl) pEl.value = 'ALL';
+      const aEl = document.getElementById('mktAge'); if (aEl) aEl.value = 'ALL';
+      const oEl = document.getElementById('mktOvr'); if (oEl) oEl.value = '0';
+      const prEl = document.getElementById('mktPrice'); if (prEl) prEl.value = 'ALL';
+      const soEl = document.getElementById('mktSort'); if (soEl) soEl.value = 'ovr';
+      App.mktMode = 'all';
+      App.mktSort = 'ovr';
+      renderMarket();
+      break;
+    }
     case 'open-nego': openNegotiation(el.dataset.pid, el.dataset.cid); break;
     case 'do-buy': {
       const amt = Number(el.dataset.amt), ch = Number(el.dataset.chance), { pid, cid } = App._nego;
@@ -299,6 +344,12 @@ document.addEventListener('click', e => {
 
 // Filtros e Importação
 ['mktPos', 'mktOvr', 'mktAge', 'mktPrice'].forEach(id => document.getElementById(id).addEventListener('change', renderMarket));
+const mktSearchEl = document.getElementById('mktSearch');
+if (mktSearchEl) mktSearchEl.addEventListener('input', renderMarket);
+const mktSortEl = document.getElementById('mktSort');
+if (mktSortEl) mktSortEl.addEventListener('change', e => { App.mktSort = e.target.value; renderMarket(); });
+const squadSortEl = document.getElementById('squadSortSelect');
+if (squadSortEl) squadSortEl.addEventListener('change', e => { App.squadSort = e.target.value; renderSquadFull(); });
 document.getElementById('clubSearch').addEventListener('input', renderClubSelect);
 document.getElementById('importSaveInput').addEventListener('change', e => {
   const f = e.target.files[0]; if (!f) return;

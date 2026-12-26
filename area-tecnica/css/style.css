@@ -753,3 +753,108 @@ tr.my-row { background: rgba(16, 185, 129, 0.14); font-weight: 700; }
   opacity: 0; transform: translateY(10px); pointer-events: none; transition: 0.2s;
 }
 .toast.show { opacity: 1; transform: translateY(0); }
+
+/* =====================================================================
+   ETAPA 2: PRANCHETA (3 SUB-ABAS), INSTRUÇÕES TÁTICAS, ELENCO E MERCADO
+   ===================================================================== */
+.subtab-bar {
+  display: inline-flex; flex-wrap: wrap; gap: 6px;
+  padding: 5px; border-radius: 12px;
+  background: var(--bg-2); border: 1px solid var(--border);
+  margin-bottom: 14px;
+}
+.subtab-btn {
+  padding: 8px 16px; border-radius: 9px; font-size: 0.84rem; font-weight: 800;
+  color: var(--muted); transition: background 0.15s, color 0.15s;
+}
+.subtab-btn:hover { color: var(--text); background: rgba(255,255,255,0.06); }
+.subtab-btn.active { background: var(--emerald); color: #03150d; }
+@media (max-width: 560px) {
+  .subtab-bar { width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+  .subtab-btn { padding: 8px 4px; font-size: 0.76rem; text-align: center; }
+}
+
+.tactic-inst-grid {
+  display: flex; flex-direction: column; gap: 10px; margin-top: 10px;
+}
+.tactic-inst-row {
+  display: flex; flex-direction: column; gap: 5px;
+}
+.tactic-inst-lbl {
+  font-size: 0.74rem; font-weight: 700; color: var(--muted);
+}
+.tactic-inst-row .seg-group { width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.tactic-inst-row .seg-btn { text-align: center; font-size: 0.72rem; padding: 6px 4px; }
+
+.tactic-impact-bars {
+  margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border);
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px;
+}
+.impact-item { display: flex; flex-direction: column; gap: 3px; }
+.impact-head { display: flex; justify-content: space-between; font-size: 0.7rem; font-weight: 700; }
+.impact-track { height: 6px; border-radius: 99px; background: rgba(255,255,255,0.1); overflow: hidden; }
+.impact-fill { height: 100%; border-radius: 99px; transition: width 0.25s ease; }
+
+.squad-toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 10px; margin-bottom: 12px;
+}
+.squad-desktop-wrap { display: block; }
+.squad-mobile-cards { display: none; flex-direction: column; gap: 8px; }
+@media (max-width: 768px) {
+  .squad-desktop-wrap { display: none; }
+  .squad-mobile-cards { display: flex; }
+}
+.sq-card {
+  padding: 10px; border-radius: 11px; background: var(--bg-2); border: 1px solid var(--border);
+  display: flex; flex-direction: column; gap: 6px; cursor: pointer;
+}
+.sq-card:hover { border-color: rgba(255,255,255,0.28); }
+.sq-card-top { display: flex; align-items: center; gap: 8px; }
+.sq-card-meta {
+  display: flex; flex-wrap: wrap; gap: 6px 10px; font-size: 0.72rem; color: var(--muted);
+}
+.sq-status-pill {
+  display: inline-block; padding: 2px 7px; border-radius: 999px;
+  font-size: 0.66rem; font-weight: 800; white-space: nowrap;
+}
+.sq-status-pill.starter { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; }
+.sq-status-pill.bench { background: rgba(255,255,255,0.08); color: var(--muted); }
+.sq-status-pill.injured { background: rgba(245, 158, 11, 0.2); color: #fcd34d; }
+.sq-status-pill.susp { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
+.sq-ene-inline { display: flex; align-items: center; gap: 6px; }
+.sq-ene-track { width: 48px; height: 5px; border-radius: 99px; background: rgba(255,255,255,0.12); overflow: hidden; }
+.sq-ene-track > div { height: 100%; border-radius: 99px; }
+
+.intensity-grid {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 10px;
+}
+@media (max-width: 560px) { .intensity-grid { grid-template-columns: 1fr; } }
+
+.mkt-toolbar {
+  display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px;
+}
+.mkt-top-row {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+}
+.mkt-search-input {
+  flex: 1; min-width: 200px; border-radius: 10px;
+}
+.mkt-filters-grid {
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px;
+}
+.mkt-filters-grid select, .mkt-filters-grid button { width: 100%; min-width: 0; }
+@media (max-width: 1080px) { .mkt-filters-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 560px) {
+  .mkt-filters-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mkt-top-row .seg-group { width: 100%; display: flex; flex-wrap: wrap; }
+  .mkt-top-row .seg-btn { flex: 1; font-size: 0.7rem; padding: 6px 6px; text-align: center; }
+}
+.mkt-meta-row {
+  display: flex; align-items: center; justify-content: space-between;
+  font-size: 0.76rem; font-weight: 700; color: var(--muted);
+}
+.sale-badge {
+  display: inline-block; margin-left: 4px; padding: 1px 5px; border-radius: 5px;
+  font-size: 0.62rem; font-weight: 800; background: rgba(229, 185, 76, 0.2); color: #fde68a;
+}
