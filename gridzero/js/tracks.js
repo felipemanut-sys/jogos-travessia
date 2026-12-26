@@ -87,7 +87,8 @@ export function buildTrack(def) {
   }
 
   // Smooth parallel pit lane always on +Y of the straightaway (free in both CW and CCW!)
-  const pitY = width * 0.98;
+  const pitY = width * 0.5 + 88;
+  const shoulderY = width * 0.5 - 4;
   const pitStartX = shifted[0].x - 780;
   const pitEndX = shifted[0].x + 760;
   const pitPts = [];
@@ -97,10 +98,20 @@ export function buildTrack(def) {
     const t = i / pitSteps;
     const x = lerp(pitStartX, pitEndX, t);
     let y = pitY;
-    if (t < 0.2) y = lerp(width * 0.22, pitY, smooth(t / 0.2));
-    else if (t > 0.8) y = lerp(pitY, width * 0.22, smooth((t - 0.8) / 0.2));
+    if (t < 0.22) y = lerp(shoulderY, pitY, smooth(t / 0.22));
+    else if (t > 0.78) y = lerp(pitY, shoulderY, smooth((t - 0.78) / 0.22));
     pitPts.push({ x, y, tx: 1, ty: 0 });
   }
+  const pitBox = {
+    xStart: pitStartX,
+    xEnd: pitEndX,
+    straightStartX: lerp(pitStartX, pitEndX, 0.22),
+    straightEndX: lerp(pitStartX, pitEndX, 0.78),
+    pitY,
+    pitWallY: width * 0.5 + 22,
+    garageY: pitY + 34,
+    laneWidth: 52
+  };
 
   // Gravel traps on outer side of sharp corners (classic circuits)
   const gravelZones = [];
@@ -149,7 +160,7 @@ export function buildTrack(def) {
       const dist = width * 1.28 + (i * 37 % 140);
       const px = pt.x + pt.nx * side * dist;
       const py = pt.y + pt.ny * side * dist;
-      if (Math.abs(py) < width * 1.7 && px > pitStartX - 180 && px < pitEndX + 180) continue;
+      if (py > -width * 1.6 && py < pitY + 130 && px > pitStartX - 200 && px < pitEndX + 200) continue;
       let tooClose = false;
       for (let k = 0; k < shifted.length; k += 4) {
         if (Math.hypot(px - shifted[k].x, py - shifted[k].y) < width * 0.88) { tooClose = true; break; }
@@ -200,6 +211,7 @@ export function buildTrack(def) {
     pitEntryS: totalLen - 840,
     pitExitS: 760,
     pitPts,
+    pitBox,
     props,
     gravelZones,
     brakingBoards,

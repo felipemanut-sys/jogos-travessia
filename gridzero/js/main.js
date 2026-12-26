@@ -163,7 +163,7 @@ function bindEvents() {
       if (!p) return;
       p.nextTire = btn.dataset.tire;
       updateHudControlsState();
-      showToast(`Próximo pneu no box: ${TIRES[p.nextTire].label}`);
+      showToast(`Próximo pneu no box: ${TIRES[p.nextTire].name}`);
     };
   });
 

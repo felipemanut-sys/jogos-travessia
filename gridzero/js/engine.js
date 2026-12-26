@@ -526,7 +526,7 @@ export function startSession(mode = 'race') {
       }
     });
     const baseRef = track.length / 515;
-    race.qualiTargetPole = clamp(baseRef * (getDifficulty().aiBase - 0.04) * 1.12, 22, 58);
+    race.qualiTargetPole = clamp(baseRef * (getDifficulty().aiPace - 0.04) * 1.12, 22, 58);
     const sp = sampleTrackAtS(track, race.playerCar.s);
     race.playerCar.vx = sp.tx * 290;
     race.playerCar.vy = sp.ty * 290;
@@ -589,10 +589,16 @@ export function startSession(mode = 'race') {
 
 function enterPitLane(car) {
   if (car.inPit) return;
+  const pts = race.track && race.track.pitPts;
   car.inPit = true;
   car.pitRequested = false;
   car.pitPhase = 'entry';
-  car.pitT = 0;
+  if (pts && pts.length >= 2) {
+    const span = Math.max(1, pts[pts.length - 1].x - pts[0].x);
+    car.pitT = clamp((car.x - pts[0].x) / span, 0, 0.16);
+  } else {
+    car.pitT = 0;
+  }
   car.drsOpen = false;
   car.pitCooldown = 14;
   if (car.isPlayer) {
@@ -607,7 +613,8 @@ function updatePitCar(car, dt) {
     car.inPit = false;
     return;
   }
-  const midT = 0.5;
+  const teamIdx = Math.max(0, TEAMS.findIndex((t) => t.id === car.teamId));
+  const midT = 0.28 + (teamIdx / Math.max(1, TEAMS.length - 1)) * 0.44;
   const pitCrewLv = car.isPlayer ? getDeptLevel('pitCrew') : 2;
   const baseStop = 3.35 - (pitCrewLv - 1) * 0.32; // ~3.35s → ~2.07s
   const dmgLoss = Math.max(0, 100 - car.damage);
@@ -639,7 +646,7 @@ function updatePitCar(car, dt) {
       car.pitCount++;
       car.pitPhase = 'exit';
       if (car.isPlayer) {
-        showRadio('Pit Crew', `Troca concluída (${TIRES[car.tire].label})! Volta para a pista.`, 2.8);
+        showRadio('Pit Crew', `Troca concluída (${TIRES[car.tire].name})! Volta para a pista.`, 2.8);
       }
     }
   } else if (car.pitPhase === 'exit') {
@@ -654,6 +661,10 @@ function updatePitCar(car, dt) {
       car.speed = 230;
       car.vx = 230;
       car.vy = 0;
+      const projExit = projectToTrack(track, car.x, car.y, car.lastIdx);
+      car.lastIdx = projExit.idx;
+      car.s = projExit.s;
+      car.totalProgress = (car.lap - 1) * track.length + car.s;
       return;
     }
   }
@@ -671,9 +682,35 @@ function updatePitCar(car, dt) {
   car.vx = Math.cos(car.angle) * car.speed;
   car.vy = Math.sin(car.angle) * car.speed;
 
+  const prevS = car.s;
   const proj = projectToTrack(track, car.x, car.y, car.lastIdx);
   car.lastIdx = proj.idx;
   car.s = proj.s;
+
+  const ds = car.s - prevS;
+  if (ds < -track.length * 0.55 && race.mode === 'race' && race.sessionTime > 12) {
+    const lapTime = race.sessionTime - car.lapStartTime;
+    if (car.lapStartTime > 0 && lapTime > 10) {
+      car.lastLapTime = lapTime;
+      if (lapTime < car.bestLapTime) car.bestLapTime = lapTime;
+      if (lapTime < race.fastestLapTime) {
+        race.fastestLapTime = lapTime;
+        race.fastestLapCarId = car.id;
+        if (car.isPlayer) showLiveEvent(`VOLTA RÁPIDA: ${formatLapTime(lapTime)}`, 'bg-purple-500 text-white border-purple-200', 2.4);
+      }
+    }
+    car.lapStartTime = race.sessionTime;
+    car.lap++;
+    if (car.lap > race.totalLaps && !car.finished) {
+      car.finished = true;
+      car.finishTime = race.sessionTime;
+      if (car.isPlayer) finishSession();
+    }
+  }
+  car.totalProgress = (car.lap - 1) * track.length + car.s;
+  if (car.lap === 1 && car.s > track.length * 0.72 && race.sessionTime < 14) {
+    car.totalProgress = car.s - track.length;
+  }
 }
 
 function updateSafetyCar(dt) {
@@ -865,12 +902,13 @@ function updateCarPhysics(car, dt, throttle, brake, steer) {
 
   // Damage penalty
   const dmgFactor = car.damage < 45 ? 0.78 + (car.damage / 45) * 0.22 : 1;
-  const aiDiffFactor = car.isPlayer ? 1.0 : diff.aiBase * car.aiTargetSpeedFactor * car.weekendForm;
+  const aiDiffFactor = car.isPlayer ? 1.0 : diff.aiPace * car.aiTargetSpeedFactor * car.weekendForm;
+  const aiCornerMult = car.isPlayer ? 1.0 : (diff.aiCorner || 1.0);
   const fuelWeight = 1 + (100 - car.fuel) * 0.00055;
 
   const baseTopSpeed = 485 * (1 + engineBonus + paceSkillBonus) * setupTopSpeed * paceTop * drsTopMult * slipMult * fuelWeight * dmgFactor * aiDiffFactor * qualiBoost;
   const wetGripBonus = race.wetness > 0.25 ? (1 + ((car.skills.rain || 75) - 75) * 0.0038 + rainTalent) : 1;
-  const gripBase = getTireGripFactor(car) * track.gripMult * setupGrip * (1 + aeroBonus + cornerSkillBonus) * wetGripBonus;
+  const gripBase = getTireGripFactor(car) * track.gripMult * setupGrip * (1 + aeroBonus + cornerSkillBonus) * wetGripBonus * aiCornerMult;
 
   // Forward / lateral decomposition
   const fx = Math.cos(car.angle);
@@ -981,7 +1019,7 @@ function updateCarPhysics(car, dt, throttle, brake, steer) {
   // Outer barrier limit (slide along wall — never trap or shake!)
   const barrierLimit = halfW + (track.isStreet ? 16 : 68);
   const canEnterPit = car.pitRequested && !car.inPit && car.pitCooldown <= 0 &&
-    car.s >= track.pitEntryS - 80 && car.s <= track.pitEntryS + 260 && proj.lateral > halfW * 0.28;
+    car.s >= track.pitEntryS - 120 && car.s <= track.pitEntryS + 320 && proj.lateral > halfW * 0.18;
 
   if (canEnterPit && (car.isPlayer ? steer > 0.1 || proj.lateral > halfW - 12 : true)) {
     enterPitLane(car);
@@ -1554,6 +1592,21 @@ function drawTrackSurface(ctx, track) {
     }
   }
 
+  // Pit lane asphalt drawn BEFORE main track border/asphalt so entry/exit merge seamlessly
+  if (track.pitPts && track.pitPts.length > 2) {
+    ctx.beginPath();
+    ctx.moveTo(track.pitPts[0].x, track.pitPts[0].y);
+    for (let i = 1; i < track.pitPts.length; i++) ctx.lineTo(track.pitPts[i].x, track.pitPts[i].y);
+    ctx.strokeStyle = '#334155';
+    ctx.lineWidth = (track.pitBox ? track.pitBox.laneWidth : 52) + 8;
+    ctx.lineCap = 'butt';
+    ctx.lineJoin = 'round';
+    ctx.stroke();
+    ctx.strokeStyle = '#1e293b';
+    ctx.lineWidth = track.pitBox ? track.pitBox.laneWidth : 52;
+    ctx.stroke();
+  }
+
   // Asphalt base
   const asphaltFill = (race.textures && race.textures.asphalt) ? race.textures.asphalt : '#2b3240';
   strokeLoop(w + 6, '#f8fafc');
@@ -1584,20 +1637,90 @@ function drawTrackSurface(ctx, track) {
     }
   }
 
-  // Pit lane asphalt
-  if (track.pitPts && track.pitPts.length > 2) {
+  // Pit lane markings, Pit Wall, Speed-limit lines & 8 Team Garages / Pit Stalls
+  if (track.pitPts && track.pitPts.length > 2 && track.pitBox) {
+    const pb = track.pitBox;
+    // Yellow dashed centerline
+    ctx.save();
     ctx.beginPath();
     ctx.moveTo(track.pitPts[0].x, track.pitPts[0].y);
     for (let i = 1; i < track.pitPts.length; i++) ctx.lineTo(track.pitPts[i].x, track.pitPts[i].y);
-    ctx.strokeStyle = '#1e293b';
-    ctx.lineWidth = 54;
-    ctx.lineCap = 'round';
-    ctx.stroke();
-    ctx.strokeStyle = '#facc15';
+    ctx.strokeStyle = 'rgba(250, 204, 21, 0.78)';
     ctx.lineWidth = 2;
     ctx.setLineDash([12, 12]);
     ctx.stroke();
     ctx.setLineDash([]);
+
+    // Entry & exit white speed-limit lines
+    ctx.strokeStyle = '#f8fafc';
+    ctx.lineWidth = 3;
+    for (const lx of [pb.straightStartX, pb.straightEndX]) {
+      ctx.beginPath();
+      ctx.moveTo(lx, pb.pitY - pb.laneWidth * 0.5);
+      ctx.lineTo(lx, pb.pitY + pb.laneWidth * 0.5);
+      ctx.stroke();
+    }
+
+    // Painted PIT ▶ label at entry
+    ctx.fillStyle = '#facc15';
+    ctx.font = 'bold 12px Inter';
+    ctx.textAlign = 'left';
+    ctx.fillText('PIT ▶', pb.straightStartX + 10, pb.pitY + 4);
+
+    // Concrete Pit Wall with alternating red/white safety segments
+    const wallLen = pb.straightEndX - pb.straightStartX;
+    ctx.fillStyle = '#94a3b8';
+    ctx.fillRect(pb.straightStartX, pb.pitWallY - 5, wallLen, 10);
+    const segW = 28;
+    for (let sx = pb.straightStartX; sx < pb.straightEndX; sx += segW) {
+      const idxSeg = Math.floor((sx - pb.straightStartX) / segW);
+      ctx.fillStyle = idxSeg % 2 === 0 ? '#ef4444' : '#f8fafc';
+      ctx.fillRect(sx, pb.pitWallY - 3, Math.min(segW, pb.straightEndX - sx), 6);
+    }
+
+    // Dark pit garage building backdrop
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(pb.straightStartX - 18, pb.garageY, wallLen + 36, 56);
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(pb.straightStartX - 18, pb.garageY, wallLen + 36, 56);
+
+    // 8 Team Garages & Stopping Boxes
+    const stallSpan = pb.xEnd - pb.xStart;
+    const playerNeedsPit = Boolean(race.playerCar && (race.playerCar.pitRequested || race.playerCar.inPit));
+    const playerTeamId = state.career ? state.career.teamId : null;
+    TEAMS.forEach((team, idx) => {
+      const tPos = 0.28 + (idx / Math.max(1, TEAMS.length - 1)) * 0.44;
+      const cx = pb.xStart + tPos * stallSpan;
+      const isPlayerTeam = team.id === playerTeamId;
+      const pulse = 0.55 + 0.45 * Math.sin(race.sessionTime * 6);
+
+      // Stopping box painted on pit apron
+      ctx.strokeStyle = (isPlayerTeam && playerNeedsPit)
+        ? `rgba(52, 211, 153, ${pulse.toFixed(2)})`
+        : 'rgba(250, 204, 21, 0.72)';
+      ctx.lineWidth = (isPlayerTeam && playerNeedsPit) ? 3 : 2;
+      ctx.strokeRect(cx - 26, pb.pitY - 12, 52, 26);
+
+      // Garage bay
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(cx - 32, pb.garageY + 6, 64, 44);
+      ctx.fillStyle = team.primary;
+      ctx.fillRect(cx - 32, pb.garageY + 6, 64, 10);
+
+      // Team code on garage roof
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = 'bold 11px Inter';
+      ctx.textAlign = 'center';
+      ctx.fillText(team.short, cx, pb.garageY + 34);
+
+      if (isPlayerTeam && playerNeedsPit) {
+        ctx.fillStyle = '#34d399';
+        ctx.font = 'bold 10px Inter';
+        ctx.fillText('SEU BOX', cx, pb.pitY - 18);
+      }
+    });
+    ctx.restore();
   }
 
   // Start / Finish checkered line
@@ -1780,6 +1903,34 @@ function drawCar(ctx, car) {
     ctx.font = 'bold 10px Inter';
     ctx.textAlign = 'center';
     ctx.fillText(isAhead ? `▲ ${car.code}` : `▼ ${car.code}`, car.x, car.y - 22);
+    ctx.restore();
+  }
+
+  // Pit crew mechanics & stop countdown timer
+  if (car.inPit && car.pitPhase === 'stop') {
+    ctx.save();
+    ctx.translate(car.x, car.y);
+    ctx.rotate(car.angle);
+    ctx.fillStyle = car.primary;
+    for (const [mx, my] of [[-12, -16], [12, -16], [-12, 16], [12, 16]]) {
+      ctx.beginPath();
+      ctx.arc(mx, my, 4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#f8fafc';
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+    }
+    ctx.restore();
+    ctx.save();
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(car.x - 30, car.y - 34, 60, 16);
+    ctx.strokeStyle = '#34d399';
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(car.x - 30, car.y - 34, 60, 16);
+    ctx.fillStyle = '#34d399';
+    ctx.font = 'bold 10px Inter';
+    ctx.textAlign = 'center';
+    ctx.fillText(`BOX ${Math.max(0, car.pitStopTimer).toFixed(1)}s`, car.x, car.y - 22);
     ctx.restore();
   }
 }
@@ -1986,7 +2137,7 @@ function updateHUD() {
   // Tires
   const t = TIRES[p.tire] || TIRES.MED;
   $('hudTireDot').style.background = t.color;
-  $('hudTireName').textContent = t.label;
+  $('hudTireName').textContent = t.name;
   const wearPct = Math.round(p.tireWear);
   $('hudTireWearTxt').textContent = `${wearPct}%`;
   $('hudTireWearBar').style.width = `${wearPct}%`;
@@ -2025,7 +2176,7 @@ function updateHUD() {
     tower.innerHTML = slice.map((c) => `
       <div class="flex items-center justify-between px-1.5 py-0.5 rounded ${c.isPlayer ? 'bg-sky-500/25 text-sky-200 font-bold' : 'text-slate-300'}">
         <span class="truncate"><span class="text-slate-500 mr-1">${c.position}</span>${c.code}</span>
-        <span class="text-[10px] ${c.dnf ? 'text-rose-400' : 'text-slate-400'}">${c.dnf ? 'OUT' : c.inPit ? 'BOX' : TIRES[c.tire].code}</span>
+        <span class="text-[10px] ${c.dnf ? 'text-rose-400' : 'text-slate-400'}">${c.dnf ? 'OUT' : c.inPit ? 'BOX' : TIRES[c.tire].short}</span>
       </div>
     `).join('');
   } else if (tower && race.mode === 'qualifying') {
