@@ -29,6 +29,7 @@ const PUBLIC_EXACT_PATHS = new Set([
   '/index.html',
   '/api/auth',
   '/favicon.ico',
+  '/favicon.png',
   '/robots.txt'
 ]);
 

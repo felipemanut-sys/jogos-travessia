@@ -3,10 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#fbf4e4" />
-  <meta name="description" content="Ludoteca autoral da Travessia Educação: jogos pedagógicos para pensar, experimentar e descobrir." />
+  <meta name="theme-color" content="#09211d" />
+  <meta name="description" content="Ludoteca Travessia: jogos autorais de estratégia, simulação e gestão criados para provocar boas decisões e desafiar o pensamento." />
   <title>Jogos — Travessia Educação</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='29' fill='%230f4238'/%3E%3Ccircle cx='44' cy='20' r='6.5' fill='%23e3a845'/%3E%3Crect x='17' y='21' width='22' height='22' rx='6' transform='rotate(-8 28 32)' fill='%23fbf4e4' stroke='%23c55529' stroke-width='2.4'/%3E%3Ccircle cx='24' cy='27.5' r='2.1' fill='%230f4238'/%3E%3Ccircle cx='32' cy='35.5' r='2.1' fill='%230f4238'/%3E%3Ccircle cx='28' cy='31.5' r='2.1' fill='%23c55529'/%3E%3Cpath d='M13 48 C24 41, 38 51, 52 45' stroke='%23c55529' stroke-width='3.2' stroke-linecap='round' fill='none'/%3E%3C/svg%3E" />
+  <link rel="icon" type="image/png" href="/favicon.png" />
+  <link rel="apple-touch-icon" href="/favicon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;0,9..144,800;1,9..144,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -16,17 +17,14 @@
       theme: {
         extend: {
           colors: {
-            paper: '#fbf4e4',
-            paperSoft: '#faf6ee',
-            paperCard: '#fffdf7',
-            petrol: '#0f4238',
-            petrolDeep: '#0a2d26',
-            petrolBtn: '#0e5245',
-            terracotta: '#c55529',
-            ochre: '#e3a845',
-            sage: '#84a088',
-            ink: '#24302c',
-            muted: '#586762'
+            night: '#09211d',
+            nightCard: '#102e28',
+            nightFooter: '#071916',
+            cream: '#fbf4e4',
+            mist: '#a6beb7',
+            ochre: '#e8b04b',
+            terracotta: '#de6d3f',
+            sage: '#84a088'
           },
           fontFamily: {
             serif: ['Fraunces', 'Georgia', 'serif'],
@@ -37,35 +35,73 @@
     };
   </script>
   <style>
-    /* ================= ESTILOS BASE E TEXTURA DE PAPEL TRAVESSIA ================= */
+    /* ================= TEMA PETRÓLEO NOTURNO — JOGOS TRAVESSIA ================= */
+    html,
+    body {
+      overflow-x: clip;
+    }
+
     html {
       scroll-behavior: smooth;
     }
 
     body {
       font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
-      color: #24302c;
-    }
-
-    .paper-grain {
-      background-color: #fbf4e4;
+      background-color: #09211d;
+      color: #fbf4e4;
       background-image:
-        radial-gradient(circle at 12% 8%, rgba(227, 168, 69, 0.14), transparent 40%),
-        radial-gradient(circle at 88% 15%, rgba(132, 160, 136, 0.14), transparent 42%),
-        radial-gradient(circle at 50% 90%, rgba(197, 85, 41, 0.06), transparent 48%);
+        radial-gradient(ellipse 52% 40% at 78% 14%, rgba(232, 176, 75, 0.10), transparent 64%),
+        radial-gradient(ellipse 46% 38% at 14% 22%, rgba(132, 160, 136, 0.11), transparent 62%),
+        radial-gradient(ellipse 55% 42% at 50% 92%, rgba(222, 109, 63, 0.06), transparent 68%);
     }
 
-    /* Micro-interações dos cartões de jogos */
+    /* Micro-animação leve do Hero oficial */
+    @keyframes heroBreath {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-6px) scale(1.012); }
+    }
+
+    @keyframes heroGlowPulse {
+      0%, 100% { opacity: 0.42; transform: scale(1); }
+      50% { opacity: 0.72; transform: scale(1.05); }
+    }
+
+    .hero-art-float {
+      animation: heroBreath 6.5s ease-in-out infinite;
+      will-change: transform;
+    }
+
+    .hero-ambient-glow {
+      animation: heroGlowPulse 7.5s ease-in-out infinite;
+      will-change: opacity, transform;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .hero-art-float,
+      .hero-ambient-glow {
+        animation: none;
+      }
+    }
+
+    /* Micro-interações dos cartões */
     .game-card {
+      background-color: #102e28;
+      border: 1px solid rgba(251, 244, 228, 0.12);
       transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease, border-color 0.24s ease;
     }
     .game-card:hover {
       transform: translateY(-5px);
-      box-shadow: 0 22px 42px -16px rgba(15, 66, 56, 0.18);
+      border-color: rgba(232, 176, 75, 0.45);
+      box-shadow: 0 24px 48px -18px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(232, 176, 75, 0.12);
+    }
+    .game-card.workshop-card {
+      background-color: rgba(16, 46, 40, 0.58);
+      border: 1.5px dashed rgba(251, 244, 228, 0.18);
     }
     .game-card.workshop-card:hover {
       transform: translateY(-2px);
-      box-shadow: 0 12px 26px -14px rgba(15, 66, 56, 0.12);
+      border-color: rgba(232, 176, 75, 0.32);
+      box-shadow: 0 16px 32px -16px rgba(0, 0, 0, 0.45);
     }
     .game-card .card-art {
       transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
@@ -74,13 +110,13 @@
       transform: scale(1.04);
     }
 
-    /* Traço artesanal sob o título principal */
+    /* Traço editorial sob o título */
     .brush-underline {
       display: inline-block;
       width: 58px;
-      height: 5px;
+      height: 4px;
       border-radius: 999px;
-      background: linear-gradient(90deg, #c55529 0%, #e3a845 100%);
+      background: linear-gradient(90deg, #de6d3f 0%, #e8b04b 100%);
     }
 
     /* Esconder scrollbar horizontal nas pílulas em telas estreitas */
@@ -88,32 +124,23 @@
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
 </head>
-<body id="top" class="paper-grain min-h-screen overflow-x-hidden antialiased flex flex-col">
+<body id="top" class="min-h-screen overflow-x-hidden antialiased flex flex-col">
 
-  <!-- Cabeçalho Limpo (sem menu de navegação) -->
-  <header class="w-full max-w-6xl mx-auto px-5 sm:px-8 py-6 flex items-center justify-between gap-4">
-    <a href="#top" class="flex items-center gap-3 group focus:outline-none">
-      <svg class="w-11 h-11 shrink-0 transition-transform duration-300 group-hover:scale-105" viewBox="0 0 64 64" fill="none" aria-hidden="true">
-        <circle cx="32" cy="32" r="29" fill="#0f4238" />
-        <path d="M9 44 C19 36, 33 36, 44 43 C49 46, 54 46, 59 42 A29 29 0 0 1 9 44 Z" fill="#84a088" opacity="0.45" />
-        <circle cx="44" cy="20" r="6.5" fill="#e3a845" />
-        <rect x="17" y="21" width="22" height="22" rx="6" transform="rotate(-8 28 32)" fill="#fbf4e4" stroke="#c55529" stroke-width="2.4" />
-        <circle cx="24" cy="27.5" r="2.1" fill="#0f4238" />
-        <circle cx="32" cy="35.5" r="2.1" fill="#0f4238" />
-        <circle cx="28" cy="31.5" r="2.1" fill="#c55529" />
-        <path d="M13 48 C24 41, 38 51, 52 45" stroke="#c55529" stroke-width="3.2" stroke-linecap="round" />
-      </svg>
-      <div class="flex items-center gap-3">
-        <span class="font-serif text-2xl sm:text-[26px] font-bold tracking-tight text-petrol leading-none">jogos</span>
-        <span class="h-6 w-px bg-[#0f4238]/25"></span>
-        <span class="text-[11px] font-semibold leading-tight text-terracotta">
-          Travessia<br />Educação
-        </span>
-      </div>
+  <!-- Cabeçalho Limpo (Sem Menu de Navegação) -->
+  <header class="w-full max-w-6xl mx-auto px-5 sm:px-8 py-5 sm:py-6 flex items-center justify-between gap-4">
+    <a href="#top" class="inline-flex items-center group focus:outline-none">
+      <img
+        src="/assets/logo-jogos-travessia.webp"
+        alt="jogos | Travessia Educação"
+        class="h-11 sm:h-13 w-auto object-contain transition-transform duration-300 group-hover:scale-[1.02]"
+        style="height: 48px;"
+        loading="eager"
+        decoding="async"
+      />
     </a>
 
     <div id="headerAuthArea" class="flex items-center gap-2.5">
-      <button id="headerLoginBtn" type="button" class="px-5 py-2 rounded-full text-sm font-bold border border-[#c55529]/55 text-petrol bg-white/55 hover:bg-white hover:border-petrol transition cursor-pointer">
+      <button id="headerLoginBtn" type="button" class="px-6 py-2.5 rounded-full text-sm font-extrabold bg-[#e8b04b] text-[#09211d] hover:brightness-105 transition shadow-[0_8px_24px_-6px_rgba(232,176,75,0.45)] cursor-pointer">
         Entrar
       </button>
     </div>
@@ -121,191 +148,162 @@
 
   <!-- Conteúdo Principal -->
   <main class="flex-1">
-    <!-- Hero Editorial Dinâmico (2 colunas) -->
-    <section class="max-w-6xl mx-auto px-5 sm:px-8 pt-2 pb-12 sm:pb-16">
+    <!-- Seção Hero Dinâmica (Deslogado vs. Logado) -->
+    <section class="max-w-6xl mx-auto px-5 sm:px-8 pt-2 pb-14 sm:pb-16">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
         <div id="heroContent" class="lg:col-span-5 flex flex-col items-start">
-          <!-- Preenchido dinamicamente conforme sessão e progresso real -->
+          <!-- Renderizado dinamicamente conforme sessão -->
         </div>
 
-        <div class="lg:col-span-7">
-          <div id="heroArtFrame" class="rounded-[32px] overflow-hidden shadow-[0_24px_60px_-24px_rgba(15,66,56,0.28)] border border-[#0f4238]/12 bg-[#f7e6c4] aspect-video relative">
-            <img
-              id="heroArtImg"
-              src="/assets/home/hero-jogos.webp"
-              alt="Ilustração editorial em aquarela da Ludoteca Travessia com ilha de tabuleiro vivo, ipê rosa, torre sentinela e biomas brasileiros"
-              class="w-full h-full object-cover block"
-              loading="eager"
-              decoding="async"
-            />
-          </div>
+        <div id="heroVisual" class="lg:col-span-7 relative">
+          <!-- Renderizado dinamicamente: hero-jogos.webp (deslogado) ou tela real do último jogo (logado) -->
         </div>
       </div>
     </section>
 
-    <!-- Vitrine "Coleção de Jogos Travessia" -->
-    <section id="vitrine" class="max-w-6xl mx-auto px-5 sm:px-8 pb-20">
+    <!-- Vitrine de Jogos (Limpa e Direta) -->
+    <section id="vitrine" class="max-w-6xl mx-auto px-5 sm:px-8 pb-20 sm:pb-24">
       <div class="flex items-center gap-4 mb-2">
-        <span class="text-[11px] font-extrabold uppercase tracking-[0.16em] text-terracotta whitespace-nowrap">COLEÇÃO DE JOGOS TRAVESSIA</span>
-        <div class="h-px flex-1 bg-terracotta/30"></div>
+        <span class="text-[11px] font-extrabold uppercase tracking-[0.16em] text-ochre whitespace-nowrap">COLEÇÃO DE JOGOS TRAVESSIA</span>
+        <div class="h-px flex-1 bg-[#fbf4e4]/12"></div>
       </div>
-      <h2 class="font-serif text-3xl sm:text-4xl font-bold text-petrol mb-6">
+      <h2 class="font-serif text-3xl sm:text-4xl font-bold text-cream mb-6">
         Escolha sua próxima partida.
       </h2>
 
-      <!-- Barra de filtros + Passaporte leve do jogador -->
-      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-7">
-        <div id="filterBar" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
-        <div id="passportBar" class="flex flex-wrap items-center gap-2.5 text-xs"></div>
-      </div>
+      <!-- Barra de filtros limpa (apenas categorias) -->
+      <div id="filterBar" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 mb-7"></div>
 
-      <!-- Grid de cartões de jogos -->
+      <!-- Grid de cartões de jogos (1 / 2 / 3 colunas) -->
       <div id="gamesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
     </section>
   </main>
 
-  <!-- Rodapé Institucional do Ecossistema Travessia -->
-  <footer class="relative mt-auto bg-[#fbf6ea] border-t border-[#0f4238]/10 text-petrol overflow-hidden">
+  <!-- Rodapé Institucional (Petróleo Noturno) -->
+  <footer class="relative mt-auto bg-[#071916] border-t border-[#fbf4e4]/10 text-cream overflow-hidden">
     <div class="relative z-10 max-w-6xl mx-auto px-6 sm:px-8 pt-14 pb-28 sm:pb-36">
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-10 lg:gap-8 items-start">
 
-        <!-- Coluna 1: Marca Travessia Educação + Atalhos principais em destaque -->
+        <!-- Coluna Esquerda: Logo original oficial Travessia Educação + 2 botões limpos -->
         <div class="lg:col-span-4 flex flex-col justify-between gap-6">
-          <a href="https://travessiaeducacao.com.br" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-3 group w-fit">
-            <svg class="w-10 h-10 shrink-0 transition-transform duration-200 group-hover:scale-105" viewBox="0 0 48 48" fill="none" aria-hidden="true">
-              <path d="M24 23 C22 14, 15 9, 8 9 C9 16, 15 22, 23 24 Z" fill="#6b9f4e" />
-              <path d="M24 23 C26 14, 33 9, 40 9 C39 16, 33 22, 25 24 Z" fill="#f0a830" />
-              <path d="M24 22 C23 30, 19 36, 14 40" stroke="#0f5c54" stroke-width="3.2" stroke-linecap="round" />
-              <path d="M24 22 C25 30, 29 36, 34 40" stroke="#df6436" stroke-width="3.2" stroke-linecap="round" />
-            </svg>
-            <div class="font-sans font-extrabold text-[19px] leading-[1.08] tracking-tight text-petrol">
-              Travessia<br />Educação
-            </div>
+          <a href="https://travessiaeducacao.com.br" target="_blank" rel="noopener noreferrer" class="inline-flex items-center w-fit rounded-xl bg-[#fbf4e4] px-3.5 py-2 shadow-sm hover:brightness-95 transition">
+            <img
+              src="/assets/logo-travessia.png"
+              alt="Travessia Educação"
+              class="h-8 w-auto object-contain block"
+              loading="lazy"
+              decoding="async"
+            />
           </a>
 
           <div class="flex flex-wrap items-center gap-2.5">
-            <a href="https://travessiaeducacao.com.br" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-full text-xs font-bold bg-petrolBtn text-[#fbf4e4] hover:bg-petrol transition shadow-sm">
+            <a href="https://travessiaeducacao.com.br" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-full text-xs font-extrabold bg-[#e8b04b] text-[#09211d] hover:brightness-105 transition shadow-sm">
               Site Institucional ↗
             </a>
-            <a href="https://portal.travessiaeducacao.com.br" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-full text-xs font-bold border border-[#0f4238]/28 text-petrol bg-white/70 hover:bg-white hover:border-petrol transition">
+            <a href="https://portal.travessiaeducacao.com.br" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-full text-xs font-bold border border-[#fbf4e4]/22 text-cream bg-[#102e28]/70 hover:bg-[#102e28] hover:border-[#e8b04b]/50 transition">
               Portal Travessia ↗
             </a>
           </div>
         </div>
 
-        <!-- Colunas 2, 3 e 4: Links do Ecossistema Travessia -->
+        <!-- Exatamente 3 Colunas de Links -->
         <div class="lg:col-span-8 grid grid-cols-2 sm:grid-cols-3 gap-8">
           <div>
-            <h3 class="text-sm font-bold text-petrol mb-4">Travessia</h3>
+            <h3 class="text-sm font-bold text-cream mb-4">Travessia</h3>
             <ul class="space-y-3">
-              <li>
-                <a href="https://travessiaeducacao.com.br" target="_blank" rel="noopener noreferrer" class="group inline-flex items-center gap-2 text-sm font-bold text-petrol hover:text-terracotta transition">
-                  <span>Site Institucional</span>
-                  <span class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#0f4238]/8 text-petrol group-hover:bg-terracotta/12 group-hover:text-terracotta transition">Oficial</span>
-                </a>
-              </li>
-              <li><a href="https://travessiaeducacao.com.br/como-funciona" target="_blank" rel="noopener noreferrer" class="text-sm text-[#304842] hover:text-petrol transition">Como funciona</a></li>
-              <li><a href="https://travessiaeducacao.com.br/sobre" target="_blank" rel="noopener noreferrer" class="text-sm text-[#304842] hover:text-petrol transition">Sobre</a></li>
-              <li><a href="https://travessiaeducacao.com.br/contato" target="_blank" rel="noopener noreferrer" class="text-sm text-[#304842] hover:text-petrol transition">Contato</a></li>
-              <li><a href="https://travessiaeducacao.com.br/privacidade" target="_blank" rel="noopener noreferrer" class="text-sm text-[#304842] hover:text-petrol transition">Privacidade</a></li>
+              <li><a href="https://travessiaeducacao.com.br" target="_blank" rel="noopener noreferrer" class="text-sm text-mist hover:text-cream transition">Página inicial</a></li>
+              <li><a href="https://travessiaeducacao.com.br/como-funciona" target="_blank" rel="noopener noreferrer" class="text-sm text-mist hover:text-cream transition">Como funciona</a></li>
+              <li><a href="https://travessiaeducacao.com.br/blog" target="_blank" rel="noopener noreferrer" class="text-sm text-mist hover:text-cream transition">Blog</a></li>
             </ul>
           </div>
 
           <div>
-            <h3 class="text-sm font-bold text-petrol mb-4">Espaços</h3>
+            <h3 class="text-sm font-bold text-cream mb-4">Acompanhamento</h3>
             <ul class="space-y-3">
-              <li><a href="https://biblioteca.travessiaeducacao.com.br" target="_blank" rel="noopener noreferrer" class="text-sm text-[#304842] hover:text-petrol transition">Biblioteca Travessia</a></li>
-              <li><a href="https://micromundos.travessiaeducacao.com.br" target="_blank" rel="noopener noreferrer" class="text-sm text-[#304842] hover:text-petrol transition">Micromundos</a></li>
-              <li><a href="https://linguas.travessiaeducacao.com.br" target="_blank" rel="noopener noreferrer" class="text-sm text-[#304842] hover:text-petrol transition">Línguas</a></li>
+              <li><a href="https://travessiaeducacao.com.br/reforco-escolar" target="_blank" rel="noopener noreferrer" class="text-sm text-mist hover:text-cream transition">Reforço Escolar</a></li>
+              <li><a href="https://travessiaeducacao.com.br/tutoria-pedagogica" target="_blank" rel="noopener noreferrer" class="text-sm text-mist hover:text-cream transition">Tutoria Pedagógica</a></li>
+              <li><a href="https://travessiaeducacao.com.br/orientacao-para-familias" target="_blank" rel="noopener noreferrer" class="text-sm text-mist hover:text-cream transition">Orientação para Famílias</a></li>
+            </ul>
+          </div>
+
+          <div>
+            <h3 class="text-sm font-bold text-cream mb-4">Recursos</h3>
+            <ul class="space-y-3">
+              <li><a href="https://biblioteca.travessiaeducacao.com.br" target="_blank" rel="noopener noreferrer" class="text-sm text-mist hover:text-cream transition">Biblioteca Travessia</a></li>
+              <li><a href="https://micromundos.travessiaeducacao.com.br" target="_blank" rel="noopener noreferrer" class="text-sm text-mist hover:text-cream transition">Micromundos</a></li>
+              <li><a href="https://linguas.travessiaeducacao.com.br" target="_blank" rel="noopener noreferrer" class="text-sm text-mist hover:text-cream transition">Línguas</a></li>
               <li>
-                <span class="inline-flex items-center gap-2 text-sm font-semibold text-terracotta" aria-current="page">
+                <span class="inline-flex items-center gap-2 text-sm font-semibold text-ochre" aria-current="page">
                   <span>Jogos pedagógicos</span>
-                  <span class="w-1.5 h-1.5 rounded-full bg-terracotta" title="Página atual"></span>
+                  <span class="w-1.5 h-1.5 rounded-full bg-ochre" title="Página atual"></span>
                 </span>
               </li>
-            </ul>
-          </div>
-
-          <div>
-            <h3 class="text-sm font-bold text-petrol mb-4">Portal &amp; Recursos</h3>
-            <ul class="space-y-3">
-              <li>
-                <a href="https://portal.travessiaeducacao.com.br" target="_blank" rel="noopener noreferrer" class="group inline-flex items-center gap-2 text-sm font-bold text-petrol hover:text-terracotta transition">
-                  <span>Portal Travessia</span>
-                  <span class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#0f4238]/8 text-petrol group-hover:bg-terracotta/12 group-hover:text-terracotta transition">Acesso</span>
-                </a>
-              </li>
-              <li><a href="https://travessiaeducacao.com.br/desafios" target="_blank" rel="noopener noreferrer" class="text-sm text-[#304842] hover:text-petrol transition">Desafios</a></li>
-              <li><a href="https://travessiaeducacao.com.br/blog" target="_blank" rel="noopener noreferrer" class="text-sm text-[#304842] hover:text-petrol transition">Blog</a></li>
+              <li><a href="https://portal.travessiaeducacao.com.br" target="_blank" rel="noopener noreferrer" class="text-sm text-mist hover:text-cream transition">Portal</a></li>
             </ul>
           </div>
         </div>
       </div>
 
-      <!-- Copyright alinhado à esquerda -->
-      <div class="mt-14 text-xs font-medium text-[#47605a]">
+      <!-- Base -->
+      <div class="mt-14 text-xs font-medium text-mist/75">
         © 2026 Travessia Educação
       </div>
     </div>
 
-    <!-- Paisagem panorâmica em aquarela suave na base do rodapé -->
+    <!-- Paisagem panorâmica noturna suave na base do rodapé -->
     <div class="pointer-events-none absolute inset-x-0 bottom-0 h-32 sm:h-40 overflow-hidden" aria-hidden="true">
       <svg viewBox="0 0 1440 200" preserveAspectRatio="none" class="w-full h-full block">
         <defs>
-          <linearGradient id="footerFadeTop" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#fbf6ea" stop-opacity="1" />
-            <stop offset="48%" stop-color="#fbf6ea" stop-opacity="0.58" />
-            <stop offset="100%" stop-color="#fbf6ea" stop-opacity="0" />
+          <linearGradient id="nightFooterFade" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#071916" stop-opacity="1" />
+            <stop offset="48%" stop-color="#071916" stop-opacity="0.52" />
+            <stop offset="100%" stop-color="#071916" stop-opacity="0" />
           </linearGradient>
-          <linearGradient id="hillLeft" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#b8c7b6" stop-opacity="0.55" />
-            <stop offset="100%" stop-color="#7c967d" stop-opacity="0.72" />
+          <linearGradient id="nightHillMid" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#19453c" stop-opacity="0.55" />
+            <stop offset="100%" stop-color="#0d2923" stop-opacity="0.85" />
           </linearGradient>
-          <linearGradient id="hillMid" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#cfd9c8" stop-opacity="0.5" />
-            <stop offset="100%" stop-color="#8fa68d" stop-opacity="0.65" />
-          </linearGradient>
-          <linearGradient id="hillRight" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#c3cdb9" stop-opacity="0.55" />
-            <stop offset="100%" stop-color="#79937b" stop-opacity="0.75" />
+          <linearGradient id="nightHillSide" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#143a32" stop-opacity="0.65" />
+            <stop offset="100%" stop-color="#0a201c" stop-opacity="0.95" />
           </linearGradient>
         </defs>
-        <path d="M0 135 Q210 72 440 120 T920 112 T1440 96 L1440 200 L0 200 Z" fill="url(#hillMid)" />
-        <path d="M0 105 Q190 92 380 142 Q530 175 680 200 L0 200 Z" fill="url(#hillLeft)" />
-        <path d="M770 200 Q980 145 1190 108 Q1330 88 1440 110 L1440 200 Z" fill="url(#hillRight)" />
-        <path d="M620 200 Q695 164 742 146 Q775 136 815 132 Q768 156 765 200 Z" fill="#efe6cf" opacity="0.78" />
-        <g fill="#6d8267" opacity="0.52">
+        <path d="M0 135 Q210 72 440 120 T920 112 T1440 96 L1440 200 L0 200 Z" fill="url(#nightHillMid)" />
+        <path d="M0 105 Q190 92 380 142 Q530 175 680 200 L0 200 Z" fill="url(#nightHillSide)" />
+        <path d="M770 200 Q980 145 1190 108 Q1330 88 1440 110 L1440 200 Z" fill="url(#nightHillSide)" />
+        <path d="M620 200 Q695 164 742 146 Q775 136 815 132 Q768 156 765 200 Z" fill="#e8b04b" opacity="0.14" />
+        <g fill="#1c4a3f" opacity="0.55">
           <path d="M12 200 Q34 156 74 148 Q56 184 26 200 Z" />
           <path d="M54 200 Q82 168 118 166 Q94 190 68 200 Z" />
           <path d="M1426 200 Q1398 150 1358 146 Q1382 184 1412 200 Z" />
           <path d="M1384 200 Q1356 172 1324 174 Q1348 192 1370 200 Z" />
         </g>
-        <rect width="1440" height="200" fill="url(#footerFadeTop)" />
+        <rect width="1440" height="200" fill="url(#nightFooterFade)" />
       </svg>
     </div>
   </footer>
 
-  <!-- Modal Editorial de Login (conectado a /api/auth) -->
-  <div id="loginModal" class="hidden fixed inset-0 z-50 items-center justify-center bg-[#0a221d]/70 backdrop-blur-sm p-4" role="dialog" aria-modal="true" aria-labelledby="loginModalTitle">
-    <div class="w-full max-w-md rounded-3xl bg-[#fffdf7] border border-[#0f4238]/15 shadow-2xl overflow-hidden">
-      <div class="h-1.5 w-full" style="background: linear-gradient(90deg, #0f4238 0%, #c55529 55%, #e3a845 100%);"></div>
+  <!-- Modal de Login (conectado a /api/auth) -->
+  <div id="loginModal" class="hidden fixed inset-0 z-50 items-center justify-center bg-[#04100e]/80 backdrop-blur-sm p-4" role="dialog" aria-modal="true" aria-labelledby="loginModalTitle">
+    <div class="w-full max-w-md rounded-3xl bg-[#102e28] border border-[#fbf4e4]/15 shadow-2xl overflow-hidden">
+      <div class="h-1 w-full" style="background: linear-gradient(90deg, #de6d3f 0%, #e8b04b 100%);"></div>
       <div class="p-6 sm:p-7">
         <div class="flex items-start justify-between gap-3">
           <div>
-            <div class="text-[11px] font-extrabold uppercase tracking-[0.16em] text-terracotta">Acesso Travessia</div>
-            <h2 id="loginModalTitle" class="font-serif text-2xl font-bold text-petrol mt-1">Entrar para jogar</h2>
-            <p id="loginModalContext" class="text-xs text-muted mt-1 leading-relaxed">
-              Use o mesmo login do Portal e da Biblioteca Travessia para salvar seu progresso na nuvem.
+            <div class="text-[11px] font-extrabold uppercase tracking-[0.16em] text-ochre">Acesso Travessia</div>
+            <h2 id="loginModalTitle" class="font-serif text-2xl font-bold text-cream mt-1">Entrar para jogar</h2>
+            <p id="loginModalContext" class="text-xs text-mist mt-1 leading-relaxed">
+              Use o mesmo login do Portal e da Biblioteca Travessia.
             </p>
           </div>
-          <button id="closeLoginModalBtn" type="button" aria-label="Fechar janela de login" class="w-8 h-8 rounded-full bg-[#0f4238]/8 hover:bg-[#0f4238]/15 text-petrol text-xs font-bold flex items-center justify-center cursor-pointer transition shrink-0">
+          <button id="closeLoginModalBtn" type="button" aria-label="Fechar janela de login" class="w-8 h-8 rounded-full bg-[#fbf4e4]/8 hover:bg-[#fbf4e4]/15 text-cream text-xs font-bold flex items-center justify-center cursor-pointer transition shrink-0">
             ✕
           </button>
         </div>
 
         <form id="loginForm" class="mt-5 space-y-4">
           <div>
-            <label for="loginIdentifier" class="block text-xs font-bold text-petrol mb-1.5">E-mail ou Usuário</label>
+            <label for="loginIdentifier" class="block text-xs font-bold text-cream mb-1.5">E-mail ou Usuário</label>
             <input
               id="loginIdentifier"
               name="login"
@@ -313,11 +311,11 @@
               autocomplete="username"
               required
               placeholder="seu.email@... ou usuario.estudante"
-              class="w-full px-4 py-2.5 rounded-2xl bg-[#fbf4e4]/70 border border-[#0f4238]/20 text-sm text-ink placeholder:text-muted/65 focus:outline-none focus:bg-white focus:border-petrol transition"
+              class="w-full px-4 py-2.5 rounded-2xl bg-[#09211d] border border-[#fbf4e4]/16 text-sm text-cream placeholder:text-mist/55 focus:outline-none focus:border-ochre transition"
             />
           </div>
           <div>
-            <label for="loginPassword" class="block text-xs font-bold text-petrol mb-1.5">Senha</label>
+            <label for="loginPassword" class="block text-xs font-bold text-cream mb-1.5">Senha</label>
             <input
               id="loginPassword"
               name="password"
@@ -325,20 +323,20 @@
               autocomplete="current-password"
               required
               placeholder="••••••••"
-              class="w-full px-4 py-2.5 rounded-2xl bg-[#fbf4e4]/70 border border-[#0f4238]/20 text-sm text-ink placeholder:text-muted/65 focus:outline-none focus:bg-white focus:border-petrol transition"
+              class="w-full px-4 py-2.5 rounded-2xl bg-[#09211d] border border-[#fbf4e4]/16 text-sm text-cream placeholder:text-mist/55 focus:outline-none focus:border-ochre transition"
             />
           </div>
 
-          <div id="loginErrorBox" class="hidden rounded-2xl bg-[#c55529]/10 border border-[#c55529]/30 px-3.5 py-2.5 text-xs font-semibold text-[#9e3e19]"></div>
+          <div id="loginErrorBox" class="hidden rounded-2xl bg-[#de6d3f]/15 border border-[#de6d3f]/40 px-3.5 py-2.5 text-xs font-semibold text-[#ffd2be]"></div>
 
-          <button id="loginSubmitBtn" type="submit" class="w-full py-3 rounded-full bg-petrolBtn hover:bg-petrol text-[#fbf4e4] font-bold text-sm shadow-md cursor-pointer transition">
-            Entrar e continuar →
+          <button id="loginSubmitBtn" type="submit" class="w-full py-3 rounded-full bg-[#e8b04b] hover:brightness-105 text-[#09211d] font-extrabold text-sm shadow-[0_10px_24px_-8px_rgba(232,176,75,0.5)] cursor-pointer transition">
+            Entrar e continuar
           </button>
         </form>
 
-        <div class="mt-5 pt-4 border-t border-[#0f4238]/10 flex items-center justify-between gap-2 text-[11px] text-muted">
-          <span>Progresso salvo automaticamente.</span>
-          <a href="https://portal.travessiaeducacao.com.br" target="_blank" rel="noopener noreferrer" class="font-bold text-petrol hover:text-terracotta underline underline-offset-2 transition">
+        <div class="mt-5 pt-4 border-t border-[#fbf4e4]/10 flex items-center justify-between gap-2 text-[11px] text-mist">
+          <span>Seu progresso é salvo na nuvem.</span>
+          <a href="https://portal.travessiaeducacao.com.br" target="_blank" rel="noopener noreferrer" class="font-bold text-ochre hover:underline underline-offset-2 transition">
             Ajuda no Portal
           </a>
         </div>
@@ -347,117 +345,11 @@
   </div>
 
   <!-- Toast suave de feedback -->
-  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-5 py-2.5 rounded-full bg-petrolDeep text-[#fbf4e4] text-xs font-bold shadow-xl border border-ochre/40 opacity-0 pointer-events-none transition-all duration-200 translate-y-3"></div>
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-5 py-2.5 rounded-full bg-[#102e28] text-cream text-xs font-bold shadow-2xl border border-[#e8b04b]/40 opacity-0 pointer-events-none transition-all duration-200 translate-y-3"></div>
 
   <script>
     (() => {
       'use strict';
-
-      /* =========================================================================
-         FALLBACK SVG DO HERO (exibido apenas se /assets/home/hero-jogos.webp falhar)
-         ========================================================================= */
-      const HERO_FALLBACK_SVG = `
-        <svg viewBox="0 0 760 440" class="w-full h-full object-cover block" role="img" aria-label="Ilustração editorial da Ludoteca Travessia">
-          <defs>
-            <linearGradient id="heroSky" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#f8e3b8" />
-              <stop offset="52%" stop-color="#f3d29c" />
-              <stop offset="100%" stop-color="#e9be84" />
-            </linearGradient>
-            <linearGradient id="heroWater" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#3c8d8b" />
-              <stop offset="55%" stop-color="#1e635f" />
-              <stop offset="100%" stop-color="#0f4238" />
-            </linearGradient>
-            <linearGradient id="heroSun" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#fff4c4" />
-              <stop offset="100%" stop-color="#e3a845" />
-            </linearGradient>
-            <linearGradient id="heroHillFar" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#84a088" />
-              <stop offset="100%" stop-color="#4e745c" />
-            </linearGradient>
-            <linearGradient id="heroHillNear" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#477a54" />
-              <stop offset="100%" stop-color="#184937" />
-            </linearGradient>
-            <linearGradient id="mesaRed" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#d97343" />
-              <stop offset="100%" stop-color="#a1421d" />
-            </linearGradient>
-          </defs>
-          <rect width="760" height="440" fill="url(#heroSky)" />
-          <circle cx="545" cy="112" r="56" fill="url(#heroSun)" opacity="0.92" />
-          <circle cx="545" cy="112" r="78" fill="#fde68a" opacity="0.22" />
-          <path d="M90 95 Q120 72 158 84 Q188 64 226 84 Q256 80 272 100 Q218 112 150 108 Q106 112 90 95 Z" fill="#fff7e4" opacity="0.82" />
-          <path d="M0 245 L72 182 L175 182 L212 225 L268 242 L0 265 Z" fill="url(#mesaRed)" opacity="0.82" />
-          <path d="M180 255 Q310 155 445 215 Q565 150 760 225 L760 315 L180 315 Z" fill="url(#heroHillFar)" />
-          <path d="M0 250 Q180 228 360 272 T760 258 L760 440 L0 440 Z" fill="url(#heroWater)" />
-          <ellipse cx="535" cy="296" rx="76" ry="9" fill="#fde68a" opacity="0.45" />
-          <g transform="translate(150, 212)">
-            <ellipse cx="220" cy="148" rx="196" ry="38" fill="#082822" opacity="0.35" />
-            <path d="M40 112 L220 42 L404 112 L220 176 Z" fill="#fbf4e4" stroke="#8a4b26" stroke-width="3" />
-            <path d="M40 112 L220 176 L220 192 L40 128 Z" fill="#b45a2d" />
-            <path d="M404 112 L220 176 L220 192 L404 128 Z" fill="#7d3b1c" />
-            <polygon points="220,56 276,78 220,100 164,78" fill="#84a088" stroke="#fbf4e4" stroke-width="2" />
-            <polygon points="154,82 210,104 154,126 98,104" fill="#5e9444" stroke="#fbf4e4" stroke-width="2" />
-            <polygon points="286,82 342,104 286,126 230,104" fill="#3b8896" stroke="#fbf4e4" stroke-width="2" />
-            <polygon points="220,108 276,130 220,152 164,130" fill="#e3a845" stroke="#fbf4e4" stroke-width="2" />
-            <path d="M154 102 Q216 74 282 102" fill="none" stroke="#c55529" stroke-width="3.5" stroke-dasharray="7 6" stroke-linecap="round" />
-            <g transform="translate(148, 92)">
-              <path d="M0 10 L0 -18" stroke="#5c361d" stroke-width="5" stroke-linecap="round" />
-              <circle cx="-12" cy="-24" r="14" fill="#e47a96" />
-              <circle cx="11" cy="-22" r="13" fill="#f2a2b6" />
-              <circle cx="0" cy="-34" r="16" fill="#eb8aa3" />
-            </g>
-            <g transform="translate(220, 66)">
-              <rect x="-12" y="-18" width="24" height="24" rx="3" fill="#17443b" stroke="#fbf4e4" stroke-width="1.8" />
-              <polygon points="0,-42 9,-29 0,-18 -9,-29" fill="#67e8f9" stroke="#ffffff" stroke-width="1.4" />
-            </g>
-            <g transform="translate(220, 126)">
-              <path d="M-9 2 C-9 -10 -4 -18 0 -22 C4 -18 9 -10 9 2 Z" fill="#0f4238" stroke="#fbf4e4" stroke-width="2" />
-              <circle cx="0" cy="-24" r="7" fill="#c55529" stroke="#fbf4e4" stroke-width="2" />
-            </g>
-          </g>
-          <path d="M0 360 Q115 325 225 385 Q130 440 0 440 Z" fill="url(#heroHillNear)" />
-          <path d="M540 440 Q635 335 760 355 L760 440 Z" fill="url(#heroHillNear)" />
-        </svg>`;
-
-      const SENTINELA_COVER_SVG = `
-        <svg viewBox="0 0 480 270" class="card-art w-full h-full object-cover block" aria-hidden="true">
-          <defs>
-            <linearGradient id="covSenBg" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#132238" />
-              <stop offset="100%" stop-color="#0b1320" />
-            </linearGradient>
-          </defs>
-          <rect width="480" height="270" fill="url(#covSenBg)" />
-          <circle cx="240" cy="135" r="140" fill="#38bdf8" opacity="0.08" />
-          <g transform="translate(240, 56)">
-            <polygon points="0,0 132,58 0,116 -132,58" fill="#1e2d45" stroke="#e3a845" stroke-width="2.5" />
-            <line x1="-66" y1="29" x2="66" y2="87" stroke="#334a6e" stroke-width="1.5" />
-            <line x1="66" y1="29" x2="-66" y2="87" stroke="#334a6e" stroke-width="1.5" />
-            <line x1="-33" y1="14.5" x2="99" y2="72.5" stroke="#334a6e" stroke-width="1.2" opacity="0.6" />
-            <line x1="-99" y1="43.5" x2="33" y2="101.5" stroke="#334a6e" stroke-width="1.2" opacity="0.6" />
-            <line x1="-42" y1="54" x2="34" y2="54" stroke="#f87171" stroke-width="4" stroke-dasharray="7 5" stroke-linecap="round" />
-            <polygon points="44,54 30,47 30,61" fill="#f87171" />
-            <polygon points="-58,34 -34,54 -44,68 -72,68 -82,54" fill="#dc2626" stroke="#fecaca" stroke-width="2" />
-            <rect x="38" y="34" width="24" height="26" rx="3" fill="#334155" stroke="#94a3b8" stroke-width="1.6" />
-            <polygon points="50,12 60,26 50,39 40,26" fill="#38bdf8" stroke="#e0f2fe" stroke-width="1.5" />
-            <g transform="translate(0, 82)">
-              <path d="M0 -24 L18 -16 V-2 C18 9 10 17 0 21 C-10 17 -18 9 -18 -2 V-16 Z" fill="#0284c7" stroke="#fde68a" stroke-width="2.4" />
-              <path d="M0 -13 V10 M-9 -3 H9" stroke="#fef08a" stroke-width="3" stroke-linecap="round" />
-            </g>
-          </g>
-        </svg>`;
-
-      const heroImg = document.getElementById('heroArtImg');
-      if (heroImg) {
-        heroImg.addEventListener('error', () => {
-          const frame = document.getElementById('heroArtFrame');
-          if (frame) frame.innerHTML = HERO_FALLBACK_SVG;
-        }, { once: true });
-      }
 
       /* =========================================================================
          CATÁLOGO REAL DO PORTAL JOGOS TRAVESSIA
@@ -477,59 +369,61 @@
           title: 'Biosfera',
           category: 'simulacao',
           categoryLabel: 'Simulação • Ecologia',
-          duration: '10–15 min',
+          dailyTag: false,
           desc: 'Cultive chuvas, matas e 18 espécies nativas para manter Pantanal, Amazônia, Pampa, Mata Atlântica, Cerrado e Caatinga em equilíbrio.',
           defaultBadge: '6 Biomas',
           status: 'live',
           route: '/biosfera/',
-          coverImg: '/assets/biosfera-cover.webp',
-          coverAlt: 'Biosfera — Os 6 Biomas do Brasil'
+          screenImg: '/assets/games/biosfera-screen.webp',
+          screenAlt: 'Tela de jogo do Biosfera — Os 6 Biomas do Brasil'
         },
         {
           id: 'gridzero',
           title: 'Grid Zero',
           category: 'estrategia',
           categoryLabel: 'Estratégia • Corrida',
-          duration: '10–15 min',
+          dailyTag: false,
           desc: 'Comece em uma escuderia iniciante, gerencie pneus, clima, DRS e boxes em 14 pistas e conquiste propostas das equipes de ponta.',
           defaultBadge: '14 Pistas',
           status: 'live',
           route: '/gridzero/',
-          coverImg: '/assets/gridzero-cover.webp',
-          coverAlt: 'Grid Zero — Modo Carreira de Corrida'
+          screenImg: '/assets/games/gridzero-screen.webp',
+          screenAlt: 'Tela de jogo do Grid Zero — Corrida e Estratégia'
         },
         {
           id: 'area-tecnica',
           title: 'Área Técnica',
           category: 'gestao',
           categoryLabel: 'Gestão • Futebol',
-          duration: '10–20 min',
+          dailyTag: false,
           desc: 'Assuma um dos 64 clubes brasileiros da Série C à Série A, monte a tática, equilibre finanças e comande as partidas ao vivo.',
           defaultBadge: '64 Clubes',
           status: 'live',
           route: '/area-tecnica/',
-          coverImg: '/assets/area-tecnica-cover.webp',
-          coverAlt: 'Área Técnica — Gestão de Clube Brasileiro'
+          screenImg: '/assets/games/area-tecnica-screen.webp',
+          screenAlt: 'Tela de jogo do Área Técnica — Gestão de Clube Brasileiro'
         },
         {
           id: 'sentinela',
           title: 'Sentinela',
           category: 'estrategia',
           categoryLabel: 'Estratégia • Desafio Diário',
-          duration: '5–8 min',
+          dailyTag: true,
           desc: 'Zero sorte. Antecipe cada ataque inimigo, use colisões, abismos e fogo amigo para defender as torres da fortaleza por 5 turnos.',
           defaultBadge: 'Na Oficina',
           status: 'workshop',
           route: null,
-          coverSvg: SENTINELA_COVER_SVG
+          screenImg: '/assets/games/sentinela-screen.webp',
+          screenAlt: 'Prévia de tabuleiro tático do Sentinela'
         }
       ];
 
       const FILTERS = [
         { id: 'all', label: 'Todos' },
-        { id: 'simulacao', label: 'Simulação' },
         { id: 'estrategia', label: 'Estratégia' },
-        { id: 'gestao', label: 'Gestão' }
+        { id: 'simulacao', label: 'Simulação' },
+        { id: 'gestao', label: 'Gestão' },
+        { id: 'daily', label: 'Desafio do Dia' }
       ];
 
       /* =========================================================================
@@ -576,8 +470,7 @@
         let updatedAt = 0;
 
         if (rawProfile && rawProfile.stars && typeof rawProfile.stars === 'object') {
-          const entries = Object.entries(rawProfile.stars);
-          for (const [, val] of entries) {
+          for (const [, val] of Object.entries(rawProfile.stars)) {
             const n = Number(val) || 0;
             totalStars += n;
             if (n > 0) biomesDone += 1;
@@ -605,11 +498,10 @@
           pct,
           stars: totalStars,
           biomesDone,
-          achievements: totalStars,
           badge: hasProgress ? `★ ${totalStars}/18` : '6 Biomas',
           progressText: hasProgress
             ? `${biomesDone}/6 biomas equilibrados • ★ ${totalStars}/18`
-            : 'Pronto para jogar',
+            : 'Pronto para começar',
           heroTitle: `Continue sua travessia no ${nextBiomeLabel}.`,
           heroSummary: `Você já equilibrou ${biomesDone} de 6 biomas e conquistou ${totalStars} de 18 estrelas no Biosfera.`
         };
@@ -621,9 +513,8 @@
             hasProgress: false,
             updatedAt: 0,
             pct: 0,
-            achievements: 0,
             badge: '14 Pistas',
-            progressText: 'Pronto para jogar',
+            progressText: 'Pronto para começar',
             heroTitle: 'Continue sua temporada no Grid Zero.',
             heroSummary: 'Sua equipe aguarda a próxima largada na disputa pelo campeonato.'
           };
@@ -633,14 +524,12 @@
         const raceIdx = Math.max(0, Math.min(13, Number(career.raceIndex) || 0));
         const wins = Number(career.stats && career.stats.wins) || 0;
         const podiums = Number(career.stats && career.stats.podiums) || 0;
-        const trophiesCount = Array.isArray(career.trophies) ? career.trophies.length : 0;
         const pct = Math.min(100, Math.round(((raceIdx + 1) / 14) * 100));
 
         return {
           hasProgress: true,
           updatedAt: toTimestamp(career.updatedAt),
           pct,
-          achievements: Math.max(trophiesCount, podiums),
           badge: `T${season} • Etapa ${raceIdx + 1}/14`,
           progressText: `Temporada ${season} • Etapa ${raceIdx + 1}/14${wins > 0 ? ` • ${wins} vit.` : ''}`,
           heroTitle: 'Continue sua temporada no Grid Zero.',
@@ -654,9 +543,8 @@
             hasProgress: false,
             updatedAt: 0,
             pct: 0,
-            achievements: 0,
             badge: '64 Clubes',
-            progressText: 'Pronto para jogar',
+            progressText: 'Pronto para começar',
             heroTitle: 'Continue sua carreira no Área Técnica.',
             heroSummary: 'Seu elenco aguarda a próxima rodada no comando do clube.'
           };
@@ -666,14 +554,12 @@
         const year = (save.season && save.season.year) || 2026;
         const games = Number(save.career && save.career.games) || 0;
         const wins = Number(save.career && save.career.wins) || 0;
-        const trophiesCount = Array.isArray(save.career && save.career.trophies) ? save.career.trophies.length : 0;
         const pct = Math.min(100, Math.max(games > 0 ? 12 : 6, Math.round(((games % 38) / 38) * 100)));
 
         return {
           hasProgress: true,
           updatedAt: toTimestamp(save.updatedAt),
           pct,
-          achievements: trophiesCount + Math.floor(wins / 5),
           badge: `Série ${div} • ${year}`,
           progressText: `Série ${div} (${year}) • ${games} jogos (${wins} vit.)`,
           heroTitle: 'Continue sua carreira no Área Técnica.',
@@ -730,61 +616,47 @@
         }
       }
 
-      function getTotals() {
+      function getLastPlayedGame() {
         const liveIds = ['biosfera', 'gridzero', 'area-tecnica'];
-        let activeGames = 0;
-        let totalAchievements = 0;
-        let lastPlayedId = null;
-        let lastPlayedTs = -1;
+        let lastId = null;
+        let lastTs = -1;
 
         for (const id of liveIds) {
           const p = progressMap[id];
-          if (p && p.hasProgress) {
-            activeGames += 1;
-            totalAchievements += Number(p.achievements) || 0;
-            if (p.updatedAt >= lastPlayedTs) {
-              lastPlayedTs = p.updatedAt;
-              lastPlayedId = id;
-            }
+          if (p && p.hasProgress && p.updatedAt >= lastTs) {
+            lastTs = p.updatedAt;
+            lastId = id;
           }
         }
 
-        const bioStars = (progressMap.biosfera && progressMap.biosfera.stars) || 0;
-        return { activeGames, totalAchievements, bioStars, lastPlayedId };
+        return lastId ? GAMES.find(g => g.id === lastId) || null : null;
       }
 
       /* =========================================================================
-         RENDERIZAÇÃO: CABEÇALHO, HERO, FILTROS, PASSAPORTE E VITRINE
+         RENDERIZAÇÃO: CABEÇALHO, HERO DINÂMICO, FILTROS E VITRINE
          ========================================================================= */
       function renderHeaderAuth() {
         const area = document.getElementById('headerAuthArea');
         if (!area) return;
 
         if (currentUser) {
-          const totals = getTotals();
           const fullName = String(currentUser.name || currentUser.email || 'Estudante').trim();
           const firstName = escapeHtml(fullName.split(/\s+/)[0] || 'Estudante');
           const initial = escapeHtml(fullName.charAt(0).toUpperCase() || 'T');
-          const badgeText = totals.totalAchievements > 0
-            ? `${totals.totalAchievements} conquista${totals.totalAchievements === 1 ? '' : 's'}`
-            : 'Conta ativa';
 
           area.innerHTML = `
-            <span class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-[#0f4238]/8 text-petrol border border-[#0f4238]/15">
-              <span class="text-[#d98c1e]">★</span> ${badgeText}
-            </span>
-            <div class="flex items-center gap-2 pl-1.5 pr-3 py-1 rounded-full border border-[#0f4238]/22 bg-white/75">
-              <span class="w-7 h-7 rounded-full bg-petrol text-[#fbf4e4] text-xs font-bold flex items-center justify-center shrink-0">${initial}</span>
-              <span class="text-xs font-bold text-petrol max-w-[110px] truncate">${firstName}</span>
+            <div class="flex items-center gap-2 pl-1.5 pr-3.5 py-1 rounded-full border border-[#fbf4e4]/18 bg-[#102e28]">
+              <span class="w-7 h-7 rounded-full bg-[#e8b04b] text-[#09211d] text-xs font-extrabold flex items-center justify-center shrink-0">${initial}</span>
+              <span class="text-xs font-bold text-cream max-w-[120px] truncate">${firstName}</span>
             </div>
-            <button id="headerLogoutBtn" type="button" class="px-3 py-1.5 rounded-full text-xs font-semibold text-muted hover:text-terracotta hover:bg-white/70 transition cursor-pointer" title="Encerrar sessão">
+            <button id="headerLogoutBtn" type="button" class="px-3.5 py-1.5 rounded-full text-xs font-semibold text-mist hover:text-cream hover:bg-[#102e28] transition cursor-pointer" title="Encerrar sessão">
               Sair
             </button>
           `;
           document.getElementById('headerLogoutBtn').addEventListener('click', handleLogout);
         } else {
           area.innerHTML = `
-            <button id="headerLoginBtn" type="button" class="px-5 py-2 rounded-full text-sm font-bold border border-[#c55529]/55 text-petrol bg-white/55 hover:bg-white hover:border-petrol transition cursor-pointer">
+            <button id="headerLoginBtn" type="button" class="px-6 py-2.5 rounded-full text-sm font-extrabold bg-[#e8b04b] text-[#09211d] hover:brightness-105 transition shadow-[0_8px_24px_-6px_rgba(232,176,75,0.45)] cursor-pointer">
               Entrar
             </button>
           `;
@@ -793,139 +665,122 @@
       }
 
       function renderHero() {
-        const container = document.getElementById('heroContent');
-        if (!container) return;
-
-        const totals = getTotals();
-
-        if (currentUser && totals.lastPlayedId) {
-          const game = GAMES.find(g => g.id === totals.lastPlayedId) || GAMES[0];
-          const prog = progressMap[game.id];
-          const secondaryGame = GAMES.find(g => g.status === 'live' && g.id !== game.id) || GAMES[1];
-
-          container.innerHTML = `
-            <span class="text-[11px] font-extrabold uppercase tracking-[0.16em] text-terracotta mb-3">
-              CONTINUAR JOGANDO • ${escapeHtml(game.title.toUpperCase())}
-            </span>
-            <h1 class="font-serif text-4xl sm:text-5xl font-bold text-petrol leading-[1.08] tracking-tight mb-4">
-              ${escapeHtml(prog.heroTitle)}
-            </h1>
-            <span class="brush-underline mb-5"></span>
-            <p class="text-base text-muted leading-relaxed mb-7 max-w-md">
-              ${escapeHtml(prog.heroSummary)}
-            </p>
-            <div class="flex flex-wrap items-center gap-3">
-              <a href="${game.route}" class="px-6 py-3 rounded-full bg-petrolBtn text-[#fbf4e4] text-sm font-bold hover:bg-petrol transition shadow-md">
-                Retomar ${escapeHtml(game.title)} →
-              </a>
-              <a href="${secondaryGame.route}" class="px-5 py-3 rounded-full border border-[#0f4238]/30 text-petrol text-sm font-bold hover:bg-[#0f4238]/5 transition">
-                Jogar ${escapeHtml(secondaryGame.title)}
-              </a>
-            </div>
-          `;
-          return;
-        }
+        const content = document.getElementById('heroContent');
+        const visual = document.getElementById('heroVisual');
+        if (!content || !visual) return;
 
         if (currentUser) {
-          const firstName = escapeHtml(String(currentUser.name || 'Estudante').trim().split(/\s+/)[0]);
-          container.innerHTML = `
-            <span class="text-[11px] font-extrabold uppercase tracking-[0.16em] text-terracotta mb-3">
-              OLÁ, ${firstName.toUpperCase()} • LUDOTECA TRAVESSIA
+          const lastGame = getLastPlayedGame() || GAMES[0];
+          const prog = progressMap[lastGame.id];
+          const hasSaved = Boolean(prog && prog.hasProgress);
+          const secondaryGame = GAMES.find(g => g.status === 'live' && g.id !== lastGame.id) || GAMES[1];
+
+          content.innerHTML = `
+            <span class="text-[11px] font-extrabold uppercase tracking-[0.16em] text-ochre mb-3">
+              ${hasSaved ? `CONTINUAR JOGANDO • ${escapeHtml(lastGame.title.toUpperCase())}` : 'LUDOTECA TRAVESSIA'}
             </span>
-            <h1 class="font-serif text-4xl sm:text-5xl font-bold text-petrol leading-[1.08] tracking-tight mb-4">
-              Jogos para pensar, experimentar e descobrir.
+            <h1 class="font-serif text-4xl sm:text-5xl font-bold text-cream leading-[1.08] tracking-tight mb-4">
+              ${hasSaved ? escapeHtml(prog.heroTitle) : 'Cada partida abre um novo caminho.'}
             </h1>
             <span class="brush-underline mb-5"></span>
-            <p class="text-base text-muted leading-relaxed mb-7 max-w-md">
-              Sua conta está conectada e seu progresso fica salvo automaticamente na nuvem. Escolha uma experiência abaixo para começar.
+            <p class="text-base text-mist leading-relaxed mb-7 max-w-md">
+              ${hasSaved
+                ? escapeHtml(prog.heroSummary)
+                : 'Jogos autorais de estratégia, simulação e gestão criados para provocar boas decisões e desafiar o pensamento.'}
             </p>
             <div class="flex flex-wrap items-center gap-3">
-              <a href="/biosfera/" class="px-6 py-3 rounded-full bg-petrolBtn text-[#fbf4e4] text-sm font-bold hover:bg-petrol transition shadow-md">
-                Começar pelo Biosfera →
+              <a href="${lastGame.route}" class="px-6 py-3 rounded-full bg-[#e8b04b] text-[#09211d] text-sm font-extrabold hover:brightness-105 transition shadow-[0_10px_28px_-8px_rgba(232,176,75,0.5)]">
+                ${hasSaved ? `Retomar ${escapeHtml(lastGame.title)}` : `Jogar ${escapeHtml(lastGame.title)}`}
               </a>
-              <a href="#vitrine" class="px-5 py-3 rounded-full border border-[#0f4238]/30 text-petrol text-sm font-bold hover:bg-[#0f4238]/5 transition">
-                Ver coleção
+              <a href="${secondaryGame.route}" class="px-5 py-3 rounded-full border border-[#fbf4e4]/22 text-cream text-sm font-bold hover:bg-[#102e28] hover:border-[#e8b04b]/50 transition">
+                Explorar ${escapeHtml(secondaryGame.title)}
+              </a>
+            </div>
+          `;
+
+          visual.innerHTML = `
+            <div class="relative">
+              <div class="hero-ambient-glow pointer-events-none absolute -inset-4 rounded-[36px] blur-2xl" style="background: radial-gradient(circle at 50% 45%, rgba(232,176,75,0.20), rgba(222,109,63,0.08) 55%, transparent 75%);"></div>
+              <a href="${lastGame.route}" class="relative block rounded-[28px] overflow-hidden border border-[#fbf4e4]/16 bg-[#102e28] shadow-[0_28px_64px_-22px_rgba(0,0,0,0.65)] group">
+                <div class="aspect-video w-full overflow-hidden">
+                  <img
+                    src="${lastGame.screenImg}"
+                    alt="${escapeHtml(lastGame.screenAlt)}"
+                    class="w-full h-full object-cover block transition-transform duration-500 group-hover:scale-[1.03]"
+                    loading="eager"
+                    decoding="async"
+                  />
+                </div>
+                <div class="absolute inset-x-0 bottom-0 p-4 sm:p-5 bg-gradient-to-t from-[#071916]/95 via-[#071916]/55 to-transparent flex items-end justify-between gap-3">
+                  <div>
+                    <div class="text-[10px] font-extrabold uppercase tracking-[0.14em] text-ochre">${escapeHtml(lastGame.categoryLabel)}</div>
+                    <div class="font-serif text-lg sm:text-xl font-bold text-cream leading-tight">${escapeHtml(lastGame.title)}</div>
+                  </div>
+                  ${hasSaved ? `<span class="px-3 py-1 rounded-full text-[11px] font-extrabold bg-[#e8b04b] text-[#09211d] shrink-0">${escapeHtml(prog.badge)}</span>` : ''}
+                </div>
               </a>
             </div>
           `;
           return;
         }
 
-        container.innerHTML = `
-          <span class="text-[11px] font-extrabold uppercase tracking-[0.16em] text-terracotta mb-3">
-            UM ESPAÇO DE APRENDIZAGEM TRAVESSIA
+        // Estado DESLOGADO
+        content.innerHTML = `
+          <span class="text-[11px] font-extrabold uppercase tracking-[0.16em] text-ochre mb-3">
+            LUDOTECA TRAVESSIA
           </span>
-          <h1 class="font-serif text-4xl sm:text-5xl font-bold text-petrol leading-[1.08] tracking-tight mb-4">
-            Jogos para pensar, experimentar e descobrir.
+          <h1 class="font-serif text-4xl sm:text-5xl font-bold text-cream leading-[1.08] tracking-tight mb-4">
+            Cada partida abre um novo caminho.
           </h1>
           <span class="brush-underline mb-5"></span>
-          <p class="text-base text-muted leading-relaxed mb-7 max-w-md">
-            Uma ludoteca autoral da Travessia, onde cada jogo convida a observar sistemas, traçar táticas e imaginar mundos.
+          <p class="text-base text-mist leading-relaxed mb-7 max-w-md">
+            Jogos autorais de estratégia, simulação e gestão criados para provocar boas decisões e desafiar o pensamento.
           </p>
           <div class="flex flex-wrap items-center gap-3">
-            <button id="heroStartBtn" type="button" class="px-6 py-3 rounded-full bg-petrolBtn text-[#fbf4e4] text-sm font-bold hover:bg-petrol transition shadow-md cursor-pointer">
-              Começar a jogar →
+            <button id="heroStartBtn" type="button" class="px-6 py-3 rounded-full bg-[#e8b04b] text-[#09211d] text-sm font-extrabold hover:brightness-105 transition shadow-[0_10px_28px_-8px_rgba(232,176,75,0.5)] cursor-pointer">
+              Começar a jogar
             </button>
-            <a href="#vitrine" class="px-5 py-3 rounded-full border border-[#0f4238]/30 text-petrol text-sm font-bold hover:bg-[#0f4238]/5 transition">
-              Explorar coleção
+            <a href="#vitrine" class="px-5 py-3 rounded-full border border-[#fbf4e4]/22 text-cream text-sm font-bold hover:bg-[#102e28] hover:border-[#e8b04b]/50 transition">
+              Ver todos os jogos
             </a>
           </div>
-          <button id="heroLoginLink" type="button" class="mt-3.5 text-xs font-semibold text-petrol underline underline-offset-4 hover:text-terracotta cursor-pointer transition">
-            Entrar com sua conta do Portal Travessia
-          </button>
         `;
 
-        document.getElementById('heroStartBtn').addEventListener('click', () => {
-          document.getElementById('vitrine').scrollIntoView({ behavior: 'smooth' });
-        });
-        document.getElementById('heroLoginLink').addEventListener('click', () => openLoginModal());
+        visual.innerHTML = `
+          <div class="relative flex items-center justify-center">
+            <div class="hero-ambient-glow pointer-events-none absolute -inset-4 rounded-full blur-3xl" style="background: radial-gradient(circle at 55% 42%, rgba(232,176,75,0.22), rgba(132,160,136,0.10) 52%, transparent 74%);"></div>
+            <img
+              src="/assets/hero-jogos.webp"
+              alt="Ilustração da Ludoteca Travessia com mundos de jogos autorais"
+              class="hero-art-float relative z-10 w-full max-w-[640px] h-auto block select-none"
+              loading="eager"
+              decoding="async"
+            />
+          </div>
+        `;
+
+        document.getElementById('heroStartBtn').addEventListener('click', () => openLoginModal());
       }
 
-      function renderFiltersAndPassport() {
+      function renderFilters() {
         const bar = document.getElementById('filterBar');
-        const passport = document.getElementById('passportBar');
+        if (!bar) return;
 
-        if (bar) {
-          bar.innerHTML = FILTERS.map(f => `
-            <button type="button" data-filter="${f.id}" class="filter-pill px-4 py-2 rounded-full text-xs font-bold transition whitespace-nowrap cursor-pointer ${
-              activeFilter === f.id
-                ? 'bg-petrolBtn text-[#fbf4e4] shadow-sm'
-                : 'bg-white/75 text-petrol border border-[#0f4238]/15 hover:border-[#0f4238]/40'
-            }">${f.label}</button>
-          `).join('');
+        bar.innerHTML = FILTERS.map(f => `
+          <button type="button" data-filter="${f.id}" class="filter-pill px-4 py-2 rounded-full text-xs font-bold transition whitespace-nowrap cursor-pointer ${
+            activeFilter === f.id
+              ? 'bg-[#e8b04b] text-[#09211d] shadow-[0_6px_18px_-6px_rgba(232,176,75,0.55)]'
+              : 'bg-[#102e28] text-mist border border-[#fbf4e4]/12 hover:border-[#e8b04b]/45 hover:text-cream'
+          }">${f.label}</button>
+        `).join('');
 
-          bar.querySelectorAll('.filter-pill').forEach(btn => {
-            btn.addEventListener('click', () => {
-              activeFilter = btn.getAttribute('data-filter');
-              renderFiltersAndPassport();
-              renderGamesGrid();
-            });
+        bar.querySelectorAll('.filter-pill').forEach(btn => {
+          btn.addEventListener('click', () => {
+            activeFilter = btn.getAttribute('data-filter');
+            renderFilters();
+            renderGamesGrid();
           });
-        }
-
-        if (passport) {
-          const totals = getTotals();
-          const liveCount = GAMES.filter(g => g.status === 'live').length;
-          const activeLabel = currentUser
-            ? `🌿 <strong>${totals.activeGames}</strong> ${totals.activeGames === 1 ? 'jogo ativo' : 'jogos ativos'}`
-            : `🌿 <strong>${liveCount}</strong> jogos publicados`;
-
-          passport.innerHTML = `
-            <span class="px-3 py-1.5 rounded-full bg-white/80 border border-[#0f4238]/12 font-semibold text-petrol">
-              ${activeLabel}
-            </span>
-            <span class="px-3 py-1.5 rounded-full bg-white/80 border border-[#0f4238]/12 font-semibold text-petrol">
-              ★ <strong>${totals.bioStars}/18</strong> estrelas no Biosfera
-            </span>
-            <span class="px-3 py-1.5 rounded-full ${
-              currentUser
-                ? 'bg-[#0f4238]/8 border border-[#0f4238]/18 font-bold text-petrol'
-                : 'bg-[#c55529]/10 border border-[#c55529]/25 font-bold text-terracotta'
-            }">
-              ${currentUser ? '● Progresso na nuvem' : '● Faça login para salvar'}
-            </span>
-          `;
-        }
+        });
       }
 
       function renderGamesGrid() {
@@ -934,75 +789,91 @@
 
         const filtered = GAMES.filter(g => {
           if (activeFilter === 'all') return true;
+          if (activeFilter === 'daily') return g.dailyTag;
           return g.category === activeFilter;
         });
 
         grid.innerHTML = filtered.map(g => {
           const isWorkshop = g.status === 'workshop';
           const prog = progressMap[g.id];
-          const hasProgress = Boolean(prog && prog.hasProgress);
-          const badge = isWorkshop ? g.defaultBadge : (prog ? prog.badge : g.defaultBadge);
-          const progressPct = !isWorkshop && prog ? prog.pct : 0;
-          const progressText = isWorkshop
-            ? 'Em desenvolvimento na Oficina Travessia'
-            : (hasProgress ? prog.progressText : (currentUser ? 'Pronto para jogar' : 'Entre para jogar e salvar'));
+          const showProgress = Boolean(currentUser && !isWorkshop);
+          const hasProgress = Boolean(showProgress && prog && prog.hasProgress);
+          const badge = isWorkshop ? g.defaultBadge : (hasProgress ? prog.badge : g.defaultBadge);
+          const progressPct = hasProgress ? prog.pct : 0;
+          const progressText = hasProgress ? prog.progressText : 'Pronto para começar';
           const actionText = isWorkshop
             ? 'Em breve'
             : (hasProgress ? 'Continuar →' : 'Jogar →');
 
-          const coverHtml = g.coverImg
-            ? `<img src="${g.coverImg}" alt="${escapeHtml(g.coverAlt || g.title)}" class="card-art w-full h-full object-cover block" loading="eager" decoding="async" />`
-            : g.coverSvg;
+          const footerHtml = isWorkshop
+            ? `
+              <div class="pt-3.5 border-t border-[#fbf4e4]/10 flex items-center justify-between gap-2">
+                <span class="text-[11px] font-semibold text-mist/80 truncate">Em desenvolvimento na Oficina</span>
+                <span class="text-xs font-extrabold text-mist/75 whitespace-nowrap">Em breve</span>
+              </div>
+            `
+            : showProgress
+              ? `
+                <div class="pt-3.5 border-t border-[#fbf4e4]/10">
+                  <div class="h-1.5 w-full rounded-full bg-[#fbf4e4]/10 overflow-hidden mb-2.5">
+                    <div class="h-full rounded-full bg-gradient-to-r from-[#de6d3f] to-[#e8b04b]" style="width: ${progressPct}%"></div>
+                  </div>
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-[11px] font-semibold text-mist truncate">${escapeHtml(progressText)}</span>
+                    <span class="text-xs font-extrabold text-ochre whitespace-nowrap">${actionText}</span>
+                  </div>
+                </div>
+              `
+              : `
+                <div class="pt-3.5 border-t border-[#fbf4e4]/10 flex items-center justify-end">
+                  <span class="text-xs font-extrabold text-ochre whitespace-nowrap">Jogar →</span>
+                </div>
+              `;
 
           const cardInner = `
-            <div class="relative aspect-video w-full overflow-hidden bg-petrolDeep">
-              ${coverHtml}
+            <div class="relative aspect-video w-full overflow-hidden bg-[#071916]">
+              <img
+                src="${g.screenImg}"
+                alt="${escapeHtml(g.screenAlt)}"
+                class="card-art w-full h-full object-cover block"
+                loading="eager"
+                decoding="async"
+              />
               <span class="absolute top-3 right-3 px-3 py-1 rounded-full text-[11px] font-extrabold backdrop-blur-md ${
                 isWorkshop
-                  ? 'bg-[#0f4238]/85 text-[#fbf4e4]'
+                  ? 'bg-[#09211d]/85 text-cream border border-[#fbf4e4]/18'
                   : hasProgress
-                    ? 'bg-[#e3a845] text-petrolDeep shadow-sm'
-                    : 'bg-[#0a2d26]/80 text-[#fde68a] border border-white/15'
+                    ? 'bg-[#e8b04b] text-[#09211d] shadow-sm'
+                    : 'bg-[#09211d]/80 text-ochre border border-[#e8b04b]/30'
               }">${escapeHtml(badge)}</span>
             </div>
 
             <div class="p-5 flex-1 flex flex-col">
-              <div class="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-terracotta mb-1.5 gap-2">
-                <span class="truncate">${escapeHtml(g.categoryLabel)}</span>
-                <span class="text-muted font-semibold normal-case tracking-normal shrink-0">${escapeHtml(g.duration)}</span>
+              <div class="text-[11px] font-bold uppercase tracking-wider text-terracotta mb-1.5 truncate">
+                ${escapeHtml(g.categoryLabel)}
               </div>
 
-              <h3 class="font-serif text-xl font-bold text-petrol leading-snug mb-1.5">
+              <h3 class="font-serif text-xl font-bold text-cream leading-snug mb-1.5">
                 ${escapeHtml(g.title)}
               </h3>
 
-              <p class="text-xs sm:text-[13px] text-muted leading-relaxed mb-4 flex-1">
+              <p class="text-xs sm:text-[13px] text-mist leading-relaxed mb-4 flex-1">
                 ${escapeHtml(g.desc)}
               </p>
 
-              <div class="pt-3.5 border-t border-[#0f4238]/10">
-                ${!isWorkshop ? `
-                  <div class="h-1.5 w-full rounded-full bg-[#0f4238]/10 overflow-hidden mb-2.5">
-                    <div class="h-full rounded-full bg-gradient-to-r from-[#5e9444] to-[#e3a845]" style="width: ${progressPct}%"></div>
-                  </div>
-                ` : ''}
-                <div class="flex items-center justify-between gap-2">
-                  <span class="text-[11px] font-semibold text-muted truncate">${escapeHtml(progressText)}</span>
-                  <span class="text-xs font-extrabold whitespace-nowrap ${isWorkshop ? 'text-muted' : 'text-petrolBtn'}">${actionText}</span>
-                </div>
-              </div>
+              ${footerHtml}
             </div>
           `;
 
           if (isWorkshop) {
             return `
-              <article data-workshop-title="${escapeHtml(g.title)}" class="game-card workshop-card cursor-default rounded-3xl overflow-hidden flex flex-col bg-[#fffdf7]/70 border-2 border-dashed border-[#0f4238]/20">
+              <article data-workshop-title="${escapeHtml(g.title)}" class="game-card workshop-card cursor-default rounded-3xl overflow-hidden flex flex-col">
                 ${cardInner}
               </article>`;
           }
 
           return `
-            <a href="${g.route}" data-game-href="${g.route}" data-game-title="${escapeHtml(g.title)}" class="game-card live-game-card rounded-3xl overflow-hidden flex flex-col bg-[#fffdf7] border border-[#0f4238]/14 shadow-[0_10px_28px_-14px_rgba(15,66,56,0.16)] focus:outline-none focus-visible:ring-2 focus-visible:ring-petrol">
+            <a href="${g.route}" data-game-href="${g.route}" data-game-title="${escapeHtml(g.title)}" class="game-card live-game-card rounded-3xl overflow-hidden flex flex-col focus:outline-none focus-visible:ring-2 focus-visible:ring-ochre">
               ${cardInner}
             </a>`;
         }).join('');
@@ -1027,12 +898,12 @@
       function renderAll() {
         renderHeaderAuth();
         renderHero();
-        renderFiltersAndPassport();
+        renderFilters();
         renderGamesGrid();
       }
 
       /* =========================================================================
-         AUTENTICAÇÃO REAL (/api/auth) E MODAL EDITORIAL DE LOGIN
+         AUTENTICAÇÃO REAL (/api/auth) E MODAL DE LOGIN
          ========================================================================= */
       const loginModal = document.getElementById('loginModal');
       const loginModalContext = document.getElementById('loginModalContext');
@@ -1047,7 +918,7 @@
         loginErrorBox.classList.add('hidden');
         loginModalContext.textContent = gameTitle
           ? `Entre com sua conta do Portal Travessia para abrir ${gameTitle}.`
-          : 'Use o mesmo login do Portal e da Biblioteca Travessia para salvar seu progresso na nuvem.';
+          : 'Use o mesmo login do Portal e da Biblioteca Travessia.';
         loginModal.classList.remove('hidden');
         loginModal.classList.add('flex');
         setTimeout(() => loginIdentifier.focus(), 40);
@@ -1105,7 +976,7 @@
           loginErrorBox.classList.remove('hidden');
         } finally {
           loginSubmitBtn.disabled = false;
-          loginSubmitBtn.textContent = 'Entrar e continuar →';
+          loginSubmitBtn.textContent = 'Entrar e continuar';
         }
       });
 
@@ -1140,7 +1011,6 @@
         }
         renderAll();
 
-        // Se o middleware redirecionou para cá por falta de login, abre o modal automaticamente
         const params = new URLSearchParams(window.location.search);
         const nextPath = params.get('next');
         if (params.get('login') === '1') {
