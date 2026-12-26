@@ -31,6 +31,7 @@ import {
   xpForNextLevel,
   getOpponentReport,
   ensureValidRoles,
+  getMatchImportance,
   migrateSave,
   getMyNextMatch,
   isTodayMatchDay,
@@ -41,6 +42,13 @@ import {
 } from './season.js';
 
 const DOW_SHORT = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+
+function fmtOvrDelta(d) {
+  const n = Number(d) || 0;
+  if (n > 0) return `<span class="ovr-delta up" title="Evolução na temporada">▲+${n}</span>`;
+  if (n < 0) return `<span class="ovr-delta down" title="Queda na temporada">▼${n}</span>`;
+  return '';
+}
 
 /* =====================================================================
    12. RENDERIZAÇÃO DE TELAS & MODAIS
@@ -263,6 +271,8 @@ function renderCentral() {
     const myPow = calcTeamPower(sq.slice(0, 11), s.formation, s.posture, s.style, isHome, s.trainingBonus, s.tactics, tacLvl);
     const oppPow = calcTeamPower(s.squads[opp.id].slice(0, 11), '4-3-3', 'equilibrado', 'toque', !isHome);
     const rep = getOpponentReport(s, opp.id);
+    const imp = getMatchImportance(s, nxt);
+    const impPill = imp.badge ? `<span class="match-imp-pill ${imp.isClassic ? 'classic' : 'decisive'}">${imp.badge}</span>` : '';
     const formHtml = rep.form.length
       ? rep.form.map(r => `<span class="form-pill ${r}">${r === 'W' ? 'V' : r === 'D' ? 'E' : 'D'}</span>`).join('')
       : `<span style="font-size:0.68rem;color:var(--muted);">${rep.pos ? `${rep.pos}º na Série ${rep.div}` : 'Início de temporada'}</span>`;
@@ -271,7 +281,9 @@ function renderCentral() {
         <span class="kicker">⚽ Próxima Partida</span>
         <span style="font-size:0.7rem;font-weight:700;color:var(--gold);">${nxt.date ? formatShortDate(nxt.date) : ''}</span>
       </div>
-      <div style="font-size:0.76rem;color:var(--muted);">${nxt.label} • ${isHome ? 'Em Casa' : 'Fora de Casa'} (${h.stadium})</div>
+      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:0.76rem;color:var(--muted);">
+        <span>${nxt.label} • ${isHome ? 'Em Casa' : 'Fora de Casa'} (${h.stadium})</span>${impPill}
+      </div>
       <div style="display:flex;align-items:center;justify-content:space-between;background:var(--bg-2);padding:10px 12px;border-radius:10px;gap:8px;">
         <div style="display:flex;align-items:center;gap:8px;min-width:0;">
           ${getClubBadgeSVG(myClub, 36)}
@@ -546,6 +558,8 @@ function renderCalendarDayDetail(iso, eventsMap = null) {
   }
 
   const h = getClub(ev.h), a = getClub(ev.a);
+  const imp = getMatchImportance(App.save, ev);
+  const impPill = imp.badge ? `<span class="match-imp-pill ${imp.isClassic ? 'classic' : 'decisive'}" style="margin-top:4px;">${imp.badge}</span>` : '';
   const isPlayed = ev.status === 'played';
   const resTxt = isPlayed
     ? (ev.result === 'W' ? 'Vitória' : ev.result === 'D' ? 'Empate' : 'Derrota')
@@ -559,6 +573,7 @@ function renderCalendarDayDetail(iso, eventsMap = null) {
       <span class="kicker">${ev.label}</span>
       <span style="font-size:0.72rem;font-weight:800;color:${resCol};">${resTxt}</span>
     </div>
+    ${impPill}
     <div style="font-size:0.74rem;color:var(--muted);margin-top:2px;">${formatShortDate(iso)} • 🏟 ${h.stadium}</div>
     <div style="display:flex;align-items:center;justify-content:space-between;margin:10px 0;background:var(--bg-2);padding:10px;border-radius:10px;">
       <div style="text-align:center;flex:1;">${getClubBadgeSVG(h, 36)}<div style="font-weight:800;font-size:0.76rem;margin-top:3px;">${h.abbr}</div></div>
@@ -766,12 +781,13 @@ function renderSquadFull() {
     const st = getSquadStatusInfo(p, origIdx);
     const eCol = p.energy > 65 ? '#10b981' : p.energy > 40 ? '#f59e0b' : '#ef4444';
     const tr = p.trait ? `<span title="${TRAITS[p.trait].name}">${TRAITS[p.trait].icon}</span>` : '—';
+    const loanTag = p.loan && p.loan.dir === 'in' ? ` <span class="loan-badge in" title="Origem: ${getClub(p.loan.fromId).name}">Emprestado</span>` : '';
     return `<tr class="sq-table-row" data-action="open-player" data-idx="${origIdx}">
       <td><span class="pos-b pos-${p.pos}">${p.pos}</span></td>
-      <td><strong>#${p.num} ${p.name}</strong>${p.forSale ? ` <span class="sale-badge">À venda</span>` : ''}</td>
+      <td><strong>#${p.num} ${p.name}</strong>${loanTag}${p.forSale ? ` <span class="sale-badge">À venda</span>` : ''}</td>
       <td>${p.age}</td>
       <td>${p.foot}</td>
-      <td><strong style="color:var(--gold);">${p.ovr}</strong></td>
+      <td><strong style="color:var(--gold);">${p.ovr}</strong>${fmtOvrDelta(p.ovrDelta)}</td>
       <td>
         <div class="sq-energy-wrap">
           <div class="sq-energy-bar"><div style="width:${p.energy}%;background:${eCol};"></div></div>
@@ -790,14 +806,16 @@ function renderSquadFull() {
     const st = getSquadStatusInfo(p, origIdx);
     const eCol = p.energy > 65 ? '#10b981' : p.energy > 40 ? '#f59e0b' : '#ef4444';
     const tr = p.trait ? `${TRAITS[p.trait].icon} ${TRAITS[p.trait].name}` : '';
+    const loanTag = p.loan && p.loan.dir === 'in' ? `<span class="loan-badge in">Emprestado</span>` : '';
     return `<button type="button" class="sq-card" data-action="open-player" data-idx="${origIdx}">
       <div class="sq-card-top">
         <span class="pos-b pos-${p.pos}">${p.pos}</span>
         <strong class="sq-card-name">#${p.num} ${p.name}</strong>
-        <span class="tabular" style="font-weight:900;color:var(--gold);">${p.ovr}</span>
+        <span class="tabular" style="font-weight:900;color:var(--gold);">${p.ovr}${fmtOvrDelta(p.ovrDelta)}</span>
       </div>
       <div class="sq-card-mid">
         <span class="sq-status-pill ${st.cls}">${st.lbl}</span>
+        ${loanTag}
         ${p.forSale ? `<span class="sale-badge">À venda</span>` : ''}
         <span>${p.age}a • ${p.foot}</span>
         <span>Moral ${p.moral}%</span>
@@ -813,7 +831,25 @@ function renderSquadFull() {
     </button>`;
   }).join('');
 
-  container.innerHTML = list.length ? `
+  const loansOut = Array.isArray(s.loansOut) ? s.loansOut : [];
+  const loansOutHtml = loansOut.length ? `
+    <div class="loans-out-box">
+      <span class="kicker">🤝 Emprestados a Outros Clubes (${loansOut.length})</span>
+      ${loansOut.map(lp => `
+        <div class="loans-out-row tabular">
+          <div style="display:flex;align-items:center;gap:6px;min-width:0;">
+            <span class="pos-b pos-${lp.pos}">${lp.pos}</span>
+            <strong>${lp.short}</strong>
+            <span style="color:var(--gold);font-weight:800;">${lp.ovr}</span>${fmtOvrDelta(lp.ovrDelta)}
+            <span class="loan-badge out">→ ${lp.loan && lp.loan.toId ? getClub(lp.loan.toId).abbr : '—'}</span>
+          </div>
+          <span style="font-size:0.72rem;color:var(--muted);">Retorno em ${lp.loan ? lp.loan.returnYear : s.season.year + 1}</span>
+        </div>
+      `).join('')}
+    </div>
+  ` : '';
+
+  container.innerHTML = (list.length ? `
     <div class="table-wrap squad-desktop-wrap">
       <table class="tabular">
         <thead>
@@ -823,7 +859,7 @@ function renderSquadFull() {
       </table>
     </div>
     <div class="squad-mobile-cards">${mobileCards}</div>
-  ` : `<p style="font-size:0.84rem;color:var(--muted);padding:12px 0;">Nenhum atleta encontrado neste setor.</p>`;
+  ` : `<p style="font-size:0.84rem;color:var(--muted);padding:12px 0;">Nenhum atleta encontrado neste setor.</p>`) + loansOutHtml;
 }
 
 function renderTrainingSubTab() {
@@ -915,6 +951,23 @@ function renderTrainingSubTab() {
           </div>
         `).join('') : `<div class="fit-empty">Departamento médico vazio.</div>`}
       </div>
+
+      ${(() => {
+        const evolved = sq.filter(p => (Number(p.ovrDelta) || 0) > 0).sort((a, b) => b.ovrDelta - a.ovrDelta).slice(0, 3);
+        const listEvo = evolved.length
+          ? evolved
+          : sq.filter(p => p.age <= 22).sort((a, b) => (b.pot - b.ovr) - (a.pot - a.ovr)).slice(0, 3);
+        const title = evolved.length ? '📈 Destaques de Evolução' : '🌱 Promessas em Observação';
+        return `<div class="evo-highlights-box">
+          <span class="kicker">${title}</span>
+          ${listEvo.length ? listEvo.map(p => `
+            <div class="fit-list-row">
+              <span><span class="pos-b pos-${p.pos}">${p.pos}</span> ${p.short} <span style="font-size:0.7rem;color:var(--muted);">(${p.age}a)</span></span>
+              <strong class="tabular" style="color:var(--gold);">${p.ovr}${evolved.length ? fmtOvrDelta(p.ovrDelta) : ` <span style="font-size:0.68rem;color:#6ee7b7;">Pot ${p.pot}</span>`}</strong>
+            </div>
+          `).join('') : `<div class="fit-empty">Mantenha os treinos para evoluir jovens talentos.</div>`}
+        </div>`;
+      })()}
     `;
   }
 }
@@ -926,14 +979,18 @@ function openPlayerModal(idx) {
   const tr = p.trait ? `${TRAITS[p.trait].icon} <strong>${TRAITS[p.trait].name}</strong> — ${TRAITS[p.trait].desc}` : 'Sem traço especial';
   const negLvl = (s.manager && s.manager.skills && s.manager.skills.negociacao) || 1;
   const quickSale = Math.round(p.value * 0.85 * (1 + (negLvl - 1) * 0.04));
+  const isLoanedIn = p.loan && p.loan.dir === 'in';
+  const loanInfoHtml = isLoanedIn
+    ? `<div style="margin-top:4px;color:#7dd3fc;">🤝 Emprestado pelo <strong>${getClub(p.loan.fromId).name}</strong> (retorno em ${p.loan.returnYear}) • Opção de compra: <strong>${fmtMoney(p.loan.buyOption || Math.round(p.value * 0.92))}</strong></div>`
+    : '';
   openModal(`
     <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;">
       <div>
-        <span class="pos-b pos-${p.pos}">${p.pos}</span>
+        <span class="pos-b pos-${p.pos}">${p.pos}</span>${isLoanedIn ? ` <span class="loan-badge in">Emprestado</span>` : ''}
         <h3 style="margin-top:4px;font-size:1.15rem;">#${p.num} ${p.name}</h3>
         <div style="font-size:0.78rem;color:var(--muted);">${p.age} anos • Pé ${p.foot} • Potencial ${p.pot} • Contrato: ${p.contract} ano(s)</div>
       </div>
-      <div style="text-align:right;"><span class="kicker">OVR</span><div class="tabular" style="font-size:1.6rem;font-weight:900;color:var(--gold);">${p.ovr}</div></div>
+      <div style="text-align:right;"><span class="kicker">OVR</span><div class="tabular" style="font-size:1.6rem;font-weight:900;color:var(--gold);">${p.ovr}${fmtOvrDelta(p.ovrDelta)}</div></div>
     </div>
     <div class="kpi-grid tabular" style="grid-template-columns:repeat(4,1fr);margin-bottom:12px;">
       ${[['ATQ', p.atq], ['MEI', p.mei], ['DEF', p.def], ['FIS', p.fis]].map(([k, v]) => `
@@ -948,16 +1005,24 @@ function openPlayerModal(idx) {
       <div style="margin-top:6px;color:var(--muted);">Gols: <strong style="color:#fff;">${p.goals}</strong> • Assistências: <strong style="color:#fff;">${p.assists}</strong> • Moral: <strong style="color:#fff;">${p.moral}%</strong> • Energia: <strong style="color:#fff;">${p.energy}%</strong></div>
       ${p.injury > 0 ? `<div style="margin-top:4px;color:#fcd34d;">🚑 Lesionado: ~${p.injury} dia(s) para retorno</div>` : ''}
       ${p.susp > 0 ? `<div style="margin-top:4px;color:#fca5a5;">🟥 Suspenso: ${p.susp} partida(s)</div>` : ''}
+      ${loanInfoHtml}
       <div style="margin-top:4px;color:var(--muted);">Valor: <strong style="color:var(--gold);">${fmtMoney(p.value)}</strong> • Salário: <strong style="color:#fff;">${fmtMoney(p.salary)}/mês</strong></div>
     </div>
     <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;">
-      <button class="btn btn-secondary btn-sm" data-action="renew-p" data-idx="${idx}" data-yrs="1">Renovar +1 ano</button>
-      <button class="btn btn-secondary btn-sm" data-action="renew-p" data-idx="${idx}" data-yrs="2">+2 anos</button>
-      <button class="btn btn-secondary btn-sm" data-action="renew-p" data-idx="${idx}" data-yrs="3">+3 anos</button>
-      <button class="btn btn-gold btn-sm" data-action="toggle-sale" data-idx="${idx}">${p.forSale ? 'Retirar da Venda' : '🏷️ Listar à Venda'}</button>
+      ${isLoanedIn ? `
+        <button class="btn btn-gold btn-sm" data-action="buy-loaned-p" data-idx="${idx}" ${s.cash < (p.loan.buyOption || Math.round(p.value * 0.92)) ? 'disabled' : ''}>💸 Comprar em Definitivo (${fmtMoney(p.loan.buyOption || Math.round(p.value * 0.92))})</button>
+      ` : `
+        <button class="btn btn-secondary btn-sm" data-action="renew-p" data-idx="${idx}" data-yrs="1">Renovar +1 ano</button>
+        <button class="btn btn-secondary btn-sm" data-action="renew-p" data-idx="${idx}" data-yrs="2">+2 anos</button>
+        <button class="btn btn-secondary btn-sm" data-action="renew-p" data-idx="${idx}" data-yrs="3">+3 anos</button>
+        <button class="btn btn-gold btn-sm" data-action="toggle-sale" data-idx="${idx}">${p.forSale ? 'Retirar da Venda' : '🏷️ Listar à Venda'}</button>
+        <button class="btn btn-secondary btn-sm" data-action="loan-out-p" data-idx="${idx}" ${sq.length <= 15 || !win.open ? 'disabled' : ''}>${win.open ? '🤝 Emprestar (1 temp.)' : '🔒 Empréstimo (Janela fechada)'}</button>
+      `}
     </div>
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-      <button class="btn btn-danger btn-sm" data-action="sell-p" data-idx="${idx}" ${sq.length <= 15 || !win.open ? 'disabled' : ''}>${win.open ? `💸 Vender (${fmtMoney(quickSale)})` : `🔒 ${win.shortLabel}`}</button>
+      ${isLoanedIn
+        ? `<span style="font-size:0.74rem;color:var(--muted);">Retorno automático na virada do ano.</span>`
+        : `<button class="btn btn-danger btn-sm" data-action="sell-p" data-idx="${idx}" ${sq.length <= 15 || !win.open ? 'disabled' : ''}>${win.open ? `💸 Vender (${fmtMoney(quickSale)})` : `🔒 ${win.shortLabel}`}</button>`}
       <button class="btn btn-primary btn-sm" data-action="close-modal">Fechar</button>
     </div>
   `);
@@ -1143,6 +1208,7 @@ function openNegotiation(pid, cid) {
   const negLvl = (s.manager && s.manager.skills && s.manager.skills.negociacao) || 1;
   const disc = Math.max(0.82, 1 - (negLvl - 1) * 0.04);
   const low = Math.round(p.value * 0.85 * disc), fair = Math.round(p.value * disc), high = Math.round(p.value * 1.18 * disc);
+  const loanFee = Math.max(40000, Math.round(p.value * 0.12 * disc));
   openModal(`
     <span class="kicker">Negociação de Transferência</span>
     <h3 style="margin:6px 0;">${p.name} (${p.pos} • OVR ${p.ovr})</h3>
@@ -1154,6 +1220,7 @@ function openNegotiation(pid, cid) {
         <button class="btn btn-secondary" data-action="do-buy" data-amt="${low}" data-chance="0.35" ${s.cash < low ? 'disabled' : ''}>Oferta Abaixo — ${fmtMoney(low)} (35% chance)</button>
         <button class="btn btn-primary" data-action="do-buy" data-amt="${fair}" data-chance="0.78" ${s.cash < fair ? 'disabled' : ''}>Oferta Justa — ${fmtMoney(fair)} (78% chance)</button>
         <button class="btn btn-gold" data-action="do-buy" data-amt="${high}" data-chance="1" ${s.cash < high ? 'disabled' : ''}>Irrecusável — ${fmtMoney(high)} (100%)</button>
+        ${cid !== 'FA' ? `<button class="btn btn-secondary" style="border-color:rgba(56,189,248,0.55);color:#7dd3fc;" data-action="do-loan-in" data-amt="${loanFee}" ${s.cash < loanFee ? 'disabled' : ''}>🤝 Propor Empréstimo (1 temp.) — taxa ${fmtMoney(loanFee)} + salário</button>` : ''}
       `}
       <button class="btn btn-secondary btn-sm" data-action="close-modal">Cancelar</button>
     </div>

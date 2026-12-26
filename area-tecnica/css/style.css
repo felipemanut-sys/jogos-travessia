@@ -1049,3 +1049,41 @@ tr.my-row { background: rgba(16, 185, 129, 0.14); font-weight: 700; }
 .ht-talk-btn:hover { border-color: var(--gold); background: rgba(229, 185, 76, 0.1); }
 .ht-talk-btn strong { font-size: 0.8rem; }
 .ht-talk-btn span { font-size: 0.68rem; color: var(--muted); line-height: 1.25; }
+
+/* Rodada 3: Setas de evolução (▲/▼), Clássicos/Decisivos e Empréstimos */
+.ovr-delta {
+  display: inline-block; margin-left: 3px; font-size: 0.68rem; font-weight: 900;
+}
+.ovr-delta.up { color: #34d399; }
+.ovr-delta.down { color: #f87171; }
+.match-imp-pill {
+  display: inline-flex; align-items: center; gap: 3px;
+  padding: 2px 7px; border-radius: 999px;
+  font-size: 0.66rem; font-weight: 900; letter-spacing: 0.02em;
+}
+.match-imp-pill.classic {
+  background: rgba(249, 115, 22, 0.2); border: 1px solid rgba(249, 115, 22, 0.55); color: #fdba74;
+}
+.match-imp-pill.decisive {
+  background: rgba(229, 185, 76, 0.2); border: 1px solid rgba(229, 185, 76, 0.6); color: #fde68a;
+}
+.loan-badge {
+  display: inline-block; margin-left: 4px; padding: 1px 5px; border-radius: 5px;
+  font-size: 0.62rem; font-weight: 800;
+}
+.loan-badge.in { background: rgba(56, 189, 248, 0.2); color: #7dd3fc; }
+.loan-badge.out { background: rgba(167, 139, 250, 0.2); color: #c4b5fd; }
+.loans-out-box {
+  margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border);
+  display: flex; flex-direction: column; gap: 6px;
+}
+.loans-out-row {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+  background: var(--bg-2); border: 1px solid var(--border);
+  border-radius: 8px; padding: 7px 10px; font-size: 0.78rem;
+}
+.evo-highlights-box {
+  margin-top: 10px; padding: 10px; border-radius: 10px;
+  background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.28);
+  display: flex; flex-direction: column; gap: 5px;
+}

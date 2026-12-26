@@ -22,6 +22,7 @@ import {
   openFiredModal,
   getClubTacticalProfile,
   resolveOnPitchRole,
+  getMatchImportance,
   advanceCalendarAfterMyMatch,
   maybeTriggerBetweenRoundEvent
 } from './season.js';
@@ -128,7 +129,8 @@ const MatchEngine = (() => {
     const extraLbl = document.getElementById('sbExtraLbl');
     if (extraLbl) extraLbl.textContent = `+${st.extra}'`;
 
-    document.getElementById('matchCompTag').textContent = ctx.label;
+    st.imp = getMatchImportance(s, ctx);
+    document.getElementById('matchCompTag').textContent = st.imp.badge ? `${st.imp.badge} • ${ctx.label}` : ctx.label;
     document.getElementById('matchFeed').innerHTML = '';
     document.getElementById('halftimeBar').classList.add('hidden');
     document.getElementById('goalBanner').classList.remove('show');
@@ -137,6 +139,8 @@ const MatchEngine = (() => {
     updateUI();
     AudioFX.whistle(false);
     addFeed(0, '⚽', `Bola rolando em ${hClub.stadium}! ${hClub.name} × ${aClub.name}.`);
+    if (st.imp.isClassic) addFeed(0, '🔥', `Clima quente de clássico regional! Estádio lotado e rivalidade à flor da pele!`);
+    else if (st.imp.isDecisive) addFeed(0, '🏆', `Jogo decisivo! Cada lance vale muito nesta reta final!`);
     lastT = performance.now();
     if (raf) cancelAnimationFrame(raf);
     raf = requestAnimationFrame(loop);
@@ -407,7 +411,8 @@ const MatchEngine = (() => {
         const tInfo = shooter.trait && TRAITS[shooter.trait] ? TRAITS[shooter.trait] : null;
         const tTag = tInfo ? ` (${tInfo.icon} ${tInfo.name})` : '';
         const extraTxt = isPen ? 'de pênalti!' : isSetPiece ? 'em cobrança ensaiada!' : 'com categoria!';
-        addFeed(st.min, '⚽', `GOL DO ${attC.abbr}! ${shooter.short}${tTag} marca ${extraTxt}`, 'goal');
+        const hypeTxt = (st.imp && (st.imp.isClassic || st.imp.isDecisive)) ? ' EXPLODE A TORCIDA!' : '';
+        addFeed(st.min, '⚽', `GOL DO ${attC.abbr}! ${shooter.short}${tTag} marca ${extraTxt}${hypeTxt}`, 'goal');
         showBanner(
           isPen ? 'GOL DE PÊNALTI!' : 'GOOOOL!',
           `${attC.abbr} • ${shooter.short} (${Math.floor(st.min)}')`,
@@ -666,17 +671,21 @@ const MatchEngine = (() => {
     const gestaoLvl = (s.manager && s.manager.skills && s.manager.skills.gestao) || 1;
     const mySqMain = s.squads[s.myClubId] || [];
 
+    const imp = st.imp || { isClassic: false, isDecisive: false, ticketMult: 1, xpBonus: 0, boardMult: 1 };
+    const isBig = imp.isClassic || imp.isDecisive;
+
     s.career.games++;
     let xpGain = 0;
     let bonusHtml = '';
     if (win) {
       s.career.wins++; s.career.streak++; s.career.bestStreak = Math.max(s.career.bestStreak, s.career.streak);
-      s.career.rep = Math.min(99, s.career.rep + 1);
-      s.fansSupport = Math.min(100, s.fansSupport + 3);
-      mySqMain.forEach(p => { p.moral = Math.min(100, (p.moral || 75) + (gestaoLvl >= 2 ? 2 : 1)); });
+      s.career.rep = Math.min(99, s.career.rep + (isBig ? 2 : 1));
+      s.fansSupport = Math.min(100, s.fansSupport + (isBig ? 5 : 3));
+      const mGain = (gestaoLvl >= 2 ? 2 : 1) + (isBig ? 2 : 0);
+      mySqMain.forEach(p => { p.moral = Math.min(100, (p.moral || 75) + mGain); });
       if (myG - oppG > s.career.biggestWin.diff) s.career.biggestWin = { diff: myG - oppG, txt: `${st.hClub.abbr} ${st.hg}×${st.ag} ${st.aClub.abbr}` };
 
-      xpGain = 25;
+      xpGain = 25 + (imp.xpBonus || 0);
       if (!st.userIsHome) xpGain += 10;
       if (oppClub.baseOvr > myClub.baseOvr) xpGain += 15;
       if (st.ctx.type === 'COPA') xpGain += 15;
@@ -691,25 +700,26 @@ const MatchEngine = (() => {
       if (!st.userIsHome && oppClub.baseOvr > myClub.baseOvr) xpGain = 10;
     } else {
       s.career.losses++; s.career.streak = 0;
-      const drop = Math.max(1, 3 - Math.floor((gestaoLvl - 1) / 2));
+      const drop = Math.max(1, (isBig ? 5 : 3) - Math.floor((gestaoLvl - 1) / 2));
       s.fansSupport = Math.max(20, s.fansSupport - drop);
+      if (isBig) mySqMain.forEach(p => { p.moral = Math.max(30, (p.moral || 75) - 3); });
     }
 
     let xpHtml = '';
     if (xpGain > 0) {
-      const xpRes = grantManagerXp(s, xpGain, 'Partida');
+      const xpRes = grantManagerXp(s, xpGain, isBig ? 'Clássico / Decisivo' : 'Partida');
       xpHtml = `<div style="margin-top:8px;padding:7px 10px;border-radius:8px;background:rgba(56,189,248,0.14);font-size:0.78rem;">🏅 Técnico: <strong>+${xpGain} XP</strong>${xpRes.leveledUp ? ` • <strong style="color:var(--gold);">Subiu para o Nível ${xpRes.newLevel}! (+${xpRes.gainedPoints} pt)</strong>` : ''}</div>`;
     }
 
     let ticketHtml = '';
     if (st.userIsHome) {
-      const { fans, rev } = calcMatchTicketRevenue(s, st.hClub, oppClub);
+      const { fans, rev } = calcMatchTicketRevenue(s, st.hClub, oppClub, imp.ticketMult || 1);
       addLedger(`Bilheteria (${fans.toLocaleString('pt-BR')} torc.)`, rev);
       ticketHtml = `<div style="margin-top:10px;padding:8px 10px;border-radius:8px;background:rgba(16,185,129,0.14);font-size:0.8rem;">🎟️ Público: <strong>${fans.toLocaleString('pt-BR')}</strong> • Renda: <strong style="color:var(--gold);">${fmtMoney(rev)}</strong></div>`;
     }
 
     const others = advanceCalendarAfterMyMatch(st.ctx, { hg: st.hg, ag: st.ag, penH, penA });
-    updateBoardConfidenceAfterMatch(s, st.ctx, win, draw, st.userIsHome);
+    updateBoardConfidenceAfterMatch(s, st.ctx, win, draw, st.userIsHome, imp);
     CloudSync.save(s);
     const tot = st.possH + st.possA, hp = Math.round(st.possH / tot * 100);
 

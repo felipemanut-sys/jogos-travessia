@@ -21,6 +21,9 @@ import {
   openEndOfSeasonModal,
   startNextSeason,
   acceptNewJobAfterFiring,
+  loanOutPlayer,
+  loanInPlayer,
+  buyLoanedPlayer,
   registerSeasonHooks
 } from './season.js';
 import { MatchEngine, registerMatchHooks } from './match-engine.js';
@@ -248,6 +251,22 @@ document.addEventListener('click', e => {
       CloudSync.save(App.save); closeModal(); renderHub(); showToast(`${p.short} vendido por ${fmtMoney(val)}!`);
       break;
     }
+    case 'loan-out-p': {
+      const res = loanOutPlayer(App.save, Number(el.dataset.idx));
+      if (!res.ok) { showToast(res.msg); return; }
+      CloudSync.save(App.save); closeModal(); renderHub();
+      showToast(`${res.player.short} emprestado ao ${res.destClub.abbr} por 1 temporada!`);
+      break;
+    }
+    case 'buy-loaned-p': {
+      const idx = Number(el.dataset.idx);
+      const res = buyLoanedPlayer(App.save, idx);
+      if (!res.ok) { showToast(res.msg); return; }
+      CloudSync.save(App.save); openPlayerModal(idx);
+      if (App.activeTab === 'tactics' && App.tacticsSubTab === 'elenco') renderSquadFull();
+      showToast(`${res.player.short} comprado em definitivo por ${fmtMoney(res.cost)}!`);
+      break;
+    }
     case 'set-comp-view': App.compView = el.dataset.val; renderComps(); break;
     case 'set-mkt-mode': App.mktMode = el.dataset.val; renderMarket(); break;
     case 'clear-mkt-filters': {
@@ -281,6 +300,14 @@ document.addEventListener('click', e => {
       } else {
         closeModal(); showToast('Proposta recusada pelo clube!');
       }
+      break;
+    }
+    case 'do-loan-in': {
+      const amt = Number(el.dataset.amt), { pid, cid } = App._nego;
+      const res = loanInPlayer(App.save, pid, cid, amt);
+      if (!res.ok) { closeModal(); showToast(res.msg); return; }
+      CloudSync.save(App.save); closeModal(); renderMarket();
+      showToast(`${res.player.short} contratado por empréstimo!`);
       break;
     }
     case 'scout-youth': {

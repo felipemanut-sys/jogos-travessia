@@ -178,7 +178,7 @@ function makePlayer(id, pos, baseOvr, isYouth = false) {
     id, name: `${fn} ${ln}`, short: `${fn} ${ln[0]}.`, pos, age, foot: FEET[Math.floor(Math.random()*FEET.length)],
     num: 1, atq, mei, def, fis, ovr, pot, moral: 75, energy: 96,
     value, salary, contract: 1 + Math.floor(Math.random()*3),
-    yellows: 0, susp: 0, injury: 0, goals: 0, assists: 0, trait, forSale: false
+    yellows: 0, susp: 0, injury: 0, goals: 0, assists: 0, trait, forSale: false, ovrDelta: 0
   };
 }
 
@@ -411,11 +411,36 @@ function calcTeamPower(starters, formKey, postureKey, styleKey, isHome, training
   return { atq: finalAtq, mei: finalMei, def: finalDef, ovr: finalOvr };
 }
 
+const RIVALRY_GROUPS = [
+  ['fla', 'bot', 'flu', 'vas'], // RJ
+  ['pal', 'sp', 'cor', 'san'],  // SP capital & litoral
+  ['pon', 'gua'],               // Campinas
+  ['cam', 'cru', 'ame'],        // MG
+  ['int', 'gre'],               // RS (Gre-Nal)
+  ['juv', 'cax'],               // Caxias (Ca-Ju)
+  ['bah', 'vit'],               // BA (Ba-Vi)
+  ['for', 'cea'],               // CE (Clássico-Rei)
+  ['spo', 'nau', 'sta'],        // PE
+  ['cap', 'cfc'],               // PR (Atletiba)
+  ['goi', 'vil', 'acg'],        // GO
+  ['pay', 'rem'],               // PA (Re-Pa)
+  ['crb', 'csa'],               // AL
+  ['ava', 'fig'],               // SC (Florianópolis)
+  ['cri', 'cha']                // SC
+];
+
+function isRivalry(idA, idB) {
+  if (!idA || !idB || idA === idB) return false;
+  return RIVALRY_GROUPS.some(g => g.includes(idA) && g.includes(idB));
+}
+
 export {
   RAW_CLUBS,
   CLUBS,
   CLUB_MAP,
   getClub,
+  RIVALRY_GROUPS,
+  isRivalry,
   TRAITS,
   FORMATIONS,
   POSTURES,

@@ -3,6 +3,7 @@ import { getClubBadgeSVG, getTrophySVG, openModal, closeModal, showToast } from 
 import {
   CLUBS,
   getClub,
+  isRivalry,
   POSTURES,
   STYLES,
   DEFAULT_TACTICS,
@@ -294,7 +295,7 @@ function getMonthlySocioRevenue(save) {
   return { rev, members };
 }
 
-function calcMatchTicketRevenue(save, homeClub, oppClub = null) {
+function calcMatchTicketRevenue(save, homeClub, oppClub = null, importanceMult = 1) {
   const club = homeClub || getClub(save.myClubId) || { cap: 20000, initDiv: 'C' };
   const stadLv = (save && save.infra && save.infra.stadium) || 1;
   const cap = Math.round((club.cap || 20000) * (1 + (stadLv - 1) * 0.12));
@@ -310,8 +311,9 @@ function calcMatchTicketRevenue(save, homeClub, oppClub = null) {
   const divRef = div === 'A' ? 78 : div === 'B' ? 71 : 66;
   const oppOvr = oppClub ? (oppClub.baseOvr || divRef) : divRef;
   const oppFactor = Math.max(0.80, Math.min(1.22, 0.96 + ((oppOvr - divRef) / 14) * 0.24));
+  const impMult = Math.max(1, Number(importanceMult) || 1);
 
-  const fans = Math.max(1200, Math.min(cap, Math.round(cap * baseOcc * oppFactor)));
+  const fans = Math.max(1200, Math.min(cap, Math.round(cap * baseOcc * oppFactor * impMult)));
   const netYield = div === 'A'
     ? 26 + (stadLv - 1) * 2.5
     : div === 'B'
@@ -415,6 +417,25 @@ function processMonthlyClosing(save, prevYM) {
 
   save.finance.lastProcessedMonth = save.season.date.slice(0, 7);
   save.finance.totalMonthlyClosings = (save.finance.totalMonthlyClosings || 0) + 1;
+
+  // Evolução mensal gradual de jovens atletas (acelerada por CT e intensidade de treino)
+  const mySq = (save.squads && save.squads[save.myClubId]) || [];
+  const ctLv = (save.infra && save.infra.ct) || 1;
+  const intenKey = save.trainingIntensity || 'normal';
+  const evoChance = 0.14 + ctLv * 0.04 + (intenKey === 'pesada' ? 0.08 : intenKey === 'normal' ? 0.03 : 0);
+  let evolved = 0;
+  mySq.forEach(p => {
+    if (!p || p.injury > 0 || p.age > 22 || p.ovr >= p.pot || evolved >= 2) return;
+    if (Math.random() < evoChance) {
+      p.ovr = Math.min(p.pot, p.ovr + 1);
+      p.atq = Math.min(99, p.atq + 1);
+      p.mei = Math.min(99, p.mei + 1);
+      p.def = Math.min(99, p.def + 1);
+      p.ovrDelta = (Number(p.ovrDelta) || 0) + 1;
+      evolved++;
+      pushNews(save, `📈 Evolução: ${p.short} subiu para OVR ${p.ovr} (+1)!`);
+    }
+  });
 
   const sign = fc.netMonthly >= 0 ? '+' : '';
   pushNews(save, `💰 Fechamento ${monthLabel}: saldo ${sign}${fmtMoney(fc.netMonthly)} (Entradas ${fmtMoney(fc.fixedIncome)} • Saídas ${fmtMoney(fc.fixedExpense)}).`);
@@ -521,7 +542,7 @@ function simulateAiTransfers(save) {
   return record;
 }
 
-function updateBoardConfidenceAfterMatch(save, ctx, win, draw, isHome) {
+function updateBoardConfidenceAfterMatch(save, ctx, win, draw, isHome, importance = null) {
   if (!save || !save.season) return;
   if (!save.board || typeof save.board !== 'object') {
     save.board = { confidence: 68, ultimatum: null, fired: false };
@@ -536,7 +557,7 @@ function updateBoardConfidenceAfterMatch(save, ctx, win, draw, isHome) {
   const myPos = tbl.findIndex(x => x.id === save.myClubId) + 1;
   const leagueGames = myRow ? myRow.j : 0;
 
-  // 1. Ajuste por resultado da partida
+  // 1. Ajuste por resultado da partida (ampliado em Clássicos/Jogos Decisivos)
   let delta = 0;
   if (win) {
     delta += 4;
@@ -550,6 +571,9 @@ function updateBoardConfidenceAfterMatch(save, ctx, win, draw, isHome) {
       delta -= 2;
     }
     if (ctx && ctx.type === 'COPA') delta -= 4;
+  }
+  if (importance && importance.boardMult && importance.boardMult > 1) {
+    delta = Math.round(delta * importance.boardMult);
   }
 
   // 2. Ajuste por posição relativa à meta da diretoria (apenas após 6 rodadas)
@@ -833,6 +857,109 @@ function resolveOnPitchRole(onPitch11, roleId, kind = 'penalty') {
   return [...pool].sort((a, b) => (b.atq || 0) - (a.atq || 0) || (b.ovr || 0) - (a.ovr || 0))[0];
 }
 
+/* =====================================================================
+   CLÁSSICOS REGIONAIS / JOGOS DECISIVOS & SISTEMA DE EMPRÉSTIMOS
+   ===================================================================== */
+function getMatchImportance(save, fixture) {
+  const neutral = { isClassic: false, isDecisive: false, level: 'normal', badge: '', ticketMult: 1, xpBonus: 0, boardMult: 1 };
+  if (!save || !fixture) return neutral;
+  const m = fixture.match || fixture;
+  if (!m || !m.h || !m.a) return neutral;
+
+  const isClassic = isRivalry(m.h, m.a);
+  let isDecisive = false;
+  const sea = save.season;
+  if (fixture.type === 'COPA' && sea && sea.copa && sea.copa.round >= 3) {
+    isDecisive = true;
+  } else if (fixture.type === 'QUAD' || fixture.type === 'FINALC') {
+    isDecisive = true;
+  } else if ((fixture.type === 'LEAGUE' || fixture.comp === `Série ${save.myDiv}`) && sea && sea.leagues && sea.leagues[save.myDiv]) {
+    const lg = sea.leagues[save.myDiv];
+    const remaining = (lg.rounds ? lg.rounds.length : 38) - (lg.roundIdx || 0);
+    if (remaining <= 4) {
+      const tbl = sortTable(lg.table);
+      const pos = tbl.findIndex(x => x.id === save.myClubId) + 1;
+      if (pos > 0 && (pos <= 6 || pos >= 15)) isDecisive = true;
+    }
+  }
+
+  if (isClassic && isDecisive) {
+    return { isClassic: true, isDecisive: true, level: 'decisive', badge: '🔥 Clássico Decisivo', ticketMult: 1.25, xpBonus: 25, boardMult: 1.6 };
+  }
+  if (isDecisive) {
+    return { isClassic: false, isDecisive: true, level: 'decisive', badge: '🏆 Jogo Decisivo', ticketMult: 1.22, xpBonus: 20, boardMult: 1.5 };
+  }
+  if (isClassic) {
+    return { isClassic: true, isDecisive: false, level: 'classic', badge: '🔥 Clássico Regional', ticketMult: 1.18, xpBonus: 15, boardMult: 1.4 };
+  }
+  return neutral;
+}
+
+function loanOutPlayer(save, idx) {
+  if (!save || !save.season) return { ok: false, msg: 'Save inválido.' };
+  const win = getTransferWindowStatus(save.season.date);
+  if (!win.open) return { ok: false, msg: win.label };
+  const sq = save.squads[save.myClubId];
+  if (!Array.isArray(sq) || sq.length <= 15) return { ok: false, msg: 'Elenco mínimo de 15 atletas atingido.' };
+  const p = sq[idx];
+  if (!p) return { ok: false, msg: 'Jogador não encontrado.' };
+  if (p.loan) return { ok: false, msg: 'Este jogador já está em contrato de empréstimo.' };
+
+  const candidates = CLUBS.filter(c => c.id !== save.myClubId && save.squads[c.id] && save.squads[c.id].length < 23);
+  const dest = candidates[Math.floor(Math.random() * candidates.length)] || CLUBS.find(c => c.id !== save.myClubId);
+  sq.splice(idx, 1);
+  p.forSale = false;
+  p.loan = { dir: 'out', fromId: save.myClubId, toId: dest.id, returnYear: save.season.year + 1 };
+  if (!Array.isArray(save.loansOut)) save.loansOut = [];
+  save.loansOut.push(p);
+  ensureValidRoles(save);
+  pushNews(save, `🤝 ${p.short} emprestado ao ${dest.abbr} por 1 temporada.`);
+  return { ok: true, player: p, destClub: dest };
+}
+
+function loanInPlayer(save, pid, cid, fee) {
+  if (!save || !save.season) return { ok: false, msg: 'Save inválido.' };
+  const win = getTransferWindowStatus(save.season.date);
+  if (!win.open) return { ok: false, msg: win.label };
+  if (cid === 'FA' || !save.squads[cid]) return { ok: false, msg: 'Apenas jogadores de clubes podem vir por empréstimo.' };
+  const src = save.squads[cid];
+  const idx = src.findIndex(x => x.id === pid);
+  if (idx < 0) return { ok: false, msg: 'Jogador indisponível.' };
+  const safeFee = Math.max(0, Number(fee) || 0);
+  if (save.cash < safeFee) return { ok: false, msg: 'Caixa insuficiente para a taxa de empréstimo.' };
+
+  const [p] = src.splice(idx, 1);
+  p.forSale = false;
+  p.num = 22 + Math.floor(Math.random() * 68);
+  p.loan = {
+    dir: 'in',
+    fromId: cid,
+    toId: save.myClubId,
+    buyOption: Math.round((p.value || 500000) * 0.92),
+    returnYear: save.season.year + 1
+  };
+  save.squads[save.myClubId].push(p);
+  if (safeFee > 0) addLedger(`Taxa empréstimo: ${p.short}`, -safeFee);
+  if (!Array.isArray(save.leagueTransfers)) save.leagueTransfers = [];
+  save.leagueTransfers.unshift({ date: save.season.date, name: p.short, pos: p.pos, ovr: p.ovr, fromId: cid, toId: save.myClubId, fee: safeFee });
+  if (save.leagueTransfers.length > 18) save.leagueTransfers.length = 18;
+  pushNews(save, `🤝 ${p.short} chegou por empréstimo (${getClub(cid).abbr}).`);
+  return { ok: true, player: p };
+}
+
+function buyLoanedPlayer(save, idx) {
+  if (!save || !save.season) return { ok: false, msg: 'Save inválido.' };
+  const sq = save.squads[save.myClubId];
+  const p = sq && sq[idx];
+  if (!p || !p.loan || p.loan.dir !== 'in') return { ok: false, msg: 'Jogador não está emprestado ao clube.' };
+  const cost = Math.max(0, Number(p.loan.buyOption) || Math.round((p.value || 500000) * 0.92));
+  if (save.cash < cost) return { ok: false, msg: 'Caixa insuficiente para compra definitiva.' };
+  addLedger(`Compra definitiva: ${p.short}`, -cost);
+  delete p.loan;
+  pushNews(save, `✅ ${p.short} comprado em definitivo por ${fmtMoney(cost)}!`);
+  return { ok: true, player: p, cost };
+}
+
 function migrateSave(save) {
   if (!save || !save.season) return save;
   const sea = save.season;
@@ -930,6 +1057,17 @@ function migrateSave(save) {
   }
   if (!Array.isArray(save.leagueTransfers)) {
     save.leagueTransfers = [];
+  }
+  if (!Array.isArray(save.loansOut)) {
+    save.loansOut = [];
+  }
+  if (save.squads && typeof save.squads === 'object') {
+    Object.values(save.squads).forEach(sq => {
+      if (!Array.isArray(sq)) return;
+      sq.forEach(p => {
+        if (p && p.ovrDelta === undefined) p.ovrDelta = 0;
+      });
+    });
   }
   ensureValidRoles(save);
   seedAiForSale(save);
@@ -1030,6 +1168,7 @@ function createNewCareer(clubId, managerOpts = null) {
     manager: createDefaultManager(mgrName, mgrOrigin, mgrAvatar),
     board: { confidence: 68, ultimatum: null, fired: false },
     leagueTransfers: [],
+    loansOut: [],
     roles: pickDefaultRoles(squads[clubId] || []),
     ledger: [{ txt: 'Orçamento inicial da diretoria', val: club.budget, date: season.date }],
     season,
@@ -1748,12 +1887,50 @@ function startNextSeason(chosenClubId) {
   s.divMap.C = [...downB, ...tblC.slice(0, 16).filter(x => !upC.includes(x.id)).map(x => x.id), ...upD];
   s.divMap.D = downC;
 
+  // 1. Devolve jogadores emprestados para fora (com evolução acelerada!) ao clube anterior
+  if (Array.isArray(s.loansOut) && s.loansOut.length > 0) {
+    const oldSq = s.squads[s.myClubId];
+    while (s.loansOut.length > 0) {
+      const lp = s.loansOut.pop();
+      if (!lp) continue;
+      const destId = lp.loan && lp.loan.fromId ? lp.loan.fromId : s.myClubId;
+      delete lp.loan;
+      if (lp.age <= 24 && lp.ovr < lp.pot) {
+        const bonus = 1 + Math.floor(Math.random() * 2); // +1 ou +2 extra de empréstimo
+        lp.ovr = Math.min(lp.pot, lp.ovr + bonus);
+        lp.atq = Math.min(99, lp.atq + bonus);
+        lp.mei = Math.min(99, lp.mei + bonus);
+        lp.def = Math.min(99, lp.def + bonus);
+        lp.ovrDelta = (Number(lp.ovrDelta) || 0) + bonus;
+      }
+      const targetSq = s.squads[destId] || oldSq;
+      if (targetSq) targetSq.push(lp);
+      pushNews(s, `🔄 Retorno de empréstimo: ${lp.short} voltou ao elenco (OVR ${lp.ovr}).`);
+    }
+  }
+
+  // 2. Devolve jogadores emprestados para dentro aos clubes de origem
   Object.entries(s.squads).forEach(([cid, sq]) => {
     for (let i = sq.length - 1; i >= 0; i--) {
       const p = sq[i];
+      if (p && p.loan && p.loan.dir === 'in' && p.loan.fromId && s.squads[p.loan.fromId]) {
+        const origId = p.loan.fromId;
+        delete p.loan;
+        sq.splice(i, 1);
+        s.squads[origId].push(p);
+      }
+    }
+  });
+
+  // 3. Envelhecimento anual, renovação de base e registro de ovrDelta
+  Object.entries(s.squads).forEach(([cid, sq]) => {
+    for (let i = sq.length - 1; i >= 0; i--) {
+      const p = sq[i];
+      const prevOvr = p.ovr;
       p.age++; p.contract = Math.max(1, p.contract - 1);
       if (p.age <= 23 && p.ovr < p.pot) { const g = 1 + Math.floor(Math.random() * 3); p.ovr = Math.min(p.pot, p.ovr + g); p.atq += g; p.mei += g; p.def += g; }
       else if (p.age >= 32) { p.ovr = Math.max(50, p.ovr - 2); p.fis = Math.max(40, p.fis - 3); }
+      p.ovrDelta = (Number(p.ovrDelta) || 0) + (p.ovr - prevOvr);
       if (p.age >= 36 && sq.length > 17) sq.splice(i, 1);
     }
     while (sq.length < 18) sq.push(makePlayer(`reg_${Date.now()}_${Math.random()}`, 'MEI', getClub(cid).baseOvr - 4, true));
@@ -1854,6 +2031,10 @@ export {
   pickDefaultRoles,
   ensureValidRoles,
   resolveOnPitchRole,
+  getMatchImportance,
+  loanOutPlayer,
+  loanInPlayer,
+  buyLoanedPlayer,
   migrateSave,
   App,
   createNewCareer,
