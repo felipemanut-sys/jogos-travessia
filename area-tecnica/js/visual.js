@@ -106,10 +106,36 @@ function showToast(msg) {
   clearTimeout(t._tm); t._tm = setTimeout(() => t.classList.remove('show'), 2500);
 }
 
+function getManagerAvatarSVG(avatarId = 'av1', size = 64) {
+  const presets = {
+    av1: { bg: '#0f3d28', suit: '#1e293b', skin: '#e8be9e', hair: '#1c1917', accent: '#e5b94c' },
+    av2: { bg: '#0b2f3a', suit: '#15803d', skin: '#d19c75', hair: '#292524', accent: '#f8fafc' },
+    av3: { bg: '#1e293b', suit: '#0f172a', skin: '#f1c9a5', hair: '#44403c', accent: '#ef4444' },
+    av4: { bg: '#2c1f1a', suit: '#334155', skin: '#c68d65', hair: '#cbd5e1', accent: '#e5b94c' },
+    av5: { bg: '#1f2937', suit: '#1d4ed8', skin: '#8d5524', hair: '#09090b', accent: '#38bdf8' },
+    av6: { bg: '#3b0f1c', suit: '#7f1d1d', skin: '#f0c8a8', hair: '#78350f', accent: '#fde68a' }
+  };
+  const p = presets[avatarId] || presets.av1;
+  return `<svg width="${size}" height="${size}" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-label="Avatar do técnico">
+    <rect width="64" height="64" rx="16" fill="${p.bg}"/>
+    <circle cx="32" cy="32" r="29" fill="none" stroke="${p.accent}" stroke-width="2" opacity="0.5"/>
+    <path d="M12 62 C13 47 21 43 32 43 C43 43 51 47 52 62 Z" fill="${p.suit}"/>
+    <polygon points="32,43 26,56 32,62 38,56" fill="#f8fafc"/>
+    <polygon points="32,45 29.5,52 32,60 34.5,52" fill="${p.accent}"/>
+    <rect x="28" y="37" width="8" height="8" rx="3" fill="${p.skin}"/>
+    <circle cx="32" cy="27" r="12" fill="${p.skin}"/>
+    <path d="M20 26 C20 15 44 15 44 26 C42 20 37 19 32 20 C27 19 22 20 20 26 Z" fill="${p.hair}"/>
+    <circle cx="28" cy="27" r="1.4" fill="#1e293b"/>
+    <circle cx="36" cy="27" r="1.4" fill="#1e293b"/>
+    <path d="M28 33 Q32 36 36 33" fill="none" stroke="#7c2d12" stroke-width="1.5" stroke-linecap="round"/>
+  </svg>`;
+}
+
 export {
   getOfficialLogoSVG,
   getClubBadgeSVG,
   getTrophySVG,
+  getManagerAvatarSVG,
   openSidebar,
   closeSidebar,
   toggleSidebar,

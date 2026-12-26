@@ -40,6 +40,7 @@ import {
   openNegotiation,
   renderYouth,
   renderFinance,
+  renderCareer,
   openSettingsModal
 } from './ui.js';
 
@@ -83,8 +84,17 @@ document.addEventListener('click', e => {
     case 'set-def-speed': CloudSync.setSpeed(Number(el.dataset.val)); openSettingsModal(); break;
     case 'filter-div': App.divFilter = el.dataset.div; renderClubSelect(); break;
     case 'pick-club': App.selectedClubId = el.dataset.cid; renderClubSelect(); break;
+    case 'pick-new-origin':
+      App._newMgrOrigin = el.dataset.val;
+      document.querySelectorAll('#newMgrOriginGroup .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.val === App._newMgrOrigin));
+      break;
     case 'confirm-club':
-      if (App.selectedClubId) { createNewCareer(App.selectedClubId); renderHub(); }
+      if (App.selectedClubId) {
+        const nameEl = document.getElementById('newMgrName');
+        const mgrName = nameEl && nameEl.value ? nameEl.value.trim() : 'Técnico';
+        createNewCareer(App.selectedClubId, { name: mgrName, origin: App._newMgrOrigin || 'estrategista' });
+        renderHub();
+      }
       break;
     case 'switch-tab':
       App.activeTab = el.dataset.tab;
@@ -213,7 +223,9 @@ document.addEventListener('click', e => {
     case 'open-player': e.stopPropagation(); openPlayerModal(Number(el.dataset.idx)); break;
     case 'renew-p': {
       const idx = Number(el.dataset.idx), yrs = Number(el.dataset.yrs), p = App.save.squads[App.save.myClubId][idx];
-      p.contract += yrs; p.salary = Math.round(p.salary * (1 + yrs * 0.04)); p.moral = Math.min(100, p.moral + 6);
+      const negLvl = (App.save.manager && App.save.manager.skills && App.save.manager.skills.negociacao) || 1;
+      const hike = Math.max(0.015, 0.04 - (negLvl - 1) * 0.006);
+      p.contract += yrs; p.salary = Math.round(p.salary * (1 + yrs * hike)); p.moral = Math.min(100, p.moral + 6);
       CloudSync.save(App.save); showToast(`Contrato renovado (+${yrs} ano)!`); openPlayerModal(idx);
       break;
     }
@@ -228,7 +240,8 @@ document.addEventListener('click', e => {
       if (!win.open) { showToast(win.label); return; }
       const idx = Number(el.dataset.idx), sq = App.save.squads[App.save.myClubId], p = sq[idx];
       if (sq.length <= 15) return;
-      const val = Math.round(p.value * 0.85);
+      const negLvl = (App.save.manager && App.save.manager.skills && App.save.manager.skills.negociacao) || 1;
+      const val = Math.round(p.value * 0.85 * (1 + (negLvl - 1) * 0.04));
       sq.splice(idx, 1); addLedger(`Venda de ${p.short}`, val);
       if (val > App.save.career.biggestSale.val) App.save.career.biggestSale = { val, txt: `${p.short} (${fmtMoney(val)})` };
       CloudSync.save(App.save); closeModal(); renderHub(); showToast(`${p.short} vendido por ${fmtMoney(val)}!`);
@@ -274,8 +287,13 @@ document.addEventListener('click', e => {
       if (s.scoutCooldown > 0 || s.cash < 120000) { showToast('Caixa insuficiente ou peneira em recarga.'); return; }
       addLedger('Peneira da Categoria de Base', -120000);
       s.scoutCooldown = 3;
-      const base = getClub(s.myClubId).baseOvr - 12 + (s.infra.youth * 2);
-      for (let i = 0; i < 2; i++) s.youth.push(makePlayer(`y_${Date.now()}_${i}`, ['ZAG', 'LAT', 'VOL', 'MEI', 'PON', 'ATA'][Math.floor(Math.random() * 6)], base, true));
+      const scoutLvl = (s.manager && s.manager.skills && s.manager.skills.olheiro) || 1;
+      const base = getClub(s.myClubId).baseOvr - 12 + (s.infra.youth * 2) + (scoutLvl - 1) * 2;
+      for (let i = 0; i < 2; i++) {
+        const y = makePlayer(`y_${Date.now()}_${i}`, ['ZAG', 'LAT', 'VOL', 'MEI', 'PON', 'ATA'][Math.floor(Math.random() * 6)], base, true);
+        y.pot = Math.min(95, y.pot + (scoutLvl - 1) * 2);
+        s.youth.push(y);
+      }
       CloudSync.save(s); renderYouth(); showToast('Novos talentos revelados na base!');
       break;
     }
@@ -284,6 +302,55 @@ document.addEventListener('click', e => {
       p.num = 30 + Math.floor(Math.random() * 60);
       App.save.squads[App.save.myClubId].push(p);
       CloudSync.save(App.save); renderYouth(); showToast(`${p.short} promovido ao profissional!`);
+      break;
+    }
+    case 'pick-sponsor': {
+      const s = App.save;
+      if (!s || !s.finance || !Array.isArray(s.finance.sponsorOffers)) break;
+      const sp = s.finance.sponsorOffers.find(x => x.id === el.dataset.id);
+      if (!sp) break;
+      s.finance.sponsor = { ...sp };
+      CloudSync.save(s);
+      renderFinance();
+      showToast(`Patrocínio assinado: ${sp.name}!`);
+      break;
+    }
+    case 'save-mgr-name': {
+      const s = App.save;
+      if (!s || !s.manager) break;
+      const inp = document.getElementById('mgrNameInput');
+      const val = (inp && inp.value ? inp.value.trim() : '').slice(0, 32);
+      if (!val) { showToast('Digite um nome válido para o técnico.'); break; }
+      s.manager.name = val;
+      CloudSync.save(s);
+      renderCareer();
+      showToast('Nome do técnico atualizado!');
+      break;
+    }
+    case 'pick-mgr-avatar': {
+      const s = App.save;
+      if (!s || !s.manager) break;
+      s.manager.avatar = el.dataset.val;
+      CloudSync.save(s);
+      renderCareer();
+      break;
+    }
+    case 'upgrade-mgr-skill': {
+      const s = App.save;
+      if (!s || !s.manager) break;
+      const k = el.dataset.key;
+      const cur = (s.manager.skills && s.manager.skills[k]) || 1;
+      if (s.manager.points <= 0 || cur >= 5) break;
+      s.manager.points--;
+      s.manager.skills[k] = cur + 1;
+      const ptsBadge = document.getElementById('sbCareerPtsBadge');
+      if (ptsBadge) {
+        ptsBadge.textContent = String(s.manager.points);
+        ptsBadge.classList.toggle('hidden', s.manager.points <= 0);
+      }
+      CloudSync.save(s);
+      renderCareer();
+      showToast(`Habilidade evoluída para Nível ${cur + 1}!`);
       break;
     }
     case 'upgrade-infra': {

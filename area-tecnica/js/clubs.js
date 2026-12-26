@@ -350,7 +350,36 @@ function getTacticProfile(postureKey, styleKey, instructions = null) {
   return { atqMult, meiMult, defMult, possMult, tempoMult, fatMult, foulMult, counterRisk, summary };
 }
 
-function calcTeamPower(starters, formKey, postureKey, styleKey, isHome, trainingBonus = null, instructions = null) {
+const MANAGER_ORIGINS = {
+  estrategista: { key: 'estrategista', icon: '🧠', lbl: 'Estrategista', skill: 'tatica', desc: '+1 em Tática inicial' },
+  formador: { key: 'formador', icon: '🌱', lbl: 'Formador', skill: 'olheiro', desc: '+1 em Olheiro & Base inicial' },
+  motivador: { key: 'motivador', icon: '🔥', lbl: 'Motivador', skill: 'gestao', desc: '+1 em Gestão de Grupo inicial' },
+  negociador: { key: 'negociador', icon: '🤝', lbl: 'Negociador', skill: 'negociacao', desc: '+1 em Negociação inicial' }
+};
+
+const MANAGER_SKILLS = [
+  { key: 'tatica', icon: '🧠', lbl: 'Tática', desc: 'Aumenta a eficiência tática da equipe nas partidas (+1,2% por nível).' },
+  { key: 'negociacao', icon: '🤝', lbl: 'Negociação', desc: 'Desconto em compras, melhores ofertas de venda e renovações mais baratas.' },
+  { key: 'gestao', icon: '🔥', lbl: 'Gestão de Grupo', desc: 'Mais moral, menos desgaste emocional e recuperação física diária extra.' },
+  { key: 'olheiro', icon: '🌱', lbl: 'Olheiro & Base', desc: 'Eleva qualidade e potencial dos jovens revelados na peneira.' }
+];
+
+const MANAGER_AVATARS = [
+  { id: 'av1', lbl: 'Clássico', bg: '#0f3d28', suit: '#1e293b', skin: '#e8be9e', hair: '#1c1917', accent: '#e5b94c' },
+  { id: 'av2', lbl: 'Esportivo', bg: '#0b2f3a', suit: '#15803d', skin: '#d19c75', hair: '#292524', accent: '#f8fafc' },
+  { id: 'av3', lbl: 'Executivo', bg: '#1e293b', suit: '#0f172a', skin: '#f1c9a5', hair: '#44403c', accent: '#ef4444' },
+  { id: 'av4', lbl: 'Veterano', bg: '#2c1f1a', suit: '#334155', skin: '#c68d65', hair: '#cbd5e1', accent: '#e5b94c' },
+  { id: 'av5', lbl: 'Moderno', bg: '#1f2937', suit: '#1d4ed8', skin: '#8d5524', hair: '#09090b', accent: '#38bdf8' },
+  { id: 'av6', lbl: 'Ousado', bg: '#3b0f1c', suit: '#7f1d1d', skin: '#f0c8a8', hair: '#78350f', accent: '#fde68a' }
+];
+
+const TV_RIGHTS_MONTHLY = {
+  A: 1650000,
+  B: 680000,
+  C: 240000
+};
+
+function calcTeamPower(starters, formKey, postureKey, styleKey, isHome, trainingBonus = null, instructions = null, managerTaticaLvl = 1) {
   const slots = FORMATIONS[formKey] || FORMATIONS['4-3-3'];
   const po = POSTURES[postureKey] || POSTURES.equilibrado;
   const st = STYLES[styleKey] || STYLES.toque;
@@ -373,11 +402,12 @@ function calcTeamPower(starters, formKey, postureKey, styleKey, isHome, training
   const bVal = trainingBonus && trainingBonus.val > 0 ? Math.min(5, Number(trainingBonus.val) || 0) : 0;
   const bAtq = trainingBonus && trainingBonus.type === 'ofensivo' ? bVal : 0;
   const bDef = trainingBonus && trainingBonus.type === 'defensivo' ? bVal : 0;
+  const tacBonus = 1 + Math.max(0, (Number(managerTaticaLvl) || 1) - 1) * 0.012;
 
-  const finalAtq = Math.round((atq / div) * po.atq * st.atq * tac.atqMult * home * penRed + bAtq);
-  const finalMei = Math.round((mei / div) * po.mei * st.mei * tac.meiMult * home * penRed);
-  const finalDef = Math.round((def / div) * po.def * st.def * tac.defMult * home * penRed + bDef);
-  const finalOvr = Math.round(((atq + mei + def) / (div * 3)) * home * penRed + (bAtq + bDef) / 3);
+  const finalAtq = Math.round(((atq / div) * po.atq * st.atq * tac.atqMult * home * penRed + bAtq) * tacBonus);
+  const finalMei = Math.round(((mei / div) * po.mei * st.mei * tac.meiMult * home * penRed) * tacBonus);
+  const finalDef = Math.round(((def / div) * po.def * st.def * tac.defMult * home * penRed + bDef) * tacBonus);
+  const finalOvr = Math.round((((atq + mei + def) / (div * 3)) * home * penRed + (bAtq + bDef) / 3) * tacBonus);
   return { atq: finalAtq, mei: finalMei, def: finalDef, ovr: finalOvr };
 }
 
@@ -394,6 +424,10 @@ export {
   TACTIC_INSTRUCTIONS,
   DEFAULT_TACTICS,
   TRAINING_INTENSITIES,
+  MANAGER_ORIGINS,
+  MANAGER_SKILLS,
+  MANAGER_AVATARS,
+  TV_RIGHTS_MONTHLY,
   getTacticProfile,
   FNAMES,
   LNAMES,

@@ -1,5 +1,5 @@
 import { CloudSync, AudioFX } from './cloud-audio.js';
-import { getOfficialLogoSVG, getClubBadgeSVG, getTrophySVG, showScreen, openModal } from './visual.js';
+import { getOfficialLogoSVG, getClubBadgeSVG, getTrophySVG, getManagerAvatarSVG, showScreen, openModal } from './visual.js';
 import {
   CLUBS,
   getClub,
@@ -11,6 +11,9 @@ import {
   TACTIC_INSTRUCTIONS,
   DEFAULT_TACTICS,
   TRAINING_INTENSITIES,
+  MANAGER_ORIGINS,
+  MANAGER_SKILLS,
+  MANAGER_AVATARS,
   getTacticProfile,
   fmtMoney,
   posCompat,
@@ -24,6 +27,8 @@ import {
   formatDayMonth,
   formatMonthYear,
   getTransferWindowStatus,
+  getFinanceForecast,
+  xpForNextLevel,
   migrateSave,
   getMyNextMatch,
   isTodayMatchDay,
@@ -156,6 +161,12 @@ function renderSidebarIdentity(c, s) {
   if (b) b.innerHTML = getClubBadgeSVG(c, 32);
   if (n) n.textContent = c.name;
   if (m) m.textContent = `Série ${s.myDiv} • ${s.season.year}`;
+  const ptsBadge = document.getElementById('sbCareerPtsBadge');
+  if (ptsBadge) {
+    const pts = (s.manager && s.manager.points) || 0;
+    ptsBadge.textContent = String(pts);
+    ptsBadge.classList.toggle('hidden', pts <= 0);
+  }
 }
 
 function renderHub() {
@@ -246,7 +257,8 @@ function renderCentral() {
     const h = getClub(nxt.match.h), a = getClub(nxt.match.a);
     const isHome = nxt.match.h === s.myClubId;
     const opp = isHome ? a : h;
-    const myPow = calcTeamPower(sq.slice(0, 11), s.formation, s.posture, s.style, isHome, s.trainingBonus, s.tactics);
+    const tacLvl = (s.manager && s.manager.skills && s.manager.skills.tatica) || 1;
+    const myPow = calcTeamPower(sq.slice(0, 11), s.formation, s.posture, s.style, isHome, s.trainingBonus, s.tactics, tacLvl);
     const oppPow = calcTeamPower(s.squads[opp.id].slice(0, 11), '4-3-3', 'equilibrado', 'toque', !isHome);
     nextBox.innerHTML = `
       <div class="central-card-head">
@@ -564,7 +576,8 @@ function renderTacticsBoard() {
   document.querySelectorAll('#postureGroup .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.val === s.posture));
   document.querySelectorAll('#styleGroup .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.val === s.style));
 
-  const pow = calcTeamPower(sq.slice(0, 11), s.formation, s.posture, s.style, true, s.trainingBonus, tactics);
+  const tacLvl = (s.manager && s.manager.skills && s.manager.skills.tatica) || 1;
+  const pow = calcTeamPower(sq.slice(0, 11), s.formation, s.posture, s.style, true, s.trainingBonus, tactics, tacLvl);
   document.getElementById('teamRatingsBar').innerHTML = `
     <span>ATQ <strong style="color:var(--text);">${pow.atq}</strong></span>
     <span>MEI <strong style="color:var(--text);">${pow.mei}</strong></span>
@@ -724,7 +737,7 @@ function renderSquadFull() {
           <div class="sq-energy-bar"><div style="width:${p.energy}%;background:${eCol};"></div></div>
           <span>${p.energy}%</span>
         </div>
-        <span style="color:var(--muted);">${fmtMoney(p.salary)}/r • ${p.contract}a</span>
+        <span style="color:var(--muted);">${fmtMoney(p.salary)}/mês • ${p.contract}a</span>
       </div>
     </button>`;
   }).join('');
@@ -840,7 +853,8 @@ function openPlayerModal(idx) {
   if (!p) return;
   const win = getTransferWindowStatus(s.season.date);
   const tr = p.trait ? `${TRAITS[p.trait].icon} <strong>${TRAITS[p.trait].name}</strong> — ${TRAITS[p.trait].desc}` : 'Sem traço especial';
-  const quickSale = Math.round(p.value * 0.85);
+  const negLvl = (s.manager && s.manager.skills && s.manager.skills.negociacao) || 1;
+  const quickSale = Math.round(p.value * 0.85 * (1 + (negLvl - 1) * 0.04));
   openModal(`
     <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;">
       <div>
@@ -863,7 +877,7 @@ function openPlayerModal(idx) {
       <div style="margin-top:6px;color:var(--muted);">Gols: <strong style="color:#fff;">${p.goals}</strong> • Assistências: <strong style="color:#fff;">${p.assists}</strong> • Moral: <strong style="color:#fff;">${p.moral}%</strong> • Energia: <strong style="color:#fff;">${p.energy}%</strong></div>
       ${p.injury > 0 ? `<div style="margin-top:4px;color:#fcd34d;">🚑 Lesionado: ~${p.injury} dia(s) para retorno</div>` : ''}
       ${p.susp > 0 ? `<div style="margin-top:4px;color:#fca5a5;">🟥 Suspenso: ${p.susp} partida(s)</div>` : ''}
-      <div style="margin-top:4px;color:var(--muted);">Valor: <strong style="color:var(--gold);">${fmtMoney(p.value)}</strong> • Salário: <strong style="color:#fff;">${fmtMoney(p.salary)}/rod</strong></div>
+      <div style="margin-top:4px;color:var(--muted);">Valor: <strong style="color:var(--gold);">${fmtMoney(p.value)}</strong> • Salário: <strong style="color:#fff;">${fmtMoney(p.salary)}/mês</strong></div>
     </div>
     <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;">
       <button class="btn btn-secondary btn-sm" data-action="renew-p" data-idx="${idx}" data-yrs="1">Renovar +1 ano</button>
@@ -1029,7 +1043,9 @@ function openNegotiation(pid, cid) {
   const p = src.find(x => x.id === pid);
   if (!p) return;
   App._nego = { pid, cid };
-  const low = Math.round(p.value * 0.85), fair = p.value, high = Math.round(p.value * 1.18);
+  const negLvl = (s.manager && s.manager.skills && s.manager.skills.negociacao) || 1;
+  const disc = Math.max(0.82, 1 - (negLvl - 1) * 0.04);
+  const low = Math.round(p.value * 0.85 * disc), fair = Math.round(p.value * disc), high = Math.round(p.value * 1.18 * disc);
   openModal(`
     <span class="kicker">Negociação de Transferência</span>
     <h3 style="margin:6px 0;">${p.name} (${p.pos} • OVR ${p.ovr})</h3>
@@ -1068,12 +1084,87 @@ function renderYouth() {
 }
 
 function renderFinance() {
-  const s = App.save, payroll = s.squads[s.myClubId].reduce((a, p) => a + p.salary, 0);
+  const s = App.save;
+  const fc = getFinanceForecast(s);
+  const netCol = fc.netMonthly >= 0 ? 'var(--emerald)' : '#fca5a5';
+  const netSign = fc.netMonthly >= 0 ? '+' : '';
+
   document.getElementById('financeKpis').innerHTML = `
-    <div class="card"><span class="kicker">Caixa Atual</span><div style="font-size:1.3rem;font-weight:900;color:var(--gold);margin-top:4px;">${fmtMoney(s.cash)}</div></div>
-    <div class="card"><span class="kicker">Folha / Rodada</span><div style="font-size:1.3rem;font-weight:900;color:#fca5a5;margin-top:4px;">${fmtMoney(payroll)}</div></div>
-    <div class="card"><span class="kicker">Apoio da Torcida</span><div style="font-size:1.3rem;font-weight:900;color:var(--emerald);margin-top:4px;">${s.fansSupport}%</div></div>
+    <div class="card"><span class="kicker">Caixa Atual</span><div style="font-size:1.28rem;font-weight:900;color:var(--gold);margin-top:4px;">${fmtMoney(s.cash)}</div></div>
+    <div class="card"><span class="kicker">Folha Salarial Mensal</span><div style="font-size:1.28rem;font-weight:900;color:#fca5a5;margin-top:4px;">-${fmtMoney(fc.payroll)}</div><div style="font-size:0.68rem;color:var(--muted);">+ ${fmtMoney(fc.maintenance)} manut.</div></div>
+    <div class="card"><span class="kicker">Receita Mensal Fixa</span><div style="font-size:1.28rem;font-weight:900;color:var(--emerald);margin-top:4px;">+${fmtMoney(fc.fixedIncome)}</div><div style="font-size:0.68rem;color:var(--muted);">Sócio + TV + Patrocínio</div></div>
+    <div class="card"><span class="kicker">Balanço Mensal Previsto</span><div style="font-size:1.28rem;font-weight:900;color:${netCol};margin-top:4px;">${netSign}${fmtMoney(fc.netMonthly)}</div><div style="font-size:0.68rem;color:var(--muted);">Sem bilheteria/vendas</div></div>
   `;
+
+  const revCard = document.getElementById('financeRevenueCard');
+  if (revCard) {
+    const sp = s.finance && s.finance.sponsor;
+    const offers = (s.finance && s.finance.sponsorOffers) || [];
+    const sponsorBlock = sp
+      ? `<div class="sponsor-active-box">
+          <div>
+            <strong>💼 Patrocínio Máster Ativo: ${sp.name}</strong>
+            <div style="font-size:0.72rem;color:var(--muted);">${sp.tagline}</div>
+          </div>
+          <div class="tabular" style="text-align:right;">
+            <div style="color:var(--emerald);font-weight:900;">+${fmtMoney(sp.monthly)}/mês</div>
+            <div style="font-size:0.68rem;color:var(--muted);">${sp.winBonus > 0 ? `Vitória: +${fmtMoney(sp.winBonus)}` : 'Sem bônus por vitória'}${sp.titleBonus > 0 ? ` • Título: +${fmtMoney(sp.titleBonus)}` : ''}</div>
+          </div>
+        </div>`
+      : `<div style="margin-top:12px;">
+          <span class="kicker">💼 Escolha seu Patrocínio Máster para ${s.season.year}</span>
+          <div class="sponsor-offers-grid">
+            ${offers.map(o => `
+              <div class="sponsor-offer-card tabular">
+                <strong>${o.name}</strong>
+                <span style="font-size:0.72rem;color:var(--muted);">${o.tagline}</span>
+                <div style="font-size:0.9rem;font-weight:900;color:var(--emerald);">+${fmtMoney(o.monthly)} / mês</div>
+                <div style="font-size:0.7rem;color:var(--muted);">
+                  ${o.winBonus > 0 ? `Vitória: +${fmtMoney(o.winBonus)}` : 'Sem bônus por vitória'}<br/>
+                  ${o.titleBonus > 0 ? `Título: +${fmtMoney(o.titleBonus)}` : 'Sem bônus por título'}
+                </div>
+                <button type="button" class="btn btn-gold btn-sm" data-action="pick-sponsor" data-id="${o.id}">Assinar Contrato</button>
+              </div>
+            `).join('')}
+          </div>
+        </div>`;
+
+    revCard.innerHTML = `
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">
+        <span class="kicker">📊 Fontes de Renda do Clube</span>
+        <span style="font-size:0.72rem;color:var(--muted);">Fechamento automático na virada de cada mês</span>
+      </div>
+      <div class="fin-sources-grid tabular">
+        <div class="fin-src-box">
+          <span class="fin-src-lbl">🎟️ Bilheteria</span>
+          <span class="fin-src-val">~${fmtMoney(fc.avgTicketHome)}</span>
+          <span class="fin-src-sub">Por jogo em casa</span>
+        </div>
+        <div class="fin-src-box">
+          <span class="fin-src-lbl">🏟️ Sócio-Torcedor</span>
+          <span class="fin-src-val">+${fmtMoney(fc.socio)}</span>
+          <span class="fin-src-sub">~${fc.sociosCount.toLocaleString('pt-BR')} sócios ativos/mês</span>
+        </div>
+        <div class="fin-src-box">
+          <span class="fin-src-lbl">📺 Direitos de TV</span>
+          <span class="fin-src-val">+${fmtMoney(fc.tv)}</span>
+          <span class="fin-src-sub">Cota fixa • Série ${s.myDiv}/mês</span>
+        </div>
+        <div class="fin-src-box">
+          <span class="fin-src-lbl">💼 Patrocínio Máster</span>
+          <span class="fin-src-val">${sp ? `+${fmtMoney(sp.monthly)}` : 'R$ 0'}</span>
+          <span class="fin-src-sub">${sp ? sp.name : 'Sem contrato ativo'}</span>
+        </div>
+        <div class="fin-src-box">
+          <span class="fin-src-lbl">🏆 Prêmios &amp; Vendas</span>
+          <span class="fin-src-val" style="color:var(--gold);">Variável</span>
+          <span class="fin-src-sub">Copa, liga e mercado</span>
+        </div>
+      </div>
+      ${sponsorBlock}
+    `;
+  }
+
   const items = [
     ['stadium', '🏟 Estádio', 'Aumenta capacidade e renda de bilheteria'],
     ['ct', '🏋️ Centro de Treinamento', 'Acelera recuperação física e de lesões'],
@@ -1087,15 +1178,88 @@ function renderFinance() {
         <button class="btn btn-gold btn-sm" data-action="upgrade-infra" data-key="${k}" ${lv >= 5 || s.cash < cost ? 'disabled' : ''}>${lv >= 5 ? 'Máx.' : fmtMoney(cost)}</button>
       </div>`;
   }).join('');
+
   document.getElementById('ledgerList').innerHTML = s.ledger.map(l => `
-    <div class="tabular" style="display:flex;justify-content:space-between;font-size:0.78rem;padding:6px 0;border-bottom:1px solid var(--border);">
-      <span style="color:var(--muted);">${l.txt}</span>
-      <strong style="color:${l.val >= 0 ? 'var(--emerald)' : '#fca5a5'};">${l.val >= 0 ? '+' : ''}${fmtMoney(l.val)}</strong>
+    <div class="ledger-row ${l.val >= 0 ? 'in' : 'out'} tabular">
+      <div class="ledger-meta">
+        <span>${l.txt}</span>
+        ${l.date ? `<em>${formatDayMonth(l.date)}</em>` : ''}
+      </div>
+      <strong>${l.val >= 0 ? '+' : ''}${fmtMoney(l.val)}</strong>
     </div>`).join('');
 }
 
 function renderCareer() {
-  const c = App.save.career;
+  const s = App.save;
+  const c = s.career;
+  const mgr = s.manager || { name: 'Técnico', origin: 'estrategista', avatar: 'av1', level: 1, xp: 0, points: 0, skills: { tatica: 1, negociacao: 1, gestao: 1, olheiro: 1 } };
+  const originObj = MANAGER_ORIGINS[mgr.origin] || MANAGER_ORIGINS.estrategista;
+  const needXp = xpForNextLevel(mgr.level);
+  const xpPct = Math.min(100, Math.round((mgr.xp / Math.max(1, needXp)) * 100));
+  const club = getClub(s.myClubId);
+
+  const profCard = document.getElementById('managerProfileCard');
+  if (profCard) {
+    profCard.innerHTML = `
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;">
+        <span class="kicker">👔 Perfil do Técnico &amp; Habilidades</span>
+        <span class="window-pill ${mgr.points > 0 ? 'open' : 'closed'} tabular">
+          ${mgr.points > 0 ? `⭐ ${mgr.points} ponto${mgr.points > 1 ? 's' : ''} disponível${mgr.points > 1 ? 'is' : ''}` : 'Sem pontos livres'}
+        </span>
+      </div>
+      <div class="mgr-profile-grid">
+        <div class="mgr-id-col">
+          <div class="mgr-id-head">
+            <div style="flex-shrink:0;">${getManagerAvatarSVG(mgr.avatar, 64)}</div>
+            <div style="min-width:0;">
+              <div style="font-weight:900;font-size:1.05rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${mgr.name}</div>
+              <div style="font-size:0.74rem;color:var(--gold);font-weight:700;">${originObj.icon} ${originObj.lbl} • Nível ${mgr.level}</div>
+              <div style="font-size:0.7rem;color:var(--muted);">Objetivo: ${club.goal}</div>
+            </div>
+          </div>
+          <div class="mgr-xp-wrap tabular">
+            <div style="display:flex;justify-content:space-between;font-size:0.7rem;color:var(--muted);">
+              <span>Progresso de Nível</span><span>${mgr.xp} / ${needXp} XP</span>
+            </div>
+            <div class="mgr-xp-track"><div class="mgr-xp-fill" style="width:${xpPct}%;"></div></div>
+          </div>
+          <div class="mgr-name-row">
+            <input id="mgrNameInput" type="text" maxlength="32" value="${mgr.name.replace(/"/g, '&quot;')}" placeholder="Nome do técnico" />
+            <button type="button" class="btn btn-secondary btn-sm" data-action="save-mgr-name">Salvar</button>
+          </div>
+          <div class="mgr-avatar-picker" title="Escolha seu avatar">
+            ${MANAGER_AVATARS.map(av => `
+              <button type="button" class="mgr-av-btn ${mgr.avatar === av.id ? 'active' : ''}" data-action="pick-mgr-avatar" data-val="${av.id}" title="${av.lbl}">
+                ${getManagerAvatarSVG(av.id, 34)}
+              </button>
+            `).join('')}
+          </div>
+        </div>
+        <div class="mgr-skills-grid">
+          ${MANAGER_SKILLS.map(sk => {
+            const lv = (mgr.skills && mgr.skills[sk.key]) || 1;
+            const canUp = mgr.points > 0 && lv < 5;
+            return `
+              <div class="mgr-skill-card">
+                <div class="mgr-skill-head">
+                  <strong style="font-size:0.86rem;">${sk.icon} ${sk.lbl}</strong>
+                  <span class="tabular" style="font-size:0.76rem;color:var(--gold);font-weight:800;">Nv.${lv}/5</span>
+                </div>
+                <div class="mgr-skill-pips">
+                  ${[1, 2, 3, 4, 5].map(n => `<span class="mgr-pip ${n <= lv ? 'on' : ''}"></span>`).join('')}
+                </div>
+                <div class="mgr-skill-desc">${sk.desc}</div>
+                <button type="button" class="btn ${canUp ? 'btn-gold' : 'btn-secondary'} btn-sm" data-action="upgrade-mgr-skill" data-key="${sk.key}" ${canUp ? '' : 'disabled'}>
+                  ${lv >= 5 ? 'Nível Máximo' : '+1 Evoluir'}
+                </button>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      </div>
+    `;
+  }
+
   const apr = c.games ? Math.round(((c.wins * 3 + c.draws) / (c.games * 3)) * 100) : 0;
   document.getElementById('careerKpis').innerHTML = `
     <div class="card"><span class="kicker">Reputação</span><div style="font-size:1.35rem;font-weight:900;color:var(--gold);margin-top:4px;">${c.rep}/99</div></div>

@@ -858,3 +858,97 @@ tr.my-row { background: rgba(16, 185, 129, 0.14); font-weight: 700; }
   display: inline-block; margin-left: 4px; padding: 1px 5px; border-radius: 5px;
   font-size: 0.62rem; font-weight: 800; background: rgba(229, 185, 76, 0.2); color: #fde68a;
 }
+
+/* Etapa 3: Finanças mensais, Patrocínio e Carreira do Técnico */
+.side-badge {
+  margin-left: auto;
+  min-width: 19px; height: 19px; padding: 0 5px;
+  border-radius: 999px;
+  background: var(--gold); color: #071a12;
+  font-size: 0.68rem; font-weight: 900;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.new-mgr-bar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+  margin-top: 12px; padding: 10px 12px;
+}
+.new-mgr-bar input {
+  min-width: 180px; max-width: 240px; flex: 1; border-radius: 10px;
+}
+.fin-sources-grid {
+  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px;
+  margin-top: 10px;
+}
+@media (max-width: 1024px) { .fin-sources-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .fin-sources-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.fin-src-box {
+  background: var(--bg-2); border: 1px solid var(--border);
+  border-radius: 10px; padding: 9px 10px;
+  display: flex; flex-direction: column; gap: 3px;
+}
+.fin-src-lbl { font-size: 0.72rem; font-weight: 800; color: var(--muted); }
+.fin-src-val { font-size: 0.96rem; font-weight: 900; color: var(--emerald); }
+.fin-src-sub { font-size: 0.66rem; color: var(--muted); }
+
+.sponsor-active-box {
+  margin-top: 12px; padding: 10px 12px; border-radius: 10px;
+  background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.35);
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+  font-size: 0.8rem;
+}
+.sponsor-offers-grid {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px;
+  margin-top: 10px;
+}
+@media (max-width: 780px) { .sponsor-offers-grid { grid-template-columns: 1fr; } }
+.sponsor-offer-card {
+  background: var(--bg-2); border: 1px solid var(--border);
+  border-radius: 12px; padding: 12px;
+  display: flex; flex-direction: column; gap: 6px;
+}
+.sponsor-offer-card strong { font-size: 0.92rem; }
+.ledger-row {
+  display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  font-size: 0.78rem; padding: 7px 9px; border-radius: 8px;
+  border-left: 3px solid transparent; background: var(--bg-2);
+}
+.ledger-row.in { border-left-color: var(--emerald); }
+.ledger-row.out { border-left-color: #ef4444; }
+.ledger-row.in strong { color: var(--emerald); }
+.ledger-row.out strong { color: #fca5a5; }
+.ledger-meta { display: flex; flex-direction: column; min-width: 0; }
+.ledger-meta span { color: var(--text); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ledger-meta em { font-style: normal; font-size: 0.64rem; color: var(--muted); }
+
+.mgr-profile-grid {
+  display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 16px;
+  align-items: start;
+}
+@media (max-width: 860px) { .mgr-profile-grid { grid-template-columns: 1fr; } }
+.mgr-id-col { display: flex; flex-direction: column; gap: 10px; }
+.mgr-id-head { display: flex; align-items: center; gap: 12px; }
+.mgr-name-row { display: flex; gap: 6px; }
+.mgr-name-row input { flex: 1; min-width: 0; border-radius: 8px; }
+.mgr-avatar-picker { display: flex; flex-wrap: wrap; gap: 6px; }
+.mgr-av-btn {
+  padding: 2px; border-radius: 12px; border: 2px solid transparent;
+  background: transparent; cursor: pointer; line-height: 0;
+}
+.mgr-av-btn.active { border-color: var(--gold); }
+.mgr-xp-wrap { display: flex; flex-direction: column; gap: 4px; }
+.mgr-xp-track { height: 8px; border-radius: 999px; background: rgba(255,255,255,0.1); overflow: hidden; }
+.mgr-xp-fill { height: 100%; background: linear-gradient(90deg, var(--emerald), var(--gold)); border-radius: 999px; transition: width 0.25s; }
+.mgr-skills-grid {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px;
+}
+@media (max-width: 560px) { .mgr-skills-grid { grid-template-columns: 1fr; } }
+.mgr-skill-card {
+  background: var(--bg-2); border: 1px solid var(--border);
+  border-radius: 10px; padding: 11px;
+  display: flex; flex-direction: column; gap: 6px;
+}
+.mgr-skill-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+.mgr-skill-pips { display: flex; gap: 4px; }
+.mgr-pip { width: 16px; height: 6px; border-radius: 999px; background: rgba(255,255,255,0.12); }
+.mgr-pip.on { background: var(--gold); }
+.mgr-skill-desc { font-size: 0.72rem; color: var(--muted); line-height: 1.3; }

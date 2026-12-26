@@ -15,6 +15,7 @@ import {
 import {
   App,
   addLedger,
+  grantManagerXp,
   advanceCalendarAfterMyMatch,
   maybeTriggerBetweenRoundEvent
 } from './season.js';
@@ -220,8 +221,9 @@ const MatchEngine = (() => {
     const tb = App.save && App.save.trainingBonus ? App.save.trainingBonus : null;
     const hProf = getTacticProfile(st.hPost, st.hStyle, st.hTac);
     const aProf = getTacticProfile(st.aPost, st.aStyle, st.aTac);
-    const hp = calcTeamPower(h11, st.hForm, st.hPost, st.hStyle, true, st.userIsHome ? tb : null, st.hTac);
-    const ap = calcTeamPower(a11, st.aForm, st.aPost, st.aStyle, false, !st.userIsHome ? tb : null, st.aTac);
+    const tacLvl = (App.save && App.save.manager && App.save.manager.skills && App.save.manager.skills.tatica) || 1;
+    const hp = calcTeamPower(h11, st.hForm, st.hPost, st.hStyle, true, st.userIsHome ? tb : null, st.hTac, st.userIsHome ? tacLvl : 1);
+    const ap = calcTeamPower(a11, st.aForm, st.aPost, st.aStyle, false, !st.userIsHome ? tb : null, st.aTac, !st.userIsHome ? tacLvl : 1);
 
     // Desgaste físico (respeitando traço Pulmão e instruções táticas)
     const fatH = 0.27 * POSTURES[st.hPost].fat * hProf.fatMult;
@@ -522,22 +524,54 @@ const MatchEngine = (() => {
     const win = myG > oppG || (myG === oppG && penH !== null && ((st.userIsHome && penH > penA) || (!st.userIsHome && penA > penH)));
     const draw = myG === oppG && penH === null;
 
+    const myClub = st.userIsHome ? st.hClub : st.aClub;
+    const oppClub = st.userIsHome ? st.aClub : st.hClub;
+    const gestaoLvl = (s.manager && s.manager.skills && s.manager.skills.gestao) || 1;
+    const mySqMain = s.squads[s.myClubId] || [];
+
     s.career.games++;
+    let xpGain = 0;
+    let bonusHtml = '';
     if (win) {
       s.career.wins++; s.career.streak++; s.career.bestStreak = Math.max(s.career.bestStreak, s.career.streak);
       s.career.rep = Math.min(99, s.career.rep + 1);
       s.fansSupport = Math.min(100, s.fansSupport + 3);
+      mySqMain.forEach(p => { p.moral = Math.min(100, (p.moral || 75) + (gestaoLvl >= 2 ? 2 : 1)); });
       if (myG - oppG > s.career.biggestWin.diff) s.career.biggestWin = { diff: myG - oppG, txt: `${st.hClub.abbr} ${st.hg}×${st.ag} ${st.aClub.abbr}` };
-    } else if (draw) { s.career.draws++; s.career.streak = 0; }
-    else { s.career.losses++; s.career.streak = 0; s.fansSupport = Math.max(20, s.fansSupport - 3); }
+
+      xpGain = 25;
+      if (!st.userIsHome) xpGain += 10;
+      if (oppClub.baseOvr > myClub.baseOvr) xpGain += 15;
+      if (st.ctx.type === 'COPA') xpGain += 15;
+
+      if (s.finance && s.finance.sponsor && s.finance.sponsor.winBonus > 0) {
+        const wb = s.finance.sponsor.winBonus;
+        addLedger(`Bônus vitória (${s.finance.sponsor.name})`, wb);
+        bonusHtml += `<div style="margin-top:8px;padding:7px 10px;border-radius:8px;background:rgba(229,185,76,0.14);font-size:0.78rem;">💼 Bônus patrocínio: <strong style="color:var(--gold);">+${fmtMoney(wb)}</strong></div>`;
+      }
+    } else if (draw) {
+      s.career.draws++; s.career.streak = 0;
+      if (!st.userIsHome && oppClub.baseOvr > myClub.baseOvr) xpGain = 10;
+    } else {
+      s.career.losses++; s.career.streak = 0;
+      const drop = Math.max(1, 3 - Math.floor((gestaoLvl - 1) / 2));
+      s.fansSupport = Math.max(20, s.fansSupport - drop);
+    }
+
+    let xpHtml = '';
+    if (xpGain > 0) {
+      const xpRes = grantManagerXp(s, xpGain, 'Partida');
+      xpHtml = `<div style="margin-top:8px;padding:7px 10px;border-radius:8px;background:rgba(56,189,248,0.14);font-size:0.78rem;">🏅 Técnico: <strong>+${xpGain} XP</strong>${xpRes.leveledUp ? ` • <strong style="color:var(--gold);">Subiu para o Nível ${xpRes.newLevel}! (+${xpRes.gainedPoints} pt)</strong>` : ''}</div>`;
+    }
 
     let ticketHtml = '';
     if (st.userIsHome) {
       const cap = Math.round(st.hClub.cap * (1 + (s.infra.stadium - 1) * 0.18));
       const occ = Math.min(0.96, 0.35 + (s.fansSupport / 160));
-      const fans = Math.round(cap * occ);
+      const oppFactor = 0.85 + Math.max(0, (oppClub.baseOvr - 62) / 30) * 0.35;
+      const fans = Math.min(cap, Math.round(cap * occ * oppFactor));
       const ticketPrice = s.myDiv === 'A' ? 65 : s.myDiv === 'B' ? 42 : 28;
-      const rev = fans * ticketPrice;
+      const rev = Math.round(fans * ticketPrice);
       addLedger(`Bilheteria (${fans.toLocaleString('pt-BR')} torc.)`, rev);
       ticketHtml = `<div style="margin-top:10px;padding:8px 10px;border-radius:8px;background:rgba(16,185,129,0.14);font-size:0.8rem;">🎟️ Público: <strong>${fans.toLocaleString('pt-BR')}</strong> • Renda: <strong style="color:var(--gold);">${fmtMoney(rev)}</strong></div>`;
     }
@@ -561,7 +595,7 @@ const MatchEngine = (() => {
         <div style="display:flex;justify-content:space-between;"><strong>${st.cornersH}</strong><span style="color:var(--muted);">Escanteios</span><strong>${st.cornersA}</strong></div>
         <div style="display:flex;justify-content:space-between;"><strong>${st.foulsH}</strong><span style="color:var(--muted);">Faltas</span><strong>${st.foulsA}</strong></div>
       </div>
-      ${ticketHtml}
+      ${ticketHtml}${bonusHtml}${xpHtml}
       ${others.length ? `<div style="margin-top:10px;font-size:0.75rem;color:var(--muted);"><strong>Outros resultados:</strong> ${others.join(' • ')}</div>` : ''}
       <button class="btn btn-primary" style="width:100%;margin-top:14px;" data-action="ft-done">Continuar Temporada</button>
     `);

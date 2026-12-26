@@ -5,6 +5,8 @@ import {
   getClub,
   DEFAULT_TACTICS,
   TRAINING_INTENSITIES,
+  MANAGER_ORIGINS,
+  TV_RIGHTS_MONTHLY,
   makePlayer,
   generateSquad,
   autoLineupSquad,
@@ -248,6 +250,185 @@ function createSeasonData(divMap, squads, year) {
   };
 }
 
+/* =====================================================================
+   FINANÇAS MENSAIS (FOLHA, SÓCIO-TORCEDOR, TV, PATROCÍNIO) & TÉCNICO
+   ===================================================================== */
+function getMonthlyPayroll(save) {
+  if (!save || !save.squads || !save.squads[save.myClubId]) return 0;
+  return save.squads[save.myClubId].reduce((acc, p) => acc + (Number(p.salary) || 0), 0);
+}
+
+function getMonthlyMaintenance(save) {
+  if (!save || !save.infra) return 0;
+  const lvSum = (save.infra.stadium || 1) + (save.infra.ct || 1) + (save.infra.youth || 1);
+  const perLv = save.myDiv === 'A' ? 65000 : save.myDiv === 'B' ? 35000 : 18000;
+  return lvSum * perLv;
+}
+
+function getMonthlyTvRights(div) {
+  return TV_RIGHTS_MONTHLY[div] || TV_RIGHTS_MONTHLY.C;
+}
+
+function getMonthlySocioRevenue(save) {
+  if (!save || !save.season) return { rev: 0, members: 0 };
+  const club = getClub(save.myClubId) || { cap: 20000 };
+  const divBase = save.myDiv === 'A' ? 420000 : save.myDiv === 'B' ? 165000 : 60000;
+  const sizeFactor = 0.72 + Math.min(0.65, ((club.cap || 20000) / 60000) * 0.65);
+  const fansFactor = 0.65 + ((save.fansSupport || 70) / 100) * 0.7;
+
+  let posFactor = 1;
+  const lg = save.season.leagues && save.season.leagues[save.myDiv];
+  if (lg && lg.table) {
+    const tbl = sortTable(lg.table);
+    const idx = tbl.findIndex(x => x.id === save.myClubId);
+    if (idx >= 0 && tbl[idx].j >= 2) {
+      if (idx < 4) posFactor = 1.12;
+      else if (idx >= 16) posFactor = 0.88;
+    }
+  }
+  const rev = Math.round(divBase * sizeFactor * fansFactor * posFactor);
+  const ticketPerMember = save.myDiv === 'A' ? 58 : save.myDiv === 'B' ? 38 : 24;
+  const members = Math.max(800, Math.round(rev / ticketPerMember));
+  return { rev, members };
+}
+
+function generateSponsorOffers(div, rep = 50) {
+  const base = div === 'A' ? 980000 : div === 'B' ? 420000 : 165000;
+  const repMult = 0.92 + Math.min(0.24, Math.max(0, (rep - 35) / 260));
+  const m = v => Math.round((v * repMult) / 1000) * 1000;
+  const stamp = `${div}_${Math.floor(Math.random() * 999)}`;
+  const winBase = div === 'A' ? 140000 : div === 'B' ? 65000 : 28000;
+  const titleBase = div === 'A' ? 3000000 : div === 'B' ? 1200000 : 500000;
+
+  return [
+    {
+      id: `sp_fix_${stamp}`,
+      name: 'Banco Atlântico',
+      tagline: 'Fixo alto e previsível todo mês',
+      monthly: m(base * 1.0),
+      winBonus: 0,
+      titleBonus: 0
+    },
+    {
+      id: `sp_bal_${stamp}`,
+      name: 'Verde Energia',
+      tagline: 'Fixo equilibrado + bônus por vitórias e título',
+      monthly: m(base * 0.82),
+      winBonus: m(winBase),
+      titleBonus: m(titleBase)
+    },
+    {
+      id: `sp_prf_${stamp}`,
+      name: 'BetNacional Pro',
+      tagline: 'Aposta em resultados: bônus altos em vitórias',
+      monthly: m(base * 0.65),
+      winBonus: m(winBase * 1.9),
+      titleBonus: m(titleBase * 1.75)
+    }
+  ];
+}
+
+function getFinanceForecast(save) {
+  const payroll = getMonthlyPayroll(save);
+  const maintenance = getMonthlyMaintenance(save);
+  const socioInfo = getMonthlySocioRevenue(save);
+  const tv = getMonthlyTvRights(save.myDiv);
+  const sponsorMonthly = (save.finance && save.finance.sponsor && save.finance.sponsor.monthly) ? save.finance.sponsor.monthly : 0;
+  const fixedIncome = socioInfo.rev + tv + sponsorMonthly;
+  const fixedExpense = payroll + maintenance;
+  const netMonthly = fixedIncome - fixedExpense;
+
+  const club = getClub(save.myClubId) || { cap: 20000 };
+  const cap = Math.round((club.cap || 20000) * (1 + (((save.infra && save.infra.stadium) || 1) - 1) * 0.18));
+  const occ = Math.min(0.96, 0.35 + ((save.fansSupport || 70) / 160));
+  const price = save.myDiv === 'A' ? 65 : save.myDiv === 'B' ? 42 : 28;
+  const avgTicketHome = Math.round(cap * occ * price);
+
+  return {
+    payroll,
+    maintenance,
+    socio: socioInfo.rev,
+    sociosCount: socioInfo.members,
+    tv,
+    sponsorMonthly,
+    fixedIncome,
+    fixedExpense,
+    netMonthly,
+    avgTicketHome
+  };
+}
+
+function processMonthlyClosing(save, prevYM) {
+  if (!save || !save.finance) return null;
+  const [py, pm] = String(prevYM || save.season.date.slice(0, 7)).split('-').map(Number);
+  const monthLabel = `${MON_SHORT[(pm || 1) - 1]}/${py}`;
+  const fc = getFinanceForecast(save);
+
+  const pushTo = (txt, val) => {
+    if (save === App.save) {
+      addLedger(txt, val);
+    } else {
+      save.cash += val;
+      if (!Array.isArray(save.ledger)) save.ledger = [];
+      save.ledger.unshift({ txt, val, date: save.season ? save.season.date : null });
+      if (save.ledger.length > 25) save.ledger.length = 25;
+    }
+  };
+
+  pushTo(`Folha salarial (${monthLabel})`, -fc.payroll);
+  pushTo(`Manutenção de estrutura (${monthLabel})`, -fc.maintenance);
+  pushTo(`Sócio-Torcedor (${monthLabel})`, fc.socio);
+  pushTo(`Direitos de TV • Série ${save.myDiv} (${monthLabel})`, fc.tv);
+  if (save.finance.sponsor && save.finance.sponsor.monthly > 0) {
+    pushTo(`Patrocínio Máster • ${save.finance.sponsor.name} (${monthLabel})`, save.finance.sponsor.monthly);
+  }
+
+  save.finance.lastProcessedMonth = save.season.date.slice(0, 7);
+  save.finance.totalMonthlyClosings = (save.finance.totalMonthlyClosings || 0) + 1;
+
+  const sign = fc.netMonthly >= 0 ? '+' : '';
+  pushNews(save, `💰 Fechamento ${monthLabel}: saldo ${sign}${fmtMoney(fc.netMonthly)} (Entradas ${fmtMoney(fc.fixedIncome)} • Saídas ${fmtMoney(fc.fixedExpense)}).`);
+  return { monthLabel, net: fc.netMonthly, income: fc.fixedIncome, expense: fc.fixedExpense };
+}
+
+function xpForNextLevel(level) {
+  return 100 + (Math.max(1, Number(level) || 1) - 1) * 60;
+}
+
+function createDefaultManager(name = 'Técnico', origin = 'estrategista', avatar = 'av1') {
+  const safeOrigin = MANAGER_ORIGINS[origin] ? origin : 'estrategista';
+  const skills = { tatica: 1, negociacao: 1, gestao: 1, olheiro: 1 };
+  const bonusKey = MANAGER_ORIGINS[safeOrigin].skill;
+  if (skills[bonusKey] !== undefined) skills[bonusKey] = 2;
+  return {
+    name: String(name || 'Técnico').trim().slice(0, 32) || 'Técnico',
+    origin: safeOrigin,
+    avatar: avatar || 'av1',
+    level: 1,
+    xp: 0,
+    points: 1,
+    skills
+  };
+}
+
+function grantManagerXp(save, amount, reason = '') {
+  if (!save) return { leveledUp: false, newLevel: 1, gainedPoints: 0 };
+  if (!save.manager) save.manager = createDefaultManager();
+  const mgr = save.manager;
+  mgr.xp = (Number(mgr.xp) || 0) + Math.max(0, Number(amount) || 0);
+  let leveledUp = false;
+  let gainedPoints = 0;
+  while (mgr.xp >= xpForNextLevel(mgr.level)) {
+    mgr.xp -= xpForNextLevel(mgr.level);
+    mgr.level = (Number(mgr.level) || 1) + 1;
+    mgr.points = (Number(mgr.points) || 0) + 1;
+    gainedPoints++;
+    leveledUp = true;
+    pushNews(save, `🏅 Nível ${mgr.level} alcançado! +1 ponto de habilidade${reason ? ` (${reason})` : ''}.`);
+  }
+  return { leveledUp, newLevel: mgr.level, gainedPoints };
+}
+
 function migrateSave(save) {
   if (!save || !save.season) return save;
   const sea = save.season;
@@ -286,6 +467,40 @@ function migrateSave(save) {
   save.tactics = { ...DEFAULT_TACTICS, ...(save.tactics || {}) };
   if (!save.trainingIntensity || !TRAINING_INTENSITIES[save.trainingIntensity]) {
     save.trainingIntensity = 'normal';
+  }
+  if (!save.finance || typeof save.finance !== 'object') {
+    const offers = generateSponsorOffers(save.myDiv || 'C', (save.career && save.career.rep) || 50);
+    save.finance = {
+      sponsor: offers[1],
+      sponsorOffers: offers,
+      lastProcessedMonth: (sea.date || makeISO(year, 1, 12)).slice(0, 7),
+      totalMonthlyClosings: 0
+    };
+  } else {
+    if (!Array.isArray(save.finance.sponsorOffers) || !save.finance.sponsorOffers.length) {
+      save.finance.sponsorOffers = generateSponsorOffers(save.myDiv || 'C', (save.career && save.career.rep) || 50);
+    }
+    if (!save.finance.lastProcessedMonth) {
+      save.finance.lastProcessedMonth = (sea.date || makeISO(year, 1, 12)).slice(0, 7);
+    }
+  }
+  if (!save.manager || typeof save.manager !== 'object') {
+    save.manager = createDefaultManager('Técnico', 'estrategista', 'av1');
+  } else {
+    const base = createDefaultManager(save.manager.name, save.manager.origin, save.manager.avatar);
+    save.manager.name = base.name;
+    save.manager.origin = base.origin;
+    save.manager.avatar = save.manager.avatar || 'av1';
+    save.manager.level = Math.max(1, Number(save.manager.level) || 1);
+    save.manager.xp = Math.max(0, Number(save.manager.xp) || 0);
+    save.manager.points = Math.max(0, Number(save.manager.points) ?? 0);
+    const sk = save.manager.skills || {};
+    save.manager.skills = {
+      tatica: Math.max(1, Math.min(5, Number(sk.tatica) || 1)),
+      negociacao: Math.max(1, Math.min(5, Number(sk.negociacao) || 1)),
+      gestao: Math.max(1, Math.min(5, Number(sk.gestao) || 1)),
+      olheiro: Math.max(1, Math.min(5, Number(sk.olheiro) || 1))
+    };
   }
   if (!save.calendarMigrated) {
     // Converte lesões antigas (contadas em rodadas 1..3) para dias corridos.
@@ -327,6 +542,7 @@ const App = {
   save: null,
   divFilter: 'A',
   selectedClubId: null,
+  _newMgrOrigin: 'estrategista',
   activeTab: 'central',
   tacticsSubTab: 'tatica',
   squadSector: 'ALL',
@@ -341,7 +557,7 @@ const App = {
   _advancing: false
 };
 
-function createNewCareer(clubId) {
+function createNewCareer(clubId, managerOpts = null) {
   const divMap = {
     A: CLUBS.filter(c => c.initDiv === 'A').map(c => c.id),
     B: CLUBS.filter(c => c.initDiv === 'B').map(c => c.id),
@@ -360,6 +576,11 @@ function createNewCareer(clubId) {
 
   const season = createSeasonData(divMap, squads, 2026);
   const pDate = parseISO(season.date);
+  const rep = club.initDiv === 'A' ? 65 : club.initDiv === 'B' ? 50 : 38;
+  const sponsorOffers = generateSponsorOffers(club.initDiv, rep);
+  const mgrName = (managerOpts && managerOpts.name) || 'Técnico';
+  const mgrOrigin = (managerOpts && managerOpts.origin) || 'estrategista';
+  const mgrAvatar = (managerOpts && managerOpts.avatar) || 'av1';
 
   App.save = {
     myClubId: clubId,
@@ -377,15 +598,25 @@ function createNewCareer(clubId) {
     trainingIntensity: 'normal',
     trainingBonus: { type: 'equilibrado', val: 0 },
     lastEventDate: null,
-    recentNews: [{ date: season.date, txt: `🏁 Temporada ${season.year} iniciada no ${club.name}.` }],
+    recentNews: [
+      { date: season.date, txt: `💼 3 propostas de Patrocínio Máster aguardam sua escolha em Finanças.` },
+      { date: season.date, txt: `🏁 Temporada ${season.year} iniciada no ${club.name}.` }
+    ],
     calendarMigrated: true,
     cash: club.budget,
     fansSupport: 72,
     infra: { stadium: 1, ct: 1, youth: 1 },
-    ledger: [{ txt: 'Orçamento inicial da diretoria', val: club.budget }],
+    finance: {
+      sponsor: null,
+      sponsorOffers,
+      lastProcessedMonth: season.date.slice(0, 7),
+      totalMonthlyClosings: 0
+    },
+    manager: createDefaultManager(mgrName, mgrOrigin, mgrAvatar),
+    ledger: [{ txt: 'Orçamento inicial da diretoria', val: club.budget, date: season.date }],
     season,
     career: {
-      rep: club.initDiv === 'A' ? 65 : club.initDiv === 'B' ? 50 : 38,
+      rep,
       games: 0, wins: 0, draws: 0, losses: 0, streak: 0, bestStreak: 0,
       biggestWin: { diff: 0, txt: '—' }, biggestSale: { val: 0, txt: '—' },
       trophies: [], history: []
@@ -405,8 +636,9 @@ function createNewCareer(clubId) {
 function addLedger(txt, val) {
   const s = App.save;
   s.cash += val;
-  s.ledger.unshift({ txt, val });
-  if (s.ledger.length > 15) s.ledger.pop();
+  if (!Array.isArray(s.ledger)) s.ledger = [];
+  s.ledger.unshift({ txt, val, date: (s.season && s.season.date) || null });
+  if (s.ledger.length > 25) s.ledger.length = 25;
 }
 
 function getStepDate(stepIdx) {
@@ -695,9 +927,19 @@ function advanceCalendarAfterMyMatch(playedCtx, result) {
       if (winners[0] === s.myClubId) {
         s.career.trophies.push({ year: sea.year, title: 'Copa do Brasil', club: getClub(s.myClubId).name });
         addLedger('Premiação Título Copa do Brasil', 6000000);
+        if (s.finance && s.finance.sponsor && s.finance.sponsor.titleBonus > 0) {
+          addLedger(`Bônus título (${s.finance.sponsor.name})`, s.finance.sponsor.titleBonus);
+        }
+        grantManagerXp(s, 120, 'Título Copa do Brasil');
         AudioFX.fanfare();
       }
     } else {
+      if (winners.includes(s.myClubId)) {
+        const roundPrizes = [350000, 600000, 1000000, 1800000];
+        const prize = roundPrizes[sea.copa.round] || 350000;
+        addLedger(`Premiação Copa do Brasil (${sea.copa.names[sea.copa.round]})`, prize);
+        grantManagerXp(s, 30, 'Avanço na Copa do Brasil');
+      }
       sea.copa.round++;
       const next = [];
       for (let i = 0; i < winners.length; i += 2) next.push({ h: winners[i], a: winners[i + 1], hg: null, ag: null, penH: null, penA: null, winner: null });
@@ -765,13 +1007,9 @@ function advanceCalendarAfterMyMatch(playedCtx, result) {
     });
   }
 
-  // 4. Folha salarial, patrocínio, suspensões (POR PARTIDAS!), reset bônus de treino e cooldown base
+  // 4. Suspensões (POR PARTIDAS!), reset bônus de treino e cooldown base
+  // (Folha salarial, manutenção, sócio-torcedor, TV e patrocínio fecham mensalmente!)
   const mySq = s.squads[s.myClubId];
-  const payroll = mySq.reduce((acc, p) => acc + p.salary, 0);
-  const sponsor = s.myDiv === 'A' ? 420000 : s.myDiv === 'B' ? 190000 : 85000;
-  addLedger('Folha salarial da rodada', -payroll);
-  addLedger('Cota de patrocínio', sponsor);
-
   mySq.forEach(p => {
     if (p.susp > 0) p.susp--; // Suspensão sempre por PARTIDA!
     p.energy = Math.min(100, Math.round(p.energy + 4)); // Recuperação principal ocorre nos dias avançados
@@ -793,6 +1031,7 @@ function applyDailyTick(s, dayIdx, summary) {
   const ct = (s.infra && s.infra.ct) || 1;
   const focus = s.trainingFocus || 'equilibrado';
   const inten = TRAINING_INTENSITIES[s.trainingIntensity || 'normal'] || TRAINING_INTENSITIES.normal;
+  const gestaoLvl = (s.manager && s.manager.skills && s.manager.skills.gestao) || 1;
   const mySq = s.squads[s.myClubId] || [];
 
   const baseGain = focus === 'recuperacao'
@@ -800,13 +1039,13 @@ function applyDailyTick(s, dayIdx, summary) {
     : focus === 'equilibrado'
       ? 5 + ct * 1.5
       : 4 + ct * 1.2;
-  const eGain = baseGain * inten.energyMult;
+  const eGain = (baseGain + (gestaoLvl - 1) * 0.7) * inten.energyMult;
 
   mySq.forEach(p => {
     if (p.energy < 100) {
       p.energy = Math.min(100, Math.round(p.energy + eGain));
     }
-    if (focus === 'equilibrado' && dayIdx % 2 === 1 && p.moral < 100) {
+    if ((focus === 'equilibrado' && dayIdx % 2 === 1 && p.moral < 100) || (gestaoLvl >= 2 && dayIdx % 2 === 0 && p.moral < 95)) {
       p.moral = Math.min(100, p.moral + 1);
     }
     // Lesão é contada em DIAS (acelerada pelo CT). Suspensão (p.susp) NÃO muda aqui!
@@ -843,14 +1082,20 @@ function advanceDaysAnimated(onDateTick) {
   if (sea.seasonEnded) { openEndOfSeasonModal(); return; }
 
   App._advancing = true;
-  const summary = { days: 0, recovered: [], stopReason: 'limit', windowMsg: null };
+  const summary = { days: 0, recovered: [], stopReason: 'limit', windowMsg: null, monthlyClose: null };
   const steppedDates = [];
   const maxDays = 21;
 
   for (let i = 1; i <= maxDays; i++) {
+    const prevYM = sea.date.slice(0, 7);
     sea.date = addDays(sea.date, 1);
+    const curYM = sea.date.slice(0, 7);
     summary.days++;
     steppedDates.push(sea.date);
+
+    if (curYM !== prevYM && (!s.finance || s.finance.lastProcessedMonth !== curYM)) {
+      summary.monthlyClose = processMonthlyClosing(s, prevYM);
+    }
 
     // Se caiu numa rodada SIM_ONLY (usuário fora da fase atual), simula silenciosamente
     let nxt = getMyNextMatch();
@@ -905,6 +1150,10 @@ function advanceDaysAnimated(onDateTick) {
 
     const parts = [];
     if (summary.days > 0) parts.push(`+${summary.days} dia${summary.days > 1 ? 's' : ''}`);
+    if (summary.monthlyClose) {
+      const sign = summary.monthlyClose.net >= 0 ? '+' : '';
+      parts.push(`💰 Fech. ${summary.monthlyClose.monthLabel}: ${sign}${fmtMoney(summary.monthlyClose.net)}`);
+    }
     if (summary.recovered.length) parts.push(`🏥 Recuperado(s): ${summary.recovered.join(', ')}`);
     if (summary.stopReason === 'window' && summary.windowMsg) parts.push(summary.windowMsg);
     else if (summary.stopReason === 'match') parts.push('⚽ Dia de Jogo!');
@@ -975,7 +1224,8 @@ function triggerAiOfferModal() {
   const sq = s.squads[s.myClubId];
   const target = sq.find(p => p.forSale) || sq[Math.floor(Math.random() * 11)];
   const buyer = CLUBS.filter(c => c.id !== s.myClubId)[Math.floor(Math.random() * 25)];
-  const offer = Math.round(target.value * (1.05 + Math.random() * 0.35));
+  const negLvl = (s.manager && s.manager.skills && s.manager.skills.negociacao) || 1;
+  const offer = Math.round(target.value * (1.05 + Math.random() * 0.35) * (1 + (negLvl - 1) * 0.04));
   App._aiOffer = { playerId: target.id, buyerId: buyer.id, offer };
   openModal(`
     <span class="kicker">📩 Proposta Oficial Recebida</span>
@@ -1016,12 +1266,24 @@ function openEndOfSeasonModal() {
     const divName = cA === s.myClubId ? 'Série A' : cB === s.myClubId ? 'Série B' : 'Série C';
     s.career.trophies.push({ year: sea.year, title: `Brasileirão ${divName}`, club: getClub(s.myClubId).name });
     s.career.rep = Math.min(99, s.career.rep + 10);
+    if (s.finance && s.finance.sponsor && s.finance.sponsor.titleBonus > 0) {
+      addLedger(`Bônus título (${s.finance.sponsor.name})`, s.finance.sponsor.titleBonus);
+    }
+    if (s.manager) s.manager.points = (s.manager.points || 0) + 1;
+    grantManagerXp(s, 120, `Título ${divName}`);
     AudioFX.fanfare();
   }
 
   const myTbl = s.myDiv === 'A' ? tblA : s.myDiv === 'B' ? tblB : tblC;
   const myPos = myTbl.findIndex(x => x.id === s.myClubId) + 1;
   s.career.history.unshift({ year: sea.year, club: getClub(s.myClubId).name, div: s.myDiv, pos: `${myPos}º` });
+
+  // XP por acesso / objetivo cumprido
+  if ((s.myDiv === 'B' || s.myDiv === 'C') && myPos <= 4) {
+    grantManagerXp(s, 80, `Acesso na Série ${s.myDiv}`);
+  } else if (myPos <= 10) {
+    grantManagerXp(s, 60, 'Meta da diretoria cumprida');
+  }
 
   const offers = CLUBS.filter(c => c.id !== s.myClubId && (s.career.rep >= 65 ? c.initDiv === 'A' : c.initDiv !== 'D'))
     .sort(() => Math.random() - 0.5).slice(0, 3);
@@ -1079,6 +1341,13 @@ function startNextSeason(chosenClubId) {
   s.myDiv = s.divMap.A.includes(chosenClubId) ? 'A' : s.divMap.B.includes(chosenClubId) ? 'B' : 'C';
   addLedger(`Premiação de encerramento ${sea.year}`, s.myDiv === 'A' ? 3000000 : s.myDiv === 'B' ? 1200000 : 500000);
   s.season = createSeasonData(s.divMap, s.squads, sea.year + 1);
+  s.finance = {
+    sponsor: null,
+    sponsorOffers: generateSponsorOffers(s.myDiv, s.career.rep),
+    lastProcessedMonth: s.season.date.slice(0, 7),
+    totalMonthlyClosings: (s.finance && s.finance.totalMonthlyClosings) || 0
+  };
+  pushNews(s, `💼 Novas propostas de Patrocínio Máster disponíveis para ${s.season.year} em Finanças.`);
   s.trainingBonus = { type: s.trainingFocus || 'equilibrado', val: 0 };
   s.lastEventDate = null;
   const pNew = parseISO(s.season.date);
@@ -1088,7 +1357,7 @@ function startNextSeason(chosenClubId) {
   App.compView = s.myDiv;
   closeModal();
   CloudSync.save(s);
-  showToast(`Temporada ${s.season.year} iniciada!`);
+  showToast(`Temporada ${s.season.year} iniciada! Escolha seu patrocinador em Finanças.`);
   seasonHooks.onRenderHub();
 }
 
@@ -1142,6 +1411,16 @@ export {
   initTable,
   sortTable,
   createSeasonData,
+  getMonthlyPayroll,
+  getMonthlyMaintenance,
+  getMonthlyTvRights,
+  getMonthlySocioRevenue,
+  generateSponsorOffers,
+  getFinanceForecast,
+  processMonthlyClosing,
+  xpForNextLevel,
+  createDefaultManager,
+  grantManagerXp,
   migrateSave,
   App,
   createNewCareer,
