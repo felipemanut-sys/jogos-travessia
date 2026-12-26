@@ -234,13 +234,13 @@
 
         <!-- TAB 1: PRÓXIMA ETAPA -->
         <section id="tab-race" class="hub-tab-section space-y-4">
-          <div id="nextRaceCard" class="glass-card rounded-2xl p-5 sm:p-6"></div>
+          <div id="nextRaceCard" class="space-y-4"></div>
         </section>
 
         <!-- TAB 2: EQUIPE & P&D -->
         <section id="tab-team" class="hub-tab-section hidden space-y-4">
           <div id="teamOverviewCard" class="glass-card rounded-2xl p-5"></div>
-          <div id="teamUpgradesGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+          <div id="teamUpgradesGrid" class="space-y-5"></div>
         </section>
 
         <!-- TAB 3: CAMPEONATO -->
@@ -248,7 +248,7 @@
           <div class="glass-card rounded-2xl p-5">
             <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-800">
               <div>
-                <h2 class="text-base font-bold text-white">Classificação da Temporada</h2>
+                <h2 class="text-base font-bold text-white">🏆 Classificação da Temporada</h2>
                 <p id="standingsSubtitle" class="text-xs text-slate-400"></p>
               </div>
               <div class="flex items-center gap-1.5 bg-slate-950 p-1 rounded-xl border border-slate-800">
@@ -260,18 +260,20 @@
           </div>
 
           <div class="glass-card rounded-2xl p-5">
-            <h3 class="text-sm font-bold text-white mb-3">Calendário da Temporada</h3>
+            <h3 class="text-sm font-bold text-white mb-3">📅 Calendário da Temporada</h3>
             <div id="calendarStrip" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2"></div>
           </div>
         </section>
 
         <!-- TAB 4: CARREIRA -->
         <section id="tab-career" class="hub-tab-section hidden space-y-4">
+          <div id="careerStatsGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3"></div>
+
           <div class="glass-card rounded-2xl p-5">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-800">
               <div>
-                <h2 class="text-base font-semibold text-white">Piloto & Pintura</h2>
-                <p id="careerSubMeta" class="text-xs text-slate-400 mt-0.5">Personalize seu capacete e pintura. Seu progresso salva automaticamente na conta.</p>
+                <h2 class="text-base font-bold text-white">🎨 Estúdio Visual — Piloto & Carro</h2>
+                <p id="careerSubMeta" class="text-xs text-slate-400 mt-0.5">Personalize capacete, viseira, macacão e pintura do monoposto.</p>
               </div>
               <button id="syncCloudNowBtn" type="button" class="px-3 py-1.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-400/30 text-xs font-semibold cursor-pointer shrink-0">
                 ☁ Sincronizar agora
@@ -280,8 +282,7 @@
             <div id="customizerLivePreview" class="mt-4"></div>
           </div>
 
-          <div id="careerStatsGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3"></div>
-          <div id="careerHistoryCard" class="glass-card rounded-2xl p-5"></div>
+          <div id="careerHistoryCard" class="space-y-4"></div>
         </section>
 
         <!-- TAB 5: PROPOSTAS -->

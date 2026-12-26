@@ -389,154 +389,179 @@ export function renderHubRaceTab() {
   const hasSim = (c.departments.setupSim || 1) >= 2;
   const ev = c.activeEvent;
 
+  const sponsorStyles = {
+    emerald: { active: 'bg-emerald-500/15 border-emerald-400', badge: 'text-emerald-300' },
+    sky: { active: 'bg-sky-500/15 border-sky-400', badge: 'text-sky-300' },
+    amber: { active: 'bg-amber-500/15 border-amber-400', badge: 'text-amber-300' }
+  };
+
   $('nextRaceCard').innerHTML = `
     ${ev ? `
-      <div class="mb-5 p-4 rounded-2xl bg-indigo-500/10 border border-indigo-400/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="glass-card rounded-2xl p-4 bg-indigo-500/10 border-indigo-400/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <div class="text-[10px] font-bold uppercase tracking-widest text-indigo-300">📰 Evento de Paddock</div>
           <div class="text-sm font-bold text-white mt-0.5">${ev.title}</div>
           <p class="text-xs text-slate-300 mt-0.5">${ev.desc}</p>
         </div>
         <div class="flex flex-wrap gap-2 shrink-0">
-          <button type="button" data-ev-choice="a" class="ev-choice-btn px-3 py-2 rounded-xl bg-indigo-400 hover:bg-indigo-300 text-slate-950 font-bold text-xs cursor-pointer">${ev.a.label}</button>
-          <button type="button" data-ev-choice="b" class="ev-choice-btn px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white font-semibold text-xs cursor-pointer">${ev.b.label}</button>
+          <button type="button" data-ev-choice="a" class="ev-choice-btn px-3 py-2 rounded-xl bg-indigo-400 hover:bg-indigo-300 text-slate-950 font-bold text-xs cursor-pointer transition">${ev.a.label}</button>
+          <button type="button" data-ev-choice="b" class="ev-choice-btn px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white font-semibold text-xs cursor-pointer transition">${ev.b.label}</button>
         </div>
       </div>
     ` : ''}
 
-    <div class="flex flex-col lg:flex-row lg:items-start justify-between gap-6">
-      <div class="space-y-3 flex-1">
-        <div class="flex items-center gap-2 flex-wrap">
-          <span class="text-[11px] font-bold uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/30">
-            Etapa ${c.raceIndex + 1} de ${TRACKS.length}
-          </span>
-          <span class="text-xs text-slate-400">${track.country} • ${track.laps} voltas • ${track.ccw ? '↺ Anti-horária' : '↻ Horária'}</span>
-          <span class="text-xs font-semibold ${rainPct >= 35 ? 'text-sky-300' : 'text-amber-300'}">${rainPct >= 35 ? '🌧' : '☀'} Chuva: ${rainPct}%</span>
-          <span class="text-xs font-semibold text-indigo-300">${todLabel}</span>
-        </div>
-        <h2 class="font-display text-3xl sm:text-4xl font-bold text-white">${track.name}</h2>
-        <p class="text-xs text-slate-300 max-w-xl">💡 <strong>Engenheiro:</strong> ${track.tip}</p>
+    <!-- ZONA 1: HERO DO GRANDE PRÊMIO -->
+    <div class="glass-card rounded-2xl p-5 sm:p-6">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+        <div class="space-y-3.5 flex-1">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="text-[11px] font-bold uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/30">
+              Etapa ${c.raceIndex + 1} de ${TRACKS.length}
+            </span>
+            <span class="text-xs px-2 py-0.5 rounded-full bg-slate-950/80 border border-slate-800 text-slate-300">🌍 ${track.country}</span>
+            <span class="text-xs px-2 py-0.5 rounded-full bg-slate-950/80 border border-slate-800 text-slate-300">🔁 ${track.laps} voltas</span>
+            <span class="text-xs px-2 py-0.5 rounded-full bg-slate-950/80 border border-slate-800 text-slate-300">${track.ccw ? '↺ Anti-horária' : '↻ Horária'}</span>
+            <span class="text-xs px-2 py-0.5 rounded-full bg-slate-950/80 border border-slate-800 font-semibold ${rainPct >= 35 ? 'text-sky-300' : 'text-amber-300'}">${rainPct >= 35 ? '🌧' : '☀'} Chuva ${rainPct}%</span>
+            <span class="text-xs px-2 py-0.5 rounded-full bg-slate-950/80 border border-slate-800 font-semibold text-indigo-300">${todLabel}</span>
+          </div>
 
-        <!-- Track DNA Bars -->
-        <div class="grid grid-cols-3 gap-2.5 max-w-md pt-1">
-          ${[
-            ['Retas', track.dna.straights, 'bg-amber-400'],
-            ['Curvas', track.dna.corners, 'bg-sky-400'],
-            ['Desgaste', track.dna.wear, 'bg-rose-400']
-          ].map(([lbl, val, cls]) => `
-            <div class="rounded-lg bg-slate-950/70 border border-slate-800 px-2.5 py-1.5">
-              <div class="flex justify-between text-[10px] mb-1"><span class="text-slate-400">${lbl}</span><span class="font-bold text-white tabular">${val}</span></div>
-              <div class="h-1 rounded-full bg-slate-800 overflow-hidden"><div class="h-full ${cls}" style="width:${val}%"></div></div>
-            </div>
-          `).join('')}
+          <div>
+            <h2 class="font-display text-3xl sm:text-4xl font-bold text-white leading-tight">${track.name}</h2>
+            <p class="text-xs text-slate-300 mt-1.5 max-w-xl">💡 <strong class="text-amber-200">Engenheiro:</strong> ${track.tip}</p>
+          </div>
+
+          <!-- DNA da Pista -->
+          <div class="grid grid-cols-3 gap-2.5 max-w-md">
+            ${[
+              ['⚡ Retas', track.dna.straights, 'bg-amber-400'],
+              ['🔄 Curvas', track.dna.corners, 'bg-sky-400'],
+              ['🔥 Desgaste', track.dna.wear, 'bg-rose-400']
+            ].map(([lbl, val, cls]) => `
+              <div class="rounded-xl bg-slate-950/75 border border-slate-800 px-3 py-2">
+                <div class="flex justify-between text-[10px] mb-1"><span class="text-slate-400 font-semibold">${lbl}</span><span class="font-bold text-white tabular">${val}</span></div>
+                <div class="h-1.5 rounded-full bg-slate-800 overflow-hidden"><div class="h-full ${cls}" style="width:${val}%"></div></div>
+              </div>
+            `).join('')}
+          </div>
+
+          <!-- Recordes da Pista -->
+          <div class="flex flex-wrap gap-2 text-[11px]">
+            <span class="px-3 py-1.5 rounded-xl bg-amber-500/10 border border-amber-400/30 text-amber-200 tabular">
+              🏫 Recorde da Escola: <strong>${schoolRec ? `${formatLapMs(schoolRec.bestLapMs)} (${schoolRec.driverName})` : 'Seja o 1º!'}</strong>
+            </span>
+            <span class="px-3 py-1.5 rounded-xl bg-slate-950/80 border border-slate-800 text-slate-300 tabular">
+              ⏱ Seu Recorde: <strong class="text-emerald-300">${myRec ? formatLapMs(myRec) : '--:--.--'}</strong>
+            </span>
+          </div>
         </div>
 
-        <!-- School Record & Personal Best -->
-        <div class="flex flex-wrap gap-2 text-[11px]">
-          <span class="px-2.5 py-1 rounded-lg bg-slate-950/80 border border-amber-400/30 text-amber-200 tabular">
-            🏫 Recorde da Escola: <strong>${schoolRec ? `${formatLapMs(schoolRec.bestLapMs)} (${schoolRec.driverName})` : 'Seja o 1º!'}</strong>
-          </span>
-          <span class="px-2.5 py-1 rounded-lg bg-slate-950/80 border border-slate-800 text-slate-300 tabular">
-            ⏱ Seu Recorde: <strong>${myRec ? formatLapMs(myRec) : '--:--.--'}</strong>
-          </span>
-          <span class="px-2.5 py-1 rounded-lg bg-slate-950/80 border border-slate-800 text-slate-300">
-            Carro (${team.short}): <strong class="text-white">${avgRating}/99</strong>
-          </span>
+        <div class="w-full lg:w-72 space-y-2.5 shrink-0">
+          ${renderTrackPreviewSvg(track)}
+          <div class="flex items-center justify-between text-[10px] text-slate-400 px-1">
+            <span>Perfil: <strong class="text-sky-300">${track.affinity === 'engine' ? 'Alta Velocidade' : track.affinity === 'aero' ? 'Técnica / Curvas' : track.affinity === 'rain' ? 'Chuva' : 'Equilibrada'}</strong></span>
+            <span class="text-emerald-300 font-semibold">${track.drs2 ? '2 zonas DRS' : '1 zona DRS'}</span>
+          </div>
+          <button id="btnStartQuali" type="button" class="w-full py-3.5 px-5 rounded-xl bg-gradient-to-r from-sky-400 to-blue-500 hover:brightness-110 text-slate-950 font-bold text-sm shadow-lg shadow-sky-500/20 cursor-pointer transition">
+            ⏱ Disputar Classificação (1 Volta)
+          </button>
+          <button id="btnStartRaceDirect" type="button" class="w-full py-3.5 px-5 rounded-xl bg-gradient-to-r from-rose-500 via-orange-500 to-amber-400 hover:brightness-110 text-slate-950 font-bold text-sm shadow-lg shadow-rose-500/20 cursor-pointer transition">
+            🏁 Ir Direto para a Corrida
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ZONA 2: ESTRATÉGIA & ACERTO EM 2 COLUNAS -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <!-- Card Esquerdo: Estratégia & Meta -->
+      <div class="glass-card rounded-2xl p-5 space-y-4">
+        <div class="pb-2.5 border-b border-slate-800">
+          <h3 class="text-sm font-bold text-white">🎯 Estratégia & Meta da Etapa</h3>
+          <p class="text-[11px] text-slate-400">Defina pneu, dificuldade e objetivo do patrocinador.</p>
         </div>
 
-        <!-- Tire & Difficulty -->
-        <div class="pt-1 flex flex-wrap gap-5">
+        <div class="space-y-3">
           <div>
             <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Pneu de Largada</div>
-            <div class="flex flex-wrap gap-1.5">
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
               ${Object.keys(TIRES).map((k) => {
                 const tr = TIRES[k];
                 const active = c.startTire === k;
-                return `<button type="button" data-start-tire="${k}" class="start-tire-btn px-3 py-1.5 rounded-xl border text-xs font-bold cursor-pointer transition flex items-center gap-1.5 ${active ? 'bg-slate-800 border-sky-400 text-white' : 'bg-slate-950 border-slate-800 text-slate-400 hover:border-slate-600'}"><span class="w-2 h-2 rounded-full" style="background:${tr.color}"></span>${tr.name}</button>`;
+                return `<button type="button" data-start-tire="${k}" class="start-tire-btn px-2.5 py-2 rounded-xl border text-xs font-bold cursor-pointer transition flex items-center justify-center gap-1.5 ${active ? 'bg-slate-800 border-sky-400 text-white' : 'bg-slate-950/70 border-slate-800 text-slate-400 hover:border-slate-600'}"><span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${tr.color}"></span>${tr.name}</button>`;
               }).join('')}
             </div>
           </div>
+
           <div>
-            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Dificuldade</div>
-            <div class="flex flex-wrap gap-1.5">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Dificuldade da IA</div>
+            <div class="grid grid-cols-3 gap-1.5">
               ${Object.keys(DIFFICULTIES).map((k) => {
                 const d = DIFFICULTIES[k];
                 const active = c.difficulty === k;
-                return `<button type="button" data-hub-diff="${k}" class="hub-diff-btn px-3 py-1.5 rounded-xl border text-xs font-bold cursor-pointer transition ${active ? 'bg-amber-500/20 border-amber-400 text-amber-200' : 'bg-slate-950 border-slate-800 text-slate-400 hover:border-slate-600'}">${d.label}</button>`;
+                return `<button type="button" data-hub-diff="${k}" class="hub-diff-btn px-3 py-2 rounded-xl border text-xs font-bold cursor-pointer transition ${active ? 'bg-amber-500/20 border-amber-400 text-amber-200' : 'bg-slate-950/70 border-slate-800 text-slate-400 hover:border-slate-600'}">${d.label}</button>`;
+              }).join('')}
+            </div>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Meta de Patrocinador</div>
+              <span class="text-[10px] text-slate-500">Escolha 1</span>
+            </div>
+            <div class="space-y-2">
+              ${SPONSOR_TEMPLATES.map((sp) => {
+                const active = c.selectedSponsor === sp.id;
+                const sty = sponsorStyles[sp.color] || sponsorStyles.sky;
+                return `
+                  <button type="button" data-sponsor="${sp.id}" class="sponsor-btn w-full text-left p-2.5 rounded-xl border cursor-pointer transition ${active ? sty.active : 'bg-slate-950/70 border-slate-800 hover:border-slate-600'}">
+                    <div class="flex items-center justify-between">
+                      <span class="text-[10px] font-extrabold uppercase ${sty.badge}">${active ? '✓ ' : ''}${sp.tier}</span>
+                      <span class="text-[10px] font-bold text-emerald-300">+${sp.bonusPd} PD • +${sp.bonusRep} Rep</span>
+                    </div>
+                    <div class="text-[11px] text-slate-200 mt-0.5">${sp.desc}</div>
+                  </button>
+                `;
               }).join('')}
             </div>
           </div>
         </div>
       </div>
 
-      <div class="w-full lg:w-72 space-y-2.5 shrink-0">
-        ${renderTrackPreviewSvg(track)}
-        <div class="flex items-center justify-between text-[10px] text-slate-400 px-1">
-          <span>Perfil: <strong class="text-sky-300">${track.affinity === 'engine' ? 'Alta Velocidade' : track.affinity === 'aero' ? 'Técnica / Curvas' : track.affinity === 'rain' ? 'Chuva' : 'Equilibrada'}</strong></span>
-          <span class="text-emerald-300 font-semibold">${track.drs2 ? '2 zonas DRS' : '1 zona DRS'}</span>
-        </div>
-        <button id="btnStartQuali" type="button" class="w-full py-3.5 px-5 rounded-xl bg-gradient-to-r from-sky-400 to-blue-500 hover:brightness-110 text-slate-950 font-bold text-sm shadow-lg shadow-sky-500/20 cursor-pointer transition">
-          ⏱ Disputar Classificação (1 Volta)
-        </button>
-        <button id="btnStartRaceDirect" type="button" class="w-full py-3.5 px-5 rounded-xl bg-gradient-to-r from-rose-500 via-orange-500 to-amber-400 hover:brightness-110 text-slate-950 font-bold text-sm shadow-lg shadow-rose-500/20 cursor-pointer transition">
-          🏁 Ir Direto para a Corrida
-        </button>
-      </div>
-    </div>
-
-    <!-- Sponsor Goals -->
-    <div class="mt-5 pt-4 border-t border-slate-800">
-      <div class="flex items-center justify-between mb-2">
-        <div class="text-xs font-bold text-white">Meta de Patrocinador para esta Etapa</div>
-        <div class="text-[10px] text-slate-400">Escolha 1 objetivo para ganhar bônus</div>
-      </div>
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-        ${SPONSOR_TEMPLATES.map((sp) => {
-          const active = c.selectedSponsor === sp.id;
-          return `
-            <button type="button" data-sponsor="${sp.id}" class="sponsor-btn text-left p-2.5 rounded-xl border cursor-pointer transition ${active ? `bg-${sp.color}-500/15 border-${sp.color}-400` : 'bg-slate-950/70 border-slate-800 hover:border-slate-600'}">
-              <div class="flex items-center justify-between">
-                <span class="text-[10px] font-extrabold uppercase text-${sp.color}-300">${sp.tier}</span>
-                <span class="text-[10px] font-bold text-emerald-300">+${sp.bonusPd} PD • +${sp.bonusRep} Rep</span>
-              </div>
-              <div class="text-[11px] text-slate-200 mt-1">${sp.desc}</div>
-            </button>
-          `;
-        }).join('')}
-      </div>
-    </div>
-
-    <!-- Car Setup & Balance Panel -->
-    <div class="mt-5 pt-4 border-t border-slate-800">
-      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+      <!-- Card Direito: Acerto do Carro -->
+      <div class="glass-card rounded-2xl p-5 flex flex-col justify-between gap-4">
         <div>
-          <h3 class="text-sm font-bold text-white">Acerto & Balanceamento do Carro</h3>
-          <p class="text-[11px] text-slate-400">${hasSim && track.idealSetup ? `Simulador sugere: Asa ${track.idealSetup.aero} • Susp. ${track.idealSetup.suspension} • Marchas ${track.idealSetup.gears} • Freio ${track.idealSetup.brakes}` : 'Evolua o Simulador na aba Equipe para ver o setup ideal sugerido.'}</p>
-        </div>
-        <div class="flex flex-wrap gap-1.5">
-          <button type="button" data-preset="balanced" class="setup-preset-btn px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-[11px] font-semibold text-slate-200 cursor-pointer">Equilibrado</button>
-          <button type="button" data-preset="speed" class="setup-preset-btn px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-[11px] font-semibold text-amber-300 cursor-pointer">Velocidade</button>
-          <button type="button" data-preset="downforce" class="setup-preset-btn px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-[11px] font-semibold text-sky-300 cursor-pointer">Curvas</button>
-          <button type="button" data-preset="wet" class="setup-preset-btn px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-[11px] font-semibold text-cyan-300 cursor-pointer">Chuva</button>
-        </div>
-      </div>
+          <div class="flex flex-wrap items-start justify-between gap-2 pb-2.5 border-b border-slate-800">
+            <div>
+              <h3 class="text-sm font-bold text-white">⚙ Acerto & Balanceamento</h3>
+              <p class="text-[11px] text-slate-400 mt-0.5">${hasSim && track.idealSetup ? `💻 Simulador: Asa ${track.idealSetup.aero} • Susp. ${track.idealSetup.suspension} • Marchas ${track.idealSetup.gears} • Freio ${track.idealSetup.brakes}` : 'Evolua o Simulador na aba Equipe para ver o setup ideal.'}</p>
+            </div>
+          </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <div class="rounded-xl bg-slate-950/70 border border-slate-800 p-3">
-          <div class="flex justify-between text-xs mb-1.5"><span class="font-semibold text-slate-200">Asas / Aerodinâmica</span><span id="lblSetupAero" class="font-bold text-sky-300 tabular">${fmtBal(setup.aero, 'Retas', 'Curvas')}</span></div>
-          <input id="rngSetupAero" type="range" min="-5" max="5" step="1" value="${setup.aero}" class="w-full accent-sky-400 cursor-pointer" />
-        </div>
-        <div class="rounded-xl bg-slate-950/70 border border-slate-800 p-3">
-          <div class="flex justify-between text-xs mb-1.5"><span class="font-semibold text-slate-200">Suspensão</span><span id="lblSetupSusp" class="font-bold text-emerald-300 tabular">${fmtBal(setup.suspension, 'Macia', 'Rígida')}</span></div>
-          <input id="rngSetupSusp" type="range" min="-5" max="5" step="1" value="${setup.suspension}" class="w-full accent-emerald-400 cursor-pointer" />
-        </div>
-        <div class="rounded-xl bg-slate-950/70 border border-slate-800 p-3">
-          <div class="flex justify-between text-xs mb-1.5"><span class="font-semibold text-slate-200">Relação de Marchas</span><span id="lblSetupGears" class="font-bold text-amber-300 tabular">${fmtBal(setup.gears, 'Curta', 'Longa')}</span></div>
-          <input id="rngSetupGears" type="range" min="-5" max="5" step="1" value="${setup.gears}" class="w-full accent-amber-400 cursor-pointer" />
-        </div>
-        <div class="rounded-xl bg-slate-950/70 border border-slate-800 p-3">
-          <div class="flex justify-between text-xs mb-1.5"><span class="font-semibold text-slate-200">Balanço de Freios</span><span id="lblSetupBrakes" class="font-bold text-rose-300 tabular">${fmtBal(setup.brakes, 'Estável', 'Agressivo')}</span></div>
-          <input id="rngSetupBrakes" type="range" min="-5" max="5" step="1" value="${setup.brakes}" class="w-full accent-rose-400 cursor-pointer" />
+          <div class="flex flex-wrap gap-1.5 my-3">
+            <button type="button" data-preset="balanced" class="setup-preset-btn px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-[11px] font-semibold text-slate-200 cursor-pointer transition">⚖ Equilibrado</button>
+            <button type="button" data-preset="speed" class="setup-preset-btn px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-[11px] font-semibold text-amber-300 cursor-pointer transition">⚡ Velocidade</button>
+            <button type="button" data-preset="downforce" class="setup-preset-btn px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-[11px] font-semibold text-sky-300 cursor-pointer transition">🔄 Curvas</button>
+            <button type="button" data-preset="wet" class="setup-preset-btn px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-[11px] font-semibold text-cyan-300 cursor-pointer transition">🌧 Chuva</button>
+          </div>
+
+          <div class="space-y-2.5">
+            <div class="rounded-xl bg-slate-950/75 border border-slate-800 p-3">
+              <div class="flex justify-between text-xs mb-1.5"><span class="font-semibold text-slate-200">🪶 Asas / Aerodinâmica</span><span id="lblSetupAero" class="font-bold text-sky-300 tabular">${fmtBal(setup.aero, 'Retas', 'Curvas')}</span></div>
+              <input id="rngSetupAero" type="range" min="-5" max="5" step="1" value="${setup.aero}" class="w-full accent-sky-400 cursor-pointer" />
+            </div>
+            <div class="rounded-xl bg-slate-950/75 border border-slate-800 p-3">
+              <div class="flex justify-between text-xs mb-1.5"><span class="font-semibold text-slate-200">🔩 Suspensão</span><span id="lblSetupSusp" class="font-bold text-emerald-300 tabular">${fmtBal(setup.suspension, 'Macia', 'Rígida')}</span></div>
+              <input id="rngSetupSusp" type="range" min="-5" max="5" step="1" value="${setup.suspension}" class="w-full accent-emerald-400 cursor-pointer" />
+            </div>
+            <div class="rounded-xl bg-slate-950/75 border border-slate-800 p-3">
+              <div class="flex justify-between text-xs mb-1.5"><span class="font-semibold text-slate-200">⚙ Relação de Marchas</span><span id="lblSetupGears" class="font-bold text-amber-300 tabular">${fmtBal(setup.gears, 'Curta', 'Longa')}</span></div>
+              <input id="rngSetupGears" type="range" min="-5" max="5" step="1" value="${setup.gears}" class="w-full accent-amber-400 cursor-pointer" />
+            </div>
+            <div class="rounded-xl bg-slate-950/75 border border-slate-800 p-3">
+              <div class="flex justify-between text-xs mb-1.5"><span class="font-semibold text-slate-200">🛑 Balanço de Freios</span><span id="lblSetupBrakes" class="font-bold text-rose-300 tabular">${fmtBal(setup.brakes, 'Estável', 'Agressivo')}</span></div>
+              <input id="rngSetupBrakes" type="range" min="-5" max="5" step="1" value="${setup.brakes}" class="w-full accent-rose-400 cursor-pointer" />
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -620,36 +645,40 @@ export function renderHubTeamTab() {
   $('teamOverviewCard').innerHTML = `
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
       <div class="flex items-center gap-3.5">
-        ${renderTeamBadge(team, 48)}
+        ${renderTeamBadge(team, 52)}
         <div>
           <div class="flex items-center gap-2 flex-wrap">
             <h2 class="text-xl font-bold text-white">${team.name}</h2>
             <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700">Nível ${team.tier}</span>
-            ${duel.isNumberOne ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/40">Você é Piloto Nº 1 (+15% PD)</span>' : ''}
+            ${duel.isNumberOne ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/40">👑 Piloto Nº 1 (+15% PD)</span>' : ''}
           </div>
           <p class="text-xs text-slate-400 mt-0.5">${team.desc}</p>
         </div>
       </div>
-      <div class="px-4 py-2.5 rounded-xl bg-emerald-500/10 border border-emerald-400/30 text-right">
-        <div class="text-[10px] font-bold uppercase text-emerald-300">Saldo P&D</div>
+      <div class="px-4 py-2.5 rounded-xl bg-emerald-500/10 border border-emerald-400/35 text-right shrink-0">
+        <div class="text-[10px] font-bold uppercase tracking-wider text-emerald-300">💰 Saldo P&D</div>
         <div class="font-display text-2xl font-bold text-emerald-300 tabular">${c.pd} PD</div>
       </div>
     </div>
 
     <div class="mt-4 p-3 rounded-xl bg-slate-950/75 border border-slate-800 flex flex-wrap items-center justify-between gap-3 text-xs">
-      <div><span class="text-slate-400">Duelo interno vs.</span> <strong class="text-white">${mate ? `${getFlagEmoji(mate.flag)} ${mate.name}` : 'Companheiro'}</strong></div>
+      <div class="flex items-center gap-1.5">
+        <span class="text-amber-300 font-bold">⚔ Duelo Interno</span>
+        <span class="text-slate-400">vs.</span>
+        <strong class="text-white">${mate ? `${getFlagEmoji(mate.flag)} ${mate.name}` : 'Companheiro'}</strong>
+      </div>
       <div class="flex items-center gap-4 tabular">
-        <span>Classificação: <strong class="text-sky-300">${duel.qualiWins}</strong> x <strong class="text-rose-300">${duel.qualiLosses}</strong></span>
-        <span>Corrida: <strong class="text-emerald-300">${duel.raceWins}</strong> x <strong class="text-rose-300">${duel.raceLosses}</strong></span>
+        <span>Classificação: <strong class="text-sky-300">${duel.qualiWins}</strong> × <strong class="text-rose-300">${duel.qualiLosses}</strong></span>
+        <span>Corrida: <strong class="text-emerald-300">${duel.raceWins}</strong> × <strong class="text-rose-300">${duel.raceLosses}</strong></span>
       </div>
     </div>
 
     <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4">
       ${[
-        ['Motor', stats.engine, 'text-rose-400'],
-        ['Aerodinâmica', stats.aero, 'text-sky-400'],
-        ['Chassi', stats.chassis, 'text-amber-300'],
-        ['Confiabilidade', stats.reliability, 'text-emerald-400']
+        ['⚡ Motor', stats.engine, 'text-rose-400'],
+        ['🪶 Aerodinâmica', stats.aero, 'text-sky-400'],
+        ['🛡 Chassi', stats.chassis, 'text-amber-300'],
+        ['⚙ Confiabilidade', stats.reliability, 'text-emerald-400']
       ].map(([label, val, col]) => `
         <div class="rounded-xl bg-slate-950/80 border border-slate-800 p-3 tabular">
           <div class="text-[10px] uppercase font-bold text-slate-400">${label}</div>
@@ -661,34 +690,49 @@ export function renderHubTeamTab() {
   `;
 
   const areas = [
-    { key: 'engine', name: 'Unidade de Potência (Motor)', desc: 'Aumenta velocidade máxima e aceleração em retas.' },
-    { key: 'aero', name: 'Asas & Aerodinâmica', desc: 'Melhora velocidade em curvas e eficiência de DRS.' },
-    { key: 'chassis', name: 'Chassi & Suspensão', desc: 'Reduz desgaste de pneus e melhora frenagem.' },
-    { key: 'reliability', name: 'Confiabilidade & Pit Crew', desc: 'Reduz consumo de combustível e risco de avarias.' }
+    { key: 'engine', icon: '⚡', name: 'Unidade de Potência (Motor)', desc: 'Aumenta velocidade máxima e aceleração em retas.', accent: 'text-rose-300', bar: 'bg-rose-400' },
+    { key: 'aero', icon: '🪶', name: 'Asas & Aerodinâmica', desc: 'Melhora velocidade em curvas e eficiência de DRS.', accent: 'text-sky-300', bar: 'bg-sky-400' },
+    { key: 'chassis', icon: '🛡', name: 'Chassi & Suspensão', desc: 'Reduz desgaste de pneus e melhora frenagem.', accent: 'text-amber-300', bar: 'bg-amber-400' },
+    { key: 'reliability', icon: '⚙', name: 'Confiabilidade & Economia', desc: 'Reduz consumo de combustível e risco de avarias.', accent: 'text-emerald-300', bar: 'bg-emerald-400' }
   ];
+  const deptIcons = { pitCrew: '🔧', weatherRadar: '📡', setupSim: '💻' };
 
-  $('teamUpgradesGrid').innerHTML = areas.map((a) => {
-    const lvl = c.upgrades[a.key] || 0;
-    const cost = 45 + lvl * 35;
-    const maxed = lvl >= 6;
-    const canAfford = c.pd >= cost && !maxed;
-    return `
-      <div class="glass-card rounded-2xl p-4 flex flex-col justify-between gap-3">
-        <div>
-          <div class="flex items-center justify-between">
-            <h3 class="text-sm font-bold text-white">${a.name}</h3>
-            <span class="text-xs font-bold text-sky-300">Nv. ${lvl}/6</span>
-          </div>
-          <p class="text-xs text-slate-400 mt-1">${a.desc}</p>
-        </div>
-        <button type="button" data-upg="${a.key}" ${canAfford ? '' : 'disabled'} class="buy-upg-btn w-full py-2.5 rounded-xl text-xs font-bold transition ${canAfford ? 'bg-emerald-400 hover:bg-emerald-300 text-slate-950 cursor-pointer' : 'bg-slate-900 border border-slate-800 text-slate-500 cursor-not-allowed'}">
-          ${maxed ? 'Nível Máximo Atingido' : `Melhorar (+3) — ${cost} PD`}
-        </button>
+  $('teamUpgradesGrid').innerHTML = `
+    <div>
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-sm font-bold text-white">🔧 Desenvolvimento do Carro (P&D)</h3>
+        <span class="text-[11px] text-slate-400">Cada melhoria dá <strong class="text-emerald-300">+3</strong> no atributo</span>
       </div>
-    `;
-  }).join('') + `
-    <div class="md:col-span-2 mt-2 pt-3 border-t border-slate-800">
-      <h3 class="text-sm font-bold text-white mb-2.5">Departamentos de Operação</h3>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+        ${areas.map((a) => {
+          const lvl = c.upgrades[a.key] || 0;
+          const cost = 45 + lvl * 35;
+          const maxed = lvl >= 6;
+          const canAfford = c.pd >= cost && !maxed;
+          return `
+            <div class="glass-card rounded-2xl p-4 flex flex-col justify-between gap-3">
+              <div>
+                <div class="flex items-center justify-between">
+                  <h4 class="text-sm font-bold text-white">${a.icon} ${a.name}</h4>
+                  <span class="text-xs font-bold ${a.accent} tabular">Nv. ${lvl}/6</span>
+                </div>
+                <p class="text-xs text-slate-400 mt-1">${a.desc}</p>
+                <div class="h-1.5 rounded-full bg-slate-800 overflow-hidden mt-2.5"><div class="h-full ${a.bar}" style="width:${Math.round((lvl / 6) * 100)}%"></div></div>
+              </div>
+              <button type="button" data-upg="${a.key}" ${canAfford ? '' : 'disabled'} class="buy-upg-btn w-full py-2.5 rounded-xl text-xs font-bold transition ${canAfford ? 'bg-emerald-400 hover:bg-emerald-300 text-slate-950 cursor-pointer' : 'bg-slate-900 border border-slate-800 text-slate-500 cursor-not-allowed'}">
+                ${maxed ? '✓ Nível Máximo Atingido' : `Melhorar (+3) — ${cost} PD`}
+              </button>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    </div>
+
+    <div class="pt-4 border-t border-slate-800">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-sm font-bold text-white">🏢 Departamentos de Operação</h3>
+        <span class="text-[11px] text-slate-400">Infraestrutura da equipe</span>
+      </div>
       <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
         ${DEPARTMENTS.map((dep) => {
           const lvl = c.departments[dep.key] || 1;
@@ -696,16 +740,17 @@ export function renderHubTeamTab() {
           const maxed = lvl >= dep.max;
           const can = c.pd >= cost && !maxed;
           return `
-            <div class="rounded-xl bg-slate-950/75 border border-slate-800 p-3.5 flex flex-col justify-between gap-2.5">
+            <div class="glass-card rounded-2xl p-4 flex flex-col justify-between gap-3">
               <div>
                 <div class="flex items-center justify-between">
-                  <div class="text-xs font-bold text-white">${dep.label}</div>
-                  <span class="text-[11px] font-bold text-amber-300">Nv. ${lvl}/${dep.max}</span>
+                  <div class="text-xs font-bold text-white">${deptIcons[dep.key] || '🏢'} ${dep.label}</div>
+                  <span class="text-[11px] font-bold text-sky-300 tabular">Nv. ${lvl}/${dep.max}</span>
                 </div>
                 <p class="text-[11px] text-slate-400 mt-1">${dep.desc}</p>
+                <div class="h-1.5 rounded-full bg-slate-800 overflow-hidden mt-2.5"><div class="h-full bg-sky-400" style="width:${Math.round((lvl / dep.max) * 100)}%"></div></div>
               </div>
-              <button type="button" data-dep="${dep.key}" ${can ? '' : 'disabled'} class="buy-dep-btn w-full py-2 rounded-lg text-[11px] font-bold transition ${can ? 'bg-sky-400 hover:bg-sky-300 text-slate-950 cursor-pointer' : 'bg-slate-900 border border-slate-800 text-slate-500 cursor-not-allowed'}">
-                ${maxed ? 'Máximo' : `Evoluir — ${cost} PD`}
+              <button type="button" data-dep="${dep.key}" ${can ? '' : 'disabled'} class="buy-dep-btn w-full py-2 rounded-xl text-[11px] font-bold transition ${can ? 'bg-sky-400 hover:bg-sky-300 text-slate-950 cursor-pointer' : 'bg-slate-900 border border-slate-800 text-slate-500 cursor-not-allowed'}">
+                ${maxed ? '✓ Máximo' : `Evoluir — ${cost} PD`}
               </button>
             </div>
           `;
@@ -746,6 +791,7 @@ export function renderHubTeamTab() {
 export function renderHubStandingsTab() {
   const c = state.career;
   const isDrv = state.standingsMode === 'drivers';
+  const rankBadge = (i) => (i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `${i + 1}º`);
   $('standingsSubtitle').textContent = `Temporada ${c.season} • Etapa ${Math.min(c.raceIndex + 1, TRACKS.length)}/${TRACKS.length}`;
   $('standDriversBtn').className = `px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer ${isDrv ? 'bg-sky-400 text-slate-950' : 'text-slate-400 hover:text-white'}`;
   $('standTeamsBtn').className = `px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer ${!isDrv ? 'bg-sky-400 text-slate-950' : 'text-slate-400 hover:text-white'}`;
@@ -761,8 +807,8 @@ export function renderHubStandingsTab() {
           ${sorted.map((d, i) => {
             const t = getTeam(d.teamId);
             return `
-              <tr class="${d.isPlayer ? 'bg-sky-500/15 font-bold' : ''}">
-                <td class="py-2 px-2 text-slate-300">${i + 1}º</td>
+              <tr class="${d.isPlayer ? 'bg-sky-500/15 font-bold' : i < 3 ? 'bg-slate-900/40' : ''}">
+                <td class="py-2 px-2 text-slate-200 font-semibold">${rankBadge(i)}</td>
                 <td class="py-2 px-2 text-white">${getFlagEmoji(d.flag)} ${d.name} ${d.isPlayer ? '<span class="text-[9px] ml-1 px-1.5 py-0.5 rounded bg-sky-400 text-slate-950">VOCÊ</span>' : ''}</td>
                 <td class="py-2 px-2"><span class="inline-flex items-center gap-1.5">${renderTeamBadge(t, 16)}<span class="text-slate-300">${t.short}</span></span></td>
                 <td class="py-2 px-2 text-right font-bold text-white">${d.points || 0}</td>
@@ -781,8 +827,8 @@ export function renderHubStandingsTab() {
         </thead>
         <tbody class="divide-y divide-slate-800/70">
           ${sorted.map((t, i) => `
-            <tr class="${t.id === c.teamId ? 'bg-sky-500/15 font-bold' : ''}">
-              <td class="py-2 px-2 text-slate-300">${i + 1}º</td>
+            <tr class="${t.id === c.teamId ? 'bg-sky-500/15 font-bold' : i < 3 ? 'bg-slate-900/40' : ''}">
+              <td class="py-2 px-2 text-slate-200 font-semibold">${rankBadge(i)}</td>
               <td class="py-2 px-2 text-white"><span class="inline-flex items-center gap-2">${renderTeamBadge(t, 20)}<span>${t.name}</span></span></td>
               <td class="py-2 px-2 text-slate-400">Nível ${t.tier}</td>
               <td class="py-2 px-2 text-right font-bold text-white">${c.teamPoints[t.id] || 0}</td>
@@ -798,7 +844,10 @@ export function renderHubStandingsTab() {
     const cur = idx === c.raceIndex;
     return `
       <div class="rounded-xl p-2.5 border text-[11px] ${cur ? 'bg-rose-500/15 border-rose-400/50 text-white' : done ? 'bg-emerald-500/10 border-emerald-500/25 text-emerald-200' : 'bg-slate-950/60 border-slate-800 text-slate-400'}">
-        <div class="text-[10px] font-bold opacity-75">E${idx + 1} ${tr.night ? '🌙' : ''} ${done ? '✓' : cur ? '• PRÓX' : ''}</div>
+        <div class="flex items-center justify-between text-[10px] font-bold opacity-85">
+          <span>E${idx + 1} ${done ? '✓' : cur ? '▶ PRÓX' : ''}</span>
+          <span>${tr.night ? '🌙' : ''}${tr.ccw ? '↺' : ''}</span>
+        </div>
         <div class="font-semibold truncate mt-0.5">${tr.name}</div>
       </div>
     `;
@@ -824,8 +873,8 @@ export function renderHubCareerTab() {
           ${renderHelmetSvg(d.helmetColor, d.helmetGraphicColor, d.helmetStyle, d.visorFinish, 68)}
           <div class="text-xs space-y-1">
             <div class="font-bold text-white">${getFlagEmoji(d.flag)} ${d.name} #${d.num}</div>
+            <div class="text-slate-400">Equipe: <strong class="text-slate-200">${team.short}</strong></div>
             <div class="text-slate-400">Macacão: <span class="inline-block w-3 h-3 rounded align-middle border border-white/20" style="background:${d.suitColor}"></span></div>
-            <div class="text-amber-300 font-semibold">Nível ${d.level} • ${d.xp}/${needXp} XP</div>
           </div>
         </div>
       </div>
@@ -907,16 +956,17 @@ export function renderHubCareerTab() {
     .forEach((id) => $(id).addEventListener('change', bindCust));
 
   $('careerStatsGrid').innerHTML = [
-    ['Corridas', s.races, 'text-white'],
-    ['Vitórias', s.wins, 'text-amber-300'],
-    ['Pódios', s.podiums, 'text-sky-300'],
-    ['Poles', s.poles, 'text-purple-300'],
-    ['Títulos', s.titles || 0, 'text-yellow-300'],
-    ['Reputação', c.reputation, 'text-rose-300']
-  ].map(([l, v, col]) => `
-    <div class="glass-card rounded-xl p-3.5 text-center tabular">
+    ['🏁', 'Corridas', s.races, 'text-white'],
+    ['🏆', 'Vitórias', s.wins, 'text-amber-300'],
+    ['🥇', 'Pódios', s.podiums, 'text-sky-300'],
+    ['⏱', 'Poles', s.poles, 'text-purple-300'],
+    ['👑', 'Títulos', s.titles || 0, 'text-yellow-300'],
+    ['⭐', 'Reputação', c.reputation, 'text-rose-300']
+  ].map(([ic, l, v, col]) => `
+    <div class="glass-card rounded-2xl p-3.5 text-center tabular">
+      <div class="text-base leading-none mb-1">${ic}</div>
       <div class="font-display text-2xl font-bold ${col}">${v}</div>
-      <div class="text-[11px] text-slate-400 mt-0.5">${l}</div>
+      <div class="text-[10px] uppercase tracking-wider font-bold text-slate-400 mt-0.5">${l}</div>
     </div>
   `).join('');
 
@@ -924,116 +974,122 @@ export function renderHubCareerTab() {
   const sp = d.skillPoints || 0;
   const tp = d.talentPoints || 0;
   const skillMeta = [
-    { key: 'pace', label: 'Ritmo & Velocidade', desc: 'Aumenta velocidade máxima e aceleração', color: 'text-amber-300', bar: 'bg-amber-400' },
-    { key: 'cornering', label: 'Curvas & Aderência', desc: 'Mais grip em curvas e frenagens tardias', color: 'text-sky-300', bar: 'bg-sky-400' },
-    { key: 'rain', label: 'Mestre da Chuva', desc: 'Maior controle em pista molhada', color: 'text-cyan-300', bar: 'bg-cyan-400' },
-    { key: 'tyreMgmt', label: 'Gestão de Pneus', desc: 'Reduz o desgaste durante a corrida', color: 'text-emerald-300', bar: 'bg-emerald-400' }
+    { key: 'pace', icon: '⚡', label: 'Ritmo & Velocidade', desc: 'Aumenta velocidade máxima e aceleração', color: 'text-amber-300', bar: 'bg-amber-400' },
+    { key: 'cornering', icon: '🔄', label: 'Curvas & Aderência', desc: 'Mais grip em curvas e frenagens tardias', color: 'text-sky-300', bar: 'bg-sky-400' },
+    { key: 'rain', icon: '🌧', label: 'Mestre da Chuva', desc: 'Maior controle em pista molhada', color: 'text-cyan-300', bar: 'bg-cyan-400' },
+    { key: 'tyreMgmt', icon: '🛞', label: 'Gestão de Pneus', desc: 'Reduz o desgaste durante a corrida', color: 'text-emerald-300', bar: 'bg-emerald-400' }
   ];
 
   const hist = c.history || [];
   const trophies = c.trophies || [];
   $('careerHistoryCard').innerHTML = `
-    <!-- Driver Attributes -->
-    <div class="mb-6 pb-5 border-b border-slate-800">
-      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-        <div>
-          <h3 class="text-sm font-bold text-white">Habilidades do Piloto</h3>
-          <p class="text-[11px] text-slate-400">Evolua seus atributos (+2 por ponto).</p>
-        </div>
-        <span class="px-3 py-1 rounded-full text-xs font-extrabold ${sp > 0 ? 'bg-amber-500/20 border border-amber-400/50 text-amber-300' : 'bg-slate-900 border border-slate-700 text-slate-400'}">${sp} pt${sp === 1 ? '' : 's'}</span>
-      </div>
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        ${skillMeta.map((m) => {
-          const val = sk[m.key] || 70;
-          const maxed = val >= 99;
-          return `
-            <div class="rounded-xl bg-slate-950/75 border border-slate-800 p-3 space-y-2">
-              <div class="flex items-center justify-between">
-                <div><div class="text-xs font-bold text-white">${m.label}</div><div class="text-[10px] text-slate-400">${m.desc}</div></div>
-                <span class="font-display text-lg font-bold ${m.color} tabular">${val}</span>
-              </div>
-              <div class="h-1.5 rounded-full bg-slate-800 overflow-hidden"><div class="h-full ${m.bar}" style="width:${val}%"></div></div>
-              <button type="button" data-upgrade-skill="${m.key}" ${sp <= 0 || maxed ? 'disabled' : ''} class="upgrade-skill-btn w-full py-1.5 rounded-lg text-[11px] font-bold ${sp > 0 && !maxed ? 'bg-amber-400 hover:bg-amber-300 text-slate-950 cursor-pointer' : 'bg-slate-900 text-slate-500 cursor-not-allowed'}">${maxed ? 'Máximo (99)' : sp > 0 ? 'Evoluir (+2)' : 'Ganhe pontos correndo'}</button>
-            </div>
-          `;
-        }).join('')}
-      </div>
-    </div>
-
-    <!-- XP Talent Tree -->
-    <div class="mb-6 pb-5 border-b border-slate-800">
-      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-        <div>
-          <h3 class="text-sm font-bold text-white">Árvore de Talentos (Nível ${d.level} • ${d.xp}/${needXp} XP)</h3>
-          <p class="text-[11px] text-slate-400">Talentos acompanham você mesmo ao trocar de equipe!</p>
-        </div>
-        <span class="px-3 py-1 rounded-full text-xs font-extrabold ${tp > 0 ? 'bg-purple-500/20 border border-purple-400/50 text-purple-300' : 'bg-slate-900 border border-slate-700 text-slate-400'}">${tp} talento${tp === 1 ? '' : 's'}</span>
-      </div>
-      <div class="h-1.5 rounded-full bg-slate-800 overflow-hidden mb-3"><div class="h-full bg-gradient-to-r from-sky-400 to-purple-400" style="width:${Math.min(100, Math.round((d.xp / Math.max(1, needXp)) * 100))}%"></div></div>
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
-        ${TALENTS.map((tl) => {
-          const lvl = (d.talents && d.talents[tl.id]) || 0;
-          const maxed = lvl >= tl.max;
-          return `
-            <div class="rounded-xl bg-slate-950/75 border border-slate-800 p-3 flex flex-col justify-between gap-2">
-              <div>
-                <div class="flex items-center justify-between"><span class="text-xs font-bold text-white">${tl.label}</span><span class="text-[10px] font-bold text-purple-300">Nv. ${lvl}/${tl.max}</span></div>
-                <p class="text-[10px] text-slate-400 mt-0.5">${tl.desc}</p>
-              </div>
-              <button type="button" data-upgrade-talent="${tl.id}" ${tp <= 0 || maxed ? 'disabled' : ''} class="upgrade-talent-btn w-full py-1.5 rounded-lg text-[10px] font-bold ${tp > 0 && !maxed ? 'bg-purple-400 hover:bg-purple-300 text-slate-950 cursor-pointer' : 'bg-slate-900 text-slate-500 cursor-not-allowed'}">${maxed ? 'Dominado' : tp > 0 ? 'Desbloquear Nv. ' + (lvl + 1) : 'Suba de nível'}</button>
-            </div>
-          `;
-        }).join('')}
-      </div>
-    </div>
-
-    <!-- Trophy Room -->
-    <div class="mb-6 pb-5 border-b border-slate-800">
-      <h3 class="text-sm font-bold text-white mb-2.5">Sala de Troféus (${trophies.length})</h3>
-      ${trophies.length === 0
-        ? '<p class="text-xs text-slate-400">Conquiste um pódio (Top 3) para exibir seu primeiro troféu aqui!</p>'
-        : `<div class="flex flex-wrap gap-2">${trophies.slice(-14).reverse().map((tr) => `
-            <div class="px-3 py-2 rounded-xl border text-center ${tr.pos === 1 ? 'bg-amber-500/15 border-amber-400/50 text-amber-200' : tr.pos === 2 ? 'bg-slate-700/30 border-slate-400/40 text-slate-200' : 'bg-orange-900/25 border-orange-400/40 text-orange-200'}">
-              <div class="text-lg">${tr.pos === 1 ? '🏆' : tr.pos === 2 ? '🥈' : '🥉'}</div>
-              <div class="text-[10px] font-bold leading-tight">${tr.track}</div>
-              <div class="text-[9px] opacity-75">T${tr.season}</div>
-            </div>
-          `).join('')}</div>`}
-    </div>
-
-    <!-- Team Timeline -->
-    <div class="mb-6 pb-5 border-b border-slate-800">
-      <h3 class="text-sm font-bold text-white mb-2">Linha do Tempo de Equipes</h3>
-      <div class="flex flex-wrap gap-2">
-        ${(c.teamHistory || []).map((th) => {
-          const tm = getTeam(th.teamId);
-          return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-950/75 border border-slate-800 text-xs">${renderTeamBadge(tm, 16)}<strong>T${th.season}</strong> <span style="color:${tm.color}">${tm.name}</span></span>`;
-        }).join('')}
-      </div>
-    </div>
-
-    <!-- Personal Records Book -->
-    <div class="mb-6 pb-5 border-b border-slate-800">
-      <h3 class="text-sm font-bold text-white mb-2.5">Livro de Recordes Pessoais (14 Pistas)</h3>
-      <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2 text-xs tabular">
-        ${TRACKS.map((tr) => `
-          <div class="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-slate-950/70 border border-slate-800">
-            <span class="text-slate-300 truncate">${tr.night ? '🌙 ' : ''}${tr.name}</span>
-            <span class="font-bold ${c.personalRecords[tr.id] ? 'text-emerald-300' : 'text-slate-600'} ml-2">${c.personalRecords[tr.id] ? formatLapMs(c.personalRecords[tr.id]) : '--:--.--'}</span>
+    <!-- EVOLUÇÃO: ATRIBUTOS & TALENTOS LADO A LADO -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <div class="glass-card rounded-2xl p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3 border-b border-slate-800">
+          <div>
+            <h3 class="text-sm font-bold text-white">⚡ Atributos do Piloto</h3>
+            <p class="text-[11px] text-slate-400">Evolua seus atributos (+2 por ponto).</p>
           </div>
-        `).join('')}
+          <span class="px-3 py-1 rounded-full text-xs font-extrabold ${sp > 0 ? 'bg-amber-500/20 border border-amber-400/50 text-amber-300' : 'bg-slate-900 border border-slate-700 text-slate-400'}">${sp} pt${sp === 1 ? '' : 's'}</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          ${skillMeta.map((m) => {
+            const val = sk[m.key] || 70;
+            const maxed = val >= 99;
+            return `
+              <div class="rounded-xl bg-slate-950/75 border border-slate-800 p-3 space-y-2">
+                <div class="flex items-center justify-between">
+                  <div><div class="text-xs font-bold text-white">${m.icon} ${m.label}</div><div class="text-[10px] text-slate-400">${m.desc}</div></div>
+                  <span class="font-display text-lg font-bold ${m.color} tabular">${val}</span>
+                </div>
+                <div class="h-1.5 rounded-full bg-slate-800 overflow-hidden"><div class="h-full ${m.bar}" style="width:${val}%"></div></div>
+                <button type="button" data-upgrade-skill="${m.key}" ${sp <= 0 || maxed ? 'disabled' : ''} class="upgrade-skill-btn w-full py-1.5 rounded-lg text-[11px] font-bold ${sp > 0 && !maxed ? 'bg-amber-400 hover:bg-amber-300 text-slate-950 cursor-pointer' : 'bg-slate-900 text-slate-500 cursor-not-allowed'}">${maxed ? '✓ Máximo (99)' : sp > 0 ? 'Evoluir (+2)' : 'Ganhe pontos correndo'}</button>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      </div>
+
+      <div class="glass-card rounded-2xl p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 mb-2.5 border-b border-slate-800">
+          <div>
+            <h3 class="text-sm font-bold text-white">🌟 Árvore de Talentos</h3>
+            <p class="text-[11px] text-slate-400">Nível <strong class="text-purple-300">${d.level}</strong> • ${d.xp}/${needXp} XP — acompanham você ao mudar de equipe</p>
+          </div>
+          <span class="px-3 py-1 rounded-full text-xs font-extrabold ${tp > 0 ? 'bg-purple-500/20 border border-purple-400/50 text-purple-300' : 'bg-slate-900 border border-slate-700 text-slate-400'}">${tp} talento${tp === 1 ? '' : 's'}</span>
+        </div>
+        <div class="h-1.5 rounded-full bg-slate-800 overflow-hidden mb-3"><div class="h-full bg-gradient-to-r from-sky-400 to-purple-400" style="width:${Math.min(100, Math.round((d.xp / Math.max(1, needXp)) * 100))}%"></div></div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          ${TALENTS.map((tl) => {
+            const lvl = (d.talents && d.talents[tl.id]) || 0;
+            const maxed = lvl >= tl.max;
+            return `
+              <div class="rounded-xl bg-slate-950/75 border border-slate-800 p-3 flex flex-col justify-between gap-2">
+                <div>
+                  <div class="flex items-center justify-between"><span class="text-xs font-bold text-white">${tl.label}</span><span class="text-[10px] font-bold text-purple-300">Nv. ${lvl}/${tl.max}</span></div>
+                  <p class="text-[10px] text-slate-400 mt-0.5">${tl.desc}</p>
+                </div>
+                <button type="button" data-upgrade-talent="${tl.id}" ${tp <= 0 || maxed ? 'disabled' : ''} class="upgrade-talent-btn w-full py-1.5 rounded-lg text-[10px] font-bold ${tp > 0 && !maxed ? 'bg-purple-400 hover:bg-purple-300 text-slate-950 cursor-pointer' : 'bg-slate-900 text-slate-500 cursor-not-allowed'}">${maxed ? '✓ Dominado' : tp > 0 ? 'Desbloquear Nv. ' + (lvl + 1) : 'Suba de nível'}</button>
+              </div>
+            `;
+          }).join('')}
+        </div>
       </div>
     </div>
 
-    <h3 class="text-sm font-bold text-white mb-3">Histórico Recente</h3>
-    ${hist.length === 0
-      ? '<p class="text-xs text-slate-400">Nenhuma corrida finalizada ainda.</p>'
-      : `<div class="space-y-1.5 text-xs">${hist.slice(-8).reverse().map((h) => `
-          <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-950/70 border border-slate-800">
-            <span><strong class="text-white">T${h.season} • ${h.track}</strong> <span class="text-slate-400">(${h.team})</span></span>
-            <span class="font-bold ${h.pos <= 3 ? 'text-amber-300' : 'text-slate-200'}">P${h.pos} • +${h.pts} pts</span>
-          </div>
-        `).join('')}</div>`}
+    <!-- CONQUISTAS & TRAJETÓRIA -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <div class="glass-card rounded-2xl p-5">
+        <h3 class="text-sm font-bold text-white mb-3">🏆 Sala de Troféus (${trophies.length})</h3>
+        ${trophies.length === 0
+          ? '<p class="text-xs text-slate-400">Conquiste um pódio (Top 3) para exibir seu primeiro troféu aqui!</p>'
+          : `<div class="flex flex-wrap gap-2">${trophies.slice(-14).reverse().map((tr) => `
+              <div class="px-3 py-2 rounded-xl border text-center ${tr.pos === 1 ? 'bg-amber-500/15 border-amber-400/50 text-amber-200' : tr.pos === 2 ? 'bg-slate-700/30 border-slate-400/40 text-slate-200' : 'bg-orange-900/25 border-orange-400/40 text-orange-200'}">
+                <div class="text-lg">${tr.pos === 1 ? '🏆' : tr.pos === 2 ? '🥈' : '🥉'}</div>
+                <div class="text-[10px] font-bold leading-tight">${tr.trackName || tr.track}</div>
+                <div class="text-[9px] opacity-75">T${tr.season}</div>
+              </div>
+            `).join('')}</div>`}
+      </div>
+
+      <div class="glass-card rounded-2xl p-5">
+        <h3 class="text-sm font-bold text-white mb-3">🧭 Linha do Tempo de Equipes</h3>
+        <div class="flex flex-wrap gap-2">
+          ${(c.teamHistory || []).map((th) => {
+            const tm = getTeam(th.teamId);
+            return `<span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-950/75 border border-slate-800 text-xs">${renderTeamBadge(tm, 18)}<strong>T${th.season}</strong> <span style="color:${tm.color}">${tm.name}</span></span>`;
+          }).join('')}
+        </div>
+      </div>
+    </div>
+
+    <!-- RECORDES & HISTÓRICO -->
+    <div class="glass-card rounded-2xl p-5 space-y-5">
+      <div>
+        <h3 class="text-sm font-bold text-white mb-2.5">⏱ Livro de Recordes Pessoais (14 Pistas)</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2 text-xs tabular">
+          ${TRACKS.map((tr) => `
+            <div class="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-slate-950/70 border border-slate-800">
+              <span class="text-slate-300 truncate">${tr.night ? '🌙 ' : ''}${tr.name}</span>
+              <span class="font-bold ${c.personalRecords[tr.id] ? 'text-emerald-300' : 'text-slate-600'} ml-2">${c.personalRecords[tr.id] ? formatLapMs(c.personalRecords[tr.id]) : '--:--.--'}</span>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+
+      <div class="pt-4 border-t border-slate-800">
+        <h3 class="text-sm font-bold text-white mb-2.5">📋 Histórico Recente</h3>
+        ${hist.length === 0
+          ? '<p class="text-xs text-slate-400">Nenhuma corrida finalizada ainda.</p>'
+          : `<div class="space-y-1.5 text-xs">${hist.slice(-8).reverse().map((h) => `
+              <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-950/70 border border-slate-800">
+                <span><strong class="text-white">T${h.season} • ${h.track}</strong> ${h.team ? `<span class="text-slate-400">(${h.team})</span>` : ''}</span>
+                <span class="font-bold ${h.pos <= 3 ? 'text-amber-300' : 'text-slate-200'}">${h.dnf ? 'OUT' : `P${h.pos}`}${typeof h.pts === 'number' ? ` • +${h.pts} pts` : ''}</span>
+              </div>
+            `).join('')}</div>`}
+      </div>
+    </div>
   `;
 
   document.querySelectorAll('.upgrade-skill-btn').forEach((btn) => {
@@ -1066,13 +1122,27 @@ export function renderHubCareerTab() {
 export function renderHubOffersTab() {
   const c = state.career;
   const offers = c.offers || [];
+  const marketHeader = `
+    <div class="glass-card rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div>
+        <h2 class="text-base font-bold text-white">📩 Mercado de Pilotos</h2>
+        <p class="text-xs text-slate-400 mt-0.5">Equipes Nível 2 costumam abrir portas com <strong class="text-sky-300">40+ Rep</strong> e Nível 3 com <strong class="text-amber-300">70+ Rep</strong>.</p>
+      </div>
+      <div class="px-4 py-2 rounded-xl bg-rose-500/10 border border-rose-400/30 text-right shrink-0">
+        <div class="text-[10px] font-bold uppercase text-rose-300">⭐ Reputação</div>
+        <div class="font-display text-2xl font-bold text-rose-300 tabular">${c.reputation}/100</div>
+      </div>
+    </div>
+  `;
+
   if (offers.length === 0) {
     $('offersContainer').innerHTML = `
+      ${marketHeader}
       <div class="glass-card rounded-2xl p-6 text-center">
-        <div class="text-3xl mb-2">📩</div>
+        <div class="text-3xl mb-2">📭</div>
         <h3 class="text-base font-bold text-white">Nenhuma proposta na mesa ainda</h3>
         <p class="text-xs text-slate-400 mt-1 max-w-md mx-auto">
-          Sua reputação atual é <strong class="text-amber-300">${c.reputation}</strong>. Conquiste bons resultados para atrair propostas de equipes de nível 2 e 3!
+          Complete etapas, bata seu companheiro de equipe e cumpra metas de patrocinadores para receber propostas oficiais!
         </p>
       </div>
     `;
@@ -1080,6 +1150,7 @@ export function renderHubOffersTab() {
   }
 
   $('offersContainer').innerHTML = `
+    ${marketHeader}
     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
       ${offers.map((tid) => {
         const t = getTeam(tid);
@@ -1089,23 +1160,23 @@ export function renderHubOffersTab() {
             <div>
               <div class="flex items-center justify-between">
                 <div class="flex items-center gap-2.5">
-                  ${renderTeamBadge(t, 36)}
+                  ${renderTeamBadge(t, 40)}
                   <div>
                     <div class="text-sm font-bold text-white">${t.name}</div>
                     <div class="text-[11px] text-amber-300">Proposta Oficial • Nível ${t.tier}</div>
                   </div>
                 </div>
-                <span class="text-xs font-bold text-slate-300">Média ${Math.round((t.stats.engine + t.stats.aero + t.stats.chassis + t.stats.reliability) / 4)}</span>
+                <span class="px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-800 text-xs font-bold text-slate-200 tabular">Média ${Math.round((t.stats.engine + t.stats.aero + t.stats.chassis + t.stats.reliability) / 4)}</span>
               </div>
               <p class="text-xs text-slate-400 mt-2.5">${t.desc}</p>
-              <div class="mt-3 grid grid-cols-3 gap-1.5 text-[10px] bg-slate-950/75 border border-slate-800 rounded-xl p-2 text-center">
-                <div><div class="text-slate-500">Meta</div><div class="font-bold text-white">Top ${t.targetRank || 8}</div></div>
-                <div><div class="text-slate-500">Bônus Pódio</div><div class="font-bold text-emerald-300">+${t.podiumBonus || 50} PD</div></div>
-                <div><div class="text-slate-500">Companheiro</div><div class="font-bold text-sky-300 truncate">${mate ? mate.name.split(' ')[0] : '---'}</div></div>
+              <div class="mt-3 grid grid-cols-3 gap-2 text-[10px] bg-slate-950/75 border border-slate-800 rounded-xl p-2.5 text-center">
+                <div><div class="text-slate-500">🎯 Meta</div><div class="font-bold text-white mt-0.5">Top ${t.targetRank || 8}</div></div>
+                <div><div class="text-slate-500">💰 Bônus Pódio</div><div class="font-bold text-emerald-300 mt-0.5">+${t.podiumBonus || 50} PD</div></div>
+                <div><div class="text-slate-500">🤝 Companheiro</div><div class="font-bold text-sky-300 truncate mt-0.5">${mate ? mate.name.split(' ')[0] : '---'}</div></div>
               </div>
             </div>
             <button type="button" data-accept-team="${t.id}" class="accept-offer-btn w-full py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs cursor-pointer transition">
-              Assinar com ${t.name}
+              Assinar com ${t.name} →
             </button>
           </div>
         `;

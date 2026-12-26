@@ -570,7 +570,8 @@ export function startSession(mode = 'race') {
 
   race.camera.x = race.playerCar.x;
   race.camera.y = race.playerCar.y;
-  race.camera.zoom = window.innerWidth < 768 ? 0.68 : 0.88;
+  const mobileScale = window.innerWidth < 768 ? 0.84 : 1.0;
+  race.camera.zoom = 1.08 * mobileScale;
   race.camera.shake = 0;
 
   $('pauseModal').classList.add('hidden');
@@ -1413,15 +1414,15 @@ function step(dt) {
     if (race.skidMarks[i].life <= 0) race.skidMarks.splice(i, 1);
   }
 
-  // Smooth camera with subtle look-ahead
+  // Smooth camera with subtle look-ahead (restored close-up zoom)
   const p = race.playerCar;
-  const lookX = p.x + Math.cos(p.angle) * clamp(p.speed * 0.22, 0, 120);
-  const lookY = p.y + Math.sin(p.angle) * clamp(p.speed * 0.22, 0, 120);
-  race.camera.x = lerp(race.camera.x, lookX, clamp(dt * 7, 0, 1));
-  race.camera.y = lerp(race.camera.y, lookY, clamp(dt * 7, 0, 1));
-  const baseZoom = window.innerWidth < 768 ? 0.65 : 0.86;
-  const speedZoom = baseZoom - clamp((p.speed / 500) * 0.16, 0, 0.16);
-  race.camera.zoom = lerp(race.camera.zoom, speedZoom, dt * 2.4);
+  const lookX = p.x + Math.cos(p.angle) * (p.speed * 0.14);
+  const lookY = p.y + Math.sin(p.angle) * (p.speed * 0.14);
+  race.camera.x = lerp(race.camera.x, lookX, clamp(dt * 9, 0, 1));
+  race.camera.y = lerp(race.camera.y, lookY, clamp(dt * 9, 0, 1));
+  const mobileScale = window.innerWidth < 768 ? 0.84 : 1.0;
+  const targetZoom = clamp((1.16 - (p.speed / 480) * 0.18) * mobileScale, 0.78, 1.16);
+  race.camera.zoom = lerp(race.camera.zoom, targetZoom, clamp(dt * 4.5, 0, 1));
   if (race.camera.shake > 0) race.camera.shake = Math.max(0, race.camera.shake - dt * 16);
 
   // Radio / banner timers
@@ -2362,7 +2363,8 @@ export function finishSession() {
   }
 
   // History
-  c.history.push({ season: c.season, round: c.raceIndex + 1, track: track.def.name, pos: pPos, dnf: p.dnf });
+  const racePts = p.dnf ? 0 : (POINTS_TABLE[pPos - 1] || 0);
+  c.history.push({ season: c.season, round: c.raceIndex + 1, track: track.def.name, team: getTeam(c.teamId).short, pos: pPos, pts: racePts, dnf: p.dnf });
   c.selectedSponsor = null;
   c.lastQualiGrid = null;
   c.raceIndex++;

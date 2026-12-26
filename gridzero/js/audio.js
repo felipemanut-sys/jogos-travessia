@@ -104,14 +104,14 @@ export const audio = {
         return { flt, gn };
       };
 
-      const ex = makeNoise('bandpass', 500, 1.2);
-      const sc = makeNoise('bandpass', 1800, 4.0);
-      const rn = makeNoise('lowpass', 1200, 0.7);
+      const ex = makeNoise('bandpass', 320, 0.9);
+      const sc = makeNoise('bandpass', 1420, 5.0);
+      const rn = makeNoise('highpass', 1800, 0.5);
 
       const curbOsc = this.ctx.createOscillator();
       const curbGain = this.ctx.createGain();
       curbOsc.type = 'triangle';
-      curbOsc.frequency.value = 46;
+      curbOsc.frequency.value = 52;
       curbGain.gain.value = 0;
       curbOsc.connect(curbGain);
       curbGain.connect(this.ctx.destination);
@@ -134,6 +134,7 @@ export const audio = {
 
   updateEngine(speedRatio, active, drsOpen = false, extra = {}) {
     if (!this.ctx || !this.engineGain) return;
+    if (this.ctx.state === 'suspended' && active && !this.muted) this.ctx.resume().catch(() => {});
     const now = this.ctx.currentTime;
     if (this.muted || !active) {
       this.engineGain.gain.setTargetAtTime(0, now, 0.03);
@@ -144,33 +145,49 @@ export const audio = {
       return;
     }
 
-    const r = clamp(speedRatio, 0, 1.18);
-    // Warm, rich F1-like pitch curve without harsh shrill highs at top speed
-    const baseFreq = 68 + Math.pow(r, 0.88) * 215 + (drsOpen ? 18 : 0);
-    this.engineOsc1.frequency.setTargetAtTime(baseFreq, now, 0.045);
-    this.engineOsc2.frequency.setTargetAtTime(baseFreq * 1.498, now, 0.045);
-    this.engineSub.frequency.setTargetAtTime(baseFreq * 0.5, now, 0.05);
-    this.engineFilter.frequency.setTargetAtTime(280 + r * 720 + (drsOpen ? 220 : 0), now, 0.05);
-    this.engineGain.gain.setTargetAtTime(0.055 + r * 0.075, now, 0.05);
+    const sr = clamp(speedRatio, 0, 1.12);
+    const gearBreaks = [0, 0.14, 0.28, 0.43, 0.58, 0.73, 0.88, 1.16];
+    let gearIdx = 0;
+    for (let i = 0; i < 7; i++) {
+      if (sr >= gearBreaks[i]) gearIdx = i;
+    }
+    const gStart = gearBreaks[gearIdx];
+    const gEnd = gearBreaks[gearIdx + 1];
+    const gearFrac = clamp((sr - gStart) / Math.max(0.01, gEnd - gStart), 0, 1);
+    const rpm = clamp(0.28 + gearFrac * 0.68, 0.28, 0.96);
+
+    // Gentle natural purr at top speed instead of a shrill static tone
+    const topPurr = sr > 0.96 ? Math.sin(now * 26) * 2.5 : 0;
+    const baseFreq = 58 + gearIdx * 13 + rpm * 74 + (drsOpen ? 9 : 0) + topPurr;
+    this.engineOsc1.frequency.setTargetAtTime(baseFreq, now, 0.055);
+    this.engineOsc2.frequency.setTargetAtTime(baseFreq * 1.5, now, 0.055);
+    this.engineSub.frequency.setTargetAtTime(baseFreq * 0.5, now, 0.055);
+    this.engineFilter.frequency.setTargetAtTime(260 + rpm * 340 + sr * 120, now, 0.07);
+    const vol = (0.095 + rpm * 0.065) * (sr > 0.96 ? 0.88 : 1.0);
+    this.engineGain.gain.setTargetAtTime(vol, now, 0.07);
 
     if (this.noiseGain && this.noiseFilter) {
-      this.noiseFilter.frequency.setTargetAtTime(380 + r * 980 + (drsOpen ? 460 : 0), now, 0.06);
-      this.noiseGain.gain.setTargetAtTime((drsOpen ? 0.055 : 0.012) + r * 0.022, now, 0.06);
+      this.noiseFilter.frequency.setTargetAtTime(drsOpen ? 760 : (220 + sr * 380), now, 0.08);
+      this.noiseGain.gain.setTargetAtTime((0.012 + sr * 0.024) + (drsOpen ? 0.025 : 0), now, 0.08);
     }
 
     if (this.screechGain && this.screechFilter) {
-      const slip = extra.slip || 0;
-      const screech = (extra.braking && r > 0.35 ? 0.025 : 0) + clamp((slip - 38) / 90, 0, 0.05);
-      this.screechFilter.frequency.setTargetAtTime(1400 + r * 620, now, 0.04);
-      this.screechGain.gain.setTargetAtTime(screech, now, 0.04);
+      const slipAmt = extra ? clamp(((extra.slip || 0) - 38) / 85, 0, 1) : 0;
+      const brakeScreech = (extra && extra.braking && sr > 0.55) ? 0.35 : 0;
+      const wet = extra ? clamp(extra.wetness ?? extra.rain ?? 0, 0, 1) : 0;
+      const screechLvl = Math.max(slipAmt, brakeScreech) * (wet > 0.4 ? 0.45 : 1);
+      this.screechFilter.frequency.setTargetAtTime(1420 + sr * 520, now, 0.04);
+      this.screechGain.gain.setTargetAtTime(screechLvl * 0.045, now, 0.04);
     }
 
-    if (this.curbGain) {
-      this.curbGain.gain.setTargetAtTime(extra.onCurb && r > 0.25 ? 0.045 : 0, now, 0.03);
+    if (this.curbOsc && this.curbGain) {
+      this.curbOsc.frequency.setTargetAtTime(42 + sr * 34, now, 0.04);
+      this.curbGain.gain.setTargetAtTime(extra && extra.onCurb && sr > 0.2 ? 0.075 : 0, now, 0.03);
     }
 
     if (this.rainGain) {
-      this.rainGain.gain.setTargetAtTime((extra.wetness || 0) * 0.032, now, 0.12);
+      const wet = extra ? clamp(extra.wetness ?? extra.rain ?? 0, 0, 1) : 0;
+      this.rainGain.gain.setTargetAtTime(wet > 0.2 ? wet * 0.024 : 0, now, 0.25);
     }
   },
 
