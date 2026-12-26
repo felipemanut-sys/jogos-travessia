@@ -395,6 +395,14 @@ export function renderHubRaceTab() {
     amber: { active: 'bg-amber-500/15 border-amber-400', badge: 'text-amber-300' }
   };
 
+  const bannerMap = {
+    morning: './assets/banner_morning.webp',
+    sunset: './assets/banner_sunset.webp',
+    overcast: './assets/banner_overcast.webp',
+    night: './assets/banner_night.webp'
+  };
+  const bannerUrl = bannerMap[track.timeOfDay] || bannerMap.morning;
+
   $('nextRaceCard').innerHTML = `
     ${ev ? `
       <div class="glass-card rounded-2xl p-4 bg-indigo-500/10 border-indigo-400/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -411,7 +419,7 @@ export function renderHubRaceTab() {
     ` : ''}
 
     <!-- ZONA 1: HERO DO GRANDE PRÊMIO -->
-    <div class="glass-card rounded-2xl p-5 sm:p-6">
+    <div class="glass-card rounded-2xl p-5 sm:p-6 relative overflow-hidden" style="background-image: linear-gradient(95deg, rgba(9,13,24,0.93) 0%, rgba(9,13,24,0.78) 58%, rgba(9,13,24,0.88) 100%), url('${bannerUrl}'); background-size: cover; background-position: center;">
       <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
         <div class="space-y-3.5 flex-1">
           <div class="flex items-center gap-2 flex-wrap">
@@ -1044,13 +1052,16 @@ export function renderHubCareerTab() {
         <h3 class="text-sm font-bold text-white mb-3">🏆 Sala de Troféus (${trophies.length})</h3>
         ${trophies.length === 0
           ? '<p class="text-xs text-slate-400">Conquiste um pódio (Top 3) para exibir seu primeiro troféu aqui!</p>'
-          : `<div class="flex flex-wrap gap-2">${trophies.slice(-14).reverse().map((tr) => `
-              <div class="px-3 py-2 rounded-xl border text-center ${tr.pos === 1 ? 'bg-amber-500/15 border-amber-400/50 text-amber-200' : tr.pos === 2 ? 'bg-slate-700/30 border-slate-400/40 text-slate-200' : 'bg-orange-900/25 border-orange-400/40 text-orange-200'}">
-                <div class="text-lg">${tr.pos === 1 ? '🏆' : tr.pos === 2 ? '🥈' : '🥉'}</div>
+          : `<div class="flex flex-wrap gap-2.5">${trophies.slice(-14).reverse().map((tr) => {
+              const tFile = tr.pos === 1 ? 'trophy_gold.png' : tr.pos === 2 ? 'trophy_silver.png' : 'trophy_bronze.png';
+              return `
+              <div class="px-3 py-2 rounded-xl border text-center min-w-[78px] ${tr.pos === 1 ? 'bg-amber-500/15 border-amber-400/50 text-amber-200' : tr.pos === 2 ? 'bg-slate-700/30 border-slate-400/40 text-slate-200' : 'bg-orange-900/25 border-orange-400/40 text-orange-200'}">
+                <img src="./assets/${tFile}" alt="Troféu ${tr.pos}º" class="w-10 h-10 object-contain mx-auto mb-1 drop-shadow-[0_3px_10px_rgba(0,0,0,0.55)]" />
                 <div class="text-[10px] font-bold leading-tight">${tr.trackName || tr.track}</div>
-                <div class="text-[9px] opacity-75">T${tr.season}</div>
+                <div class="text-[9px] opacity-75">T${tr.season} • ${tr.pos}º</div>
               </div>
-            `).join('')}</div>`}
+            `;
+            }).join('')}</div>`}
       </div>
 
       <div class="glass-card rounded-2xl p-5">

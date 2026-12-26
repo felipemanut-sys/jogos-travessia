@@ -2438,14 +2438,16 @@ export function finishSession() {
   const pWrap = $('resPodiumWrap');
   if (sorted.length >= 3) {
     const order = [sorted[1], sorted[0], sorted[2]];
-    const heights = ['min-h-[82px]', 'min-h-[104px]', 'min-h-[70px]'];
+    const heights = ['min-h-[96px]', 'min-h-[118px]', 'min-h-[84px]'];
     const labels = ['2º', '1º', '3º'];
+    const trophyImgs = ['trophy_silver.png', 'trophy_gold.png', 'trophy_bronze.png'];
     pWrap.classList.remove('hidden');
     pWrap.innerHTML = order.map((car, idx) => `
-      <div class="rounded-xl p-2.5 border ${idx === 1 ? 'bg-amber-500/20 border-amber-400/60' : 'bg-slate-900 border-slate-700'} ${heights[idx]} flex flex-col justify-end">
-        <div class="text-lg font-display font-bold text-white">${labels[idx]}</div>
-        <div class="text-xs font-bold text-slate-100 truncate">${getFlagEmoji(car.flag)} ${car.code}</div>
-        <div class="text-[10px] text-slate-400 truncate">${getTeam(car.teamId).short}</div>
+      <div class="rounded-xl p-2.5 border ${idx === 1 ? 'bg-amber-500/20 border-amber-400/60' : 'bg-slate-900 border-slate-700'} ${heights[idx]} flex flex-col justify-end items-center">
+        <img src="./assets/${trophyImgs[idx]}" alt="${labels[idx]}" class="${idx === 1 ? 'w-11 h-11' : 'w-8 h-8'} object-contain mb-1 drop-shadow-[0_4px_10px_rgba(0,0,0,0.5)]" />
+        <div class="text-sm font-display font-bold text-white leading-none">${labels[idx]}</div>
+        <div class="text-xs font-bold text-slate-100 truncate max-w-full mt-0.5">${getFlagEmoji(car.flag)} ${car.code}</div>
+        <div class="text-[10px] text-slate-400 truncate max-w-full">${getTeam(car.teamId).short}</div>
       </div>
     `).join('');
   }
@@ -2481,10 +2483,13 @@ export function openSeasonEndModal() {
 
   if (pPos === 1) {
     c.stats.titles = (c.stats.titles || 0) + 1;
-    $('seasonEndTrophy').textContent = '🏆';
+    $('seasonEndTrophy').innerHTML = '<img src="./assets/trophy_gold.png" alt="Campeão" class="w-20 h-20 object-contain mx-auto drop-shadow-[0_6px_18px_rgba(250,204,21,0.45)]" />';
     $('seasonEndTitle').textContent = 'CAMPEÃO MUNDIAL!';
   } else {
-    $('seasonEndTrophy').textContent = pPos <= 3 ? '🥈' : '🏁';
+    const tf = pPos === 2 ? 'trophy_silver.png' : pPos === 3 ? 'trophy_bronze.png' : null;
+    $('seasonEndTrophy').innerHTML = tf
+      ? `<img src="./assets/${tf}" alt="${pPos}º" class="w-16 h-16 object-contain mx-auto drop-shadow-[0_6px_16px_rgba(0,0,0,0.45)]" />`
+      : '🏁';
     $('seasonEndTitle').textContent = `Fim da Temporada ${c.season} — P${pPos}`;
   }
 
