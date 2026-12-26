@@ -300,10 +300,18 @@
     <!-- TOP-LEFT: Target & Timing Tower -->
     <div class="fixed top-3 left-3 z-20 flex flex-col gap-2 w-44 sm:w-52 pointer-events-auto">
       <div id="hudTargetCard" class="hidden hud-panel rounded-xl px-3 py-2 border-amber-400/40">
-        <div class="text-[10px] font-bold uppercase tracking-wider text-amber-300">Alvo à frente</div>
+        <div class="text-[10px] font-bold uppercase tracking-wider text-amber-300">À frente</div>
         <div class="flex items-center justify-between text-xs mt-0.5">
           <span id="hudTargetName" class="font-bold text-white truncate">--</span>
           <span id="hudTargetGap" class="font-bold text-amber-300 tabular ml-2">+0.0s</span>
+        </div>
+      </div>
+
+      <div id="hudBehindCard" class="hidden hud-panel rounded-xl px-3 py-2 border-pink-400/40">
+        <div class="text-[10px] font-bold uppercase tracking-wider text-pink-300">Logo atrás</div>
+        <div class="flex items-center justify-between text-xs mt-0.5">
+          <span id="hudBehindName" class="font-bold text-white truncate">--</span>
+          <span id="hudBehindGap" class="font-bold text-pink-300 tabular ml-2">-0.0s</span>
         </div>
       </div>
 
@@ -364,9 +372,10 @@
     <div class="fixed top-3 right-3 z-20 flex flex-col items-end gap-2 pointer-events-auto">
       <div class="hud-panel rounded-xl p-2 w-36 sm:w-44">
         <canvas id="minimapCanvas" width="160" height="104" class="w-full h-24 block"></canvas>
-        <div class="flex items-center justify-center gap-3 mt-1 pt-1 border-t border-white/10 text-[9px] text-slate-400">
+        <div class="flex items-center justify-center gap-2.5 mt-1 pt-1 border-t border-white/10 text-[9px] text-slate-400">
           <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-sky-400"></span>Você</span>
-          <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-amber-400"></span>Alvo</span>
+          <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-amber-400"></span>Frente</span>
+          <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-pink-400"></span>Atrás</span>
         </div>
       </div>
       <div class="flex items-center gap-1.5">
@@ -412,22 +421,16 @@
       </div>
 
       <button id="drsBtn" type="button" class="w-full hud-panel rounded-xl px-3 py-1.5 flex items-center justify-between text-[11px] font-bold cursor-pointer transition">
-        <span class="text-slate-300">DRS [E / SHIFT]</span>
+        <span class="text-slate-300">DRS [O]</span>
         <span class="flex items-center gap-2">
           <span id="hudSlipstreamBadge" class="hidden px-1.5 py-0.5 rounded bg-sky-500/25 text-sky-300 text-[9px] tracking-wider">VÁCUO</span>
           <span id="hudDrsStatus" class="text-slate-500">FECHADO</span>
         </span>
       </button>
-
-      <div class="grid grid-cols-3 gap-1">
-        <button type="button" data-pace="0" class="pace-btn hud-panel py-1.5 rounded-lg text-[10px] font-bold cursor-pointer">1 Poupar</button>
-        <button type="button" data-pace="1" class="pace-btn hud-panel py-1.5 rounded-lg text-[10px] font-bold cursor-pointer">2 Normal</button>
-        <button type="button" data-pace="2" class="pace-btn hud-panel py-1.5 rounded-lg text-[10px] font-bold cursor-pointer">3 Ataque</button>
-      </div>
     </div>
 
-    <!-- BOTTOM-RIGHT: Compact Tire & Pit Controls -->
-    <div id="hudBottomRight" class="fixed bottom-3 right-3 z-20 w-52 sm:w-56 hud-panel rounded-xl p-2.5 space-y-2 pointer-events-auto">
+    <!-- BOTTOM-RIGHT: All Right-Hand Commands (Near P) -->
+    <div id="hudBottomRight" class="fixed bottom-3 right-3 z-20 w-56 sm:w-60 hud-panel rounded-xl p-2.5 space-y-2 pointer-events-auto">
       <div class="flex items-center justify-between text-xs tabular">
         <div class="flex items-center gap-1.5">
           <span id="hudTireDot" class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
@@ -445,8 +448,20 @@
 
       <div class="pt-1 border-t border-white/10">
         <div class="flex items-center justify-between text-[10px] text-slate-400 mb-1">
+          <span>RITMO</span>
+          <span>8 • 9 • 0</span>
+        </div>
+        <div class="grid grid-cols-3 gap-1">
+          <button type="button" data-pace="0" class="pace-btn hud-panel py-1.5 rounded-lg text-[10px] font-bold cursor-pointer">8 Poupar</button>
+          <button type="button" data-pace="1" class="pace-btn hud-panel py-1.5 rounded-lg text-[10px] font-bold cursor-pointer">9 Normal</button>
+          <button type="button" data-pace="2" class="pace-btn hud-panel py-1.5 rounded-lg text-[10px] font-bold cursor-pointer">0 Ataque</button>
+        </div>
+      </div>
+
+      <div class="pt-1 border-t border-white/10">
+        <div class="flex items-center justify-between text-[10px] text-slate-400 mb-1">
           <span>PRÓXIMO BOX</span>
-          <span>Z X C V</span>
+          <span>H • J • K • L</span>
         </div>
         <div class="grid grid-cols-4 gap-1">
           <button type="button" data-tire="MAC" class="next-tire-btn py-1 rounded text-[10px] font-bold border cursor-pointer">MAC</button>
@@ -494,9 +509,10 @@
         <div class="text-xs text-slate-400 space-y-1 text-left bg-slate-950/70 p-3 rounded-xl border border-slate-800">
           <div><strong class="text-white">W/S ou ↑/↓:</strong> Acelerar / Frear</div>
           <div><strong class="text-white">A/D ou ←/→:</strong> Virar</div>
-          <div><strong class="text-white">E ou Shift:</strong> Abrir DRS na zona verde</div>
+          <div><strong class="text-white">O (ou Shift):</strong> Armar/Abrir DRS na zona verde</div>
           <div><strong class="text-white">P:</strong> Chamar Box (vire à direita na reta)</div>
-          <div><strong class="text-white">1 / 2 / 3:</strong> Ritmo (Poupar / Normal / Ataque)</div>
+          <div><strong class="text-white">8 / 9 / 0:</strong> Ritmo (Poupar / Normal / Ataque)</div>
+          <div><strong class="text-white">H / J / K / L:</strong> Pneu do Box (MAC / MED / DUR / CHU)</div>
         </div>
         <div class="text-left bg-slate-950/70 p-3 rounded-xl border border-slate-800 space-y-2">
           <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Dificuldade da IA</div>
@@ -719,33 +735,53 @@
       // 2. GAME DATA (TEAMS, DRIVERS, 14 TRACKS, TIRES, DIFFICULTIES)
       // =========================================================================
       const TEAMS = [
-        { id: 'calango', name: 'Oficina Calango', short: 'CAL', tier: 1, color: '#f97316', secondary: '#1e293b', desc: 'Equipe independente cheia de garra.', stats: { engine: 62, aero: 60, chassis: 63, reliability: 65 } },
-        { id: 'sertao', name: 'Escuderia Sertão', short: 'SER', tier: 1, color: '#eab308', secondary: '#1c1917', desc: 'Motor valente nas retas longas.', stats: { engine: 65, aero: 59, chassis: 61, reliability: 64 } },
-        { id: 'brisa', name: 'Fórmula Brisa', short: 'BRI', tier: 1, color: '#06b6d4', secondary: '#0f172a', desc: 'Carro equilibrado e dócil em curvas.', stats: { engine: 60, aero: 64, chassis: 64, reliability: 62 } },
-        { id: 'boreal', name: 'Boreal Racing', short: 'BOR', tier: 2, color: '#38bdf8', secondary: '#0c4a6e', desc: 'Força consistente do pelotão intermediário.', stats: { engine: 72, aero: 73, chassis: 71, reliability: 74 } },
-        { id: 'vulcao', name: 'Scuderia Vulcão', short: 'VUL', tier: 2, color: '#ef4444', secondary: '#450a0a', desc: 'Agressiva em freadas e ultrapassagens.', stats: { engine: 76, aero: 71, chassis: 72, reliability: 70 } },
-        { id: 'esmeralda', name: 'Esmeralda GP', short: 'ESM', tier: 2, color: '#10b981', secondary: '#064e3b', desc: 'Especialista em gestão de pneus.', stats: { engine: 73, aero: 75, chassis: 76, reliability: 74 } },
-        { id: 'kronos', name: 'Kronos Motorsport', short: 'KRN', tier: 3, color: '#a855f7', secondary: '#2e1065', desc: 'Potência de fábrica e aerodinâmica refinada.', stats: { engine: 84, aero: 85, chassis: 83, reliability: 84 } },
-        { id: 'apex', name: 'Apex Titânio', short: 'APX', tier: 3, color: '#e2e8f0', secondary: '#e11d48', desc: 'A referência absoluta do grid.', stats: { engine: 88, aero: 87, chassis: 86, reliability: 87 } }
+        { id: 'calango', name: 'Oficina Calango', short: 'CAL', tier: 1, color: '#f97316', secondary: '#1c1917', accent: '#fde047', liveryPattern: 'chevron', motto: 'Garra do Cerrado', desc: 'Equipe independente cheia de garra e ótima aceleração.', stats: { engine: 70, aero: 67, chassis: 69, reliability: 71 } },
+        { id: 'sertao', name: 'Escuderia Sertão', short: 'SER', tier: 1, color: '#eab308', secondary: '#1e1b18', accent: '#f97316', liveryPattern: 'stripe', motto: 'Força na Reta', desc: 'Motor valente nas retas longas e baixa resistência.', stats: { engine: 72, aero: 66, chassis: 68, reliability: 70 } },
+        { id: 'brisa', name: 'Fórmula Brisa', short: 'BRI', tier: 1, color: '#06b6d4', secondary: '#082f49', accent: '#e0f2fe', liveryPattern: 'split', motto: 'Vento a Favor', desc: 'Carro equilibrado e dócil em curvas rápidas.', stats: { engine: 68, aero: 72, chassis: 71, reliability: 69 } },
+        { id: 'boreal', name: 'Boreal Racing', short: 'BOR', tier: 2, color: '#38bdf8', secondary: '#0c4a6e', accent: '#f8fafc', liveryPattern: 'blocks', motto: 'Precisão Nórdica', desc: 'Força consistente do pelotão intermediário e chuva.', stats: { engine: 75, aero: 76, chassis: 74, reliability: 77 } },
+        { id: 'vulcao', name: 'Scuderia Vulcão', short: 'VUL', tier: 2, color: '#ef4444', secondary: '#450a0a', accent: '#fbbf24', liveryPattern: 'chevron', motto: 'Fogo nas Freadas', desc: 'Agressiva em freadas tardias e ultrapassagens.', stats: { engine: 79, aero: 74, chassis: 75, reliability: 73 } },
+        { id: 'esmeralda', name: 'Esmeralda GP', short: 'ESM', tier: 2, color: '#10b981', secondary: '#064e3b', accent: '#a7f3d0', liveryPattern: 'split', motto: 'Mestre dos Pneus', desc: 'Especialista em gestão de pneus e ritmo de corrida.', stats: { engine: 75, aero: 78, chassis: 78, reliability: 77 } },
+        { id: 'kronos', name: 'Kronos Motorsport', short: 'KRN', tier: 3, color: '#a855f7', secondary: '#2e1065', accent: '#e879f9', liveryPattern: 'blocks', motto: 'Engenharia do Tempo', desc: 'Potência de fábrica e aerodinâmica refinada.', stats: { engine: 82, aero: 83, chassis: 81, reliability: 82 } },
+        { id: 'apex', name: 'Apex Titânio', short: 'APX', tier: 3, color: '#e2e8f0', secondary: '#be123c', accent: '#f43f5e', liveryPattern: 'stripe', motto: 'Limite Absoluto', desc: 'A referência de engenharia do grid.', stats: { engine: 85, aero: 84, chassis: 83, reliability: 84 } }
       ];
 
+      function renderTeamBadge(team, size = 28) {
+        if (!team) return '';
+        const glyphs = {
+          calango: `<path d="M10 22 L16 8 L22 22 L16 17 Z" fill="${team.accent || '#fde047'}"/><circle cx="16" cy="14" r="2" fill="${team.secondary}"/>`,
+          sertao: `<circle cx="16" cy="15" r="5" fill="${team.accent || '#f97316'}"/><path d="M6 21 H26" stroke="#f8fafc" stroke-width="2"/><path d="M9 18 L16 12 L23 18" fill="none" stroke="#fef08a" stroke-width="1.8"/>`,
+          brisa: `<path d="M7 13 Q16 7 25 13" fill="none" stroke="${team.accent || '#e0f2fe'}" stroke-width="2.4" stroke-linecap="round"/><path d="M8 19 Q16 14 24 19" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round"/>`,
+          boreal: `<path d="M16 6 L19 13 L26 16 L19 19 L16 26 L13 19 L6 16 L13 13 Z" fill="${team.accent || '#f8fafc'}"/>`,
+          vulcao: `<path d="M16 6 L24 23 H8 Z" fill="${team.accent || '#fbbf24'}"/><path d="M16 11 L20 21 H12 Z" fill="${team.secondary}"/>`,
+          esmeralda: `<path d="M16 6 L24 16 L16 26 L8 16 Z" fill="${team.accent || '#a7f3d0'}"/><path d="M16 10 L20 16 L16 22 L12 16 Z" fill="${team.color}"/>`,
+          kronos: `<circle cx="16" cy="16" r="8" fill="none" stroke="${team.accent || '#e879f9'}" stroke-width="2.2"/><path d="M16 10 V16 L20 19" stroke="#f8fafc" stroke-width="2.2" stroke-linecap="round"/>`,
+          apex: `<path d="M16 5 L25 23 H20 L16 14 L12 23 H7 Z" fill="${team.accent || '#f43f5e'}"/><rect x="13" y="21" width="6" height="3" fill="${team.color}"/>`
+        };
+        return `
+          <svg width="${size}" height="${size}" viewBox="0 0 32 32" class="shrink-0" xmlns="http://www.w3.org/2000/svg" aria-label="${team.name}">
+            <rect x="1.5" y="1.5" width="29" height="29" rx="9" fill="${team.secondary}" stroke="${team.color}" stroke-width="2.2"/>
+            ${glyphs[team.id] || `<circle cx="16" cy="16" r="7" fill="${team.color}"/>`}
+          </svg>
+        `;
+      }
+
       const AI_DRIVERS_BASE = [
-        { id: 'ai1', name: 'Lucas Mendes', code: 'MEN', num: 12, teamId: 'calango', skill: 64, helmet: '#fb923c' },
-        { id: 'ai2', name: 'Rafael Costa', code: 'COS', num: 19, teamId: 'calango', skill: 63, helmet: '#fdba74' },
-        { id: 'ai3', name: 'Tiago Nogueira', code: 'NOG', num: 31, teamId: 'sertao', skill: 65, helmet: '#facc15' },
-        { id: 'ai4', name: 'Bruno Duarte', code: 'DUA', num: 45, teamId: 'sertao', skill: 64, helmet: '#fde047' },
-        { id: 'ai5', name: 'Clara Azevedo', code: 'AZE', num: 18, teamId: 'brisa', skill: 66, helmet: '#22d3ee' },
-        { id: 'ai6', name: 'Diego Prado', code: 'PRA', num: 22, teamId: 'brisa', skill: 65, helmet: '#67e8f9' },
-        { id: 'ai7', name: 'Erik Lindqvist', code: 'LIN', num: 77, teamId: 'boreal', skill: 75, helmet: '#38bdf8' },
-        { id: 'ai8', name: 'Nora Berg', code: 'BER', num: 21, teamId: 'boreal', skill: 73, helmet: '#7dd3fc' },
-        { id: 'ai9', name: 'Marco Rossi', code: 'ROS', num: 16, teamId: 'vulcao', skill: 77, helmet: '#f87171' },
-        { id: 'ai10', name: 'Mateo Vega', code: 'VEG', num: 55, teamId: 'vulcao', skill: 75, helmet: '#fb7185' },
-        { id: 'ai11', name: 'Chloe Becker', code: 'BEC', num: 14, teamId: 'esmeralda', skill: 78, helmet: '#34d399' },
-        { id: 'ai12', name: 'Hugo Lefèvre', code: 'LEF', num: 33, teamId: 'esmeralda', skill: 76, helmet: '#6ee7b7' },
-        { id: 'ai13', name: 'Viktor Kovacs', code: 'KOV', num: 4, teamId: 'kronos', skill: 85, helmet: '#c084fc' },
-        { id: 'ai14', name: 'Elena Novak', code: 'NOV', num: 81, teamId: 'kronos', skill: 83, helmet: '#e879f9' },
-        { id: 'ai15', name: 'Liam Sterling', code: 'STE', num: 1, teamId: 'apex', skill: 89, helmet: '#f8fafc' },
-        { id: 'ai16', name: 'Kenji Sato', code: 'SAT', num: 44, teamId: 'apex', skill: 87, helmet: '#f43f5e' }
+        { id: 'ai1', name: 'Lucas Mendes', code: 'MEN', num: 12, teamId: 'calango', skill: 72, helmet: '#fb923c', skills: { pace: 74, cornering: 70, rain: 68, tyreMgmt: 73 } },
+        { id: 'ai2', name: 'Rafael Costa', code: 'COS', num: 19, teamId: 'calango', skill: 70, helmet: '#fdba74', skills: { pace: 69, cornering: 72, rain: 74, tyreMgmt: 68 } },
+        { id: 'ai3', name: 'Tiago Nogueira', code: 'NOG', num: 31, teamId: 'sertao', skill: 73, helmet: '#facc15', skills: { pace: 78, cornering: 68, rain: 66, tyreMgmt: 72 } },
+        { id: 'ai4', name: 'Bruno Duarte', code: 'DUA', num: 45, teamId: 'sertao', skill: 71, helmet: '#fde047', skills: { pace: 72, cornering: 70, rain: 69, tyreMgmt: 75 } },
+        { id: 'ai5', name: 'Clara Azevedo', code: 'AZE', num: 18, teamId: 'brisa', skill: 74, helmet: '#22d3ee', skills: { pace: 71, cornering: 78, rain: 79, tyreMgmt: 72 } },
+        { id: 'ai6', name: 'Diego Prado', code: 'PRA', num: 22, teamId: 'brisa', skill: 72, helmet: '#67e8f9', skills: { pace: 73, cornering: 74, rain: 70, tyreMgmt: 71 } },
+        { id: 'ai7', name: 'Erik Lindqvist', code: 'LIN', num: 77, teamId: 'boreal', skill: 77, helmet: '#38bdf8', skills: { pace: 76, cornering: 77, rain: 84, tyreMgmt: 74 } },
+        { id: 'ai8', name: 'Nora Berg', code: 'BER', num: 21, teamId: 'boreal', skill: 75, helmet: '#7dd3fc', skills: { pace: 74, cornering: 76, rain: 80, tyreMgmt: 76 } },
+        { id: 'ai9', name: 'Marco Rossi', code: 'ROS', num: 16, teamId: 'vulcao', skill: 79, helmet: '#f87171', skills: { pace: 83, cornering: 78, rain: 71, tyreMgmt: 72 } },
+        { id: 'ai10', name: 'Mateo Vega', code: 'VEG', num: 55, teamId: 'vulcao', skill: 77, helmet: '#fb7185', skills: { pace: 79, cornering: 79, rain: 73, tyreMgmt: 74 } },
+        { id: 'ai11', name: 'Chloe Becker', code: 'BEC', num: 14, teamId: 'esmeralda', skill: 80, helmet: '#34d399', skills: { pace: 76, cornering: 80, rain: 78, tyreMgmt: 87 } },
+        { id: 'ai12', name: 'Hugo Lefèvre', code: 'LEF', num: 33, teamId: 'esmeralda', skill: 78, helmet: '#6ee7b7', skills: { pace: 75, cornering: 77, rain: 76, tyreMgmt: 85 } },
+        { id: 'ai13', name: 'Viktor Kovacs', code: 'KOV', num: 4, teamId: 'kronos', skill: 83, helmet: '#c084fc', skills: { pace: 84, cornering: 84, rain: 78, tyreMgmt: 80 } },
+        { id: 'ai14', name: 'Elena Novak', code: 'NOV', num: 81, teamId: 'kronos', skill: 82, helmet: '#e879f9', skills: { pace: 81, cornering: 85, rain: 81, tyreMgmt: 79 } },
+        { id: 'ai15', name: 'Liam Sterling', code: 'STE', num: 1, teamId: 'apex', skill: 85, helmet: '#f8fafc', skills: { pace: 86, cornering: 85, rain: 82, tyreMgmt: 83 } },
+        { id: 'ai16', name: 'Kenji Sato', code: 'SAT', num: 44, teamId: 'apex', skill: 84, helmet: '#f43f5e', skills: { pace: 83, cornering: 87, rain: 80, tyreMgmt: 84 } }
       ];
 
       const TIRES = {
@@ -756,29 +792,29 @@
       };
 
       const DIFFICULTIES = {
-        normal: { label: 'Normal', aiPace: 1.02, aiCorner: 0.94, repMult: 0.9 },
-        hard: { label: 'Difícil', aiPace: 1.09, aiCorner: 1.05, repMult: 1.0 },
-        extreme: { label: 'Extremo', aiPace: 1.16, aiCorner: 1.14, repMult: 1.25 }
+        normal: { label: 'Normal', aiPace: 1.02, aiCorner: 0.95, repMult: 0.9 },
+        hard: { label: 'Difícil', aiPace: 1.08, aiCorner: 1.04, repMult: 1.0 },
+        extreme: { label: 'Extremo', aiPace: 1.15, aiCorner: 1.12, repMult: 1.25 }
       };
 
       const POINTS_TABLE = [25, 18, 15, 12, 10, 8, 6, 4, 2, 1];
 
-      // 14 Circuits — distinct silhouettes, track widths, biomes, and 4 night races (starting at Stage 4!)
+      // 14 Fluid, World-Distinct Circuits (sweeping curves, unique silhouettes, curb colors, 4 night races, optional 2nd DRS zone)
       const TRACKS = [
-        { id: 'sol', name: 'Autódromo do Sol', country: 'Brasil', laps: 10, rainChance: 0.20, wearMult: 1.0, width: 156, biome: 'grass', theme: ['#163822', '#204d2f'], shape: [[-520,0],[520,0],[820,40],[940,260],[720,520],[180,480],[-280,580],[-760,460],[-900,220],[-740,30]] },
-        { id: 'porto', name: 'Circuito do Porto', country: 'Portugal', laps: 10, rainChance: 0.30, wearMult: 1.06, width: 134, biome: 'water', street: true, theme: ['#123142', '#184259'], shape: [[-520,0],[520,0],[760,15],[800,180],[580,260],[720,440],[340,520],[180,360],[-120,480],[-520,460],[-780,320],[-720,25]] },
-        { id: 'serra', name: 'Serra Verde', country: 'Áustria', laps: 11, rainChance: 0.35, wearMult: 1.0, width: 146, biome: 'grass', theme: ['#142b1c', '#1c3b27'], shape: [[-520,0],[520,0],[900,80],[720,320],[360,290],[520,560],[120,620],[-180,370],[-480,590],[-880,380],[-740,20]] },
-        { id: 'dunas', name: 'Dunas Douradas', country: 'Bahrein', laps: 11, rainChance: 0.05, wearMult: 1.2, width: 154, biome: 'desert', night: true, theme: ['#211916', '#2d221c'], shape: [[-520,0],[520,0],[920,30],[960,300],[600,320],[680,560],[180,580],[-120,340],[-420,560],[-840,480],[-820,60]] },
-        { id: 'metropole', name: 'Metrópole Noturna', country: 'Singapura', laps: 10, rainChance: 0.25, wearMult: 1.1, width: 134, biome: 'street', night: true, theme: ['#131826', '#1c2438'], shape: [[-520,0],[520,0],[760,10],[760,260],[440,260],[440,520],[-40,520],[-40,340],[-440,340],[-440,500],[-740,500],[-740,30]] },
-        { id: 'lagos', name: 'Lagos Azuis', country: 'Canadá', laps: 11, rainChance: 0.40, wearMult: 0.95, width: 150, biome: 'water', theme: ['#183a34', '#215048'], shape: [[-520,0],[520,0],[900,30],[980,220],[680,350],[320,290],[-20,440],[-460,560],[-860,300],[-760,20]] },
-        { id: 'flores', name: 'Vale das Flores', country: 'Holanda', laps: 11, rainChance: 0.35, wearMult: 1.1, width: 144, biome: 'grass', theme: ['#243b1d', '#314f27'], shape: [[-520,0],[520,0],[780,60],[880,360],[540,580],[200,380],[-60,560],[-380,400],[-680,520],[-820,200],[-720,20]] },
-        { id: 'canion', name: 'Cânion Vermelho', country: 'EUA', laps: 12, rainChance: 0.10, wearMult: 1.15, width: 158, biome: 'desert', theme: ['#4d281f', '#613328'], shape: [[-520,0],[520,0],[920,50],[820,400],[460,520],[180,300],[-180,300],[-380,560],[-840,420],[-740,30]] },
-        { id: 'baia', name: 'Baía dos Ventos', country: 'Mônaco', laps: 10, rainChance: 0.25, wearMult: 0.9, width: 132, biome: 'water', street: true, theme: ['#18293b', '#223a52'], shape: [[-520,0],[520,0],[720,30],[780,210],[520,310],[600,480],[200,460],[-60,350],[-380,500],[-700,340],[-680,30]] },
-        { id: 'estrela', name: 'Estrela da Noite', country: 'Catar', laps: 12, rainChance: 0.05, wearMult: 1.15, width: 152, biome: 'desert', night: true, theme: ['#1a1726', '#252036'], shape: [[-520,0],[520,0],[900,20],[960,290],[620,520],[140,390],[-240,580],[-740,420],[-860,180],[-740,20]] },
-        { id: 'picos', name: 'Picos Nevados', country: 'Suíça', laps: 11, rainChance: 0.45, wearMult: 0.95, width: 146, biome: 'snow', theme: ['#2b3b4e', '#3a506b'], shape: [[-520,0],[520,0],[820,60],[900,320],[560,520],[280,320],[-100,520],[-440,360],[-720,500],[-880,240],[-740,30]] },
-        { id: 'real', name: 'Circuito Real', country: 'Reino Unido', laps: 12, rainChance: 0.45, wearMult: 1.1, width: 156, biome: 'grass', theme: ['#163325', '#1d4532'], shape: [[-520,0],[520,0],[920,40],[860,360],[500,320],[320,580],[-180,560],[-460,340],[-840,380],[-760,30]] },
-        { id: 'selva', name: 'Selva Tropical', country: 'Brasil', laps: 12, rainChance: 0.50, wearMult: 1.05, width: 146, biome: 'grass', theme: ['#0f2e1e', '#16422b'], shape: [[-520,0],[520,0],[820,50],[760,360],[380,300],[160,560],[-260,480],[-580,560],[-860,260],[-720,20]] },
-        { id: 'final', name: 'Grande Final', country: 'Emirados', laps: 13, rainChance: 0.10, wearMult: 1.1, width: 154, biome: 'street', night: true, theme: ['#131a2c', '#1c2640'], shape: [[-520,0],[520,0],[940,30],[920,310],[540,520],[220,340],[-180,340],[-340,580],[-800,440],[-760,30]] }
+        { id: 'sol', name: 'Autódromo do Sol', country: 'Brasil', laps: 10, rainChance: 0.25, wearMult: 1.0, width: 162, biome: 'grass', affinity: 'balanced', curbColors: ['#22c55e', '#facc15'], drs2: true, theme: ['#163b22', '#1f522f'], shape: [[-540,0],[540,0],[920,70],[1020,380],[720,660],[120,580],[-360,720],[-860,520],[-980,220],[-780,40]] },
+        { id: 'porto', name: 'Circuito do Porto', country: 'Portugal', laps: 10, rainChance: 0.30, wearMult: 1.04, width: 146, biome: 'water', street: true, affinity: 'aero', curbColors: ['#0284c7', '#f8fafc'], theme: ['#102e42', '#16415c'], shape: [[-540,0],[540,0],[840,50],[960,260],[780,460],[360,390],[-60,580],[-580,580],[-920,340],[-780,50]] },
+        { id: 'serra', name: 'Serra Verde', country: 'Áustria', laps: 11, rainChance: 0.35, wearMult: 0.98, width: 164, biome: 'grass', affinity: 'engine', curbColors: ['#ef4444', '#f8fafc'], drs2: true, theme: ['#142e1e', '#1c4029'], shape: [[-540,0],[540,0],[1060,60],[1120,300],[640,540],[-180,680],[-920,420],[-880,100]] },
+        { id: 'dunas', name: 'Dunas Douradas', country: 'Bahrein', laps: 11, rainChance: 0.05, wearMult: 1.18, width: 162, biome: 'desert', night: true, affinity: 'engine', curbColors: ['#dc2626', '#f8fafc'], drs2: true, theme: ['#241b15', '#33251d'], shape: [[-540,0],[540,0],[1020,40],[1060,340],[700,620],[220,460],[-260,660],[-860,540],[-960,200],[-780,40]] },
+        { id: 'metropole', name: 'Metrópole Noturna', country: 'Singapura', laps: 10, rainChance: 0.28, wearMult: 1.08, width: 144, biome: 'street', night: true, affinity: 'aero', curbColors: ['#f43f5e', '#facc15'], theme: ['#111626', '#19223a'], shape: [[-540,0],[540,0],[820,40],[860,300],[640,480],[260,460],[-20,620],[-520,620],[-820,380],[-760,40]] },
+        { id: 'lagos', name: 'Lagos Azuis', country: 'Canadá', laps: 11, rainChance: 0.38, wearMult: 0.94, width: 160, biome: 'water', affinity: 'engine', curbColors: ['#dc2626', '#f8fafc'], drs2: true, theme: ['#153833', '#1e4f48'], shape: [[-540,0],[540,0],[1120,40],[1160,280],[820,480],[180,460],[-460,560],[-980,380],[-900,80]] },
+        { id: 'flores', name: 'Vale das Flores', country: 'Holanda', laps: 11, rainChance: 0.32, wearMult: 1.08, width: 152, biome: 'flowers', affinity: 'aero', curbColors: ['#f97316', '#f8fafc'], theme: ['#1f3b1e', '#2b5229'], shape: [[-540,0],[540,0],[900,80],[980,440],[600,660],[160,420],[-240,660],[-760,540],[-920,220],[-740,40]] },
+        { id: 'canion', name: 'Cânion Vermelho', country: 'EUA', laps: 12, rainChance: 0.12, wearMult: 1.14, width: 162, biome: 'desert', affinity: 'balanced', curbColors: ['#1d4ed8', '#f8fafc'], drs2: true, theme: ['#4d281e', '#633427'], shape: [[-540,0],[540,0],[1000,70],[980,460],[560,640],[140,390],[-280,520],[-780,620],[-980,280],[-760,40]] },
+        { id: 'baia', name: 'Baía dos Ventos', country: 'Mônaco', laps: 10, rainChance: 0.24, wearMult: 0.90, width: 140, biome: 'water', street: true, affinity: 'aero', curbColors: ['#e11d48', '#f8fafc'], theme: ['#14283b', '#1c3852'], shape: [[-540,0],[540,0],[800,50],[880,280],[640,440],[260,400],[-120,560],[-560,520],[-820,280],[-720,40]] },
+        { id: 'estrela', name: 'Estrela da Noite', country: 'Catar', laps: 12, rainChance: 0.05, wearMult: 1.15, width: 162, biome: 'desert', night: true, affinity: 'aero', curbColors: ['#9f1239', '#f8fafc'], drs2: true, theme: ['#1b1629', '#27203b'], shape: [[-540,0],[540,0],[960,40],[1040,360],[680,620],[180,500],[-280,660],[-840,480],[-960,180],[-760,30]] },
+        { id: 'picos', name: 'Picos Nevados', country: 'Suíça', laps: 11, rainChance: 0.45, wearMult: 0.95, width: 152, biome: 'snow', affinity: 'rain', curbColors: ['#dc2626', '#f8fafc'], theme: ['#2a3c52', '#39516e'], shape: [[-540,0],[540,0],[880,80],[980,380],[660,640],[180,460],[-240,680],[-740,560],[-940,260],[-760,40]] },
+        { id: 'real', name: 'Circuito Real', country: 'Reino Unido', laps: 12, rainChance: 0.42, wearMult: 1.10, width: 164, biome: 'grass', affinity: 'balanced', curbColors: ['#1e3a8a', '#f8fafc'], drs2: true, theme: ['#153324', '#1d4732'], shape: [[-540,0],[540,0],[1040,50],[960,420],[520,560],[120,380],[-280,620],[-820,500],[-960,220],[-780,40]] },
+        { id: 'selva', name: 'Selva Tropical', country: 'Brasil', laps: 12, rainChance: 0.50, wearMult: 1.04, width: 154, biome: 'grass', affinity: 'rain', curbColors: ['#16a34a', '#facc15'], theme: ['#0e2e1d', '#15422a'], shape: [[-540,0],[540,0],[900,70],[860,420],[480,580],[80,420],[-340,660],[-820,520],[-940,240],[-740,30]] },
+        { id: 'final', name: 'Grande Final', country: 'Emirados', laps: 13, rainChance: 0.10, wearMult: 1.08, width: 164, biome: 'street', night: true, affinity: 'engine', curbColors: ['#0284c7', '#facc15'], drs2: true, theme: ['#12182b', '#1b2440'], shape: [[-540,0],[540,0],[1080,40],[1060,360],[640,620],[180,440],[-260,620],[-840,500],[-960,180],[-780,30]] }
       ];
 
       // =========================================================================
@@ -885,8 +921,70 @@
         };
       }
 
+      function ensureDriverSkills() {
+        if (!career) return;
+        if (!career.driver.skills) {
+          career.driver.skills = { pace: 72, cornering: 72, rain: 70, tyreMgmt: 70 };
+        }
+        if (typeof career.driver.skillPoints !== 'number') {
+          career.driver.skillPoints = 3;
+        }
+        (career.roster || []).forEach(r => {
+          if (r.isPlayer) {
+            r.skills = { ...career.driver.skills };
+            r.skill = Math.round((r.skills.pace + r.skills.cornering + r.skills.rain + r.skills.tyreMgmt) / 4);
+          } else if (!r.skills) {
+            const base = AI_DRIVERS_BASE.find(a => a.id === r.id);
+            r.skills = base && base.skills ? { ...base.skills } : { pace: r.skill || 74, cornering: r.skill || 74, rain: r.skill || 72, tyreMgmt: r.skill || 72 };
+          }
+        });
+      }
+
+      function ensureWeekendForm() {
+        if (!career) return {};
+        const key = `${career.season}-${career.raceIndex}`;
+        if (!career.weekendForm || career.weekendFormKey !== key) {
+          const map = {};
+          (career.roster || []).forEach(r => {
+            // +-3.8% form swing per driver each weekend so standings stay exciting
+            map[r.id] = 0.962 + Math.random() * 0.076;
+          });
+          career.weekendFormKey = key;
+          career.weekendForm = map;
+        }
+        return career.weekendForm;
+      }
+
+      function renderTrackPreviewSvg(def) {
+        const tr = buildTrack(def);
+        const pts = tr.pts;
+        const b = tr.bounds;
+        const pad = 180;
+        const vw = Math.max(100, (b.maxX - b.minX) + pad * 2);
+        const vh = Math.max(100, (b.maxY - b.minY) + pad * 2);
+        const pathD = pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${p.x.toFixed(0)},${p.y.toFixed(0)}`).join(' ') + ' Z';
+        const curbA = (def.curbColors && def.curbColors[0]) || '#ef4444';
+        const s0 = pts[0];
+        const drsPts = pts.filter(p => p.s >= tr.drsStartS && p.s <= tr.drsEndS);
+        const drsD = drsPts.length > 1 ? drsPts.map((p, i) => `${i === 0 ? 'M' : 'L'}${p.x.toFixed(0)},${p.y.toFixed(0)}`).join(' ') : '';
+        const drs2Pts = tr.drs2StartS ? pts.filter(p => p.s >= tr.drs2StartS && p.s <= tr.drs2EndS) : [];
+        const drs2D = drs2Pts.length > 1 ? drs2Pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${p.x.toFixed(0)},${p.y.toFixed(0)}`).join(' ') : '';
+        return `
+          <svg viewBox="${(b.minX - pad).toFixed(0)} ${(b.minY - pad).toFixed(0)} ${vw.toFixed(0)} ${vh.toFixed(0)}" class="w-full h-36 sm:h-40 rounded-xl bg-slate-950/90 border border-slate-800 p-2" xmlns="http://www.w3.org/2000/svg">
+            <path d="${pathD}" fill="none" stroke="${curbA}" stroke-opacity="0.45" stroke-width="110" stroke-linejoin="round" stroke-linecap="round"/>
+            <path d="${pathD}" fill="none" stroke="#334155" stroke-width="76" stroke-linejoin="round" stroke-linecap="round"/>
+            <path d="${pathD}" fill="none" stroke="#e2e8f0" stroke-opacity="0.22" stroke-width="12" stroke-linejoin="round"/>
+            ${drsD ? `<path d="${drsD}" fill="none" stroke="#34d399" stroke-width="84" stroke-linecap="round" stroke-opacity="0.72"/>` : ''}
+            ${drs2D ? `<path d="${drs2D}" fill="none" stroke="#34d399" stroke-width="84" stroke-linecap="round" stroke-opacity="0.72"/>` : ''}
+            <line x1="${s0.x}" y1="${s0.y - 65}" x2="${s0.x}" y2="${s0.y + 65}" stroke="#ffffff" stroke-width="26"/>
+            <circle cx="${s0.x}" cy="${s0.y}" r="36" fill="#38bdf8" stroke="#0f172a" stroke-width="14"/>
+          </svg>
+        `;
+      }
+
       function createNewCareer(name, code, num, diff, teamId, helmet, visor, accent, pattern) {
-        const roster = AI_DRIVERS_BASE.map(d => ({ ...d, isPlayer: false, points: 0 }));
+        const starterSkills = { pace: 72, cornering: 72, rain: 70, tyreMgmt: 70 };
+        const roster = AI_DRIVERS_BASE.map(d => ({ ...d, skills: { ...d.skills }, isPlayer: false, points: 0 }));
         // Replace one driver in the chosen team with the player
         const replaceIdx = roster.findIndex(d => d.teamId === teamId);
         const playerEntry = {
@@ -896,7 +994,8 @@
           code: (code.trim().toUpperCase() || 'PIL').slice(0, 3),
           num: clamp(parseInt(num, 10) || 27, 1, 99),
           teamId,
-          skill: 75,
+          skill: 71,
+          skills: { ...starterSkills },
           helmet,
           points: 0
         };
@@ -907,7 +1006,7 @@
         TEAMS.forEach(t => teamPoints[t.id] = 0);
 
         career = {
-          version: 3,
+          version: 4,
           updatedAt: Date.now(),
           season: 1,
           raceIndex: 0,
@@ -925,7 +1024,9 @@
             helmetColor: helmet,
             visorColor: visor,
             liveryAccent: accent,
-            liveryPattern: pattern
+            liveryPattern: pattern,
+            skills: { ...starterSkills },
+            skillPoints: 3
           },
           roster,
           teamPoints,
@@ -945,7 +1046,10 @@
           const raw = localStorage.getItem(SAVE_STORAGE_KEY);
           if (raw) {
             const parsed = JSON.parse(raw);
-            if (parsed && parsed.driver && parsed.roster) career = parsed;
+            if (parsed && parsed.driver && parsed.roster) {
+              career = parsed;
+              ensureDriverSkills();
+            }
           }
         } catch (e) {}
       }
@@ -1015,11 +1119,14 @@
           const sel = t.id === createSelection.teamId;
           return `
             <button type="button" data-starter="${t.id}" class="starter-team-btn text-left p-3 rounded-xl border cursor-pointer transition ${sel ? 'bg-slate-900 border-amber-400 shadow-lg shadow-amber-500/10' : 'bg-slate-950/70 border-slate-800 hover:border-slate-600'}">
-              <div class="flex items-center gap-2">
-                <span class="w-3 h-3 rounded-full" style="background:${t.color}"></span>
-                <span class="text-xs font-bold text-white">${t.name}</span>
+              <div class="flex items-center gap-2.5">
+                ${renderTeamBadge(t, 28)}
+                <div>
+                  <div class="text-xs font-bold text-white leading-tight">${t.name}</div>
+                  <div class="text-[10px] font-semibold" style="color:${t.color}">${t.motto || ''}</div>
+                </div>
               </div>
-              <p class="text-[11px] text-slate-400 mt-1 leading-snug">${t.desc}</p>
+              <p class="text-[11px] text-slate-400 mt-1.5 leading-snug">${t.desc}</p>
             </button>
           `;
         }).join('');
@@ -1039,10 +1146,11 @@
 
       function renderHub() {
         if (!career) return showScreen('title');
+        ensureDriverSkills();
         const team = getTeam(career.teamId);
         $('hubMiniLogo').innerHTML = getBrandLogoSvg(32);
         $('hubSeasonBadge').textContent = `T${career.season}`;
-        $('hubDriverMeta').innerHTML = `${career.driver.name} (#${career.driver.num}) • <span style="color:${team.color}">${team.name}</span>`;
+        $('hubDriverMeta').innerHTML = `<span class="inline-flex items-center gap-1.5 align-middle">${renderTeamBadge(team, 18)}<span>${career.driver.name} (#${career.driver.num}) • <span style="color:${team.color}">${team.name}</span></span></span>`;
         $('hubPdPill').textContent = `${career.pd} PD`;
         $('hubOffersDot').classList.toggle('hidden', !(career.offers && career.offers.length > 0));
 
@@ -1125,6 +1233,11 @@
             </div>
 
             <div class="w-full lg:w-72 space-y-2.5 shrink-0">
+              ${renderTrackPreviewSvg(track)}
+              <div class="flex items-center justify-between text-[10px] text-slate-400 px-1">
+                <span>Perfil: <strong class="text-sky-300">${track.affinity === 'engine' ? 'Alta Velocidade' : track.affinity === 'aero' ? 'Técnica / Curvas' : track.affinity === 'rain' ? 'Chuva' : 'Equilibrada'}</strong></span>
+                <span class="text-emerald-300 font-semibold">${track.drs2 ? '2 zonas DRS' : '1 zona DRS'}</span>
+              </div>
               <button id="btnStartQuali" type="button" class="w-full py-3.5 px-5 rounded-xl bg-gradient-to-r from-sky-400 to-blue-500 hover:brightness-110 text-slate-950 font-bold text-sm shadow-lg shadow-sky-500/20 cursor-pointer transition">
                 ⏱ Disputar Classificação (1 Volta)
               </button>
@@ -1239,9 +1352,7 @@
         $('teamOverviewCard').innerHTML = `
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div class="flex items-center gap-3.5">
-              <div class="w-12 h-12 rounded-2xl flex items-center justify-center font-display font-bold text-slate-950 text-base shadow-lg" style="background:${team.color}">
-                ${team.short}
-              </div>
+              ${renderTeamBadge(team, 48)}
               <div>
                 <div class="flex items-center gap-2">
                   <h2 class="text-xl font-bold text-white">${team.name}</h2>
@@ -1351,7 +1462,7 @@
                 ${sorted.map((t, i) => `
                   <tr class="${t.id === career.teamId ? 'bg-sky-500/15 font-bold' : ''}">
                     <td class="py-2 px-2 text-slate-300">${i + 1}º</td>
-                    <td class="py-2 px-2 text-white"><span class="inline-block w-2.5 h-2.5 rounded-full mr-2" style="background:${t.color}"></span>${t.name}</td>
+                    <td class="py-2 px-2 text-white"><span class="inline-flex items-center gap-2">${renderTeamBadge(t, 20)}<span>${t.name}</span></span></td>
                     <td class="py-2 px-2 text-slate-400">Nível ${t.tier}</td>
                     <td class="py-2 px-2 text-right font-bold text-white">${career.teamPoints[t.id] || 0}</td>
                   </tr>
@@ -1439,8 +1550,52 @@
           </div>
         `).join('');
 
+        ensureDriverSkills();
+        const sk = career.driver.skills;
+        const pts = career.driver.skillPoints || 0;
+        const skillMeta = [
+          { key: 'pace', label: 'Ritmo & Velocidade', desc: 'Aumenta velocidade máxima e aceleração', color: 'text-amber-300', bar: 'bg-amber-400' },
+          { key: 'cornering', label: 'Curvas & Aderência', desc: 'Mais grip em curvas e frenagens tardias', color: 'text-sky-300', bar: 'bg-sky-400' },
+          { key: 'rain', label: 'Mestre da Chuva', desc: 'Maior controle e velocidade em pista molhada', color: 'text-cyan-300', bar: 'bg-cyan-400' },
+          { key: 'tyreMgmt', label: 'Gestão de Pneus', desc: 'Reduz o desgaste dos pneus durante a corrida', color: 'text-emerald-300', bar: 'bg-emerald-400' }
+        ];
         const hist = career.history || [];
         $('careerHistoryCard').innerHTML = `
+          <div class="mb-6 pb-5 border-b border-slate-800">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div>
+                <h3 class="text-sm font-bold text-white">Habilidades do Piloto</h3>
+                <p class="text-[11px] text-slate-400">Evolua seus atributos com os pontos ganhos nas corridas (+2 por melhoria).</p>
+              </div>
+              <span class="px-3 py-1 rounded-full text-xs font-extrabold ${pts > 0 ? 'bg-amber-500/20 border border-amber-400/50 text-amber-300' : 'bg-slate-900 border border-slate-700 text-slate-400'}">
+                ${pts} ponto${pts === 1 ? '' : 's'} disponível${pts === 1 ? '' : 'eis'}
+              </span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              ${skillMeta.map(m => {
+                const val = sk[m.key] || 70;
+                const maxed = val >= 99;
+                return `
+                  <div class="rounded-xl bg-slate-950/75 border border-slate-800 p-3 space-y-2">
+                    <div class="flex items-center justify-between">
+                      <div>
+                        <div class="text-xs font-bold text-white">${m.label}</div>
+                        <div class="text-[10px] text-slate-400">${m.desc}</div>
+                      </div>
+                      <span class="font-display text-lg font-bold ${m.color} tabular">${val}</span>
+                    </div>
+                    <div class="h-1.5 rounded-full bg-slate-800 overflow-hidden">
+                      <div class="h-full ${m.bar}" style="width:${val}%"></div>
+                    </div>
+                    <button type="button" data-upgrade-skill="${m.key}" ${pts <= 0 || maxed ? 'disabled' : ''} class="upgrade-skill-btn w-full py-1.5 rounded-lg text-[11px] font-bold transition ${pts > 0 && !maxed ? 'bg-amber-400 hover:bg-amber-300 text-slate-950 cursor-pointer' : 'bg-slate-900 text-slate-500 cursor-not-allowed'}">
+                      ${maxed ? 'Nível Máximo (99)' : pts > 0 ? 'Evoluir (+2)' : 'Ganhe pontos correndo'}
+                    </button>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
           <h3 class="text-sm font-bold text-white mb-3">Histórico Recente</h3>
           ${hist.length === 0
             ? '<p class="text-xs text-slate-400">Nenhuma corrida finalizada ainda. Dispute a primeira etapa para começar seu histórico!</p>'
@@ -1452,6 +1607,19 @@
               `).join('')}</div>`
           }
         `;
+
+        document.querySelectorAll('.upgrade-skill-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const key = btn.dataset.upgradeSkill;
+            if (!career || (career.driver.skillPoints || 0) <= 0 || career.driver.skills[key] >= 99) return;
+            career.driver.skills[key] = Math.min(99, (career.driver.skills[key] || 70) + 2);
+            career.driver.skillPoints -= 1;
+            ensureDriverSkills();
+            saveCareer(false);
+            showToast('Atributo do piloto evoluído!');
+            renderHubCareerTab();
+          });
+        });
       }
 
       function renderHubOffersTab() {
@@ -1478,7 +1646,7 @@
                   <div>
                     <div class="flex items-center justify-between">
                       <div class="flex items-center gap-2.5">
-                        <span class="w-9 h-9 rounded-xl flex items-center justify-center font-display font-bold text-slate-950 text-xs" style="background:${t.color}">${t.short}</span>
+                        ${renderTeamBadge(t, 36)}
                         <div>
                           <div class="text-sm font-bold text-white">${t.name}</div>
                           <div class="text-[11px] text-amber-300">Proposta Oficial • Nível ${t.tier}</div>
@@ -1819,10 +1987,19 @@
               if (Math.hypot(px - shifted[k].x, py - shifted[k].y) < width * 0.85) { tooClose = true; break; }
             }
             if (tooClose) continue;
-            const kind = def.biome === 'desert' ? 'rock' : def.biome === 'water' ? 'palm' : def.biome === 'street' ? 'building' : 'tree';
-            props.push({ type: kind, x: px, y: py, size: 18 + (i * 13 % 18) });
+            let kind = 'tree';
+            if (def.biome === 'desert') kind = (i % 12 === 0) ? 'cactus' : 'rock';
+            else if (def.biome === 'water') kind = (i % 18 === 0) ? 'yacht' : 'palm';
+            else if (def.biome === 'street') kind = 'building';
+            else if (def.biome === 'flowers') kind = (i % 12 === 0) ? 'flowers' : 'tree';
+            else if (def.biome === 'snow') kind = (i % 12 === 0) ? 'pine' : 'snowrock';
+            else kind = (i % 18 === 0) ? 'palm' : 'tree';
+            props.push({ type: kind, x: px, y: py, size: 18 + (i * 13 % 18), night: Boolean(def.night) });
           }
         }
+
+        const drs2StartS = def.drs2 ? totalLen * 0.44 : null;
+        const drs2EndS = def.drs2 ? totalLen * 0.44 + 720 : null;
 
         return {
           def,
@@ -1831,7 +2008,9 @@
           width,
           bounds: { minX, maxX, minY, maxY },
           drsStartS: 0,
-          drsEndS: 680,
+          drsEndS: 860,
+          drs2StartS,
+          drs2EndS,
           pitEntryS: totalLen - 840,
           pitExitS: 760,
           pitPts,
@@ -1954,6 +2133,8 @@
       }
 
       function createCars(orderedRoster) {
+        ensureDriverSkills();
+        const weekendForm = ensureWeekendForm();
         const diff = DIFFICULTIES[career.difficulty] || DIFFICULTIES.hard;
         const track = currentTrack.def;
         const setup = ensureCareerSetup();
@@ -1962,18 +2143,30 @@
           const isPlayer = d.isPlayer;
           const team = getTeam(d.teamId);
           const stats = getEffectiveTeamStats(d.teamId);
-          const baseTop = 430 + (stats.engine - 60) * 3.1;
-          const aiSkillMult = 0.99 + (d.skill - 60) * 0.0038;
+          const sk = d.skills || { pace: d.skill || 74, cornering: d.skill || 74, rain: d.skill || 72, tyreMgmt: d.skill || 72 };
+          const form = isPlayer ? 1.0 : (weekendForm[d.id] || 1.0);
+          const affBonus =
+            track.affinity === 'engine' ? ((stats.engine - 72) * 0.0028) :
+            track.affinity === 'aero' ? ((stats.aero - 72) * 0.0028) :
+            track.affinity === 'rain' ? ((sk.rain - 72) * 0.0022) : 0;
+
+          const baseTop = 434 + (stats.engine - 68) * 2.25 + (sk.pace - 72) * 1.45;
+          const aiSkillMult = (0.985 + (sk.pace - 72) * 0.0024) * form * (1 + affBonus);
           const aiMult = isPlayer ? 1.0 : diff.aiPace * aiSkillMult;
 
           // Apply player's car setup & balance directly to vehicle physics
-          const topBonus = isPlayer ? (1 - setup.aero * 0.011 + setup.gears * 0.012) : 1.0;
+          const topBonus = isPlayer ? (1 - setup.aero * 0.011 + setup.gears * 0.012 + affBonus) : 1.0;
           const accelBonus = isPlayer ? (1 - setup.gears * 0.016) : 1.0;
           const gripBonus = isPlayer ? (1 + setup.aero * 0.018 + setup.suspension * 0.01) : 1.0;
           const wearBonus = isPlayer ? (1 + setup.suspension * 0.032) : 1.0;
           const brakeBonus = isPlayer ? (1 + setup.brakes * 0.028) : 1.0;
 
-          const baseAccel = 250 + (stats.engine - 60) * 2.8;
+          const baseAccel = 258 + (stats.engine - 68) * 2.1 + (sk.pace - 72) * 1.25;
+          const cornerSkillBonus = 1 + (sk.cornering - 72) * 0.0032;
+          const rainSkillBonus = 1 + (sk.rain - 72) * 0.0045;
+          const tyreSkillFactor = 1 - (sk.tyreMgmt - 72) * 0.0065;
+          const aiTireRoll = Math.random();
+          const aiStartTire = aiTireRoll < 0.34 ? 'MAC' : (aiTireRoll < 0.78 ? 'MED' : 'DUR');
 
           return {
             id: d.id,
@@ -1984,23 +2177,25 @@
             teamId: d.teamId,
             color: team.color,
             secondary: team.secondary,
-            accent: isPlayer ? career.driver.liveryAccent : '#f8fafc',
-            pattern: isPlayer ? career.driver.liveryPattern : 'stripe',
+            accent: isPlayer ? career.driver.liveryAccent : (team.accent || '#f8fafc'),
+            pattern: isPlayer ? career.driver.liveryPattern : (team.liveryPattern || 'stripe'),
             helmet: isPlayer ? career.driver.helmetColor : d.helmet,
             visor: isPlayer ? career.driver.visorColor : '#0f172a',
             skill: d.skill,
+            skills: { ...sk },
             stats,
             baseTop,
             baseAccel,
             aiSkillMult,
             topSpeed: baseTop * aiMult * topBonus,
             accel: baseAccel * aiMult * accelBonus,
-            gripBase: (0.98 + (stats.aero + stats.chassis - 120) * 0.0036) * gripBonus,
+            gripBase: (0.99 + (stats.aero + stats.chassis - 136) * 0.0028) * cornerSkillBonus * gripBonus,
+            rainSkillBonus,
             brakeMult: brakeBonus,
-            wearFactor: (1.08 - (stats.chassis - 60) * 0.004) * track.wearMult * wearBonus,
-            fuelFactor: 1.05 - (stats.reliability - 60) * 0.003,
-            pitSpeedFactor: 1.05 - (stats.reliability - 60) * 0.005,
-            tire: isPlayer ? career.startTire : (Math.random() < 0.45 ? 'MAC' : 'MED'),
+            wearFactor: (1.06 - (stats.chassis - 68) * 0.0035) * track.wearMult * tyreSkillFactor * wearBonus,
+            fuelFactor: 1.04 - (stats.reliability - 68) * 0.0028,
+            pitSpeedFactor: 1.05 - (stats.reliability - 68) * 0.0045,
+            tire: isPlayer ? career.startTire : aiStartTire,
             nextTire: 'MED',
             tireWear: 100,
             tireTemp: 78,
@@ -2011,6 +2206,8 @@
             pace: 1,
             drsOpen: false,
             drsAvail: false,
+            drsArmed: false,
+            drsBannerShown: false,
             slipstream: 0,
             braking: false,
             onCurb: false,
@@ -2055,13 +2252,23 @@
       }
 
       function simulateQualifyingOrder(playerOverrideTime = null) {
+        ensureDriverSkills();
+        const weekendForm = ensureWeekendForm();
         const diff = DIFFICULTIES[career.difficulty] || DIFFICULTIES.hard;
+        const track = currentTrack.def;
         const poleRef = (currentTrack.length / 435) * (1.0 / diff.aiPace);
         const entries = career.roster.map(d => {
           const stats = getEffectiveTeamStats(d.teamId);
-          const rating = ((stats.engine + stats.aero + stats.chassis) / 3) * 0.66 + d.skill * 0.34;
-          const gapFromTop = Math.max(0, 92 - rating) * 0.0052;
-          let time = poleRef * (1 + gapFromTop) + (Math.random() - 0.5) * 0.45;
+          const sk = d.skills || { pace: d.skill || 74, cornering: d.skill || 74 };
+          const form = weekendForm[d.id] || 1.0;
+          const teamScore =
+            track.affinity === 'engine' ? stats.engine * 0.55 + stats.aero * 0.25 + stats.chassis * 0.20 :
+            track.affinity === 'aero' ? stats.aero * 0.50 + stats.chassis * 0.30 + stats.engine * 0.20 :
+            (stats.engine + stats.aero + stats.chassis) / 3;
+          const driverScore = sk.pace * 0.58 + sk.cornering * 0.42;
+          const rating = teamScore * 0.54 + driverScore * 0.46;
+          const gapFromTop = Math.max(0, 86 - rating) * 0.0028;
+          let time = (poleRef * (1 + gapFromTop) / form) + (Math.random() - 0.5) * 0.65;
           if (d.isPlayer && playerOverrideTime !== null) time = playerOverrideTime;
           return { driver: d, time };
         });
@@ -2123,6 +2330,7 @@
         race.paused = false;
         race.player = null;
         race.targetCar = null;
+        race.behindCar = null;
         race.particles = [];
         race.skidMarks = [];
         race.scActive = false;
@@ -2612,14 +2820,27 @@
           ? (carAhead.totalProgress - car.totalProgress)
           : Infinity;
 
-        // DRS availability
-        const inDrsZone = car.s >= currentTrack.drsStartS && car.s <= currentTrack.drsEndS;
+        // DRS availability (supports main straight + optional back-straight 2nd zone)
+        const inDrs1 = car.s >= currentTrack.drsStartS && car.s <= currentTrack.drsEndS;
+        const inDrs2 = Boolean(currentTrack.drs2StartS && car.s >= currentTrack.drs2StartS && car.s <= currentTrack.drs2EndS);
+        const inDrsZone = inDrs1 || inDrs2;
         const canUseDrs = !race.scActive && race.wetness < 0.35 && inDrsZone && (
-          race.mode === 'quali' || (car.lap >= 2 && gapAheadDist > 0 && gapAheadDist < 340)
+          race.mode === 'quali' || (car.lap >= 2 && gapAheadDist > 0 && gapAheadDist < 540)
         );
         car.drsAvail = canUseDrs;
-        if (!canUseDrs) car.drsOpen = false;
-        if (!car.isPlayer && canUseDrs) car.drsOpen = true;
+        if (!canUseDrs) {
+          car.drsOpen = false;
+          car.drsBannerShown = false;
+        } else {
+          if (car.isPlayer && car.drsArmed && !car.drsOpen) {
+            car.drsOpen = true;
+            audio.beep(1040, 0.08, 0.06);
+          } else if (car.isPlayer && !car.drsOpen && !car.drsBannerShown) {
+            car.drsBannerShown = true;
+            showLiveEvent('DRS DISPONÍVEL — APERTE [O]!', 'emerald', 1.8);
+          }
+          if (!car.isPlayer) car.drsOpen = true;
+        }
 
         // Slipstream (Vácuo)
         let slipGain = 0;
@@ -2678,11 +2899,11 @@
         const paceMult = car.pace === 0 ? 0.94 : car.pace === 2 ? 1.04 : 1.0;
         const wearGrip = 0.72 + 0.28 * (car.tireWear / 100);
         const dmgMult = 0.62 + 0.38 * (car.damage / 100);
-        const wetGrip = lerp(tireDef.grip, tireDef.wetGrip, race.wetness);
+        const wetGrip = lerp(tireDef.grip, tireDef.wetGrip * (car.rainSkillBonus || 1.0), race.wetness);
         const fuelPenalty = 1 - (car.fuel / 100) * 0.03;
         const totalGrip = car.gripBase * wetGrip * wearGrip * (offTrack ? 0.56 : 1.0) * (car.damage < 40 ? 0.88 : 1.0);
 
-        let maxSpeed = car.topSpeed * paceMult * dmgMult * fuelPenalty * (1 + (car.drsOpen ? 0.085 : 0) + slipGain * 0.045);
+        let maxSpeed = car.topSpeed * paceMult * dmgMult * fuelPenalty * (1 + (car.drsOpen ? 0.13 : 0) + slipGain * 0.055);
         if (offTrack) maxSpeed *= 0.64;
         if (car.fuel <= 0) maxSpeed *= 0.42;
 
@@ -2710,7 +2931,7 @@
         let latVel = car.vx * rx + car.vy * ry;
 
         if (throttle > 0) {
-          const effAccel = car.accel * paceMult * dmgMult * (car.fuel <= 0 ? 0.3 : 1) * (1 + slipGain * 0.04);
+          const effAccel = car.accel * paceMult * dmgMult * (car.fuel <= 0 ? 0.3 : 1) * (1 + (car.drsOpen ? 0.16 : 0) + slipGain * 0.05);
           if (fwdVel < maxSpeed) fwdVel += throttle * effAccel * dt;
         }
         if (brake > 0) {
@@ -3012,8 +3233,11 @@
 
         const pdEarned = Math.round((35 + Math.max(0, 17 - playerPos) * 5) * diff.repMult);
         const repGain = Math.round((playerPos <= 3 ? 12 : playerPos <= 8 ? 6 : 2) * diff.repMult);
+        const skillPtsEarned = playerPos <= 3 ? 3 : playerPos <= 8 ? 2 : 1;
+        ensureDriverSkills();
         career.pd += pdEarned;
         career.reputation += repGain;
+        career.driver.skillPoints = (career.driver.skillPoints || 0) + skillPtsEarned;
         career.stats.races += 1;
         career.stats.points += playerPts;
         if (playerPos === 1 && !race.player.dnf) career.stats.wins += 1;
@@ -3066,7 +3290,7 @@
         $('resBadge').textContent = 'Resultado Oficial da Corrida';
         $('resTitle').textContent = trackDef.name;
         $('resRewards').innerHTML = `
-          <div class="font-bold text-emerald-300">+${pdEarned} PD • +${repGain} Rep</div>
+          <div class="font-bold text-emerald-300">+${pdEarned} PD • +${repGain} Rep • <span class="text-amber-300">+${skillPtsEarned} Hab.</span></div>
           <div class="text-slate-300">Posição: <strong>P${playerPos}</strong> (+${playerPts} pts)</div>
         `;
         $('resTableWrap').innerHTML = `
@@ -3295,11 +3519,60 @@
           ctx.fillStyle = '#92400e';
           ctx.beginPath(); ctx.arc(-4, -3, p.size * 0.5, 0, Math.PI * 2); ctx.fill();
         } else if (p.type === 'building') {
-          ctx.fillStyle = '#0f172a';
+          ctx.fillStyle = p.night ? '#0b1224' : '#0f172a';
           ctx.fillRect(-p.size, -p.size, p.size * 2, p.size * 2);
-          ctx.strokeStyle = '#334155';
-          ctx.lineWidth = 2;
+          ctx.strokeStyle = p.night ? '#38bdf8' : '#334155';
+          ctx.lineWidth = p.night ? 1.5 : 2;
           ctx.strokeRect(-p.size, -p.size, p.size * 2, p.size * 2);
+          if (p.night) {
+            ctx.fillStyle = '#fde68a';
+            for (let wy = -p.size + 6; wy < p.size - 6; wy += 9) {
+              for (let wx = -p.size + 6; wx < p.size - 6; wx += 9) {
+                if (((wx + wy) & 8) === 0) ctx.fillRect(wx, wy, 3.5, 3.5);
+              }
+            }
+          }
+        } else if (p.type === 'cactus') {
+          ctx.fillStyle = '#15803d';
+          ctx.beginPath(); ctx.arc(0, 0, p.size * 0.38, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#22c55e';
+          ctx.beginPath(); ctx.arc(-p.size * 0.35, -2, p.size * 0.22, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(p.size * 0.35, 2, p.size * 0.2, 0, Math.PI * 2); ctx.fill();
+        } else if (p.type === 'yacht') {
+          ctx.fillStyle = 'rgba(56, 189, 248, 0.22)';
+          ctx.beginPath(); ctx.ellipse(0, 0, p.size * 1.4, p.size * 0.72, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#f8fafc';
+          ctx.beginPath();
+          ctx.moveTo(p.size, 0);
+          ctx.quadraticCurveTo(0, -p.size * 0.45, -p.size * 0.9, -p.size * 0.32);
+          ctx.lineTo(-p.size * 0.9, p.size * 0.32);
+          ctx.quadraticCurveTo(0, p.size * 0.45, p.size, 0);
+          ctx.fill();
+          ctx.fillStyle = '#0284c7';
+          ctx.fillRect(-p.size * 0.4, -p.size * 0.16, p.size * 0.55, p.size * 0.32);
+        } else if (p.type === 'flowers') {
+          const cols = ['#f43f5e', '#facc15', '#fb923c', '#e879f9'];
+          for (let i = 0; i < 4; i++) {
+            const ang = (i / 4) * Math.PI * 2;
+            ctx.fillStyle = cols[i];
+            ctx.beginPath();
+            ctx.arc(Math.cos(ang) * p.size * 0.45, Math.sin(ang) * p.size * 0.45, p.size * 0.28, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.fillStyle = '#fde047';
+          ctx.beginPath(); ctx.arc(0, 0, p.size * 0.2, 0, Math.PI * 2); ctx.fill();
+        } else if (p.type === 'pine') {
+          ctx.fillStyle = 'rgba(0,0,0,0.3)';
+          ctx.beginPath(); ctx.arc(3, 3, p.size * 0.85, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#0f3f2c';
+          ctx.beginPath(); ctx.arc(0, 0, p.size * 0.85, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#e2e8f0';
+          ctx.beginPath(); ctx.arc(-2, -2, p.size * 0.42, 0, Math.PI * 2); ctx.fill();
+        } else if (p.type === 'snowrock') {
+          ctx.fillStyle = '#475569';
+          ctx.beginPath(); ctx.arc(0, 0, p.size * 0.82, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#f1f5f9';
+          ctx.beginPath(); ctx.arc(-3, -3, p.size * 0.48, 0, Math.PI * 2); ctx.fill();
         }
         ctx.restore();
       }
@@ -3342,7 +3615,8 @@
           ctx.stroke();
         }
 
-        // 5. Curbs ONLY on corners (clean straights!)
+        // 5. Curbs ONLY on corners (per-track country colors!)
+        const curbColors = (currentTrack.def && currentTrack.def.curbColors) || ['#ef4444', '#f8fafc'];
         for (let i = 0; i < pts.length; i++) {
           const p = pts[i];
           if (p.curv < 0.11) continue;
@@ -3355,20 +3629,38 @@
             ctx.beginPath();
             ctx.moveTo(x1, y1);
             ctx.lineTo(x2, y2);
-            ctx.strokeStyle = i % 2 === 0 ? '#ef4444' : '#f8fafc';
+            ctx.strokeStyle = i % 2 === 0 ? curbColors[0] : curbColors[1];
             ctx.lineWidth = 8;
             ctx.stroke();
           }
         }
 
-        // 6. DRS Zone Highlight on main straight
+        // 6. DRS Zone Highlight (main straight + optional 2nd zone)
         const pStart = pts[0];
-        ctx.fillStyle = 'rgba(16, 185, 129, 0.13)';
-        ctx.fillRect(pStart.x + 12, -w * 0.46, 650, w * 0.92);
-        ctx.fillStyle = 'rgba(52, 211, 153, 0.55)';
+        ctx.fillStyle = 'rgba(16, 185, 129, 0.15)';
+        ctx.fillRect(pStart.x + 12, -w * 0.46, currentTrack.drsEndS || 860, w * 0.92);
+        ctx.fillStyle = 'rgba(52, 211, 153, 0.65)';
         ctx.font = 'bold 16px "Chakra Petch", sans-serif';
         ctx.textAlign = 'left';
         ctx.fillText('DRS ▸▸', pStart.x + 42, 6);
+        if (currentTrack.drs2StartS) {
+          ctx.save();
+          ctx.beginPath();
+          let started = false;
+          for (const p of pts) {
+            if (p.s >= currentTrack.drs2StartS && p.s <= currentTrack.drs2EndS) {
+              if (!started) { ctx.moveTo(p.x, p.y); started = true; }
+              else ctx.lineTo(p.x, p.y);
+            }
+          }
+          if (started) {
+            ctx.strokeStyle = 'rgba(16, 185, 129, 0.22)';
+            ctx.lineWidth = w * 0.88;
+            ctx.lineCap = 'butt';
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
 
         // 7. Start/Finish Checkered Line & Grid Boxes
         const sq = 12;
@@ -3467,12 +3759,23 @@
           ctx.fillRect(wx + 2, wy + (wy < 0 ? 0.6 : wh - 1.5), ww - 4, 1.1);
         });
 
-        // Rear Wing (opens visibly with DRS!)
+        // Rear Wing (opens visibly with DRS + emerald/cyan speed trail!)
         ctx.fillStyle = car.secondary;
         ctx.fillRect(-20, -9, car.drsOpen ? 3.5 : 5.5, 18);
         if (car.drsOpen) {
           ctx.fillStyle = '#34d399';
-          ctx.fillRect(-19, -8, 1.5, 16);
+          ctx.fillRect(-19, -8, 1.8, 16);
+          ctx.strokeStyle = 'rgba(52, 211, 153, 0.8)';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(-21, -7); ctx.lineTo(-42, -7);
+          ctx.moveTo(-21, 7); ctx.lineTo(-42, 7);
+          ctx.stroke();
+          ctx.strokeStyle = 'rgba(34, 211, 238, 0.55)';
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.moveTo(-21, 0); ctx.lineTo(-48, 0);
+          ctx.stroke();
         }
 
         // Sculpted F1 Body
@@ -3488,9 +3791,21 @@
         ctx.closePath();
         ctx.fill();
 
-        // Accent Livery Stripe
+        // Team-Specific Livery Pattern
         ctx.fillStyle = car.accent || '#f8fafc';
-        ctx.fillRect(-12, -1.2, 26, 2.4);
+        if (car.pattern === 'chevron') {
+          ctx.beginPath();
+          ctx.moveTo(4, -5); ctx.lineTo(10, 0); ctx.lineTo(4, 5); ctx.lineTo(0, 5); ctx.lineTo(6, 0); ctx.lineTo(0, -5);
+          ctx.closePath();
+          ctx.fill();
+        } else if (car.pattern === 'blocks') {
+          ctx.fillRect(-11, -4, 6, 8);
+          ctx.fillRect(3, -3.5, 5, 7);
+        } else if (car.pattern === 'split') {
+          ctx.fillRect(-12, 0, 26, 3.2);
+        } else {
+          ctx.fillRect(-12, -1.2, 26, 2.4);
+        }
 
         // Front Wing
         ctx.fillStyle = car.secondary;
@@ -3610,6 +3925,22 @@
           ctx.restore();
         }
 
+        // Behind Rival Floating Label on Track
+        if (race.behindCar && !race.behindCar.dnf && !race.behindCar.inPitLane) {
+          ctx.save();
+          ctx.translate(race.behindCar.x, race.behindCar.y - 24);
+          ctx.fillStyle = 'rgba(9, 13, 24, 0.85)';
+          ctx.fillRect(-24, -10, 48, 16);
+          ctx.strokeStyle = '#f472b6';
+          ctx.lineWidth = 1.2;
+          ctx.strokeRect(-24, -10, 48, 16);
+          ctx.fillStyle = '#fbcfe8';
+          ctx.font = 'bold 10px Inter, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(`▲ ${race.behindCar.code}`, 0, 2);
+          ctx.restore();
+        }
+
         // Safety Car
         if (race.scActive) drawSafetyCar();
 
@@ -3682,8 +4013,12 @@
             miniCtx.strokeStyle = '#ffffff'; miniCtx.lineWidth = 1.5; miniCtx.stroke();
           } else if (c === race.targetCar) {
             miniCtx.fillStyle = '#facc15';
-            miniCtx.beginPath(); miniCtx.arc(x, y, 4, 0, Math.PI * 2); miniCtx.fill();
+            miniCtx.beginPath(); miniCtx.arc(x, y, 4.2, 0, Math.PI * 2); miniCtx.fill();
             miniCtx.strokeStyle = '#fef08a'; miniCtx.lineWidth = 1.4; miniCtx.stroke();
+          } else if (c === race.behindCar) {
+            miniCtx.fillStyle = '#f472b6';
+            miniCtx.beginPath(); miniCtx.arc(x, y, 4.0, 0, Math.PI * 2); miniCtx.fill();
+            miniCtx.strokeStyle = '#fbcfe8'; miniCtx.lineWidth = 1.4; miniCtx.stroke();
           } else {
             miniCtx.fillStyle = c.color;
             miniCtx.beginPath(); miniCtx.arc(x, y, 2.5, 0, Math.PI * 2); miniCtx.fill();
@@ -3740,6 +4075,17 @@
           $('hudTargetCard').classList.add('hidden');
         }
 
+        // Rival 1 position behind
+        race.behindCar = (race.mode === 'race' && rank < sortedCars.length) ? sortedCars[rank] : null;
+        if (race.behindCar && !race.behindCar.dnf) {
+          $('hudBehindCard').classList.remove('hidden');
+          $('hudBehindName').textContent = `P${rank + 1} ${race.behindCar.name}`;
+          const gapBehindSec = Math.max(0.1, (p.totalProgress - race.behindCar.totalProgress) / Math.max(220, p.speed));
+          $('hudBehindGap').textContent = `-${gapBehindSec.toFixed(1)}s`;
+        } else {
+          $('hudBehindCard').classList.add('hidden');
+        }
+
         $('hudPos').textContent = race.mode === 'quali' ? 'QUALI' : `P${rank}`;
         $('hudLap').textContent = p.lap === 0 ? 'LANÇ.' : `${Math.min(p.lap, race.totalLaps)} / ${race.totalLaps}`;
         $('hudTimes').textContent = `${formatLapTime(p.currentLapTime)} | ${formatLapTime(p.bestLap)}`;
@@ -3773,8 +4119,11 @@
           drsEl.textContent = 'ABERTO';
           drsEl.className = 'text-emerald-300';
         } else if (p.drsAvail) {
-          drsEl.textContent = 'DISPONÍVEL';
+          drsEl.textContent = 'DISPONÍVEL [O]';
           drsEl.className = 'text-amber-300';
+        } else if (p.drsArmed) {
+          drsEl.textContent = 'ARMADO';
+          drsEl.className = 'text-sky-300';
         } else {
           drsEl.textContent = 'FECHADO';
           drsEl.className = 'text-slate-500';
@@ -3842,7 +4191,7 @@
                 race.weatherTimer = 30 + Math.random() * 25;
                 if (race.weather === 'dry' && Math.random() < currentTrack.def.rainChance) {
                   race.weather = 'rain';
-                  showTeamRadio('Engenheiro', 'Chuva chegando no circuito! Pneus de Chuva (V) recomendados.', 4.5);
+                  showTeamRadio('Engenheiro', 'Chuva chegando no circuito! Pneus de Chuva (L) recomendados.', 4.5);
                 } else if (race.weather === 'rain' && Math.random() < 0.45) {
                   race.weather = 'dry';
                   showTeamRadio('Engenheiro', 'A chuva parou e a pista começa a secar.', 4.0);
@@ -3977,9 +4326,37 @@
         showScreen('hub');
       });
 
-      $('drsBtn').addEventListener('click', () => {
-        if (race.player && race.player.drsAvail) race.player.drsOpen = !race.player.drsOpen;
-      });
+      function togglePlayerDrs() {
+        const p = race.player;
+        if (!p || p.dnf || p.inPitLane) return;
+        if (race.scActive) {
+          p.drsArmed = false;
+          showHudBanner('DRS bloqueado durante Safety Car.', 2.0);
+          return;
+        }
+        if (race.wetness >= 0.35) {
+          p.drsArmed = false;
+          showHudBanner('DRS indisponível com pista molhada.', 2.0);
+          return;
+        }
+        if (p.drsAvail) {
+          p.drsOpen = !p.drsOpen;
+          p.drsArmed = p.drsOpen;
+          if (p.drsOpen) audio.beep(1040, 0.08, 0.06);
+        } else {
+          p.drsArmed = !p.drsArmed;
+          if (p.drsArmed) {
+            if (race.mode === 'race' && p.lap < 2) {
+              showHudBanner('DRS ARMADO — libera a partir da Volta 2 na zona verde.', 2.4);
+            } else {
+              showHudBanner('DRS ARMADO — abre sozinho ao entrar na zona verde!', 2.2);
+            }
+          } else {
+            showHudBanner('DRS desarmado.', 1.4);
+          }
+        }
+      }
+      $('drsBtn').addEventListener('click', togglePlayerDrs);
       document.querySelectorAll('.pace-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           if (!race.player) return;
@@ -4027,7 +4404,7 @@
         showToast(`Temporada ${career.season} iniciada!`);
       });
 
-      // Keyboard Controls
+      // Keyboard Controls (direção na esquerda, todos os comandos próximos ao P)
       window.addEventListener('keydown', (e) => {
         if (!race.running) return;
         const k = e.key.toLowerCase();
@@ -4036,15 +4413,15 @@
         else if (k === 'arrowdown' || k === 's') keys.down = true;
         else if (k === 'arrowleft' || k === 'a') keys.left = true;
         else if (k === 'arrowright' || k === 'd') keys.right = true;
-        else if ((k === 'e' || e.key === 'Shift') && race.player && race.player.drsAvail) race.player.drsOpen = true;
+        else if (k === 'o' || e.key === 'Shift') togglePlayerDrs();
         else if (k === 'p') $('pitCallBtn').click();
-        else if (k === '1' && race.player) { race.player.pace = 0; updateHudControlsState(); }
-        else if (k === '2' && race.player) { race.player.pace = 1; updateHudControlsState(); }
-        else if (k === '3' && race.player) { race.player.pace = 2; updateHudControlsState(); }
-        else if (k === 'z' && race.player) { race.player.nextTire = 'MAC'; updateHudControlsState(); }
-        else if (k === 'x' && race.player) { race.player.nextTire = 'MED'; updateHudControlsState(); }
-        else if (k === 'c' && race.player) { race.player.nextTire = 'DUR'; updateHudControlsState(); }
-        else if (k === 'v' && race.player) { race.player.nextTire = 'CHU'; updateHudControlsState(); }
+        else if (k === '8' && race.player) { race.player.pace = 0; updateHudControlsState(); }
+        else if (k === '9' && race.player) { race.player.pace = 1; updateHudControlsState(); }
+        else if (k === '0' && race.player) { race.player.pace = 2; updateHudControlsState(); }
+        else if (k === 'h' && race.player) { race.player.nextTire = 'MAC'; updateHudControlsState(); }
+        else if (k === 'j' && race.player) { race.player.nextTire = 'MED'; updateHudControlsState(); }
+        else if (k === 'k' && race.player) { race.player.nextTire = 'DUR'; updateHudControlsState(); }
+        else if (k === 'l' && race.player) { race.player.nextTire = 'CHU'; updateHudControlsState(); }
         else if (k === 'escape') togglePause();
       });
       window.addEventListener('keyup', (e) => {
