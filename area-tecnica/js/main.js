@@ -1,0 +1,242 @@
+import { CloudSync, AudioFX } from './cloud-audio.js';
+import { closeModal, showToast } from './visual.js';
+import {
+  getClub,
+  makePlayer,
+  autoLineupSquad,
+  fmtMoney
+} from './clubs.js';
+import {
+  App,
+  createNewCareer,
+  addLedger,
+  getMyNextMatch,
+  advanceCalendarAfterMyMatch,
+  maybeTriggerBetweenRoundEvent,
+  openEndOfSeasonModal,
+  startNextSeason,
+  registerSeasonHooks
+} from './season.js';
+import { MatchEngine, registerMatchHooks } from './match-engine.js';
+import {
+  renderHome,
+  renderClubSelect,
+  renderHub,
+  renderTactics,
+  openPlayerModal,
+  renderComps,
+  renderMarket,
+  openNegotiation,
+  renderYouth,
+  renderFinance,
+  openSettingsModal
+} from './ui.js';
+
+// Conexão de callbacks para manter os módulos sem importação circular
+registerSeasonHooks({ onRenderHub: renderHub });
+registerMatchHooks({
+  onExit: () => {
+    renderHub();
+    maybeTriggerBetweenRoundEvent();
+  }
+});
+
+/* =====================================================================
+   13. DELEGAÇÃO ÚNICA DE EVENTOS (100% DOS BOTÕES CONFIÁVEIS)
+   ===================================================================== */
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-action]');
+  if (!el || el.disabled) return;
+  const act = el.dataset.action;
+
+  switch (act) {
+    case 'go-new': AudioFX.click(); App.selectedClubId = null; renderClubSelect(); break;
+    case 'go-load': AudioFX.click(); if (App.save) renderHub(); break;
+    case 'go-home': AudioFX.click(); renderHome(); break;
+    case 'open-settings': AudioFX.click(); openSettingsModal(); break;
+    case 'close-modal': AudioFX.click(); closeModal(); break;
+    case 'toggle-sound': {
+      const on = AudioFX.toggle();
+      document.getElementById('btnHdrSound').textContent = on ? '🔊' : '🔇';
+      break;
+    }
+    case 'toggle-sound-modal': {
+      const on = AudioFX.toggle();
+      document.getElementById('btnHdrSound').textContent = on ? '🔊' : '🔇';
+      openSettingsModal();
+      break;
+    }
+    case 'set-def-speed': CloudSync.setSpeed(Number(el.dataset.val)); AudioFX.click(); openSettingsModal(); break;
+    case 'filter-div': AudioFX.click(); App.divFilter = el.dataset.div; renderClubSelect(); break;
+    case 'pick-club': AudioFX.click(); App.selectedClubId = el.dataset.cid; renderClubSelect(); break;
+    case 'confirm-club':
+      if (App.selectedClubId) { createNewCareer(App.selectedClubId); AudioFX.whistle(false); renderHub(); }
+      break;
+    case 'switch-tab': AudioFX.click(); App.activeTab = el.dataset.tab; renderHub(); break;
+    case 'set-form': AudioFX.click(); App.save.formation = el.dataset.val; CloudSync.save(App.save); renderTactics(); break;
+    case 'set-posture': AudioFX.click(); App.save.posture = el.dataset.val; CloudSync.save(App.save); renderTactics(); break;
+    case 'set-style': AudioFX.click(); App.save.style = el.dataset.val; CloudSync.save(App.save); renderTactics(); break;
+    case 'auto-lineup':
+      AudioFX.click();
+      App.save.squads[App.save.myClubId] = autoLineupSquad(App.save.squads[App.save.myClubId], App.save.formation);
+      App.selectedSquadIdx = null; CloudSync.save(App.save); renderTactics(); showToast('Escalação otimizada!');
+      break;
+    case 'click-player': {
+      const idx = Number(el.dataset.idx);
+      AudioFX.click();
+      if (App.selectedSquadIdx === null) { App.selectedSquadIdx = idx; renderTactics(); }
+      else if (App.selectedSquadIdx === idx) { App.selectedSquadIdx = null; renderTactics(); }
+      else {
+        const sq = App.save.squads[App.save.myClubId];
+        [sq[App.selectedSquadIdx], sq[idx]] = [sq[idx], sq[App.selectedSquadIdx]];
+        App.selectedSquadIdx = null; CloudSync.save(App.save); renderTactics();
+      }
+      break;
+    }
+    case 'open-player': e.stopPropagation(); AudioFX.click(); openPlayerModal(Number(el.dataset.idx)); break;
+    case 'renew-p': {
+      const idx = Number(el.dataset.idx), yrs = Number(el.dataset.yrs), p = App.save.squads[App.save.myClubId][idx];
+      p.contract += yrs; p.salary = Math.round(p.salary * (1 + yrs*0.04)); p.moral = Math.min(100, p.moral + 6);
+      CloudSync.save(App.save); showToast(`Contrato renovado (+${yrs} ano)!`); openPlayerModal(idx);
+      break;
+    }
+    case 'toggle-sale': {
+      const idx = Number(el.dataset.idx), p = App.save.squads[App.save.myClubId][idx];
+      p.forSale = !p.forSale; CloudSync.save(App.save); openPlayerModal(idx);
+      break;
+    }
+    case 'sell-p': {
+      const idx = Number(el.dataset.idx), sq = App.save.squads[App.save.myClubId], p = sq[idx];
+      if (sq.length <= 15) return;
+      const val = Math.round(p.value * 0.85);
+      sq.splice(idx, 1); addLedger(`Venda de ${p.short}`, val);
+      if (val > App.save.career.biggestSale.val) App.save.career.biggestSale = { val, txt: `${p.short} (${fmtMoney(val)})` };
+      CloudSync.save(App.save); closeModal(); renderHub(); showToast(`${p.short} vendido por ${fmtMoney(val)}!`);
+      break;
+    }
+    case 'set-comp-view': AudioFX.click(); App.compView = el.dataset.val; renderComps(); break;
+    case 'open-nego': AudioFX.click(); openNegotiation(el.dataset.pid, el.dataset.cid); break;
+    case 'do-buy': {
+      const amt = Number(el.dataset.amt), ch = Number(el.dataset.chance), { pid, cid } = App._nego;
+      if (App.save.cash < amt) return;
+      if (Math.random() <= ch) {
+        const src = cid === 'FA' ? App.save.freeAgents : App.save.squads[cid];
+        const idx = src.findIndex(x => x.id === pid);
+        if (idx >= 0) {
+          const [p] = src.splice(idx, 1);
+          p.num = 21 + Math.floor(Math.random()*70);
+          App.save.squads[App.save.myClubId].push(p);
+          if (amt > 0) addLedger(`Contratação de ${p.short}`, -amt);
+          CloudSync.save(App.save); closeModal(); renderMarket(); showToast(`${p.short} contratado!`);
+        }
+      } else {
+        closeModal(); showToast('Proposta recusada pelo clube!');
+      }
+      break;
+    }
+    case 'scout-youth': {
+      const s = App.save;
+      if (s.scoutCooldown > 0 || s.cash < 120000) { showToast('Caixa insuficiente ou peneira em recarga.'); return; }
+      addLedger('Peneira da Categoria de Base', -120000);
+      s.scoutCooldown = 3;
+      const base = getClub(s.myClubId).baseOvr - 12 + (s.infra.youth * 2);
+      for (let i = 0; i < 2; i++) s.youth.push(makePlayer(`y_${Date.now()}_${i}`, ['ZAG','LAT','VOL','MEI','PON','ATA'][Math.floor(Math.random()*6)], base, true));
+      CloudSync.save(s); renderYouth(); showToast('Novos talentos revelados na base!');
+      break;
+    }
+    case 'promote-youth': {
+      const i = Number(el.dataset.idx), [p] = App.save.youth.splice(i, 1);
+      p.num = 30 + Math.floor(Math.random()*60);
+      App.save.squads[App.save.myClubId].push(p);
+      CloudSync.save(App.save); renderYouth(); showToast(`${p.short} promovido ao profissional!`);
+      break;
+    }
+    case 'upgrade-infra': {
+      const k = el.dataset.key, s = App.save, cost = s.infra[k] * 1400000;
+      if (s.infra[k] >= 5 || s.cash < cost) return;
+      s.infra[k]++; addLedger(`Obra de estrutura (${k.toUpperCase()} Nv.${s.infra[k]})`, -cost);
+      CloudSync.save(s); renderFinance(); showToast('Estrutura evoluída!');
+      break;
+    }
+    case 'play-next': {
+      const nxt = getMyNextMatch();
+      if (nxt && nxt.match) MatchEngine.start(nxt);
+      break;
+    }
+    case 'sim-day': advanceCalendarAfterMyMatch(null, null); renderHub(); maybeTriggerBetweenRoundEvent(); break;
+    case 'open-eos': openEndOfSeasonModal(); break;
+    case 'next-season': startNextSeason(el.dataset.cid); break;
+    case 'pick-dilemma':
+      if (App._dilemma) { App._dilemma.opts[Number(el.dataset.idx)].fn(App.save); CloudSync.save(App.save); closeModal(); renderHub(); }
+      break;
+    case 'accept-ai-offer': {
+      const o = App._aiOffer, sq = App.save.squads[App.save.myClubId];
+      const idx = sq.findIndex(p => p.id === o.playerId);
+      if (idx >= 0) {
+        const [p] = sq.splice(idx, 1);
+        App.save.squads[o.buyerId].push(p);
+        addLedger(`Venda de ${p.short} para ${getClub(o.buyerId).abbr}`, o.offer);
+        if (o.offer > App.save.career.biggestSale.val) App.save.career.biggestSale = { val: o.offer, txt: `${p.short} (${fmtMoney(o.offer)})` };
+        CloudSync.save(App.save); showToast(`Venda concluída: ${fmtMoney(o.offer)}!`);
+      }
+      closeModal(); renderHub();
+      break;
+    }
+    // Controles da partida
+    case 'm-speed': MatchEngine.setSpeed(Number(el.dataset.val)); break;
+    case 'm-posture': MatchEngine.setPosture(el.dataset.val); break;
+    case 'm-style': MatchEngine.setStyle(el.dataset.val); break;
+    case 'resume-2h': MatchEngine.resume2H(); break;
+    case 'open-subs': MatchEngine.openSubs(); break;
+    case 'pick-sub-out': MatchEngine.pickSubOut(Number(el.dataset.idx)); break;
+    case 'pick-sub-in': MatchEngine.pickSubIn(Number(el.dataset.idx)); break;
+    case 'confirm-sub': MatchEngine.confirmSub(); break;
+    case 'close-subs': MatchEngine.closeSubs(); break;
+    case 'pen-done': MatchEngine.penDone(Number(el.dataset.ph), Number(el.dataset.pa)); break;
+    case 'ft-done': MatchEngine.exit(); break;
+    // Save Export/Import/Reset
+    case 'export-save': {
+      const blob = new Blob([JSON.stringify(App.save, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `area-tecnica-save.json`; a.click();
+      showToast('Save exportado!');
+      break;
+    }
+    case 'import-save': document.getElementById('importSaveInput').click(); break;
+    case 'reset-career':
+      CloudSync.clearLocal(); App.save = null; closeModal(); renderHome(); showToast('Carreira reiniciada.');
+      break;
+  }
+});
+
+// Filtros e Importação
+['mktPos','mktOvr','mktAge','mktPrice'].forEach(id => document.getElementById(id).addEventListener('change', renderMarket));
+document.getElementById('clubSearch').addEventListener('input', renderClubSelect);
+document.getElementById('importSaveInput').addEventListener('change', e => {
+  const f = e.target.files[0]; if (!f) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const data = JSON.parse(reader.result);
+      if (data && data.myClubId && data.season) {
+        App.save = data; CloudSync.save(App.save); closeModal(); renderHub(); showToast('Save importado com sucesso!');
+      } else showToast('Arquivo de save inválido.');
+    } catch (err) { showToast('Erro ao ler arquivo JSON.'); }
+  };
+  reader.readAsText(f);
+  e.target.value = '';
+});
+window.addEventListener('resize', () => MatchEngine.resize());
+
+// Inicialização segura para script type="module"
+async function boot() {
+  document.getElementById('btnHdrSound').textContent = AudioFX.isOn() ? '🔊' : '🔇';
+  const loaded = await CloudSync.load();
+  if (loaded && loaded.myClubId && loaded.season) App.save = loaded;
+  renderHome();
+}
+
+if (document.readyState === 'loading') {
+  window.addEventListener('DOMContentLoaded', boot);
+} else {
+  boot();
+}
