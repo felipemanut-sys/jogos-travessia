@@ -8,11 +8,15 @@ import {
 } from './clubs.js';
 import {
   App,
+  parseISO,
+  formatShortDate,
+  getTransferWindowStatus,
+  migrateSave,
   createNewCareer,
   addLedger,
   getMyNextMatch,
-  advanceCalendarAfterMyMatch,
-  maybeTriggerBetweenRoundEvent,
+  isTodayMatchDay,
+  advanceDaysAnimated,
   openEndOfSeasonModal,
   startNextSeason,
   registerSeasonHooks
@@ -22,6 +26,8 @@ import {
   renderHome,
   renderClubSelect,
   renderHub,
+  renderCalendar,
+  renderCalendarDayDetail,
   renderTactics,
   openPlayerModal,
   renderComps,
@@ -37,8 +43,12 @@ registerSeasonHooks({ onRenderHub: renderHub });
 registerMatchHooks({
   onExit: () => {
     renderHub();
-    maybeTriggerBetweenRoundEvent();
   }
+});
+
+// Aviso discreto temporário apenas quando o save cair para o aparelho (offline)
+CloudSync.setOnOfflineFallback(() => {
+  showToast('Sem conexão — progresso salvo localmente no aparelho.');
 });
 
 /* =====================================================================
@@ -51,18 +61,19 @@ document.addEventListener('click', e => {
 
   switch (act) {
     case 'go-new': AudioFX.click(); App.selectedClubId = null; renderClubSelect(); break;
-    case 'go-load': AudioFX.click(); if (App.save) renderHub(); break;
+    case 'go-load':
+      AudioFX.click();
+      if (App.save) { migrateSave(App.save); renderHub(); }
+      break;
     case 'go-home': AudioFX.click(); renderHome(); break;
     case 'open-settings': AudioFX.click(); openSettingsModal(); break;
     case 'close-modal': AudioFX.click(); closeModal(); break;
     case 'toggle-sound': {
-      const on = AudioFX.toggle();
-      document.getElementById('btnHdrSound').textContent = on ? '🔊' : '🔇';
+      AudioFX.toggle();
       break;
     }
     case 'toggle-sound-modal': {
-      const on = AudioFX.toggle();
-      document.getElementById('btnHdrSound').textContent = on ? '🔊' : '🔇';
+      AudioFX.toggle();
       openSettingsModal();
       break;
     }
@@ -73,6 +84,78 @@ document.addEventListener('click', e => {
       if (App.selectedClubId) { createNewCareer(App.selectedClubId); AudioFX.whistle(false); renderHub(); }
       break;
     case 'switch-tab': AudioFX.click(); App.activeTab = el.dataset.tab; renderHub(); break;
+
+    // Calendário mensal & Foco de Treino
+    case 'cal-prev': {
+      AudioFX.click();
+      if (!App.calViewMonth) break;
+      App.calViewMonth--;
+      if (App.calViewMonth < 1) { App.calViewMonth = 12; App.calViewYear--; }
+      renderCalendar();
+      break;
+    }
+    case 'cal-next': {
+      AudioFX.click();
+      if (!App.calViewMonth) break;
+      App.calViewMonth++;
+      if (App.calViewMonth > 12) { App.calViewMonth = 1; App.calViewYear++; }
+      renderCalendar();
+      break;
+    }
+    case 'cal-today': {
+      AudioFX.click();
+      if (!App.save) break;
+      const pNow = parseISO(App.save.season.date);
+      App.calViewYear = pNow.y;
+      App.calViewMonth = pNow.m;
+      App.calSelectedDate = App.save.season.date;
+      renderCalendar();
+      break;
+    }
+    case 'cal-pick-day': {
+      AudioFX.click();
+      const iso = el.dataset.iso;
+      App.calSelectedDate = iso;
+      document.querySelectorAll('#calGrid .cal-cell.selected').forEach(c => c.classList.remove('selected'));
+      el.classList.add('selected');
+      renderCalendarDayDetail(iso);
+      break;
+    }
+    case 'set-training': {
+      AudioFX.click();
+      const val = el.dataset.val;
+      App.save.trainingFocus = val;
+      if (val !== 'ofensivo' && val !== 'defensivo') {
+        App.save.trainingBonus = { type: val, val: 0 };
+      } else if (!App.save.trainingBonus || App.save.trainingBonus.type !== val) {
+        App.save.trainingBonus = { type: val, val: 0 };
+      }
+      CloudSync.save(App.save);
+      renderCalendar();
+      showToast('Foco de treino atualizado!');
+      break;
+    }
+
+    // Avanço inteligente de dias
+    case 'advance-days': {
+      if (!App.save || App._advancing) break;
+      if (isTodayMatchDay()) {
+        const nxt = getMyNextMatch();
+        if (nxt && nxt.match) MatchEngine.start(nxt);
+        break;
+      }
+      AudioFX.click();
+      const btn = document.getElementById('btnHdrAdvance');
+      const dateEl = document.getElementById('hdrDateText');
+      if (btn) { btn.disabled = true; btn.textContent = '⏳ Avançando...'; }
+      if (dateEl) dateEl.classList.add('pulse');
+      advanceDaysAnimated(iso => {
+        if (dateEl) dateEl.textContent = formatShortDate(iso);
+      });
+      setTimeout(() => { if (dateEl) dateEl.classList.remove('pulse'); }, 900);
+      break;
+    }
+
     case 'set-form': AudioFX.click(); App.save.formation = el.dataset.val; CloudSync.save(App.save); renderTactics(); break;
     case 'set-posture': AudioFX.click(); App.save.posture = el.dataset.val; CloudSync.save(App.save); renderTactics(); break;
     case 'set-style': AudioFX.click(); App.save.style = el.dataset.val; CloudSync.save(App.save); renderTactics(); break;
@@ -96,7 +179,7 @@ document.addEventListener('click', e => {
     case 'open-player': e.stopPropagation(); AudioFX.click(); openPlayerModal(Number(el.dataset.idx)); break;
     case 'renew-p': {
       const idx = Number(el.dataset.idx), yrs = Number(el.dataset.yrs), p = App.save.squads[App.save.myClubId][idx];
-      p.contract += yrs; p.salary = Math.round(p.salary * (1 + yrs*0.04)); p.moral = Math.min(100, p.moral + 6);
+      p.contract += yrs; p.salary = Math.round(p.salary * (1 + yrs * 0.04)); p.moral = Math.min(100, p.moral + 6);
       CloudSync.save(App.save); showToast(`Contrato renovado (+${yrs} ano)!`); openPlayerModal(idx);
       break;
     }
@@ -106,6 +189,8 @@ document.addEventListener('click', e => {
       break;
     }
     case 'sell-p': {
+      const win = getTransferWindowStatus(App.save.season.date);
+      if (!win.open) { showToast(win.label); return; }
       const idx = Number(el.dataset.idx), sq = App.save.squads[App.save.myClubId], p = sq[idx];
       if (sq.length <= 15) return;
       const val = Math.round(p.value * 0.85);
@@ -118,13 +203,15 @@ document.addEventListener('click', e => {
     case 'open-nego': AudioFX.click(); openNegotiation(el.dataset.pid, el.dataset.cid); break;
     case 'do-buy': {
       const amt = Number(el.dataset.amt), ch = Number(el.dataset.chance), { pid, cid } = App._nego;
+      const win = getTransferWindowStatus(App.save.season.date);
+      if (cid !== 'FA' && !win.open) { closeModal(); showToast(win.label); return; }
       if (App.save.cash < amt) return;
       if (Math.random() <= ch) {
         const src = cid === 'FA' ? App.save.freeAgents : App.save.squads[cid];
         const idx = src.findIndex(x => x.id === pid);
         if (idx >= 0) {
           const [p] = src.splice(idx, 1);
-          p.num = 21 + Math.floor(Math.random()*70);
+          p.num = 21 + Math.floor(Math.random() * 70);
           App.save.squads[App.save.myClubId].push(p);
           if (amt > 0) addLedger(`Contratação de ${p.short}`, -amt);
           CloudSync.save(App.save); closeModal(); renderMarket(); showToast(`${p.short} contratado!`);
@@ -140,13 +227,13 @@ document.addEventListener('click', e => {
       addLedger('Peneira da Categoria de Base', -120000);
       s.scoutCooldown = 3;
       const base = getClub(s.myClubId).baseOvr - 12 + (s.infra.youth * 2);
-      for (let i = 0; i < 2; i++) s.youth.push(makePlayer(`y_${Date.now()}_${i}`, ['ZAG','LAT','VOL','MEI','PON','ATA'][Math.floor(Math.random()*6)], base, true));
+      for (let i = 0; i < 2; i++) s.youth.push(makePlayer(`y_${Date.now()}_${i}`, ['ZAG', 'LAT', 'VOL', 'MEI', 'PON', 'ATA'][Math.floor(Math.random() * 6)], base, true));
       CloudSync.save(s); renderYouth(); showToast('Novos talentos revelados na base!');
       break;
     }
     case 'promote-youth': {
       const i = Number(el.dataset.idx), [p] = App.save.youth.splice(i, 1);
-      p.num = 30 + Math.floor(Math.random()*60);
+      p.num = 30 + Math.floor(Math.random() * 60);
       App.save.squads[App.save.myClubId].push(p);
       CloudSync.save(App.save); renderYouth(); showToast(`${p.short} promovido ao profissional!`);
       break;
@@ -163,7 +250,6 @@ document.addEventListener('click', e => {
       if (nxt && nxt.match) MatchEngine.start(nxt);
       break;
     }
-    case 'sim-day': advanceCalendarAfterMyMatch(null, null); renderHub(); maybeTriggerBetweenRoundEvent(); break;
     case 'open-eos': openEndOfSeasonModal(); break;
     case 'next-season': startNextSeason(el.dataset.cid); break;
     case 'pick-dilemma':
@@ -209,7 +295,7 @@ document.addEventListener('click', e => {
 });
 
 // Filtros e Importação
-['mktPos','mktOvr','mktAge','mktPrice'].forEach(id => document.getElementById(id).addEventListener('change', renderMarket));
+['mktPos', 'mktOvr', 'mktAge', 'mktPrice'].forEach(id => document.getElementById(id).addEventListener('change', renderMarket));
 document.getElementById('clubSearch').addEventListener('input', renderClubSelect);
 document.getElementById('importSaveInput').addEventListener('change', e => {
   const f = e.target.files[0]; if (!f) return;
@@ -218,7 +304,11 @@ document.getElementById('importSaveInput').addEventListener('change', e => {
     try {
       const data = JSON.parse(reader.result);
       if (data && data.myClubId && data.season) {
-        App.save = data; CloudSync.save(App.save); closeModal(); renderHub(); showToast('Save importado com sucesso!');
+        App.save = migrateSave(data);
+        const pNow = parseISO(App.save.season.date);
+        App.calViewYear = pNow.y;
+        App.calViewMonth = pNow.m;
+        CloudSync.save(App.save); closeModal(); renderHub(); showToast('Save importado com sucesso!');
       } else showToast('Arquivo de save inválido.');
     } catch (err) { showToast('Erro ao ler arquivo JSON.'); }
   };
@@ -229,9 +319,14 @@ window.addEventListener('resize', () => MatchEngine.resize());
 
 // Inicialização segura para script type="module"
 async function boot() {
-  document.getElementById('btnHdrSound').textContent = AudioFX.isOn() ? '🔊' : '🔇';
   const loaded = await CloudSync.load();
-  if (loaded && loaded.myClubId && loaded.season) App.save = loaded;
+  if (loaded && loaded.myClubId && loaded.season) {
+    App.save = migrateSave(loaded);
+    const pNow = parseISO(App.save.season.date);
+    App.calViewYear = pNow.y;
+    App.calViewMonth = pNow.m;
+    App.calSelectedDate = App.save.season.date;
+  }
   renderHome();
 }
 

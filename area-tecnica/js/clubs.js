@@ -219,7 +219,34 @@ function autoLineupSquad(squad, formKey) {
   return [...chosen, ...pool, ...unavail];
 }
 
-function calcTeamPower(starters, formKey, postureKey, styleKey, isHome) {
+const TRAINING_FOCUSES = {
+  equilibrado: {
+    key: 'equilibrado',
+    icon: '⚖️',
+    lbl: 'Equilibrado',
+    desc: 'Recuperação normal + leve ganho de moral'
+  },
+  recuperacao: {
+    key: 'recuperacao',
+    icon: '🔋',
+    lbl: 'Recuperação Física',
+    desc: 'Recupera energia mais rápido em maratonas'
+  },
+  ofensivo: {
+    key: 'ofensivo',
+    icon: '⚔️',
+    lbl: 'Foco Ofensivo',
+    desc: 'Bônus temporário de ataque em semanas livres'
+  },
+  defensivo: {
+    key: 'defensivo',
+    icon: '🛡️',
+    lbl: 'Foco Defensivo',
+    desc: 'Bônus temporário de defesa em semanas livres'
+  }
+};
+
+function calcTeamPower(starters, formKey, postureKey, styleKey, isHome, trainingBonus = null) {
   const slots = FORMATIONS[formKey] || FORMATIONS['4-3-3'];
   const po = POSTURES[postureKey] || POSTURES.equilibrado;
   const st = STYLES[styleKey] || STYLES.toque;
@@ -238,12 +265,15 @@ function calcTeamPower(starters, formKey, postureKey, styleKey, isHome) {
   const div = Math.max(1, count);
   const penRed = count < 11 ? (count / 11) : 1;
   const home = isHome ? 1.035 : 1;
-  return {
-    atq: Math.round((atq/div) * po.atq * st.atq * home * penRed),
-    mei: Math.round((mei/div) * po.mei * st.mei * home * penRed),
-    def: Math.round((def/div) * po.def * st.def * home * penRed),
-    ovr: Math.round(((atq+mei+def)/(div*3)) * home * penRed)
-  };
+  const bVal = trainingBonus && trainingBonus.val > 0 ? Math.min(4, Number(trainingBonus.val) || 0) : 0;
+  const bAtq = trainingBonus && trainingBonus.type === 'ofensivo' ? bVal : 0;
+  const bDef = trainingBonus && trainingBonus.type === 'defensivo' ? bVal : 0;
+
+  const finalAtq = Math.round((atq / div) * po.atq * st.atq * home * penRed + bAtq);
+  const finalMei = Math.round((mei / div) * po.mei * st.mei * home * penRed);
+  const finalDef = Math.round((def / div) * po.def * st.def * home * penRed + bDef);
+  const finalOvr = Math.round(((atq + mei + def) / (div * 3)) * home * penRed + (bAtq + bDef) / 3);
+  return { atq: finalAtq, mei: finalMei, def: finalDef, ovr: finalOvr };
 }
 
 export {
@@ -255,6 +285,7 @@ export {
   FORMATIONS,
   POSTURES,
   STYLES,
+  TRAINING_FOCUSES,
   FNAMES,
   LNAMES,
   FEET,

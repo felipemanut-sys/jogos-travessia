@@ -19,6 +19,169 @@ export function registerSeasonHooks(hooks = {}) {
 }
 
 /* =====================================================================
+   CALENDÁRIO REAL (UTC), JANELAS DE TRANSFERÊNCIAS E MIGRAÇÃO DE SAVE
+   ===================================================================== */
+const DOW_SHORT = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+const MON_SHORT = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
+const MON_FULL = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
+const COPA_STEPS = [4, 10, 16, 22, 28];
+const TOTAL_STEPS = 43; // 38 rodadas liga + 5 fases Copa do Brasil
+
+function pad2(n) { return String(n).padStart(2, '0'); }
+
+function makeISO(y, m, d) {
+  return `${y}-${pad2(m)}-${pad2(d)}`;
+}
+
+function parseISO(iso) {
+  const [y, m, d] = String(iso || '2026-01-12').split('-').map(Number);
+  const dt = new Date(Date.UTC(y, (m || 1) - 1, d || 1));
+  return { y: dt.getUTCFullYear(), m: dt.getUTCMonth() + 1, d: dt.getUTCDate(), dow: dt.getUTCDay() };
+}
+
+function addDays(iso, n) {
+  const p = parseISO(iso);
+  const dt = new Date(Date.UTC(p.y, p.m - 1, p.d + n));
+  return makeISO(dt.getUTCFullYear(), dt.getUTCMonth() + 1, dt.getUTCDate());
+}
+
+function diffDays(isoA, isoB) {
+  const a = parseISO(isoA), b = parseISO(isoB);
+  const ta = Date.UTC(a.y, a.m - 1, a.d);
+  const tb = Date.UTC(b.y, b.m - 1, b.d);
+  return Math.round((tb - ta) / 86_400_000);
+}
+
+function formatShortDate(iso) {
+  const p = parseISO(iso);
+  return `${DOW_SHORT[p.dow]}, ${pad2(p.d)} ${MON_SHORT[p.m - 1]} ${p.y}`;
+}
+
+function formatDayMonth(iso) {
+  const p = parseISO(iso);
+  return `${pad2(p.d)}/${MON_SHORT[p.m - 1]}`;
+}
+
+function formatMonthYear(y, m) {
+  return `${MON_FULL[m - 1]} ${y}`;
+}
+
+function buildSeasonDates(year) {
+  // Coleta todos os domingos e quartas de 21/Jan a 06/Dez
+  const start = makeISO(year, 1, 21);
+  const end = makeISO(year, 12, 6);
+  const sundays = [];
+  const wednesdays = [];
+  let cur = start;
+  while (cur <= end) {
+    const p = parseISO(cur);
+    if (p.dow === 0) sundays.push(cur);
+    else if (p.dow === 3) wednesdays.push(cur);
+    cur = addDays(cur, 1);
+  }
+
+  // Usa todos os domingos (~45 disponíveis, escolhe os primeiros 32 espaçados)
+  // + quartas selecionadas para criar semanas cheias (Qua+Dom) e semanas livres
+  const pool = [...sundays];
+  // Adiciona 12 quartas distribuídas ao longo da temporada (inclui as 5 fases da Copa)
+  const wedPick = [];
+  for (let i = 0; i < 12; i++) {
+    const idx = Math.min(wednesdays.length - 1, Math.round((i * (wednesdays.length - 1)) / 11));
+    const d = wednesdays[idx];
+    if (d && !wedPick.includes(d)) wedPick.push(d);
+  }
+  const merged = [...new Set([...pool, ...wedPick])].sort();
+
+  // Seleciona exatamente TOTAL_STEPS (43) datas uniformemente espaçadas e em ordem
+  const out = [];
+  if (merged.length <= TOTAL_STEPS) {
+    return merged.slice(0, TOTAL_STEPS);
+  }
+  for (let i = 0; i < TOTAL_STEPS; i++) {
+    const idx = Math.round((i * (merged.length - 1)) / (TOTAL_STEPS - 1));
+    out.push(merged[idx]);
+  }
+  // Garante que as 5 datas da Copa do Brasil caiam em quartas reais
+  COPA_STEPS.forEach((stepIdx, k) => {
+    const target = out[stepIdx];
+    const prevD = stepIdx > 0 ? out[stepIdx - 1] : makeISO(year, 1, 14);
+    const nextD = stepIdx < out.length - 1 ? out[stepIdx + 1] : makeISO(year, 12, 10);
+    const cand = wednesdays.find(w => w > prevD && w < nextD && diffDays(target, w) <= 6 && diffDays(w, target) <= 6);
+    if (cand) out[stepIdx] = cand;
+    else if (k < wednesdays.length && wednesdays[k] > prevD && wednesdays[k] < nextD) out[stepIdx] = wednesdays[k];
+  });
+  return out.sort();
+}
+
+function getTransferWindowStatus(isoDate) {
+  const { y, m, d } = parseISO(isoDate);
+  const md = m * 100 + d; // ex.: 115, 331, 701, 831
+  if (md >= 115 && md <= 331) {
+    const ends = makeISO(y, 3, 31);
+    return {
+      open: true,
+      windowNum: 1,
+      ends,
+      nextOpen: makeISO(y, 7, 1),
+      label: `Janela Aberta (fecha em ${formatDayMonth(ends)})`,
+      shortLabel: `Aberta até ${formatDayMonth(ends)}`
+    };
+  }
+  if (md >= 701 && md <= 831) {
+    const ends = makeISO(y, 8, 31);
+    return {
+      open: true,
+      windowNum: 2,
+      ends,
+      nextOpen: makeISO(y + 1, 1, 15),
+      label: `Janela Aberta (fecha em ${formatDayMonth(ends)})`,
+      shortLabel: `Aberta até ${formatDayMonth(ends)}`
+    };
+  }
+  if (md < 115) {
+    const nextOpen = makeISO(y, 1, 15);
+    return {
+      open: false,
+      windowNum: 0,
+      ends: null,
+      nextOpen,
+      label: `Janela Fechada (abre em ${formatDayMonth(nextOpen)})`,
+      shortLabel: `Abre ${formatDayMonth(nextOpen)}`
+    };
+  }
+  if (md > 331 && md < 701) {
+    const nextOpen = makeISO(y, 7, 1);
+    return {
+      open: false,
+      windowNum: 0,
+      ends: null,
+      nextOpen,
+      label: `Janela Fechada (reabre em ${formatDayMonth(nextOpen)})`,
+      shortLabel: `Reabre ${formatDayMonth(nextOpen)}`
+    };
+  }
+  const nextOpen = makeISO(y + 1, 1, 15);
+  return {
+    open: false,
+    windowNum: 0,
+    ends: null,
+    nextOpen,
+    label: `Janela Fechada (reabre em ${formatDayMonth(nextOpen)}/${y + 1})`,
+    shortLabel: `Reabre ${formatDayMonth(nextOpen)}`
+  };
+}
+
+function isWindowBoundaryDate(isoDate) {
+  const { y, m, d } = parseISO(isoDate);
+  const md = m * 100 + d;
+  if (md === 115) return { type: 'open', label: `Janela de Transferências Aberta (até 31/Mar/${y})!` };
+  if (md === 331) return { type: 'close', label: `Último dia da Janela! Fecha hoje (reabre em 01/Jul).` };
+  if (md === 701) return { type: 'open', label: `Janela de Meio de Ano Aberta (até 31/Ago/${y})!` };
+  if (md === 831) return { type: 'close', label: `Último dia da Janela de Meio de Ano! Fecha hoje.` };
+  return null;
+}
+
+/* =====================================================================
    6. GERADOR DE TABELAS (BRASILEIRÃO A/B, SÉRIE C FIEL E COPA DO BRASIL)
    ===================================================================== */
 function buildRoundRobin(teamIds, doubleRound = true) {
@@ -42,12 +205,12 @@ function buildRoundRobin(teamIds, doubleRound = true) {
 
 function initTable(ids) {
   const t = {};
-  ids.forEach(id => { t[id] = { id, j:0, v:0, e:0, d:0, gp:0, gc:0, pts:0 }; });
+  ids.forEach(id => { t[id] = { id, j: 0, v: 0, e: 0, d: 0, gp: 0, gc: 0, pts: 0 }; });
   return t;
 }
 
 function sortTable(tblObj) {
-  return Object.values(tblObj).sort((a,b) => b.pts - a.pts || b.v - a.v || (b.gp-b.gc) - (a.gp-a.gc) || b.gp - a.gp);
+  return Object.values(tblObj).sort((a, b) => b.pts - a.pts || b.v - a.v || (b.gp - b.gc) - (a.gp - a.gc) || b.gp - a.gp);
 }
 
 function createSeasonData(divMap, squads, year) {
@@ -65,19 +228,72 @@ function createSeasonData(divMap, squads, year) {
   // Copa do Brasil: 32 clubes (20 Série A + 12 melhores da Série B)
   const copaIds = [...divMap.A, ...divMap.B.slice(0, 12)].sort(() => Math.random() - 0.5);
   const copaPairs = [];
-  for (let i = 0; i < copaIds.length; i += 2) copaPairs.push({ h: copaIds[i], a: copaIds[i+1], hg: null, ag: null, penH: null, penA: null, winner: null });
+  for (let i = 0; i < copaIds.length; i += 2) copaPairs.push({ h: copaIds[i], a: copaIds[i + 1], hg: null, ag: null, penH: null, penA: null, winner: null });
 
   // Zera gols/assistências da temporada
   Object.values(squads).forEach(sq => sq.forEach(p => { p.goals = 0; p.assists = 0; p.yellows = 0; p.susp = 0; p.injury = 0; }));
 
   return {
     year,
+    date: makeISO(year, 1, 12),
+    stepDates: buildSeasonDates(year),
+    myLog: [],
     step: 0,
     leagues: { A: makeLeague('A', true), B: makeLeague('B', true), C: makeLeague('C', false) },
-    copa: { round: 0, names: ['16-avas de Final','Oitavas de Final','Quartas de Final','Semifinal','Final'], matches: copaPairs, champion: null, active: true },
-    copaSteps: [4, 10, 16, 22, 28],
+    copa: { round: 0, names: ['16-avas de Final', 'Oitavas de Final', 'Quartas de Final', 'Semifinal', 'Final'], matches: copaPairs, champion: null, active: true },
+    copaSteps: [...COPA_STEPS],
     seasonEnded: false
   };
+}
+
+function migrateSave(save) {
+  if (!save || !save.season) return save;
+  const sea = save.season;
+  const year = Number(sea.year) || 2026;
+
+  if (!Array.isArray(sea.stepDates) || sea.stepDates.length < TOTAL_STEPS) {
+    sea.stepDates = buildSeasonDates(year);
+  }
+  if (!Array.isArray(sea.copaSteps) || sea.copaSteps.length !== 5) {
+    sea.copaSteps = [...COPA_STEPS];
+  }
+  if (!sea.date || !/^\d{4}-\d{2}-\d{2}$/.test(sea.date)) {
+    const step = Number(sea.step) || 0;
+    if (step > 0) {
+      const prevIdx = Math.min(step - 1, sea.stepDates.length - 1);
+      sea.date = addDays(sea.stepDates[prevIdx], 1);
+    } else {
+      sea.date = makeISO(year, 1, 12);
+    }
+  }
+  if (!Array.isArray(sea.myLog)) {
+    sea.myLog = [];
+  }
+  if (!save.trainingFocus) {
+    save.trainingFocus = 'equilibrado';
+  }
+  if (!save.trainingBonus || typeof save.trainingBonus !== 'object') {
+    save.trainingBonus = { type: save.trainingFocus, val: 0 };
+  }
+  if (save.lastEventDate === undefined) {
+    save.lastEventDate = null;
+  }
+  if (!save.calendarMigrated) {
+    // Converte lesões antigas (contadas em rodadas 1..3) para dias corridos.
+    // Suspensões (p.susp) permanecem estritamente por PARTIDAS!
+    if (save.squads && typeof save.squads === 'object') {
+      Object.values(save.squads).forEach(sq => {
+        if (!Array.isArray(sq)) return;
+        sq.forEach(p => {
+          if (p && p.injury > 0 && p.injury <= 3) {
+            p.injury = p.injury * 4;
+          }
+        });
+      });
+    }
+    save.calendarMigrated = true;
+  }
+  return save;
 }
 
 /* =====================================================================
@@ -87,27 +303,34 @@ const App = {
   save: null,
   divFilter: 'A',
   selectedClubId: null,
-  activeTab: 'tactics',
+  activeTab: 'calendar',
   compView: 'A',
-  selectedSquadIdx: null
+  selectedSquadIdx: null,
+  calViewYear: null,
+  calViewMonth: null,
+  calSelectedDate: null,
+  _advancing: false
 };
 
 function createNewCareer(clubId) {
   const divMap = {
-    A: CLUBS.filter(c=>c.initDiv==='A').map(c=>c.id),
-    B: CLUBS.filter(c=>c.initDiv==='B').map(c=>c.id),
-    C: CLUBS.filter(c=>c.initDiv==='C').map(c=>c.id),
-    D: CLUBS.filter(c=>c.initDiv==='D').map(c=>c.id)
+    A: CLUBS.filter(c => c.initDiv === 'A').map(c => c.id),
+    B: CLUBS.filter(c => c.initDiv === 'B').map(c => c.id),
+    C: CLUBS.filter(c => c.initDiv === 'C').map(c => c.id),
+    D: CLUBS.filter(c => c.initDiv === 'D').map(c => c.id)
   };
   const squads = {};
   CLUBS.forEach(c => { squads[c.id] = generateSquad(c); });
   const club = getClub(clubId);
-  const youth = Array.from({length: 4}, (_, i) => makePlayer(`y_${Date.now()}_${i}`, ['GOL','ZAG','MEI','ATA'][i], club.baseOvr - 12, true));
-  const freeAgents = Array.from({length: 14}, (_, i) => {
-    const p = makePlayer(`fa_${i}`, ['GOL','ZAG','LAT','VOL','MEI','PON','ATA'][i%7], 64 + Math.floor(Math.random()*14));
+  const youth = Array.from({ length: 4 }, (_, i) => makePlayer(`y_${Date.now()}_${i}`, ['GOL', 'ZAG', 'MEI', 'ATA'][i], club.baseOvr - 12, true));
+  const freeAgents = Array.from({ length: 14 }, (_, i) => {
+    const p = makePlayer(`fa_${i}`, ['GOL', 'ZAG', 'LAT', 'VOL', 'MEI', 'PON', 'ATA'][i % 7], 64 + Math.floor(Math.random() * 14));
     p.value = 0;
     return p;
   });
+
+  const season = createSeasonData(divMap, squads, 2026);
+  const pDate = parseISO(season.date);
 
   App.save = {
     myClubId: clubId,
@@ -120,20 +343,28 @@ function createNewCareer(clubId) {
     formation: '4-3-3',
     posture: 'equilibrado',
     style: 'toque',
+    trainingFocus: 'equilibrado',
+    trainingBonus: { type: 'equilibrado', val: 0 },
+    lastEventDate: null,
+    calendarMigrated: true,
     cash: club.budget,
     fansSupport: 72,
     infra: { stadium: 1, ct: 1, youth: 1 },
     ledger: [{ txt: 'Orçamento inicial da diretoria', val: club.budget }],
-    season: createSeasonData(divMap, squads, 2026),
+    season,
     career: {
-      rep: club.initDiv==='A' ? 65 : club.initDiv==='B' ? 50 : 38,
+      rep: club.initDiv === 'A' ? 65 : club.initDiv === 'B' ? 50 : 38,
       games: 0, wins: 0, draws: 0, losses: 0, streak: 0, bestStreak: 0,
       biggestWin: { diff: 0, txt: '—' }, biggestSale: { val: 0, txt: '—' },
       trophies: [], history: []
     }
   };
+  App.activeTab = 'calendar';
   App.compView = club.initDiv;
   App.selectedSquadIdx = null;
+  App.calViewYear = pDate.y;
+  App.calViewMonth = pDate.m;
+  App.calSelectedDate = season.stepDates[0] || season.date;
   CloudSync.save(App.save);
 }
 
@@ -144,47 +375,216 @@ function addLedger(txt, val) {
   if (s.ledger.length > 15) s.ledger.pop();
 }
 
+function getStepDate(stepIdx) {
+  const sea = App.save && App.save.season;
+  if (!sea || !Array.isArray(sea.stepDates)) return null;
+  const clamped = Math.max(0, Math.min(stepIdx, sea.stepDates.length - 1));
+  return sea.stepDates[clamped];
+}
+
 function getMyNextMatch() {
   const s = App.save, sea = s.season;
   if (sea.seasonEnded) return null;
-  // Verifica se hoje é rodada da Copa do Brasil
+  const stepDate = getStepDate(sea.step);
+
+  // Verifica se o próximo step é rodada da Copa do Brasil
   if (sea.copa.active && sea.copaSteps[sea.copa.round] === sea.step) {
     const m = sea.copa.matches.find(x => (x.h === s.myClubId || x.a === s.myClubId) && x.hg === null);
-    if (m) return { type: 'COPA', label: `Copa do Brasil • ${sea.copa.names[sea.copa.round]}`, match: m };
+    if (m) return { type: 'COPA', label: `Copa do Brasil • ${sea.copa.names[sea.copa.round]}`, match: m, date: stepDate };
   }
   // Liga do usuário
   const lg = sea.leagues[s.myDiv];
   if (lg.phase === 'pontos' || lg.phase === 'fase1') {
     if (lg.roundIdx < lg.rounds.length) {
       const m = lg.rounds[lg.roundIdx].find(x => x.h === s.myClubId || x.a === s.myClubId);
-      if (m) return { type: 'LEAGUE', div: s.myDiv, label: `Série ${s.myDiv} • Rodada ${lg.roundIdx + 1}/${lg.rounds.length}`, match: m };
+      if (m) return { type: 'LEAGUE', div: s.myDiv, label: `Série ${s.myDiv} • Rodada ${lg.roundIdx + 1}/${lg.rounds.length}`, match: m, date: stepDate };
     }
   } else if (lg.phase === 'quad' && lg.quad) {
-    for (const gKey of ['g1','g2']) {
+    for (const gKey of ['g1', 'g2']) {
       const g = lg.quad[gKey];
       if (g.roundIdx < g.rounds.length) {
         const m = g.rounds[g.roundIdx].find(x => x.h === s.myClubId || x.a === s.myClubId);
-        if (m) return { type: 'QUAD', gKey, label: `Série C • Quadrangular (${gKey==='g1'?'Grupo A':'Grupo B'}) Rod. ${g.roundIdx+1}/6`, match: m };
+        if (m) return { type: 'QUAD', gKey, label: `Série C • Quadrangular (${gKey === 'g1' ? 'Grupo A' : 'Grupo B'}) Rod. ${g.roundIdx + 1}/6`, match: m, date: stepDate };
       }
     }
   } else if (lg.phase === 'final' && lg.finalC) {
     const leg = lg.finalC.leg;
     const m = lg.finalC.legs[leg];
     if (m && (m.h === s.myClubId || m.a === s.myClubId)) {
-      return { type: 'FINALC', leg, label: `Final da Série C • Jogo ${leg+1}/2`, match: m };
+      return { type: 'FINALC', leg, label: `Final da Série C • Jogo ${leg + 1}/2`, match: m, date: stepDate };
     }
   }
-  return { type: 'SIM_ONLY', label: 'Avançar Calendário (Fases Finais)' };
+  return { type: 'SIM_ONLY', label: 'Rodada sem jogo do seu clube', date: stepDate };
+}
+
+function isTodayMatchDay() {
+  const s = App.save;
+  if (!s || !s.season || s.season.seasonEnded) return false;
+  const nxt = getMyNextMatch();
+  if (!nxt || !nxt.match || !nxt.date) return false;
+  return s.season.date >= nxt.date;
+}
+
+function getDaysToNextMatch() {
+  const s = App.save;
+  if (!s || !s.season || s.season.seasonEnded) return { days: null, matchCtx: null, date: null };
+  const nxt = getMyNextMatch();
+  if (!nxt || !nxt.date) return { days: null, matchCtx: null, date: null };
+  const days = Math.max(0, diffDays(s.season.date, nxt.date));
+  return { days, matchCtx: nxt, date: nxt.date };
+}
+
+function getMonthEvents(year, month) {
+  const s = App.save;
+  const map = new Map();
+  if (!s || !s.season) return map;
+  const sea = s.season;
+  const prefix = `${year}-${pad2(month)}-`;
+
+  const putEvent = (iso, ev) => {
+    if (!iso || !iso.startsWith(prefix)) return;
+    const existing = map.get(iso);
+    if (!existing) map.set(iso, ev);
+    else if (existing.kind === 'window' && ev.kind !== 'window') {
+      ev.windowNote = existing.label;
+      map.set(iso, ev);
+    } else if (existing.kind !== 'window' && ev.kind === 'window') {
+      existing.windowNote = ev.label;
+    }
+  };
+
+  // Marcos das janelas de transferências
+  [
+    [1, 15, 'open', 'Abertura da Janela'],
+    [3, 31, 'close', 'Fechamento da Janela'],
+    [7, 1, 'open', 'Abertura da Janela'],
+    [8, 31, 'close', 'Fechamento da Janela']
+  ].forEach(([m, d, type, label]) => {
+    const iso = makeISO(year, m, d);
+    putEvent(iso, { kind: 'window', type, label, date: iso });
+  });
+
+  // Jogos já disputados pelo usuário (myLog)
+  (sea.myLog || []).forEach(entry => {
+    const isHome = entry.h === s.myClubId;
+    const oppId = isHome ? entry.a : entry.h;
+    const myG = isHome ? entry.hg : entry.ag;
+    const oppG = isHome ? entry.ag : entry.hg;
+    let res = myG > oppG ? 'W' : myG < oppG ? 'L' : 'D';
+    if (res === 'D' && entry.penH !== null && entry.penA !== null) {
+      const myPen = isHome ? entry.penH : entry.penA;
+      const oppPen = isHome ? entry.penA : entry.penH;
+      res = myPen > oppPen ? 'W' : 'L';
+    }
+    putEvent(entry.date, {
+      kind: 'match',
+      status: 'played',
+      comp: entry.comp,
+      isCopa: entry.comp === 'COPA',
+      label: entry.label,
+      h: entry.h, a: entry.a,
+      hg: entry.hg, ag: entry.ag,
+      penH: entry.penH, penA: entry.penA,
+      isHome, oppId, result: res,
+      date: entry.date
+    });
+  });
+
+  // Jogos futuros agendados (projetados sob demanda a partir de stepDates)
+  if (!sea.seasonEnded && Array.isArray(sea.stepDates)) {
+    const lg = sea.leagues[s.myDiv];
+    let simLeagueIdx = lg.roundIdx;
+    let simQuadIdx = lg.quad ? lg.quad.g1.roundIdx : 0;
+    let simFinalLeg = lg.finalC ? lg.finalC.leg : 0;
+
+    for (let stp = sea.step; stp < sea.stepDates.length; stp++) {
+      const iso = sea.stepDates[stp];
+      const copaIdx = sea.copaSteps.indexOf(stp);
+      if (copaIdx >= 0 && sea.copa.active && copaIdx === sea.copa.round) {
+        const cm = sea.copa.matches.find(x => (x.h === s.myClubId || x.a === s.myClubId) && x.hg === null);
+        if (cm) {
+          const isHome = cm.h === s.myClubId;
+          putEvent(iso, {
+            kind: 'match',
+            status: 'scheduled',
+            comp: 'COPA',
+            isCopa: true,
+            label: `Copa do Brasil • ${sea.copa.names[sea.copa.round]}`,
+            h: cm.h, a: cm.a, isHome, oppId: isHome ? cm.a : cm.h,
+            date: iso
+          });
+        }
+        continue;
+      }
+      if (copaIdx >= 0) continue; // Futura fase da Copa (adversário ainda não sorteado)
+
+      if (lg.phase === 'pontos' || lg.phase === 'fase1') {
+        if (simLeagueIdx < lg.rounds.length) {
+          const lm = lg.rounds[simLeagueIdx].find(x => x.h === s.myClubId || x.a === s.myClubId);
+          if (lm) {
+            const isHome = lm.h === s.myClubId;
+            putEvent(iso, {
+              kind: 'match',
+              status: 'scheduled',
+              comp: `Série ${s.myDiv}`,
+              isCopa: false,
+              label: `Série ${s.myDiv} • Rodada ${simLeagueIdx + 1}/${lg.rounds.length}`,
+              h: lm.h, a: lm.a, isHome, oppId: isHome ? lm.a : lm.h,
+              date: iso
+            });
+          }
+          simLeagueIdx++;
+        }
+      } else if (lg.phase === 'quad' && lg.quad && simQuadIdx < 6) {
+        for (const gk of ['g1', 'g2']) {
+          const g = lg.quad[gk];
+          if (g.ids.includes(s.myClubId) && simQuadIdx < g.rounds.length) {
+            const qm = g.rounds[simQuadIdx].find(x => x.h === s.myClubId || x.a === s.myClubId);
+            if (qm) {
+              const isHome = qm.h === s.myClubId;
+              putEvent(iso, {
+                kind: 'match',
+                status: 'scheduled',
+                comp: 'Série C',
+                isCopa: false,
+                label: `Série C • Quadrangular Rod. ${simQuadIdx + 1}/6`,
+                h: qm.h, a: qm.a, isHome, oppId: isHome ? qm.a : qm.h,
+                date: iso
+              });
+            }
+          }
+        }
+        simQuadIdx++;
+      } else if (lg.phase === 'final' && lg.finalC && simFinalLeg < 2) {
+        const fm = lg.finalC.legs[simFinalLeg];
+        if (fm && (fm.h === s.myClubId || fm.a === s.myClubId)) {
+          const isHome = fm.h === s.myClubId;
+          putEvent(iso, {
+            kind: 'match',
+            status: 'scheduled',
+            comp: 'Série C',
+            isCopa: false,
+            label: `Final da Série C • Jogo ${simFinalLeg + 1}/2`,
+            h: fm.h, a: fm.a, isHome, oppId: isHome ? fm.a : fm.h,
+            date: iso
+          });
+        }
+        simFinalLeg++;
+      }
+    }
+  }
+
+  return map;
 }
 
 /* =====================================================================
-   8. SIMULAÇÃO RÁPIDA DE OUTROS JOGOS & AVANÇO DE RODADA
+   8. SIMULAÇÃO RÁPIDA DE OUTROS JOGOS, RECUPERAÇÃO DIÁRIA E AVANÇO
    ===================================================================== */
 function quickSim(hId, aId, allowDraw = true) {
   const s = App.save;
   const hSq = s.squads[hId], aSq = s.squads[aId];
-  const hPow = calcTeamPower(hSq.slice(0,11), '4-3-3', 'equilibrado', 'toque', true);
-  const aPow = calcTeamPower(aSq.slice(0,11), '4-3-3', 'equilibrado', 'toque', false);
+  const hPow = calcTeamPower(hSq.slice(0, 11), '4-3-3', 'equilibrado', 'toque', true);
+  const aPow = calcTeamPower(aSq.slice(0, 11), '4-3-3', 'equilibrado', 'toque', false);
   const diff = (hPow.ovr - aPow.ovr) / 18;
   let hg = Math.max(0, Math.round(Math.random() * 2.3 + Math.max(0, diff * 0.9) - 0.35));
   let ag = Math.max(0, Math.round(Math.random() * 2.1 + Math.max(0, -diff * 0.9) - 0.45));
@@ -194,7 +594,6 @@ function quickSim(hId, aId, allowDraw = true) {
     penA = 3 + Math.floor(Math.random() * 3);
     if (penH === penA) penH++;
   }
-  // Atribui gols e assistências
   const assign = (sq, goals) => {
     for (let i = 0; i < goals; i++) {
       const sc = sq[6 + Math.floor(Math.random() * 5)] || sq[9];
@@ -219,7 +618,7 @@ function advanceCalendarAfterMyMatch(playedCtx, result) {
   const s = App.save, sea = s.season;
   const otherResults = [];
 
-  // 1. Aplica o resultado do usuário se jogou
+  // 1. Aplica o resultado do usuário se jogou e registra no log compacto do calendário
   if (playedCtx && playedCtx.match) {
     const m = playedCtx.match;
     m.hg = result.hg; m.ag = result.ag;
@@ -227,6 +626,16 @@ function advanceCalendarAfterMyMatch(playedCtx, result) {
       m.penH = result.penH; m.penA = result.penA;
       m.winner = (m.hg > m.ag || (m.hg === m.ag && m.penH > m.penA)) ? m.h : m.a;
     }
+    if (!Array.isArray(sea.myLog)) sea.myLog = [];
+    sea.myLog.push({
+      date: sea.date,
+      comp: playedCtx.type === 'COPA' ? 'COPA' : `Série ${s.myDiv}`,
+      label: playedCtx.label,
+      h: m.h, a: m.a,
+      hg: result.hg, ag: result.ag,
+      penH: result.penH ?? null,
+      penA: result.penA ?? null
+    });
   }
 
   // 2. Processa Copa do Brasil se for dia de Copa
@@ -251,12 +660,12 @@ function advanceCalendarAfterMyMatch(playedCtx, result) {
     } else {
       sea.copa.round++;
       const next = [];
-      for (let i = 0; i < winners.length; i += 2) next.push({ h: winners[i], a: winners[i+1], hg: null, ag: null, penH: null, penA: null, winner: null });
+      for (let i = 0; i < winners.length; i += 2) next.push({ h: winners[i], a: winners[i + 1], hg: null, ag: null, penH: null, penA: null, winner: null });
       sea.copa.matches = next;
     }
   } else {
     // 3. Processa rodadas das Ligas A, B e C
-    ['A','B','C'].forEach(div => {
+    ['A', 'B', 'C'].forEach(div => {
       const lg = sea.leagues[div];
       if (lg.phase === 'pontos' || lg.phase === 'fase1') {
         if (lg.roundIdx < lg.rounds.length) {
@@ -271,7 +680,6 @@ function advanceCalendarAfterMyMatch(playedCtx, result) {
           lg.roundIdx++;
           if (lg.roundIdx >= lg.rounds.length) {
             if (div === 'C') {
-              // Monta Quadrangular do Acesso (Top 8 em 2 grupos de 4)
               const top8 = sortTable(lg.table).slice(0, 8).map(x => x.id);
               const g1Ids = [top8[0], top8[3], top8[4], top8[7]];
               const g2Ids = [top8[1], top8[2], top8[5], top8[6]];
@@ -287,7 +695,7 @@ function advanceCalendarAfterMyMatch(playedCtx, result) {
           }
         }
       } else if (lg.phase === 'quad' && lg.quad) {
-        ['g1','g2'].forEach(gk => {
+        ['g1', 'g2'].forEach(gk => {
           const g = lg.quad[gk];
           if (g.roundIdx < g.rounds.length) {
             g.rounds[g.roundIdx].forEach(m => {
@@ -317,19 +725,18 @@ function advanceCalendarAfterMyMatch(playedCtx, result) {
     });
   }
 
-  // 4. Folha salarial, patrocínio, recuperação física (CT) e cooldown base
+  // 4. Folha salarial, patrocínio, suspensões (POR PARTIDAS!), reset bônus de treino e cooldown base
   const mySq = s.squads[s.myClubId];
   const payroll = mySq.reduce((acc, p) => acc + p.salary, 0);
-  const sponsor = s.myDiv==='A' ? 420000 : s.myDiv==='B' ? 190000 : 85000;
+  const sponsor = s.myDiv === 'A' ? 420000 : s.myDiv === 'B' ? 190000 : 85000;
   addLedger('Folha salarial da rodada', -payroll);
   addLedger('Cota de patrocínio', sponsor);
 
-  const ctBonus = (s.infra.ct - 1) * 5;
   mySq.forEach(p => {
-    if (p.susp > 0) p.susp--;
-    if (p.injury > 0) p.injury = Math.max(0, p.injury - (s.infra.ct >= 4 ? 2 : 1));
-    p.energy = Math.min(100, Math.round(p.energy + 22 + ctBonus));
+    if (p.susp > 0) p.susp--; // Suspensão sempre por PARTIDA!
+    p.energy = Math.min(100, Math.round(p.energy + 4)); // Recuperação principal ocorre nos dias avançados
   });
+  s.trainingBonus = { type: s.trainingFocus || 'equilibrado', val: 0 };
   if (s.scoutCooldown > 0) s.scoutCooldown--;
   sea.step++;
 
@@ -342,6 +749,131 @@ function advanceCalendarAfterMyMatch(playedCtx, result) {
   return otherResults;
 }
 
+function applyDailyTick(s, dayIdx, summary) {
+  const ct = (s.infra && s.infra.ct) || 1;
+  const focus = s.trainingFocus || 'equilibrado';
+  const mySq = s.squads[s.myClubId] || [];
+
+  const eGain = focus === 'recuperacao'
+    ? 9 + ct * 2
+    : focus === 'equilibrado'
+      ? 5 + ct * 1.5
+      : 4 + ct * 1.2;
+
+  mySq.forEach(p => {
+    if (p.energy < 100) {
+      p.energy = Math.min(100, Math.round(p.energy + eGain));
+    }
+    if (focus === 'equilibrado' && dayIdx % 2 === 1 && p.moral < 100) {
+      p.moral = Math.min(100, p.moral + 1);
+    }
+    // Lesão é contada em DIAS (acelerada pelo CT). Suspensão (p.susp) NÃO muda aqui!
+    if (p.injury > 0) {
+      const healStep = ct >= 4 ? 2 : (ct >= 2 && dayIdx % 2 === 0 ? 2 : 1);
+      p.injury = Math.max(0, p.injury - healStep);
+      if (p.injury === 0) summary.recovered.push(p.short);
+    }
+  });
+
+  if (focus === 'ofensivo' || focus === 'defensivo') {
+    const prev = (s.trainingBonus && s.trainingBonus.type === focus) ? (Number(s.trainingBonus.val) || 0) : 0;
+    s.trainingBonus = { type: focus, val: Math.min(4, prev + 1) };
+  } else {
+    s.trainingBonus = { type: focus, val: 0 };
+  }
+}
+
+function advanceDaysAnimated(onDateTick) {
+  const s = App.save;
+  if (!s || !s.season || App._advancing) return;
+  const sea = s.season;
+  if (sea.seasonEnded) { openEndOfSeasonModal(); return; }
+
+  App._advancing = true;
+  const summary = { days: 0, recovered: [], stopReason: 'limit', windowMsg: null };
+  const steppedDates = [];
+  const maxDays = 21;
+
+  for (let i = 1; i <= maxDays; i++) {
+    sea.date = addDays(sea.date, 1);
+    summary.days++;
+    steppedDates.push(sea.date);
+
+    // Se caiu numa rodada SIM_ONLY (usuário fora da fase atual), simula silenciosamente
+    let nxt = getMyNextMatch();
+    while (nxt && nxt.type === 'SIM_ONLY' && nxt.date && sea.date >= nxt.date && !sea.seasonEnded) {
+      advanceCalendarAfterMyMatch(null, null);
+      nxt = getMyNextMatch();
+    }
+
+    applyDailyTick(s, i, summary);
+
+    if (sea.seasonEnded) { summary.stopReason = 'eos'; break; }
+
+    nxt = getMyNextMatch();
+    if (nxt && nxt.match && nxt.date && sea.date >= nxt.date) {
+      summary.stopReason = 'match';
+      break;
+    }
+
+    const winBoundary = isWindowBoundaryDate(sea.date);
+    if (winBoundary) {
+      summary.stopReason = 'window';
+      summary.windowMsg = winBoundary.label;
+      break;
+    }
+
+    // Eventos aleatórios com cooldown para não interromper toda hora
+    const daysSinceEvent = s.lastEventDate ? diffDays(s.lastEventDate, sea.date) : 99;
+    const winStatus = getTransferWindowStatus(sea.date);
+    if (daysSinceEvent >= 7 && winStatus.open && s.squads[s.myClubId].length > 16 && Math.random() < 0.06) {
+      s.lastEventDate = sea.date;
+      summary.stopReason = 'offer';
+      break;
+    }
+    if (daysSinceEvent >= 6 && Math.random() < 0.05) {
+      s.lastEventDate = sea.date;
+      summary.stopReason = 'dilemma';
+      break;
+    }
+  }
+
+  const totalAnimMs = Math.min(820, Math.max(380, steppedDates.length * 75));
+  const intervalMs = Math.max(55, Math.floor(totalAnimMs / Math.max(1, steppedDates.length)));
+  let idx = 0;
+
+  const finish = () => {
+    App._advancing = false;
+    const pNow = parseISO(sea.date);
+    App.calViewYear = pNow.y;
+    App.calViewMonth = pNow.m;
+    CloudSync.save(s);
+    seasonHooks.onRenderHub();
+
+    const parts = [];
+    if (summary.days > 0) parts.push(`+${summary.days} dia${summary.days > 1 ? 's' : ''}`);
+    if (summary.recovered.length) parts.push(`🏥 Recuperado(s): ${summary.recovered.join(', ')}`);
+    if (summary.stopReason === 'window' && summary.windowMsg) parts.push(summary.windowMsg);
+    else if (summary.stopReason === 'match') parts.push('⚽ Dia de Jogo!');
+    else parts.push('Energia recuperada nos treinos.');
+    showToast(parts.join(' • '));
+
+    if (summary.stopReason === 'eos') openEndOfSeasonModal();
+    else if (summary.stopReason === 'offer') triggerAiOfferModal();
+    else if (summary.stopReason === 'dilemma') triggerDilemmaModal();
+  };
+
+  const timer = setInterval(() => {
+    if (idx >= steppedDates.length) {
+      clearInterval(timer);
+      finish();
+      return;
+    }
+    if (typeof onDateTick === 'function') onDateTick(steppedDates[idx]);
+    idx++;
+  }, intervalMs);
+}
+
 /* =====================================================================
    9. DILEMAS DE VESTIÁRIO E PROPOSTAS INESPERADAS DA IA
    ===================================================================== */
@@ -350,63 +882,68 @@ const DILEMMAS = [
     title: '🎙️ Pressão na Coletiva',
     text: 'Um repórter questiona a intensidade do elenco nos últimos treinos. Como você responde?',
     opts: [
-      { lbl: 'Defender o grupo (+6 Moral)', fn: s => { s.squads[s.myClubId].forEach(p=>p.moral=Math.min(100,p.moral+6)); } },
-      { lbl: 'Cobrar mais foco (+4 Torcida, -3 Moral)', fn: s => { s.fansSupport=Math.min(100,s.fansSupport+4); s.squads[s.myClubId].forEach(p=>p.moral=Math.max(30,p.moral-3)); } }
+      { lbl: 'Defender o grupo (+6 Moral)', fn: s => { s.squads[s.myClubId].forEach(p => p.moral = Math.min(100, p.moral + 6)); } },
+      { lbl: 'Cobrar mais foco (+4 Torcida, -3 Moral)', fn: s => { s.fansSupport = Math.min(100, s.fansSupport + 4); s.squads[s.myClubId].forEach(p => p.moral = Math.max(30, p.moral - 3)); } }
     ]
   },
   {
     title: '🤝 Ação com Sócios-Torcedores',
     text: 'O departamento de marketing propõe um treino aberto antes do próximo jogo.',
     opts: [
-      { lbl: 'Fazer treino aberto (+R$ 250k, +5 Torcida)', fn: s => { addLedger('Evento com sócios-torcedores', 250000); s.fansSupport=Math.min(100,s.fansSupport+5); } },
-      { lbl: 'Manter treino fechado (+8 Energia elenco)', fn: s => { s.squads[s.myClubId].forEach(p=>p.energy=Math.min(100,p.energy+8)); } }
+      { lbl: 'Fazer treino aberto (+R$ 250k, +5 Torcida)', fn: s => { addLedger('Evento com sócios-torcedores', 250000); s.fansSupport = Math.min(100, s.fansSupport + 5); } },
+      { lbl: 'Manter treino fechado (+8 Energia elenco)', fn: s => { s.squads[s.myClubId].forEach(p => p.energy = Math.min(100, p.energy + 8)); } }
     ]
   },
   {
     title: '🏥 Bônus de Recuperação',
     text: 'O departamento médico sugere investir em crioterapia para acelerar a recuperação do elenco.',
     opts: [
-      { lbl: 'Investir R$ 150k (+12 Energia a todos)', fn: s => { addLedger('Sessão de crioterapia', -150000); s.squads[s.myClubId].forEach(p=>p.energy=Math.min(100,p.energy+12)); } },
+      { lbl: 'Investir R$ 150k (+12 Energia a todos)', fn: s => { addLedger('Sessão de crioterapia', -150000); s.squads[s.myClubId].forEach(p => p.energy = Math.min(100, p.energy + 12)); } },
       { lbl: 'Segurar o caixa (sem alteração)', fn: () => {} }
     ]
   }
 ];
 
+function triggerDilemmaModal() {
+  const d = DILEMMAS[Math.floor(Math.random() * DILEMMAS.length)];
+  App._dilemma = d;
+  openModal(`
+    <span class="kicker">Bastidores do Clube</span>
+    <h3 style="margin:6px 0 8px;font-size:1.15rem;">${d.title}</h3>
+    <p style="font-size:0.86rem;color:var(--muted);margin-bottom:16px;">${d.text}</p>
+    <div style="display:flex;flex-direction:column;gap:8px;">
+      ${d.opts.map((o, i) => `<button class="btn btn-secondary" style="justify-content:flex-start;" data-action="pick-dilemma" data-idx="${i}">${o.lbl}</button>`).join('')}
+    </div>
+  `);
+}
+
+function triggerAiOfferModal() {
+  const s = App.save;
+  const sq = s.squads[s.myClubId];
+  const target = sq.find(p => p.forSale) || sq[Math.floor(Math.random() * 11)];
+  const buyer = CLUBS.filter(c => c.id !== s.myClubId)[Math.floor(Math.random() * 25)];
+  const offer = Math.round(target.value * (1.05 + Math.random() * 0.35));
+  App._aiOffer = { playerId: target.id, buyerId: buyer.id, offer };
+  openModal(`
+    <span class="kicker">📩 Proposta Oficial Recebida</span>
+    <h3 style="margin:6px 0 8px;">${buyer.name} quer ${target.name}</h3>
+    <p style="font-size:0.86rem;color:var(--muted);margin-bottom:14px;">
+      Posição: <strong>${target.pos}</strong> • OVR <strong>${target.ovr}</strong> • Idade ${target.age} anos.<br/>
+      Valor ofertado: <strong style="color:var(--gold);font-size:1rem;">${fmtMoney(offer)}</strong>
+    </p>
+    <div style="display:flex;gap:10px;justify-content:flex-end;">
+      <button class="btn btn-secondary" data-action="close-modal">Recusar</button>
+      <button class="btn btn-primary" data-action="accept-ai-offer">Aceitar Venda</button>
+    </div>
+  `);
+}
+
 function maybeTriggerBetweenRoundEvent() {
   const s = App.save;
   if (s.season.seasonEnded) { openEndOfSeasonModal(); return; }
   const r = Math.random();
-  if (r < 0.22) {
-    const d = DILEMMAS[Math.floor(Math.random() * DILEMMAS.length)];
-    App._dilemma = d;
-    openModal(`
-      <span class="kicker">Bastidores do Clube</span>
-      <h3 style="margin:6px 0 8px;font-size:1.15rem;">${d.title}</h3>
-      <p style="font-size:0.86rem;color:var(--muted);margin-bottom:16px;">${d.text}</p>
-      <div style="display:flex;flex-direction:column;gap:8px;">
-        ${d.opts.map((o, i) => `<button class="btn btn-secondary" style="justify-content:flex-start;" data-action="pick-dilemma" data-idx="${i}">${o.lbl}</button>`).join('')}
-      </div>
-    `);
-  } else if (r < 0.34 && s.squads[s.myClubId].length > 16) {
-    // Proposta inesperada da IA por um jogador
-    const sq = s.squads[s.myClubId];
-    const target = sq.find(p => p.forSale) || sq[Math.floor(Math.random() * 11)];
-    const buyer = CLUBS.filter(c => c.id !== s.myClubId)[Math.floor(Math.random() * 25)];
-    const offer = Math.round(target.value * (1.05 + Math.random() * 0.35));
-    App._aiOffer = { playerId: target.id, buyerId: buyer.id, offer };
-    openModal(`
-      <span class="kicker">📩 Proposta Oficial Recebida</span>
-      <h3 style="margin:6px 0 8px;">${buyer.name} quer ${target.name}</h3>
-      <p style="font-size:0.86rem;color:var(--muted);margin-bottom:14px;">
-        Posição: <strong>${target.pos}</strong> • OVR <strong>${target.ovr}</strong> • Idade ${target.age} anos.<br/>
-        Valor ofertado: <strong style="color:var(--gold);font-size:1rem;">${fmtMoney(offer)}</strong>
-      </p>
-      <div style="display:flex;gap:10px;justify-content:flex-end;">
-        <button class="btn btn-secondary" data-action="close-modal">Recusar</button>
-        <button class="btn btn-primary" data-action="accept-ai-offer">Aceitar Venda</button>
-      </div>
-    `);
-  }
+  if (r < 0.22) triggerDilemmaModal();
+  else if (r < 0.34 && s.squads[s.myClubId].length > 16 && getTransferWindowStatus(s.season.date).open) triggerAiOfferModal();
 }
 
 /* =====================================================================
@@ -417,27 +954,23 @@ function openEndOfSeasonModal() {
   const tblA = sortTable(sea.leagues.A.table), tblB = sortTable(sea.leagues.B.table), tblC = sortTable(sea.leagues.C.table);
   const cA = sea.leagues.A.champion, cB = sea.leagues.B.champion, cC = sea.leagues.C.champion, cCopa = sea.copa.champion;
 
-  // Artilheiro geral
   let topScorer = { name: '—', goals: 0, club: '' };
   Object.entries(s.squads).forEach(([cid, sq]) => sq.forEach(p => {
     if (p.goals > topScorer.goals) topScorer = { name: p.short, goals: p.goals, club: getClub(cid).abbr };
   }));
 
-  // Verifica se usuário foi campeão da liga
   if ([cA, cB, cC].includes(s.myClubId)) {
-    const divName = cA===s.myClubId ? 'Série A' : cB===s.myClubId ? 'Série B' : 'Série C';
+    const divName = cA === s.myClubId ? 'Série A' : cB === s.myClubId ? 'Série B' : 'Série C';
     s.career.trophies.push({ year: sea.year, title: `Brasileirão ${divName}`, club: getClub(s.myClubId).name });
     s.career.rep = Math.min(99, s.career.rep + 10);
     AudioFX.fanfare();
   }
 
-  // Posição final do usuário
-  const myTbl = s.myDiv==='A'?tblA:s.myDiv==='B'?tblB:tblC;
+  const myTbl = s.myDiv === 'A' ? tblA : s.myDiv === 'B' ? tblB : tblC;
   const myPos = myTbl.findIndex(x => x.id === s.myClubId) + 1;
   s.career.history.unshift({ year: sea.year, club: getClub(s.myClubId).name, div: s.myDiv, pos: `${myPos}º` });
 
-  // Propostas de emprego (até 3)
-  const offers = CLUBS.filter(c => c.id !== s.myClubId && (s.career.rep >= 65 ? c.initDiv==='A' : c.initDiv!=='D'))
+  const offers = CLUBS.filter(c => c.id !== s.myClubId && (s.career.rep >= 65 ? c.initDiv === 'A' : c.initDiv !== 'D'))
     .sort(() => Math.random() - 0.5).slice(0, 3);
   App._jobOffers = offers;
 
@@ -465,25 +998,24 @@ function openEndOfSeasonModal() {
 function startNextSeason(chosenClubId) {
   const s = App.save, sea = s.season;
   const tblA = sortTable(sea.leagues.A.table), tblB = sortTable(sea.leagues.B.table), tblC = sortTable(sea.leagues.C.table);
-  const downA = tblA.slice(16).map(x=>x.id), upB = tblB.slice(0,4).map(x=>x.id);
-  const downB = tblB.slice(16).map(x=>x.id);
+  const downA = tblA.slice(16).map(x => x.id), upB = tblB.slice(0, 4).map(x => x.id);
+  const downB = tblB.slice(16).map(x => x.id);
   const upC = [
-    ...sortTable(sea.leagues.C.quad.g1.table).slice(0,2).map(x=>x.id),
-    ...sortTable(sea.leagues.C.quad.g2.table).slice(0,2).map(x=>x.id)
+    ...sortTable(sea.leagues.C.quad.g1.table).slice(0, 2).map(x => x.id),
+    ...sortTable(sea.leagues.C.quad.g2.table).slice(0, 2).map(x => x.id)
   ];
-  const downC = tblC.slice(16).map(x=>x.id), upD = [...s.divMap.D];
+  const downC = tblC.slice(16).map(x => x.id), upD = [...s.divMap.D];
 
-  s.divMap.A = [...tblA.slice(0,16).map(x=>x.id), ...upB];
-  s.divMap.B = [...downA, ...tblB.slice(4,16).map(x=>x.id), ...upC];
-  s.divMap.C = [...downB, ...tblC.slice(0,16).filter(x=>!upC.includes(x.id)).map(x=>x.id), ...upD];
+  s.divMap.A = [...tblA.slice(0, 16).map(x => x.id), ...upB];
+  s.divMap.B = [...downA, ...tblB.slice(4, 16).map(x => x.id), ...upC];
+  s.divMap.C = [...downB, ...tblC.slice(0, 16).filter(x => !upC.includes(x.id)).map(x => x.id), ...upD];
   s.divMap.D = downC;
 
-  // Evolução de jovens, declínio/aposentadoria de veteranos e contratos
   Object.entries(s.squads).forEach(([cid, sq]) => {
     for (let i = sq.length - 1; i >= 0; i--) {
       const p = sq[i];
       p.age++; p.contract = Math.max(1, p.contract - 1);
-      if (p.age <= 23 && p.ovr < p.pot) { const g = 1 + Math.floor(Math.random()*3); p.ovr=Math.min(p.pot,p.ovr+g); p.atq+=g; p.mei+=g; p.def+=g; }
+      if (p.age <= 23 && p.ovr < p.pot) { const g = 1 + Math.floor(Math.random() * 3); p.ovr = Math.min(p.pot, p.ovr + g); p.atq += g; p.mei += g; p.def += g; }
       else if (p.age >= 32) { p.ovr = Math.max(50, p.ovr - 2); p.fis = Math.max(40, p.fis - 3); }
       if (p.age >= 36 && sq.length > 17) sq.splice(i, 1);
     }
@@ -492,8 +1024,14 @@ function startNextSeason(chosenClubId) {
 
   s.myClubId = chosenClubId;
   s.myDiv = s.divMap.A.includes(chosenClubId) ? 'A' : s.divMap.B.includes(chosenClubId) ? 'B' : 'C';
-  addLedger(`Premiação de encerramento ${sea.year}`, s.myDiv==='A'?3000000:s.myDiv==='B'?1200000:500000);
+  addLedger(`Premiação de encerramento ${sea.year}`, s.myDiv === 'A' ? 3000000 : s.myDiv === 'B' ? 1200000 : 500000);
   s.season = createSeasonData(s.divMap, s.squads, sea.year + 1);
+  s.trainingBonus = { type: s.trainingFocus || 'equilibrado', val: 0 };
+  s.lastEventDate = null;
+  const pNew = parseISO(s.season.date);
+  App.calViewYear = pNew.y;
+  App.calViewMonth = pNew.m;
+  App.calSelectedDate = s.season.stepDates[0] || s.season.date;
   App.compView = s.myDiv;
   closeModal();
   CloudSync.save(s);
@@ -502,17 +1040,32 @@ function startNextSeason(chosenClubId) {
 }
 
 export {
+  makeISO,
+  parseISO,
+  addDays,
+  diffDays,
+  formatShortDate,
+  formatDayMonth,
+  formatMonthYear,
+  buildSeasonDates,
+  getTransferWindowStatus,
+  isWindowBoundaryDate,
   buildRoundRobin,
   initTable,
   sortTable,
   createSeasonData,
+  migrateSave,
   App,
   createNewCareer,
   addLedger,
   getMyNextMatch,
+  isTodayMatchDay,
+  getDaysToNextMatch,
+  getMonthEvents,
   quickSim,
   applyTableResult,
   advanceCalendarAfterMyMatch,
+  advanceDaysAnimated,
   DILEMMAS,
   maybeTriggerBetweenRoundEvent,
   openEndOfSeasonModal,

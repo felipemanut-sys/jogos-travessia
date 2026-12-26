@@ -211,8 +211,9 @@ const MatchEngine = (() => {
 
   function simMinute() {
     const h11 = st.hSq.slice(0, 11), a11 = st.aSq.slice(0, 11);
-    const hp = calcTeamPower(h11, st.hForm, st.hPost, st.hStyle, true);
-    const ap = calcTeamPower(a11, st.aForm, st.aPost, st.aStyle, false);
+    const tb = App.save && App.save.trainingBonus ? App.save.trainingBonus : null;
+    const hp = calcTeamPower(h11, st.hForm, st.hPost, st.hStyle, true, st.userIsHome ? tb : null);
+    const ap = calcTeamPower(a11, st.aForm, st.aPost, st.aStyle, false, !st.userIsHome ? tb : null);
 
     // Desgaste físico (respeitando traço Pulmão)
     const fatH = 0.27 * POSTURES[st.hPost].fat, fatA = 0.27 * POSTURES[st.aPost].fat;
@@ -312,8 +313,9 @@ const MatchEngine = (() => {
       const sq = (isH ? h11 : a11).filter(p => !p.red && p.pos !== 'GOL');
       const p = sq[Math.floor(Math.random() * sq.length)];
       if (p) {
-        p.injury = 2; p.energy = Math.max(15, p.energy - 35);
-        addFeed(st.min, '🚑', `${p.short} (${isH ? st.hClub.abbr : st.aClub.abbr}) sente desconforto muscular e precisará de cuidados.`);
+        p.injury = 4 + Math.floor(Math.random() * 15);
+        p.energy = Math.max(15, p.energy - 35);
+        addFeed(st.min, '🚑', `${p.short} (${isH ? st.hClub.abbr : st.aClub.abbr}) sente lesão muscular e deve ficar fora por ~${p.injury} dias.`);
       }
     } else if (roll < 0.31) {
       // Falta comum de meio-campo

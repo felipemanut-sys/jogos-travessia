@@ -8,6 +8,20 @@ const CloudSync = (() => {
   const SPEED_KEY = 'travessia_area_tecnica_speed';
   let mode = 'local';
   let connected = false;
+  let onOfflineFallback = null;
+  let lastOfflineNotify = 0;
+
+  function setOnOfflineFallback(fn) {
+    onOfflineFallback = typeof fn === 'function' ? fn : null;
+  }
+
+  function notifyOffline() {
+    if (!onOfflineFallback) return;
+    const now = Date.now();
+    if (now - lastOfflineNotify < 30_000) return;
+    lastOfflineNotify = now;
+    try { onOfflineFallback(); } catch (e) {}
+  }
 
   function setBadge(state) {
     mode = state;
@@ -81,6 +95,7 @@ const CloudSync = (() => {
       if (res.ok) { setBadge('cloud'); return; }
     } catch (e) {}
     setBadge('local');
+    notifyOffline();
   }
 
   function clearLocal() { try { localStorage.removeItem(KEY); } catch (e) {} }
@@ -90,7 +105,7 @@ const CloudSync = (() => {
   function setSpeed(v) { try { localStorage.setItem(SPEED_KEY, String(v)); } catch (e) {} }
   function getStatus() { return mode; }
 
-  const api = { connect, save, load, clearLocal, getSound, setSound, getSpeed, setSpeed, getStatus };
+  const api = { connect, save, load, clearLocal, getSound, setSound, getSpeed, setSpeed, getStatus, setOnOfflineFallback };
   window.AreaTecnicaCloudSync = { connect, save, load };
   return api;
 })();

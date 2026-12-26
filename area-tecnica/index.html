@@ -89,22 +89,28 @@
         </div>
       </div>
 
-      <nav id="desktopNav" class="desktop-nav hidden">
-        <button class="nav-btn active" data-action="switch-tab" data-tab="tactics">📋 Prancheta</button>
-        <button class="nav-btn" data-action="switch-tab" data-tab="comps">🏆 Tabela/Copa</button>
-        <button class="nav-btn" data-action="switch-tab" data-tab="market">🔁 Mercado</button>
-        <button class="nav-btn" data-action="switch-tab" data-tab="youth">🌱 Base</button>
-        <button class="nav-btn" data-action="switch-tab" data-tab="finance">💰 Finanças</button>
-        <button class="nav-btn" data-action="switch-tab" data-tab="career">🏅 Carreira</button>
-      </nav>
-
       <div class="hdr-right">
-        <span class="sync-badge local" id="hdrSyncBadge">💾 Local</span>
-        <button class="icon-pill" id="btnHdrSound" data-action="toggle-sound" title="Som">🔊</button>
+        <div class="hdr-cal-box">
+          <div id="hdrDateText" class="hdr-date tabular">Seg, 12 Jan 2026</div>
+          <div id="hdrCountdown" class="hdr-countdown">Próx. jogo em --d</div>
+        </div>
+        <button id="btnHdrAdvance" class="btn btn-primary btn-sm hdr-adv-btn" data-action="advance-days">⏩ Avançar</button>
         <button class="icon-pill" data-action="open-settings" title="Configurações">⚙️</button>
         <button class="icon-pill" data-action="go-home" title="Tela Inicial">🏠</button>
       </div>
     </div>
+
+    <nav id="desktopNav" class="desktop-nav hidden">
+      <div class="desktop-nav-inner">
+        <button class="nav-btn active" data-action="switch-tab" data-tab="calendar">📅 Calendário</button>
+        <button class="nav-btn" data-action="switch-tab" data-tab="tactics">📋 Prancheta</button>
+        <button class="nav-btn" data-action="switch-tab" data-tab="comps">🏆 Tabela</button>
+        <button class="nav-btn" data-action="switch-tab" data-tab="market">🔁 Mercado</button>
+        <button class="nav-btn" data-action="switch-tab" data-tab="youth">🌱 Base</button>
+        <button class="nav-btn" data-action="switch-tab" data-tab="finance">💰 Finanças</button>
+        <button class="nav-btn" data-action="switch-tab" data-tab="career">🏅 Carreira</button>
+      </div>
+    </nav>
   </header>
 
   <!-- =====================================================================
@@ -139,11 +145,53 @@
   </main>
 
   <!-- =====================================================================
-       TELA 3: HUB DO CLUBE (6 ABAS)
+       TELA 3: HUB DO CLUBE (7 ABAS)
        ===================================================================== -->
   <main id="screenHub" class="container hidden">
-    <!-- ABA 1: PRANCHETA TÁTICA -->
-    <section id="tabTactics">
+    <!-- ABA 1: CALENDÁRIO & FOCO DE TREINO -->
+    <section id="tabCalendar">
+      <div class="cal-layout">
+        <div class="card">
+          <div class="cal-header">
+            <div class="cal-nav">
+              <button class="icon-pill" data-action="cal-prev" title="Mês anterior">‹</button>
+              <div id="calMonthTitle" class="cal-month-title">Janeiro 2026</div>
+              <button class="icon-pill" data-action="cal-next" title="Próximo mês">›</button>
+              <button class="btn btn-secondary btn-sm" data-action="cal-today">Hoje</button>
+            </div>
+            <span id="calWindowPill" class="window-pill open">Janela Aberta</span>
+          </div>
+          <div class="cal-weekdays">
+            <span>Dom</span><span>Seg</span><span>Ter</span><span>Qua</span><span>Qui</span><span>Sex</span><span>Sáb</span>
+          </div>
+          <div id="calGrid" class="cal-grid"></div>
+          <div class="cal-legend">
+            <span>🟨 Dia Atual</span>
+            <span>🟩 Brasileirão</span>
+            <span>🟨 Copa</span>
+            <span>● V verde / E cinza / D verm.</span>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:14px;">
+          <div class="card" id="calDayDetail">
+            <span class="kicker">Detalhes do Dia</span>
+            <p style="font-size:0.82rem;color:var(--muted);margin-top:6px;">Toque em um dia com jogo no calendário para ver o adversário, competição e estádio ou placar.</p>
+          </div>
+
+          <div class="card">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+              <span class="kicker">🏋️ Foco de Treino</span>
+              <span id="trainingBonusBadge" style="font-size:0.7rem;font-weight:800;color:var(--gold);"></span>
+            </div>
+            <div id="trainingFocusBox" class="focus-grid"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABA 2: PRANCHETA TÁTICA -->
+    <section id="tabTactics" class="hidden">
       <div class="hub-grid">
         <div class="card">
           <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
@@ -210,9 +258,10 @@
       </div>
     </section>
 
-    <!-- ABA 3: MERCADO -->
+    <!-- ABA 4: MERCADO -->
     <section id="tabMarket" class="hidden">
       <div class="card">
+        <div id="marketWindowBanner" class="window-banner open"></div>
         <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:12px;">
           <span class="kicker" style="margin-right:6px;">🔁 Mercado de Transferências</span>
           <select id="mktPos"><option value="ALL">Todas Posições</option><option value="GOL">GOL</option><option value="ZAG">ZAG</option><option value="LAT">LAT</option><option value="VOL">VOL</option><option value="MEI">MEI</option><option value="PON">PON</option><option value="ATA">ATA</option></select>
@@ -270,13 +319,14 @@
     </section>
   </main>
 
-  <!-- Barra inferior fixa mobile -->
+  <!-- Barra inferior fixa mobile — 7 abas sem scroll horizontal -->
   <nav id="mobileNav" class="mobile-nav hidden">
-    <button class="mob-btn active" data-action="switch-tab" data-tab="tactics"><span>📋</span><span>Tática</span></button>
+    <button class="mob-btn active" data-action="switch-tab" data-tab="calendar"><span>📅</span><span>Agenda</span></button>
+    <button class="mob-btn" data-action="switch-tab" data-tab="tactics"><span>📋</span><span>Time</span></button>
     <button class="mob-btn" data-action="switch-tab" data-tab="comps"><span>🏆</span><span>Tabela</span></button>
     <button class="mob-btn" data-action="switch-tab" data-tab="market"><span>🔁</span><span>Mercado</span></button>
     <button class="mob-btn" data-action="switch-tab" data-tab="youth"><span>🌱</span><span>Base</span></button>
-    <button class="mob-btn" data-action="switch-tab" data-tab="finance"><span>💰</span><span>Finanças</span></button>
+    <button class="mob-btn" data-action="switch-tab" data-tab="finance"><span>💰</span><span>Caixa</span></button>
     <button class="mob-btn" data-action="switch-tab" data-tab="career"><span>🏅</span><span>Carreira</span></button>
   </nav>
 
