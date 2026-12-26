@@ -1,5 +1,5 @@
 import { CloudSync, AudioFX } from './cloud-audio.js';
-import { closeModal, showToast } from './visual.js';
+import { closeModal, toggleSidebar, closeSidebar, showToast } from './visual.js';
 import {
   getClub,
   makePlayer,
@@ -26,6 +26,7 @@ import {
   renderHome,
   renderClubSelect,
   renderHub,
+  highlightWeekStripDate,
   renderCalendar,
   renderCalendarDayDetail,
   renderTactics,
@@ -52,7 +53,7 @@ CloudSync.setOnOfflineFallback(() => {
 });
 
 /* =====================================================================
-   13. DELEGAÇÃO ÚNICA DE EVENTOS (100% DOS BOTÕES CONFIÁVEIS)
+   13. DELEGAÇÃO ÚNICA DE EVENTOS (SEM SOM DE CLIQUE NA INTERFACE)
    ===================================================================== */
 document.addEventListener('click', e => {
   const el = e.target.closest('[data-action]');
@@ -60,34 +61,35 @@ document.addEventListener('click', e => {
   const act = el.dataset.action;
 
   switch (act) {
-    case 'go-new': AudioFX.click(); App.selectedClubId = null; renderClubSelect(); break;
+    case 'toggle-sidebar': toggleSidebar(); break;
+    case 'close-sidebar': closeSidebar(); break;
+    case 'go-new': App.selectedClubId = null; renderClubSelect(); break;
     case 'go-load':
-      AudioFX.click();
-      if (App.save) { migrateSave(App.save); renderHub(); }
+      if (App.save) {
+        migrateSave(App.save);
+        App.activeTab = 'central';
+        renderHub();
+      }
       break;
-    case 'go-home': AudioFX.click(); renderHome(); break;
-    case 'open-settings': AudioFX.click(); openSettingsModal(); break;
-    case 'close-modal': AudioFX.click(); closeModal(); break;
-    case 'toggle-sound': {
-      AudioFX.toggle();
-      break;
-    }
-    case 'toggle-sound-modal': {
-      AudioFX.toggle();
-      openSettingsModal();
-      break;
-    }
-    case 'set-def-speed': CloudSync.setSpeed(Number(el.dataset.val)); AudioFX.click(); openSettingsModal(); break;
-    case 'filter-div': AudioFX.click(); App.divFilter = el.dataset.div; renderClubSelect(); break;
-    case 'pick-club': AudioFX.click(); App.selectedClubId = el.dataset.cid; renderClubSelect(); break;
+    case 'go-home': closeSidebar(); renderHome(); break;
+    case 'open-settings': closeSidebar(); openSettingsModal(); break;
+    case 'close-modal': closeModal(); break;
+    case 'toggle-sound': AudioFX.toggle(); break;
+    case 'toggle-sound-modal': AudioFX.toggle(); openSettingsModal(); break;
+    case 'set-def-speed': CloudSync.setSpeed(Number(el.dataset.val)); openSettingsModal(); break;
+    case 'filter-div': App.divFilter = el.dataset.div; renderClubSelect(); break;
+    case 'pick-club': App.selectedClubId = el.dataset.cid; renderClubSelect(); break;
     case 'confirm-club':
-      if (App.selectedClubId) { createNewCareer(App.selectedClubId); AudioFX.whistle(false); renderHub(); }
+      if (App.selectedClubId) { createNewCareer(App.selectedClubId); renderHub(); }
       break;
-    case 'switch-tab': AudioFX.click(); App.activeTab = el.dataset.tab; renderHub(); break;
+    case 'switch-tab':
+      App.activeTab = el.dataset.tab;
+      closeSidebar();
+      renderHub();
+      break;
 
     // Calendário mensal & Foco de Treino
     case 'cal-prev': {
-      AudioFX.click();
       if (!App.calViewMonth) break;
       App.calViewMonth--;
       if (App.calViewMonth < 1) { App.calViewMonth = 12; App.calViewYear--; }
@@ -95,7 +97,6 @@ document.addEventListener('click', e => {
       break;
     }
     case 'cal-next': {
-      AudioFX.click();
       if (!App.calViewMonth) break;
       App.calViewMonth++;
       if (App.calViewMonth > 12) { App.calViewMonth = 1; App.calViewYear++; }
@@ -103,7 +104,6 @@ document.addEventListener('click', e => {
       break;
     }
     case 'cal-today': {
-      AudioFX.click();
       if (!App.save) break;
       const pNow = parseISO(App.save.season.date);
       App.calViewYear = pNow.y;
@@ -113,16 +113,14 @@ document.addEventListener('click', e => {
       break;
     }
     case 'cal-pick-day': {
-      AudioFX.click();
       const iso = el.dataset.iso;
       App.calSelectedDate = iso;
-      document.querySelectorAll('#calGrid .cal-cell.selected').forEach(c => c.classList.remove('selected'));
-      el.classList.add('selected');
+      document.querySelectorAll('#calGrid .cal-cell.selected, #calMonthList .cal-match-row.selected').forEach(node => node.classList.remove('selected'));
+      document.querySelectorAll(`#calGrid .cal-cell[data-iso="${iso}"], #calMonthList .cal-match-row[data-iso="${iso}"]`).forEach(node => node.classList.add('selected'));
       renderCalendarDayDetail(iso);
       break;
     }
     case 'set-training': {
-      AudioFX.click();
       const val = el.dataset.val;
       App.save.trainingFocus = val;
       if (val !== 'ofensivo' && val !== 'defensivo') {
@@ -136,7 +134,7 @@ document.addEventListener('click', e => {
       break;
     }
 
-    // Avanço inteligente de dias
+    // Avanço inteligente de dias (sincroniza topo + Central + faixa de 7 dias)
     case 'advance-days': {
       if (!App.save || App._advancing) break;
       if (isTodayMatchDay()) {
@@ -144,29 +142,34 @@ document.addEventListener('click', e => {
         if (nxt && nxt.match) MatchEngine.start(nxt);
         break;
       }
-      AudioFX.click();
-      const btn = document.getElementById('btnHdrAdvance');
-      const dateEl = document.getElementById('hdrDateText');
-      if (btn) { btn.disabled = true; btn.textContent = '⏳ Avançando...'; }
-      if (dateEl) dateEl.classList.add('pulse');
+      const hdrBtn = document.getElementById('btnHdrAdvance');
+      const cenBtn = document.getElementById('btnCentralAdvance');
+      const hdrDate = document.getElementById('hdrDateText');
+      const cenDate = document.getElementById('centralDateText');
+      [hdrBtn, cenBtn].forEach(b => { if (b) { b.disabled = true; b.textContent = '⏳ Avançando...'; } });
+      [hdrDate, cenDate].forEach(d => { if (d) d.classList.add('pulse'); });
+
       advanceDaysAnimated(iso => {
-        if (dateEl) dateEl.textContent = formatShortDate(iso);
+        const txt = formatShortDate(iso);
+        if (hdrDate) hdrDate.textContent = txt;
+        if (cenDate) cenDate.textContent = txt;
+        highlightWeekStripDate(iso);
       });
-      setTimeout(() => { if (dateEl) dateEl.classList.remove('pulse'); }, 900);
+      setTimeout(() => {
+        [hdrDate, cenDate].forEach(d => { if (d) d.classList.remove('pulse'); });
+      }, 900);
       break;
     }
 
-    case 'set-form': AudioFX.click(); App.save.formation = el.dataset.val; CloudSync.save(App.save); renderTactics(); break;
-    case 'set-posture': AudioFX.click(); App.save.posture = el.dataset.val; CloudSync.save(App.save); renderTactics(); break;
-    case 'set-style': AudioFX.click(); App.save.style = el.dataset.val; CloudSync.save(App.save); renderTactics(); break;
+    case 'set-form': App.save.formation = el.dataset.val; CloudSync.save(App.save); renderTactics(); break;
+    case 'set-posture': App.save.posture = el.dataset.val; CloudSync.save(App.save); renderTactics(); break;
+    case 'set-style': App.save.style = el.dataset.val; CloudSync.save(App.save); renderTactics(); break;
     case 'auto-lineup':
-      AudioFX.click();
       App.save.squads[App.save.myClubId] = autoLineupSquad(App.save.squads[App.save.myClubId], App.save.formation);
       App.selectedSquadIdx = null; CloudSync.save(App.save); renderTactics(); showToast('Escalação otimizada!');
       break;
     case 'click-player': {
       const idx = Number(el.dataset.idx);
-      AudioFX.click();
       if (App.selectedSquadIdx === null) { App.selectedSquadIdx = idx; renderTactics(); }
       else if (App.selectedSquadIdx === idx) { App.selectedSquadIdx = null; renderTactics(); }
       else {
@@ -176,7 +179,7 @@ document.addEventListener('click', e => {
       }
       break;
     }
-    case 'open-player': e.stopPropagation(); AudioFX.click(); openPlayerModal(Number(el.dataset.idx)); break;
+    case 'open-player': e.stopPropagation(); openPlayerModal(Number(el.dataset.idx)); break;
     case 'renew-p': {
       const idx = Number(el.dataset.idx), yrs = Number(el.dataset.yrs), p = App.save.squads[App.save.myClubId][idx];
       p.contract += yrs; p.salary = Math.round(p.salary * (1 + yrs * 0.04)); p.moral = Math.min(100, p.moral + 6);
@@ -199,8 +202,8 @@ document.addEventListener('click', e => {
       CloudSync.save(App.save); closeModal(); renderHub(); showToast(`${p.short} vendido por ${fmtMoney(val)}!`);
       break;
     }
-    case 'set-comp-view': AudioFX.click(); App.compView = el.dataset.val; renderComps(); break;
-    case 'open-nego': AudioFX.click(); openNegotiation(el.dataset.pid, el.dataset.cid); break;
+    case 'set-comp-view': App.compView = el.dataset.val; renderComps(); break;
+    case 'open-nego': openNegotiation(el.dataset.pid, el.dataset.cid); break;
     case 'do-buy': {
       const amt = Number(el.dataset.amt), ch = Number(el.dataset.chance), { pid, cid } = App._nego;
       const win = getTransferWindowStatus(App.save.season.date);
@@ -308,6 +311,7 @@ document.getElementById('importSaveInput').addEventListener('change', e => {
         const pNow = parseISO(App.save.season.date);
         App.calViewYear = pNow.y;
         App.calViewMonth = pNow.m;
+        App.activeTab = 'central';
         CloudSync.save(App.save); closeModal(); renderHub(); showToast('Save importado com sucesso!');
       } else showToast('Arquivo de save inválido.');
     } catch (err) { showToast('Erro ao ler arquivo JSON.'); }
@@ -326,6 +330,7 @@ async function boot() {
     App.calViewYear = pNow.y;
     App.calViewMonth = pNow.m;
     App.calSelectedDate = App.save.season.date;
+    App.activeTab = 'central';
   }
   renderHome();
 }

@@ -17,6 +17,7 @@ import {
   makeISO,
   parseISO,
   formatShortDate,
+  formatDayMonth,
   formatMonthYear,
   getTransferWindowStatus,
   migrateSave,
@@ -24,8 +25,11 @@ import {
   isTodayMatchDay,
   getDaysToNextMatch,
   getMonthEvents,
+  getWeekEvents,
   sortTable
 } from './season.js';
+
+const DOW_SHORT = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
 
 /* =====================================================================
    12. RENDERIZAÇÃO DE TELAS & MODAIS
@@ -52,13 +56,13 @@ function renderClubSelect() {
   document.querySelectorAll('#divTabs .div-tab').forEach(b => b.classList.toggle('active', b.dataset.div === App.divFilter));
   const list = CLUBS.filter(c => c.initDiv === App.divFilter && (!q || c.name.toLowerCase().includes(q) || c.city.toLowerCase().includes(q)));
   document.getElementById('clubsGrid').innerHTML = list.map(c => `
-    <article class="card club-card ${App.selectedClubId===c.id?'selected':''}" data-action="pick-club" data-cid="${c.id}">
+    <article class="card club-card ${App.selectedClubId === c.id ? 'selected' : ''}" data-action="pick-club" data-cid="${c.id}">
       <div style="display:flex;align-items:center;gap:10px;">
         <div style="width:46px;height:46px;flex-shrink:0;">${getClubBadgeSVG(c, 46)}</div>
         <div style="min-width:0;flex:1;">
           <div style="font-weight:900;font-size:0.94rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${c.name}</div>
           <div style="font-size:0.74rem;color:var(--muted);">${c.city} • OVR ${c.baseOvr}</div>
-          <div style="font-size:0.7rem;color:#6ee7b7;">🏟 ${c.stadium} (${(c.cap/1000).toFixed(0)}k)</div>
+          <div style="font-size:0.7rem;color:#6ee7b7;">🏟 ${c.stadium} (${(c.cap / 1000).toFixed(0)}k)</div>
         </div>
       </div>
       <div style="display:flex;justify-content:space-between;font-size:0.72rem;color:var(--muted);border-top:1px solid var(--border);padding-top:7px;">
@@ -78,48 +82,76 @@ function renderClubSelect() {
   showScreen('screenSelectClub');
 }
 
+function updateAdvanceButton(btn) {
+  if (!btn) return;
+  const s = App.save;
+  if (!s || !s.season) return;
+  if (s.season.seasonEnded) {
+    btn.dataset.action = 'open-eos';
+    btn.textContent = btn.id === 'btnCentralAdvance' ? '🏁 Encerrar Temporada' : '🏁 Encerrar';
+    btn.classList.add('match-ready');
+    btn.disabled = false;
+  } else if (isTodayMatchDay()) {
+    btn.dataset.action = 'play-next';
+    btn.textContent = '⚽ Jogar Partida';
+    btn.classList.add('match-ready');
+    btn.disabled = false;
+  } else {
+    btn.dataset.action = 'advance-days';
+    btn.textContent = '⏩ Avançar';
+    btn.classList.remove('match-ready');
+    btn.disabled = Boolean(App._advancing);
+  }
+}
+
 function updateHeaderClock() {
   const s = App.save;
   if (!s || !s.season) return;
+  const dateTxt = formatShortDate(s.season.date);
   const dateEl = document.getElementById('hdrDateText');
   const cdEl = document.getElementById('hdrCountdown');
-  const btnAdv = document.getElementById('btnHdrAdvance');
-  if (dateEl) dateEl.textContent = formatShortDate(s.season.date);
+  const cDateEl = document.getElementById('centralDateText');
+  const cCdEl = document.getElementById('centralCountdown');
 
-  if (s.season.seasonEnded) {
-    if (cdEl) cdEl.textContent = 'Temporada encerrada';
-    if (btnAdv) {
-      btnAdv.dataset.action = 'open-eos';
-      btnAdv.textContent = '🏁 Encerrar';
-      btnAdv.classList.add('match-ready');
-      btnAdv.disabled = false;
-    }
-    return;
-  }
+  if (dateEl) dateEl.textContent = dateTxt;
+  if (cDateEl) cDateEl.textContent = dateTxt;
 
-  const info = getDaysToNextMatch();
-  const matchToday = isTodayMatchDay();
-  if (matchToday) {
-    if (cdEl) cdEl.textContent = '⚽ Dia de Jogo!';
-    if (btnAdv) {
-      btnAdv.dataset.action = 'play-next';
-      btnAdv.textContent = '⚽ Jogar Partida';
-      btnAdv.classList.add('match-ready');
-      btnAdv.disabled = false;
-    }
-  } else {
-    if (cdEl) {
-      cdEl.textContent = info.days !== null
-        ? (info.days === 0 ? 'Hoje: rodada' : info.days === 1 ? 'Próx. jogo amanhã' : `Próx. jogo em ${info.days}d`)
-        : 'Fim da tabela';
-    }
-    if (btnAdv) {
-      btnAdv.dataset.action = 'advance-days';
-      btnAdv.textContent = '⏩ Avançar';
-      btnAdv.classList.remove('match-ready');
-      btnAdv.disabled = Boolean(App._advancing);
+  let cdTxt = 'Fim da tabela';
+  if (s.season.seasonEnded) cdTxt = 'Temporada encerrada';
+  else if (isTodayMatchDay()) cdTxt = '⚽ Dia de Jogo!';
+  else {
+    const info = getDaysToNextMatch();
+    if (info.days !== null) {
+      cdTxt = info.days === 0 ? 'Hoje: rodada' : info.days === 1 ? 'Próx. jogo amanhã' : `Próx. jogo em ${info.days}d`;
     }
   }
+  if (cdEl) cdEl.textContent = cdTxt;
+  if (cCdEl) cCdEl.textContent = cdTxt;
+
+  updateAdvanceButton(document.getElementById('btnHdrAdvance'));
+  updateAdvanceButton(document.getElementById('btnCentralAdvance'));
+}
+
+function highlightWeekStripDate(iso) {
+  document.querySelectorAll('#centralWeekStrip .week-day').forEach(el => {
+    el.classList.toggle('anim-active', el.dataset.iso === iso);
+  });
+}
+
+function renderSidebarIdentity(c, s) {
+  const logoSlot = document.getElementById('sidebarLogoSlot');
+  if (logoSlot && !logoSlot.dataset.loaded) {
+    logoSlot.innerHTML =
+      `<img src="assets/logo-area-tecnica.webp" alt="Área Técnica" onerror="this.style.display='none';this.nextElementSibling.style.display='block';" />` +
+      `<div style="display:none;">${getOfficialLogoSVG()}</div>`;
+    logoSlot.dataset.loaded = '1';
+  }
+  const b = document.getElementById('sbClubBadge');
+  const n = document.getElementById('sbClubName');
+  const m = document.getElementById('sbClubMeta');
+  if (b) b.innerHTML = getClubBadgeSVG(c, 32);
+  if (n) n.textContent = c.name;
+  if (m) m.textContent = `Série ${s.myDiv} • ${s.season.year}`;
 }
 
 function renderHub() {
@@ -127,7 +159,9 @@ function renderHub() {
   if (!s) { renderHome(); return; }
   migrateSave(s);
   const c = getClub(s.myClubId);
-  document.getElementById('hdrBadge').innerHTML = getClubBadgeSVG(c, 36);
+
+  renderSidebarIdentity(c, s);
+  document.getElementById('hdrBadge').innerHTML = getClubBadgeSVG(c, 34);
   document.getElementById('hdrTitle').textContent = c.name;
   document.getElementById('hdrMeta').textContent = `Série ${s.myDiv} • ${s.season.year} • ${fmtMoney(s.cash)}`;
   updateHeaderClock();
@@ -138,13 +172,15 @@ function renderHub() {
     App.calViewMonth = pNow.m;
   }
 
-  ['calendar','tactics','comps','market','youth','finance','career'].forEach(t => {
+  ['central', 'calendar', 'tactics', 'comps', 'market', 'youth', 'finance', 'career'].forEach(t => {
     const cap = t[0].toUpperCase() + t.slice(1);
-    document.getElementById('tab' + cap).classList.toggle('hidden', App.activeTab !== t);
+    const sec = document.getElementById('tab' + cap);
+    if (sec) sec.classList.toggle('hidden', App.activeTab !== t);
   });
-  document.querySelectorAll('.nav-btn, .mob-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === App.activeTab));
+  document.querySelectorAll('.side-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === App.activeTab));
 
-  if (App.activeTab === 'calendar') renderCalendar();
+  if (App.activeTab === 'central') renderCentral();
+  else if (App.activeTab === 'calendar') renderCalendar();
   else if (App.activeTab === 'tactics') renderTactics();
   else if (App.activeTab === 'comps') renderComps();
   else if (App.activeTab === 'market') renderMarket();
@@ -153,6 +189,178 @@ function renderHub() {
   else if (App.activeTab === 'career') renderCareer();
 
   showScreen('screenHub');
+}
+
+function renderCentral() {
+  const s = App.save, sea = s.season, myClub = getClub(s.myClubId);
+  const sq = s.squads[s.myClubId];
+
+  // Faixa horizontal de 7 dias
+  const week = getWeekEvents(sea.date);
+  document.getElementById('centralWeekStrip').innerHTML = week.map(d => {
+    const ev = d.event;
+    const isMatch = ev && ev.kind === 'match';
+    const isCopa = isMatch && ev.isCopa;
+    const cls = [
+      'week-day',
+      d.isToday ? 'today' : '',
+      isMatch ? (isCopa ? 'has-copa' : 'has-match') : ''
+    ].filter(Boolean).join(' ');
+
+    let tag = `<span class="wd-tag rest">Livre</span>`;
+    if (isMatch) {
+      const opp = getClub(ev.oppId);
+      const loc = ev.isHome ? 'C' : 'F';
+      tag = `<span class="wd-tag ${isCopa ? 'copa' : 'league'}">${isCopa ? '🏆' : loc} ${opp.abbr}</span>`;
+    } else if (ev && ev.kind === 'window') {
+      tag = `<span class="wd-tag win">${ev.type === 'open' ? 'Abre Jan.' : 'Fecha Jan.'}</span>`;
+    }
+
+    return `<div class="${cls}" data-iso="${d.iso}">
+      <span class="wd-dow">${d.dowLbl}</span>
+      <span class="wd-num tabular">${d.dayNum}</span>
+      <span class="wd-mon">${d.monLbl}</span>
+      ${tag}
+    </div>`;
+  }).join('');
+
+  // Card 1: Próxima Partida
+  const nxt = getMyNextMatch();
+  const nextBox = document.getElementById('centralNextMatch');
+  if (!nxt) {
+    nextBox.innerHTML = `
+      <div class="central-card-head"><span class="kicker">⚽ Próxima Partida</span></div>
+      <p style="font-size:0.84rem;color:var(--muted);">Todas as competições de ${sea.year} foram encerradas!</p>
+      <button class="btn btn-gold btn-sm" data-action="open-eos">🏁 Ver Resumo da Temporada</button>
+    `;
+  } else if (nxt.type === 'SIM_ONLY') {
+    nextBox.innerHTML = `
+      <div class="central-card-head"><span class="kicker">⚽ Próxima Partida</span></div>
+      <p style="font-size:0.84rem;color:var(--muted);">Seu clube não atua na próxima rodada. Clique em Avançar para continuar.</p>
+    `;
+  } else {
+    const h = getClub(nxt.match.h), a = getClub(nxt.match.a);
+    const isHome = nxt.match.h === s.myClubId;
+    const opp = isHome ? a : h;
+    const myPow = calcTeamPower(sq.slice(0, 11), s.formation, s.posture, s.style, isHome, s.trainingBonus);
+    const oppPow = calcTeamPower(s.squads[opp.id].slice(0, 11), '4-3-3', 'equilibrado', 'toque', !isHome);
+    nextBox.innerHTML = `
+      <div class="central-card-head">
+        <span class="kicker">⚽ Próxima Partida</span>
+        <span style="font-size:0.7rem;font-weight:700;color:var(--gold);">${nxt.date ? formatShortDate(nxt.date) : ''}</span>
+      </div>
+      <div style="font-size:0.76rem;color:var(--muted);">${nxt.label} • ${isHome ? 'Em Casa' : 'Fora de Casa'} (${h.stadium})</div>
+      <div style="display:flex;align-items:center;justify-content:space-between;background:var(--bg-2);padding:10px 12px;border-radius:10px;gap:8px;">
+        <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+          ${getClubBadgeSVG(myClub, 36)}
+          <div><div style="font-weight:900;font-size:0.86rem;">${myClub.abbr}</div><div class="tabular" style="font-size:0.72rem;color:#6ee7b7;">OVR ${myPow.ovr}</div></div>
+        </div>
+        <span style="font-weight:900;color:var(--muted);">×</span>
+        <div style="display:flex;align-items:center;gap:8px;text-align:right;min-width:0;">
+          <div><div style="font-weight:900;font-size:0.86rem;">${opp.abbr}</div><div class="tabular" style="font-size:0.72rem;color:#fde68a;">OVR ${oppPow.ovr}</div></div>
+          ${getClubBadgeSVG(opp, 36)}
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-secondary btn-sm" style="flex:1;" data-action="switch-tab" data-tab="tactics">📋 Ir para Prancheta</button>
+        ${isTodayMatchDay() ? `<button class="btn btn-primary btn-sm" style="flex:1;" data-action="play-next">⚽ Jogar Agora</button>` : ''}
+      </div>
+    `;
+  }
+
+  // Card 2: Situação no Campeonato
+  const tbl = sortTable(sea.leagues[s.myDiv].table);
+  const posIdx = tbl.findIndex(x => x.id === s.myClubId);
+  const row = tbl[posIdx] || { pts: 0, j: 0, v: 0, e: 0, d: 0 };
+  const last5 = (sea.myLog || []).slice(-5).map(entry => {
+    const isH = entry.h === s.myClubId;
+    const mg = isH ? entry.hg : entry.ag;
+    const og = isH ? entry.ag : entry.hg;
+    let r = mg > og ? 'W' : mg < og ? 'L' : 'D';
+    if (r === 'D' && entry.penH !== null && entry.penA !== null) {
+      r = ((isH ? entry.penH : entry.penA) > (isH ? entry.penA : entry.penH)) ? 'W' : 'L';
+    }
+    return `<span class="form-pill ${r}">${r === 'W' ? 'V' : r === 'D' ? 'E' : 'D'}</span>`;
+  }).join('');
+  const inCopa = sea.copa.active && sea.copa.matches.some(m => m.h === s.myClubId || m.a === s.myClubId);
+  const copaTxt = sea.copa.champion === s.myClubId
+    ? '🏆 Campeão!'
+    : inCopa
+      ? `Ativo (${sea.copa.names[sea.copa.round]})`
+      : sea.copa.active ? 'Eliminado' : `Encerrada`;
+
+  document.getElementById('centralStanding').innerHTML = `
+    <div class="central-card-head">
+      <span class="kicker">🏆 Situação no Campeonato</span>
+      <button class="btn btn-secondary btn-sm" data-action="switch-tab" data-tab="comps">Ver Tabela</button>
+    </div>
+    <div style="display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;" class="tabular">
+      <div><span style="font-size:1.65rem;font-weight:900;color:var(--gold);">${posIdx >= 0 ? `${posIdx + 1}º` : '—'}</span> <span style="font-size:0.8rem;color:var(--muted);">Série ${s.myDiv}</span></div>
+      <div style="font-size:0.86rem;"><strong>${row.pts} pts</strong> <span style="color:var(--muted);">(${row.j}j • ${row.v}V ${row.e}E ${row.d}D)</span></div>
+    </div>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:0.78rem;">
+      <span style="color:var(--muted);">Últimos 5:</span>
+      <div class="form-pills">${last5 || '<span style="color:var(--muted);font-size:0.72rem;">Sem jogos ainda</span>'}</div>
+    </div>
+    <div style="font-size:0.78rem;color:var(--muted);border-top:1px solid var(--border);padding-top:8px;">
+      Copa do Brasil: <strong style="color:var(--text);">${copaTxt}</strong>
+    </div>
+  `;
+
+  // Card 3: Resumo do Clube
+  const win = getTransferWindowStatus(sea.date);
+  const focus = TRAINING_FOCUSES[s.trainingFocus || 'equilibrado'] || TRAINING_FOCUSES.equilibrado;
+  const injuredCount = sq.filter(p => p.injury > 0).length;
+  const suspCount = sq.filter(p => p.susp > 0).length;
+
+  document.getElementById('centralClubSummary').innerHTML = `
+    <div class="central-card-head">
+      <span class="kicker">📊 Resumo do Clube</span>
+      <span class="window-pill ${win.open ? 'open' : 'closed'}">${win.open ? '🟢 Janela Aberta' : '🔴 Janela Fechada'}</span>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;" class="tabular">
+      <div style="background:var(--bg-2);padding:8px 10px;border-radius:9px;">
+        <div style="font-size:0.68rem;color:var(--muted);">Caixa Atual</div>
+        <div style="font-weight:900;font-size:0.98rem;color:var(--gold);">${fmtMoney(s.cash)}</div>
+      </div>
+      <div style="background:var(--bg-2);padding:8px 10px;border-radius:9px;">
+        <div style="font-size:0.68rem;color:var(--muted);">DM / Suspensos</div>
+        <div style="font-weight:900;font-size:0.92rem;">🚑 ${injuredCount} • 🟥 ${suspCount}</div>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;justify-content:space-between;font-size:0.78rem;background:var(--bg-2);padding:8px 10px;border-radius:9px;">
+      <span>Treino: <strong>${focus.icon} ${focus.lbl}</strong></span>
+      <button class="btn btn-secondary btn-sm" style="padding:4px 8px;font-size:0.7rem;" data-action="switch-tab" data-tab="calendar">Trocar</button>
+    </div>
+    <div style="display:flex;gap:8px;">
+      <button class="btn btn-secondary btn-sm" style="flex:1;" data-action="switch-tab" data-tab="finance">💰 Finanças</button>
+      <button class="btn btn-secondary btn-sm" style="flex:1;" data-action="switch-tab" data-tab="market">🔁 Mercado</button>
+    </div>
+  `;
+
+  // Card 4: Caixa de Avisos / Pendências
+  const alerts = [];
+  if (isTodayMatchDay()) alerts.push({ date: 'Hoje', txt: '⚽ Dia de jogo! Confira sua escalação e entre em campo.', hl: true });
+  else if (sea.seasonEnded) alerts.push({ date: 'Fim', txt: '🏁 Temporada encerrada — veja o resumo e propostas.', hl: true });
+  if (win.open) alerts.push({ date: formatDayMonth(win.ends), txt: `🟢 ${win.label}`, hl: false });
+  (s.recentNews || []).slice(0, 4).forEach(n => {
+    alerts.push({ date: n.date ? formatDayMonth(n.date) : '', txt: n.txt, hl: false });
+  });
+
+  document.getElementById('centralNotices').innerHTML = `
+    <div class="central-card-head">
+      <span class="kicker">📬 Avisos &amp; Pendências</span>
+      <button class="btn btn-secondary btn-sm" data-action="switch-tab" data-tab="calendar">Ver Agenda</button>
+    </div>
+    <div class="notice-list">
+      ${alerts.slice(0, 4).map(a => `
+        <div class="notice-item ${a.hl ? 'highlight' : ''}">
+          <span>${a.txt}</span>
+          ${a.date ? `<span class="notice-date tabular">${a.date}</span>` : ''}
+        </div>
+      `).join('') || `<div class="notice-item"><span>Sem pendências no momento. Avance os dias!</span></div>`}
+    </div>
+  `;
 }
 
 function renderCalendar() {
@@ -208,6 +416,46 @@ function renderCalendar() {
 
   document.getElementById('calGrid').innerHTML = html;
 
+  // Lista cronológica completa de Jogos do Mês (coluna direita)
+  const monthMatches = Array.from(events.values())
+    .filter(ev => ev.kind === 'match')
+    .sort((a, b) => a.date.localeCompare(b.date));
+
+  const countEl = document.getElementById('calMonthCount');
+  if (countEl) countEl.textContent = `${monthMatches.length} jogo${monthMatches.length === 1 ? '' : 's'}`;
+
+  const listEl = document.getElementById('calMonthList');
+  if (listEl) {
+    listEl.innerHTML = monthMatches.length ? monthMatches.map(ev => {
+      const p = parseISO(ev.date);
+      const opp = getClub(ev.oppId);
+      const dateStr = `${DOW_SHORT[p.dow]}, ${String(p.d).padStart(2, '0')}/${String(p.m).padStart(2, '0')}`;
+      const compTxt = ev.isCopa ? 'Copa do Brasil' : ev.comp;
+      const locTxt = ev.isHome ? 'Casa' : 'Fora';
+      const isSel = ev.date === App.calSelectedDate;
+      const isToday = ev.date === sea.date;
+
+      let badgeHtml = '';
+      if (ev.status === 'played') {
+        const resLbl = ev.result === 'W' ? 'V' : ev.result === 'D' ? 'E' : 'D';
+        badgeHtml = `<span class="cmr-badge tabular ${ev.result}">${resLbl} ${ev.hg}×${ev.ag}</span>`;
+      } else if (isToday) {
+        badgeHtml = `<span class="cmr-badge today">Hoje</span>`;
+      } else {
+        badgeHtml = `<span class="cmr-badge pending">A disputar</span>`;
+      }
+
+      return `<button type="button" class="cal-match-row ${isSel ? 'selected' : ''} ${isToday ? 'today-row' : ''}" data-action="cal-pick-day" data-iso="${ev.date}">
+        <div style="width:28px;height:28px;flex-shrink:0;">${getClubBadgeSVG(opp, 28)}</div>
+        <div class="cmr-info">
+          <div class="cmr-top tabular">${dateStr} • ${compTxt} (${locTxt})</div>
+          <div class="cmr-opp">${opp.name}</div>
+        </div>
+        ${badgeHtml}
+      </button>`;
+    }).join('') : `<p style="font-size:0.8rem;color:var(--muted);">Nenhum jogo agendado neste mês.</p>`;
+  }
+
   // Renderiza Foco de Treino (1 clique)
   const activeFocus = s.trainingFocus || 'equilibrado';
   const tb = s.trainingBonus;
@@ -237,7 +485,7 @@ function renderCalendarDayDetail(iso, eventsMap = null) {
   if (!ev) {
     box.innerHTML = `
       <span class="kicker">${formatShortDate(iso)}</span>
-      <p style="font-size:0.82rem;color:var(--muted);margin-top:6px;">Dia livre para descanso, recuperação física e ajustes táticos no CT.</p>
+      <p style="font-size:0.8rem;color:var(--muted);margin-top:6px;">Dia livre para descanso, recuperação física e ajustes táticos no CT.</p>
     `;
     return;
   }
@@ -246,7 +494,7 @@ function renderCalendarDayDetail(iso, eventsMap = null) {
     box.innerHTML = `
       <span class="kicker">${formatShortDate(iso)}</span>
       <h4 style="margin:6px 0 4px;">${ev.type === 'open' ? '🟢' : '🔴'} ${ev.label}</h4>
-      <p style="font-size:0.8rem;color:var(--muted);">Negociações entre clubes ficam ${ev.type === 'open' ? 'liberadas' : 'encerradas'}. Agentes livres, renovações e base seguem ativos o ano todo.</p>
+      <p style="font-size:0.78rem;color:var(--muted);">Negociações entre clubes ficam ${ev.type === 'open' ? 'liberadas' : 'encerradas'}. Agentes livres, renovações e base seguem ativos o ano todo.</p>
     `;
     return;
   }
@@ -265,11 +513,11 @@ function renderCalendarDayDetail(iso, eventsMap = null) {
       <span class="kicker">${ev.label}</span>
       <span style="font-size:0.72rem;font-weight:800;color:${resCol};">${resTxt}</span>
     </div>
-    <div style="font-size:0.76rem;color:var(--muted);margin-top:2px;">${formatShortDate(iso)} • 🏟 ${h.stadium}</div>
+    <div style="font-size:0.74rem;color:var(--muted);margin-top:2px;">${formatShortDate(iso)} • 🏟 ${h.stadium}</div>
     <div style="display:flex;align-items:center;justify-content:space-between;margin:10px 0;background:var(--bg-2);padding:10px;border-radius:10px;">
-      <div style="text-align:center;flex:1;">${getClubBadgeSVG(h, 38)}<div style="font-weight:800;font-size:0.78rem;margin-top:3px;">${h.abbr}</div></div>
-      <div class="tabular" style="font-weight:900;font-size:1.25rem;padding:0 8px;">${isPlayed ? `${ev.hg} × ${ev.ag}` : '×'}</div>
-      <div style="text-align:center;flex:1;">${getClubBadgeSVG(a, 38)}<div style="font-weight:800;font-size:0.78rem;margin-top:3px;">${a.abbr}</div></div>
+      <div style="text-align:center;flex:1;">${getClubBadgeSVG(h, 36)}<div style="font-weight:800;font-size:0.76rem;margin-top:3px;">${h.abbr}</div></div>
+      <div class="tabular" style="font-weight:900;font-size:1.2rem;padding:0 8px;">${isPlayed ? `${ev.hg} × ${ev.ag}` : '×'}</div>
+      <div style="text-align:center;flex:1;">${getClubBadgeSVG(a, 36)}<div style="font-weight:800;font-size:0.76rem;margin-top:3px;">${a.abbr}</div></div>
     </div>
     ${isPlayed && ev.penH !== null ? `<div style="text-align:center;font-size:0.74rem;color:var(--gold);font-weight:800;">Pênaltis: ${ev.penH} × ${ev.penA}</div>` : ''}
     ${!isPlayed && iso === App.save.season.date && isTodayMatchDay()
@@ -292,7 +540,6 @@ function renderTactics() {
     <span>OVR <strong style="color:var(--gold);">${pow.ovr}</strong></span>
   `;
 
-  // Campo 2D
   const pitch = document.getElementById('tacticalPitch');
   pitch.querySelectorAll('.pitch-node').forEach(n => n.remove());
   const slots = FORMATIONS[s.formation];
@@ -314,7 +561,6 @@ function renderTactics() {
     pitch.appendChild(div);
   });
 
-  // Banco & Reservas (mostra lesão em dias e suspensão em jogos)
   document.getElementById('benchList').innerHTML = sq.map((p, i) => `
     <div class="squad-row ${App.selectedSquadIdx === i ? 'selected' : ''}" data-action="click-player" data-idx="${i}">
       <span class="pos-b pos-${p.pos}">${p.pos}</span>
@@ -329,7 +575,6 @@ function renderTactics() {
     </div>
   `).join('');
 
-  // Próximo Jogo
   const nxt = getMyNextMatch();
   const box = document.getElementById('nextMatchCard');
   if (!nxt) {
@@ -603,7 +848,7 @@ function openSettingsModal() {
     </div>
     <div style="display:flex;flex-direction:column;gap:12px;">
       <div style="display:flex;justify-content:space-between;align-items:center;">
-        <span>Efeitos Sonoros (Web Audio)</span>
+        <span>Efeitos Sonoros (Partida ao Vivo)</span>
         <button class="btn btn-secondary btn-sm" data-action="toggle-sound-modal">${AudioFX.isOn() ? '🔊 Ligado' : '🔇 Mudo'}</button>
       </div>
       <div style="display:flex;justify-content:space-between;align-items:center;">
@@ -628,6 +873,8 @@ export {
   renderHome,
   renderClubSelect,
   renderHub,
+  renderCentral,
+  highlightWeekStripDate,
   renderCalendar,
   renderCalendarDayDetail,
   renderTactics,

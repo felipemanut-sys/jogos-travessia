@@ -624,7 +624,6 @@ const MatchEngine = (() => {
       if (!st) return;
       st.speed = v;
       if (v > 0 && !st._inSubs) st._prevSpd = v;
-      AudioFX.click();
       updateUI();
       ensureLoop();
     },
@@ -632,7 +631,6 @@ const MatchEngine = (() => {
       if (!st) return;
       if (st.userIsHome) st.hPost = v; else st.aPost = v;
       App.save.posture = v;
-      AudioFX.click();
       updateUI();
       addFeed(st.min, '📋', `Postura alterada para ${POSTURES[v].lbl}.`);
     },
@@ -640,7 +638,6 @@ const MatchEngine = (() => {
       if (!st) return;
       if (st.userIsHome) st.hStyle = v; else st.aStyle = v;
       App.save.style = v;
-      AudioFX.click();
       updateUI();
       addFeed(st.min, '📋', `Estilo alterado para ${STYLES[v].lbl}.`);
     },
@@ -683,7 +680,6 @@ const MatchEngine = (() => {
       if (nodes[outIdx]) nodes[outIdx].num = inP.num;
 
       addFeed(st.min, '🔄', `Entra ${inP.short}, sai ${outP.short}.`, 'sub');
-      AudioFX.click();
 
       App._subOut = null;
       App._subIn = null;

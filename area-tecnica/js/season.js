@@ -278,6 +278,9 @@ function migrateSave(save) {
   if (save.lastEventDate === undefined) {
     save.lastEventDate = null;
   }
+  if (!Array.isArray(save.recentNews)) {
+    save.recentNews = [];
+  }
   if (!save.calendarMigrated) {
     // Converte lesões antigas (contadas em rodadas 1..3) para dias corridos.
     // Suspensões (p.susp) permanecem estritamente por PARTIDAS!
@@ -303,7 +306,7 @@ const App = {
   save: null,
   divFilter: 'A',
   selectedClubId: null,
-  activeTab: 'calendar',
+  activeTab: 'central',
   compView: 'A',
   selectedSquadIdx: null,
   calViewYear: null,
@@ -346,6 +349,7 @@ function createNewCareer(clubId) {
     trainingFocus: 'equilibrado',
     trainingBonus: { type: 'equilibrado', val: 0 },
     lastEventDate: null,
+    recentNews: [{ date: season.date, txt: `🏁 Temporada ${season.year} iniciada no ${club.name}.` }],
     calendarMigrated: true,
     cash: club.budget,
     fansSupport: 72,
@@ -359,7 +363,7 @@ function createNewCareer(clubId) {
       trophies: [], history: []
     }
   };
-  App.activeTab = 'calendar';
+  App.activeTab = 'central';
   App.compView = club.initDiv;
   App.selectedSquadIdx = null;
   App.calViewYear = pDate.y;
@@ -636,6 +640,12 @@ function advanceCalendarAfterMyMatch(playedCtx, result) {
       penH: result.penH ?? null,
       penA: result.penA ?? null
     });
+    const isH = m.h === s.myClubId;
+    const opp = getClub(isH ? m.a : m.h);
+    const myG = isH ? result.hg : result.ag;
+    const opG = isH ? result.ag : result.hg;
+    const resWord = myG > opG ? 'Vitória' : myG < opG ? 'Derrota' : 'Empate';
+    pushNews(s, `⚽ ${resWord} (${result.hg}×${result.ag}) vs ${opp.abbr} — ${playedCtx.label}`);
   }
 
   // 2. Processa Copa do Brasil se for dia de Copa
@@ -1039,6 +1049,41 @@ function startNextSeason(chosenClubId) {
   seasonHooks.onRenderHub();
 }
 
+function pushNews(s, txt) {
+  if (!s) return;
+  if (!Array.isArray(s.recentNews)) s.recentNews = [];
+  const d = (s.season && s.season.date) || null;
+  s.recentNews.unshift({ date: d, txt });
+  if (s.recentNews.length > 5) s.recentNews.length = 5;
+}
+
+function getWeekEvents(startIso) {
+  const s = App.save;
+  if (!s || !s.season) return [];
+  const base = startIso || s.season.date;
+  const cache = new Map();
+  const fetchMonth = (y, m) => {
+    const k = `${y}-${m}`;
+    if (!cache.has(k)) cache.set(k, getMonthEvents(y, m));
+    return cache.get(k);
+  };
+  const days = [];
+  for (let i = 0; i < 7; i++) {
+    const iso = addDays(base, i);
+    const p = parseISO(iso);
+    const ev = fetchMonth(p.y, p.m).get(iso) || null;
+    days.push({
+      iso,
+      dowLbl: DOW_SHORT[p.dow],
+      dayNum: p.d,
+      monLbl: MON_SHORT[p.m - 1],
+      isToday: iso === s.season.date,
+      event: ev
+    });
+  }
+  return days;
+}
+
 export {
   makeISO,
   parseISO,
@@ -1062,6 +1107,8 @@ export {
   isTodayMatchDay,
   getDaysToNextMatch,
   getMonthEvents,
+  getWeekEvents,
+  pushNews,
   quickSim,
   applyTableResult,
   advanceCalendarAfterMyMatch,

@@ -135,8 +135,8 @@ const AudioFX = (() => {
   };
   return {
     isOn: () => on,
-    toggle: () => { on = !on; CloudSync.setSound(on); if (on) tone(520, 0.05); return on; },
-    click: () => tone(540, 0.045, 'triangle', 0.06),
+    toggle: () => { on = !on; CloudSync.setSound(on); return on; },
+    click: () => {},
     post: () => { tone(210, 0.16, 'sawtooth', 0.09); tone(160, 0.25, 'sine', 0.07, 0.05); },
     whistle: (long = false) => {
       const d = long ? 0.42 : 0.2;

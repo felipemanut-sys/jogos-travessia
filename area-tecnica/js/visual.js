@@ -60,11 +60,38 @@ function getTrophySVG(color = '#e5b94c') {
 /* =====================================================================
    UTILITÁRIOS DE TELA, MODAL E TOAST
    ===================================================================== */
+function openSidebar() {
+  const sb = document.getElementById('appSidebar');
+  const bd = document.getElementById('sidebarBackdrop');
+  if (sb) sb.classList.add('open');
+  if (bd) bd.classList.remove('hidden');
+}
+
+function closeSidebar() {
+  const sb = document.getElementById('appSidebar');
+  const bd = document.getElementById('sidebarBackdrop');
+  if (sb) sb.classList.remove('open');
+  if (bd) bd.classList.add('hidden');
+}
+
+function toggleSidebar() {
+  const sb = document.getElementById('appSidebar');
+  if (!sb) return;
+  if (sb.classList.contains('open')) closeSidebar();
+  else openSidebar();
+}
+
 function showScreen(id) {
-  ['screenHome','screenSelectClub','screenHub','screenMatch'].forEach(s => document.getElementById(s).classList.toggle('hidden', s !== id));
-  document.getElementById('appHeader').classList.toggle('hidden', id === 'screenHome');
-  document.getElementById('desktopNav').classList.toggle('hidden', id !== 'screenHub');
-  document.getElementById('mobileNav').classList.toggle('hidden', id !== 'screenHub');
+  ['screenHome', 'screenSelectClub', 'screenHub', 'screenMatch'].forEach(s => {
+    const el = document.getElementById(s);
+    if (el) el.classList.toggle('hidden', s !== id);
+  });
+  const hdr = document.getElementById('appHeader');
+  if (hdr) hdr.classList.toggle('hidden', id === 'screenHome');
+  const sb = document.getElementById('appSidebar');
+  if (sb) sb.classList.toggle('hidden', id !== 'screenHub');
+  document.body.classList.toggle('has-sidebar', id === 'screenHub');
+  closeSidebar();
 }
 
 function openModal(html) {
@@ -83,6 +110,9 @@ export {
   getOfficialLogoSVG,
   getClubBadgeSVG,
   getTrophySVG,
+  openSidebar,
+  closeSidebar,
+  toggleSidebar,
   showScreen,
   openModal,
   closeModal,
