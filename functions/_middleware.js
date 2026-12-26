@@ -213,9 +213,9 @@ export async function onRequest(context) {
     return next();
   }
 
-  if (path.startsWith('/api/saves')) {
+  if (path.startsWith('/api/saves') || path.startsWith('/api/records')) {
     if (!user) {
-      return new Response(JSON.stringify({ error: 'Faça login para acessar seus saves.' }), {
+      return new Response(JSON.stringify({ error: 'Faça login para acessar seus dados.' }), {
         status: 401,
         headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }
       });

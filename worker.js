@@ -9,6 +9,7 @@
 import { onRequest as middleware } from './functions/_middleware.js';
 import { onRequestGet as authGet, onRequestPost as authPost } from './functions/api/auth.js';
 import { onRequestGet as savesGet, onRequestPut as savesPut } from './functions/api/saves.js';
+import { onRequestGet as recordsGet, onRequestPost as recordsPost } from './functions/api/records.js';
 
 const BLOCKED_EXACT_PATHS = new Set([
   '/worker.js',
@@ -60,6 +61,11 @@ export default {
           if (method === 'GET') return savesGet(context);
           if (method === 'PUT') return savesPut(context);
           return methodNotAllowed('GET, PUT');
+        }
+        if (path === '/api/records') {
+          if (method === 'GET') return recordsGet(context);
+          if (method === 'POST') return recordsPost(context);
+          return methodNotAllowed('GET, POST');
         }
         if (!env || !env.ASSETS || typeof env.ASSETS.fetch !== 'function') {
           return new Response('Binding ASSETS não configurado.', { status: 500 });

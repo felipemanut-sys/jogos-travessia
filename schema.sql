@@ -34,3 +34,23 @@ CREATE UNIQUE INDEX IF NOT EXISTS idx_game_saves_slug_user
 
 CREATE INDEX IF NOT EXISTS idx_game_saves_updated
   ON game_saves (game_slug, updated_at DESC);
+
+-- =============================================================================
+-- Placar de Recordes da Escola por Pista (Grid Zero)
+-- Aditivo: não altera nem apaga nenhum dado existente em `game_saves`.
+-- =============================================================================
+CREATE TABLE IF NOT EXISTS track_records (
+  id          INTEGER PRIMARY KEY AUTOINCREMENT,
+  track_id    TEXT NOT NULL,               -- Ex.: 'sol', 'porto', 'metropole', etc.
+  user_id     TEXT NOT NULL,               -- users.id autenticado no Portal Travessia
+  driver_name TEXT NOT NULL,               -- Nome de exibição do piloto
+  team_short  TEXT NOT NULL DEFAULT 'TRV', -- Sigla da escuderia (ex.: 'CAL', 'APX')
+  best_lap_ms INTEGER NOT NULL,            -- Melhor volta válida em milissegundos
+  updated_at  INTEGER NOT NULL             -- Timestamp (ms) do recorde
+);
+
+CREATE UNIQUE INDEX IF NOT EXISTS idx_track_records_track_user
+  ON track_records (track_id, user_id);
+
+CREATE INDEX IF NOT EXISTS idx_track_records_leaderboard
+  ON track_records (track_id, best_lap_ms ASC);
