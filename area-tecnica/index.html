@@ -12,7 +12,13 @@
        TELA 1: SPLASH SCREEN WIDESCREEN EDITORIAL
        ===================================================================== -->
   <main id="screenHome" class="home-wrap">
-    <img src="assets/bg-inicial.jpg" alt="" class="home-bg-img" onerror="this.style.display='none'" />
+    <picture class="home-bg-picture">
+      <source srcset="assets/bg-inicial.webp" type="image/webp" />
+      <img src="assets/bg-inicial.jpg" alt="" class="home-bg-img"
+           onload="const s=this.closest('.home-wrap')?.querySelector('.home-stadium-svg');if(s)s.style.display='none';"
+           onerror="this.style.display='none'" />
+    </picture>
+    <div class="home-bg-scrim" aria-hidden="true"></div>
     <!-- Arte atmosférica de estádio noturno, refletores, linhas táticas e silhueta do treinador -->
     <svg class="home-stadium-svg" viewBox="0 0 1440 810" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
       <defs>
@@ -279,49 +285,59 @@
        ===================================================================== -->
   <main id="screenMatch" class="container hidden">
     <section class="scoreboard">
+      <div class="sb-color-bars">
+        <div class="sb-color-bar" id="sbHomeBar"></div>
+        <div class="sb-color-bar" id="sbAwayBar"></div>
+      </div>
       <div class="sb-grid">
-        <div style="display:flex;align-items:center;gap:10px;">
-          <div id="sbHomeBadge" style="width:40px;height:40px;flex-shrink:0;"></div>
-          <div>
-            <div id="sbHomeAbbr" style="font-weight:900;font-size:1.1rem;">CAS</div>
-            <div id="sbHomeCards" style="font-size:0.72rem;color:#fca5a5;"></div>
+        <div class="sb-side sb-home">
+          <div id="sbHomeBadge" style="width:44px;height:44px;flex-shrink:0;"></div>
+          <div style="min-width:0;">
+            <div id="sbHomeAbbr" class="sb-abbr">CAS</div>
+            <div id="sbHomeEvents" class="sb-events"></div>
           </div>
         </div>
-        <div style="text-align:center;">
-          <div id="sbScore" class="tabular" style="font-size:2rem;font-weight:900;line-height:1;">0 × 0</div>
-          <div id="sbClock" class="tabular" style="font-size:0.76rem;font-weight:700;color:#6ee7b7;margin-top:4px;">00' • 1º Tempo</div>
+        <div class="sb-center">
+          <div id="sbScore" class="tabular sb-score">0 × 0</div>
+          <div id="sbClock" class="tabular sb-clock">00' • 1º Tempo</div>
         </div>
-        <div style="display:flex;align-items:center;justify-content:flex-end;gap:10px;text-align:right;">
-          <div>
-            <div id="sbAwayAbbr" style="font-weight:900;font-size:1.1rem;">VIS</div>
-            <div id="sbAwayCards" style="font-size:0.72rem;color:#fca5a5;"></div>
+        <div class="sb-side sb-away">
+          <div style="min-width:0;">
+            <div id="sbAwayAbbr" class="sb-abbr">VIS</div>
+            <div id="sbAwayEvents" class="sb-events sb-events-right"></div>
           </div>
-          <div id="sbAwayBadge" style="width:40px;height:40px;flex-shrink:0;"></div>
+          <div id="sbAwayBadge" style="width:44px;height:44px;flex-shrink:0;"></div>
         </div>
       </div>
-      <div class="tabular" style="display:flex;align-items:center;gap:8px;margin-top:10px;font-size:0.72rem;color:var(--muted);">
-        <span id="possH">50%</span>
-        <div style="flex:1;height:6px;background:rgba(255,255,255,0.12);border-radius:99px;overflow:hidden;display:flex;">
-          <div id="possHBar" style="width:50%;background:var(--emerald);transition:width 0.3s;"></div>
-          <div id="possABar" style="width:50%;background:var(--gold);transition:width 0.3s;"></div>
+
+      <div class="sb-timeline">
+        <div class="sb-timeline-track">
+          <div class="sb-timeline-fill" id="sbProgressFill"></div>
+          <div class="sb-timeline-extra" id="sbProgressExtra"></div>
+          <span class="sb-tick" id="sbHalfTick" style="left:48%;"></span>
+          <span class="sb-tick sb-tick-90" id="sb90Tick" style="left:96%;"></span>
         </div>
-        <span id="possA">50%</span>
+        <div class="sb-timeline-labels tabular">
+          <span>0'</span>
+          <span>INT</span>
+          <span>90' <em id="sbExtraLbl">+2'</em></span>
+        </div>
       </div>
     </section>
 
-    <div class="hub-grid" style="grid-template-columns:minmax(0,1.4fr) minmax(0,0.9fr);">
+    <div class="hub-grid match-grid">
       <section class="card" style="padding:12px;">
         <div class="canvas-stage">
           <canvas id="matchCanvas"></canvas>
           <div class="goal-banner" id="goalBanner">
             <div class="goal-ribbon" id="goalRibbon">
-              <h2 style="font-size:1.9rem;font-weight:900;letter-spacing:0.06em;">GOL!</h2>
-              <p id="goalText" style="font-size:0.88rem;font-weight:700;margin-top:3px;"></p>
+              <h2 id="goalTitle" class="goal-title">GOOOOL!</h2>
+              <p id="goalText" class="goal-sub"></p>
             </div>
           </div>
         </div>
 
-        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;">
+        <div class="match-controls">
           <div class="seg-group" id="speedGroup">
             <button class="seg-btn" data-action="m-speed" data-val="0">⏸</button>
             <button class="seg-btn active" data-action="m-speed" data-val="1">1x</button>
@@ -344,6 +360,28 @@
         <div id="halftimeBar" class="hidden" style="margin-top:10px;padding:10px 12px;border-radius:10px;background:rgba(16,185,129,0.16);border:1px solid var(--emerald);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
           <span style="font-size:0.84rem;font-weight:700;">⏸ Intervalo! Ajuste a tática ou faça substituições.</span>
           <button class="btn btn-primary btn-sm" data-action="resume-2h">Iniciar 2º Tempo</button>
+        </div>
+
+        <div class="xray-box tabular">
+          <div class="xray-title">📊 Raio-X da Partida</div>
+          <div class="xray-grid">
+            <div class="xray-row">
+              <div class="xray-nums"><strong id="possH">50%</strong><span>Posse de Bola</span><strong id="possA">50%</strong></div>
+              <div class="xray-track"><div id="possHBar" style="width:50%;"></div><div id="possABar" style="width:50%;"></div></div>
+            </div>
+            <div class="xray-row">
+              <div class="xray-nums"><strong id="xrShotsH">0 (0)</strong><span>Finalizações (no gol)</span><strong id="xrShotsA">0 (0)</strong></div>
+              <div class="xray-track"><div id="xrShotsHBar" style="width:50%;"></div><div id="xrShotsABar" style="width:50%;"></div></div>
+            </div>
+            <div class="xray-row">
+              <div class="xray-nums"><strong id="xrCornersH">0</strong><span>Escanteios</span><strong id="xrCornersA">0</strong></div>
+              <div class="xray-track"><div id="xrCornersHBar" style="width:50%;"></div><div id="xrCornersABar" style="width:50%;"></div></div>
+            </div>
+            <div class="xray-row">
+              <div class="xray-nums"><strong id="xrFoulsH">0</strong><span>Faltas</span><strong id="xrFoulsA">0</strong></div>
+              <div class="xray-track"><div id="xrFoulsHBar" style="width:50%;"></div><div id="xrFoulsABar" style="width:50%;"></div></div>
+            </div>
+          </div>
         </div>
       </section>
 

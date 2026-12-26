@@ -22,7 +22,7 @@ import {
    ===================================================================== */
 function renderHome() {
   document.getElementById('homeLogoSlot').innerHTML =
-    `<img src="assets/logo-area-tecnica.png" alt="Área Técnica" onerror="this.style.display='none';this.nextElementSibling.style.display='block';" />` +
+    `<img src="assets/logo-area-tecnica.webp" alt="Área Técnica" onerror="this.style.display='none';this.nextElementSibling.style.display='block';" />` +
     `<div style="display:none;">${getOfficialLogoSVG()}</div>`;
   const btnLoad = document.getElementById('btnHomeLoad');
   const sub = document.getElementById('homeLoadSub');
