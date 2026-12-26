@@ -1,6 +1,7 @@
 // Grid Zero 2.0 — Construção das 14 pistas (horárias e anti-horárias), projeção contínua, texturas em cache & SVG preview
 
 import { clamp, lerp } from './audio.js';
+import { assets, makeScaledPattern } from './assets.js';
 
 export function catmullRom(p0, p1, p2, p3, t) {
   const t2 = t * t;
@@ -312,7 +313,7 @@ export function renderTrackPreviewSvg(def) {
 const _texCache = new Map();
 
 export function getTrackTextures(ctx, track) {
-  const key = `${track.def.id}`;
+  const key = `${track.def.id}_v${assets.version}`;
   if (_texCache.has(key)) return _texCache.get(key);
 
   const make = (w, h, fn) => {
@@ -322,38 +323,55 @@ export function getTrackTextures(ctx, track) {
     return ctx.createPattern(c, 'repeat');
   };
 
-  const asphalt = make(96, 96, (pCtx, w, h) => {
-    pCtx.fillStyle = track.isNight ? '#1c2230' : track.isStreet ? '#262d3a' : '#2b3240';
-    pCtx.fillRect(0, 0, w, h);
-    for (let i = 0; i < 360; i++) {
-      const x = (i * 37) % w;
-      const y = (i * 53) % h;
-      pCtx.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,0.045)' : 'rgba(0,0,0,0.09)';
-      pCtx.fillRect(x, y, 2, 2);
-    }
-  });
+  // Prefer loaded WebP asphalt texture
+  const asphaltImg = track.isStreet ? assets.texAsphaltStreet : assets.texAsphaltCircuit;
+  let asphalt = makeScaledPattern(ctx, asphaltImg, 0.45);
+  if (!asphalt) {
+    asphalt = make(96, 96, (pCtx, w, h) => {
+      pCtx.fillStyle = track.isNight ? '#1c2230' : track.isStreet ? '#262d3a' : '#2b3240';
+      pCtx.fillRect(0, 0, w, h);
+      for (let i = 0; i < 360; i++) {
+        const x = (i * 37) % w;
+        const y = (i * 53) % h;
+        pCtx.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,0.045)' : 'rgba(0,0,0,0.09)';
+        pCtx.fillRect(x, y, 2, 2);
+      }
+    });
+  }
 
-  const [c1, c2] = track.def.theme || ['#163522', '#1e462d'];
-  const ground = make(128, 128, (pCtx, w, h) => {
-    pCtx.fillStyle = c1;
-    pCtx.fillRect(0, 0, w, h);
-    pCtx.fillStyle = c2;
-    if (track.def.biome === 'grass' || track.def.biome === 'flowers') {
-      pCtx.fillRect(0, 0, w / 2, h);
-    } else if (track.def.biome === 'desert') {
-      pCtx.beginPath(); pCtx.ellipse(32, 32, 38, 12, 0.2, 0, Math.PI * 2); pCtx.fill();
-      pCtx.beginPath(); pCtx.ellipse(96, 96, 42, 14, -0.15, 0, Math.PI * 2); pCtx.fill();
-    } else if (track.def.biome === 'street') {
-      pCtx.fillRect(6, 6, 52, 52); pCtx.fillRect(70, 70, 52, 52);
-    } else if (track.def.biome === 'snow') {
-      pCtx.beginPath(); pCtx.arc(28, 42, 24, 0, Math.PI * 2); pCtx.fill();
-      pCtx.beginPath(); pCtx.arc(98, 92, 28, 0, Math.PI * 2); pCtx.fill();
-    } else {
-      pCtx.fillRect(0, 0, w, h / 2);
-    }
-  });
+  // Prefer loaded WebP biome ground texture
+  let groundImg = assets.texGrass;
+  if (track.def.biome === 'desert') groundImg = assets.texDesert;
+  else if (track.def.biome === 'snow') groundImg = assets.texSnow;
+  else if (track.def.biome === 'water') groundImg = assets.texWater;
+  else if (track.def.biome === 'street') groundImg = assets.texAsphaltStreet;
 
-  const bundle = { asphalt, ground };
+  let ground = makeScaledPattern(ctx, groundImg, 0.58);
+  if (!ground) {
+    const [c1, c2] = track.def.theme || ['#163522', '#1e462d'];
+    ground = make(128, 128, (pCtx, w, h) => {
+      pCtx.fillStyle = c1;
+      pCtx.fillRect(0, 0, w, h);
+      pCtx.fillStyle = c2;
+      if (track.def.biome === 'grass' || track.def.biome === 'flowers') {
+        pCtx.fillRect(0, 0, w / 2, h);
+      } else if (track.def.biome === 'desert') {
+        pCtx.beginPath(); pCtx.ellipse(32, 32, 38, 12, 0.2, 0, Math.PI * 2); pCtx.fill();
+        pCtx.beginPath(); pCtx.ellipse(96, 96, 42, 14, -0.15, 0, Math.PI * 2); pCtx.fill();
+      } else if (track.def.biome === 'street') {
+        pCtx.fillRect(6, 6, 52, 52); pCtx.fillRect(70, 70, 52, 52);
+      } else if (track.def.biome === 'snow') {
+        pCtx.beginPath(); pCtx.arc(28, 42, 24, 0, Math.PI * 2); pCtx.fill();
+        pCtx.beginPath(); pCtx.arc(98, 92, 28, 0, Math.PI * 2); pCtx.fill();
+      } else {
+        pCtx.fillRect(0, 0, w, h / 2);
+      }
+    });
+  }
+
+  const gravel = makeScaledPattern(ctx, assets.texGravel, 0.36) || '#c2a679';
+
+  const bundle = { asphalt, ground, gravel, version: assets.version };
   _texCache.set(key, bundle);
   return bundle;
 }

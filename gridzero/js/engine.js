@@ -1,5 +1,6 @@
 // Grid Zero 2.0 — Motor de Física, IA, Clima, Pista, Landmarks & Renderização Canvas
 
+import { assets, getTintedCarSprite } from './assets.js';
 import { $, audio, clamp, formatLapMs, formatLapTime, lerp, showToast } from './audio.js';
 import {
   DIFFICULTIES, POINTS_TABLE, PRESS_EVENTS, SPONSOR_TEMPLATES, TEAMS, TIRES, TRACKS,
@@ -1585,7 +1586,7 @@ function drawTrackSurface(ctx, track) {
 
   // Gravel traps on classic circuits
   if (track.gravelZones && track.gravelZones.length > 0) {
-    ctx.fillStyle = '#c2a679';
+    ctx.fillStyle = (race.textures && race.textures.gravel) ? race.textures.gravel : '#c2a679';
     for (const g of track.gravelZones) {
       ctx.beginPath();
       ctx.arc(g.x, g.y, g.r, 0, Math.PI * 2);
@@ -1679,12 +1680,16 @@ function drawTrackSurface(ctx, track) {
       ctx.fillRect(sx, pb.pitWallY - 3, Math.min(segW, pb.straightEndX - sx), 6);
     }
 
-    // Dark pit garage building backdrop
+    // Dark pit garage building backdrop + photorealistic pit building roof sprite
     ctx.fillStyle = '#0f172a';
-    ctx.fillRect(pb.straightStartX - 18, pb.garageY, wallLen + 36, 56);
-    ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
-    ctx.lineWidth = 2;
-    ctx.strokeRect(pb.straightStartX - 18, pb.garageY, wallLen + 36, 56);
+    ctx.fillRect(pb.straightStartX - 18, pb.garageY, wallLen + 36, 72);
+    if (assets.pitBuilding && assets.pitBuilding.complete && assets.pitBuilding.naturalWidth) {
+      ctx.drawImage(assets.pitBuilding, pb.straightStartX - 20, pb.garageY - 2, wallLen + 40, 76);
+    } else {
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(pb.straightStartX - 18, pb.garageY, wallLen + 36, 72);
+    }
 
     // 8 Team Garages & Stopping Boxes
     const stallSpan = pb.xEnd - pb.xStart;
@@ -1703,17 +1708,17 @@ function drawTrackSurface(ctx, track) {
       ctx.lineWidth = (isPlayerTeam && playerNeedsPit) ? 3 : 2;
       ctx.strokeRect(cx - 26, pb.pitY - 12, 52, 26);
 
-      // Garage bay
-      ctx.fillStyle = '#1e293b';
-      ctx.fillRect(cx - 32, pb.garageY + 6, 64, 44);
+      // Team bay canopy badge at front of pit building
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.86)';
+      ctx.fillRect(cx - 28, pb.garageY + 2, 56, 22);
       ctx.fillStyle = team.primary;
-      ctx.fillRect(cx - 32, pb.garageY + 6, 64, 10);
+      ctx.fillRect(cx - 28, pb.garageY + 2, 56, 6);
 
-      // Team code on garage roof
+      // Team code on garage front
       ctx.fillStyle = '#f8fafc';
-      ctx.font = 'bold 11px Inter';
+      ctx.font = 'bold 10px Inter';
       ctx.textAlign = 'center';
-      ctx.fillText(team.short, cx, pb.garageY + 34);
+      ctx.fillText(team.short, cx, pb.garageY + 19);
 
       if (isPlayerTeam && playerNeedsPit) {
         ctx.fillStyle = '#34d399';
@@ -1841,55 +1846,76 @@ function drawCar(ctx, car) {
   ctx.ellipse(-2, 3, 22, 11, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  // Tires (4 open wheels)
+  // Tires (4 open wheels) + Tinted F1 Sprite (or vector fallback)
   const tireColor = (TIRES[car.tire] || TIRES.MED).color;
-  ctx.fillStyle = '#0f172a';
-  const wheels = [[-13, -10.5], [-13, 6.5], [9, -10], [9, 6]];
-  for (const [wx, wy] of wheels) {
-    ctx.fillRect(wx, wy, 9, 4.2);
+  const carSprite = getTintedCarSprite(car.primary);
+  if (carSprite) {
+    ctx.drawImage(carSprite, -28, -12, 56, 24);
+    // Subtle tire compound stripes on front/rear tires
     ctx.fillStyle = tireColor;
-    ctx.fillRect(wx + 1, wy + (wy < 0 ? 0.5 : 3), 7, 0.8);
+    ctx.fillRect(-20, -11.5, 6, 1.1);
+    ctx.fillRect(-20, 10.4, 6, 1.1);
+    ctx.fillRect(10, -11.2, 5.5, 1.1);
+    ctx.fillRect(10, 10.1, 5.5, 1.1);
+    // Driver helmet tint inside cockpit
+    ctx.fillStyle = car.helmet;
+    ctx.beginPath();
+    ctx.arc(-1, 0, 2.7, 0, Math.PI * 2);
+    ctx.fill();
+    // Glowing green DRS rear wing bar when open
+    if (car.drsOpen) {
+      ctx.fillStyle = '#34d399';
+      ctx.fillRect(-26, -8.5, 3, 17);
+    }
+  } else {
     ctx.fillStyle = '#0f172a';
+    const wheels = [[-13, -10.5], [-13, 6.5], [9, -10], [9, 6]];
+    for (const [wx, wy] of wheels) {
+      ctx.fillRect(wx, wy, 9, 4.2);
+      ctx.fillStyle = tireColor;
+      ctx.fillRect(wx + 1, wy + (wy < 0 ? 0.5 : 3), 7, 0.8);
+      ctx.fillStyle = '#0f172a';
+    }
+
+    // Main chassis
+    ctx.fillStyle = car.primary;
+    ctx.beginPath();
+    ctx.moveTo(22, 0);
+    ctx.lineTo(14, -5.5);
+    ctx.lineTo(-4, -8.5);
+    ctx.lineTo(-18, -7);
+    ctx.lineTo(-18, 7);
+    ctx.lineTo(-4, 8.5);
+    ctx.lineTo(14, 5.5);
+    ctx.closePath();
+    ctx.fill();
+
+    // Livery accent stripe
+    ctx.fillStyle = car.accent;
+    ctx.fillRect(-10, -2, 24, 4);
+
+    // Rear wing (flashes green on DRS open)
+    ctx.fillStyle = car.drsOpen ? '#34d399' : car.secondary;
+    ctx.fillRect(-20, -9, 5, 18);
+
+    // Front wing
+    ctx.fillStyle = car.secondary;
+    ctx.fillRect(17, -10, 4, 20);
+
+    // Driver helmet
+    ctx.fillStyle = car.helmet;
+    ctx.beginPath();
+    ctx.arc(0, 0, 4.2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(1.5, -2.5, 2.5, 5);
   }
-
-  // Main chassis
-  ctx.fillStyle = car.primary;
-  ctx.beginPath();
-  ctx.moveTo(22, 0);
-  ctx.lineTo(14, -5.5);
-  ctx.lineTo(-4, -8.5);
-  ctx.lineTo(-18, -7);
-  ctx.lineTo(-18, 7);
-  ctx.lineTo(-4, 8.5);
-  ctx.lineTo(14, 5.5);
-  ctx.closePath();
-  ctx.fill();
-
-  // Livery accent stripe
-  ctx.fillStyle = car.accent;
-  ctx.fillRect(-10, -2, 24, 4);
-
-  // Rear wing (flashes green on DRS open)
-  ctx.fillStyle = car.drsOpen ? '#34d399' : car.secondary;
-  ctx.fillRect(-20, -9, 5, 18);
-
-  // Front wing
-  ctx.fillStyle = car.secondary;
-  ctx.fillRect(17, -10, 4, 20);
-
-  // Driver helmet
-  ctx.fillStyle = car.helmet;
-  ctx.beginPath();
-  ctx.arc(0, 0, 4.2, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = '#0f172a';
-  ctx.fillRect(1.5, -2.5, 2.5, 5);
 
   // Rain / night rear red LED
   if (race.track.isNight || race.wetness > 0.35) {
     ctx.fillStyle = '#ff2a55';
     ctx.beginPath();
-    ctx.arc(-20, 0, 2.4, 0, Math.PI * 2);
+    ctx.arc(carSprite ? -27 : -20, 0, 2.4, 0, Math.PI * 2);
     ctx.fill();
   }
 
@@ -1942,14 +1968,20 @@ function drawSafetyCar(ctx) {
   ctx.save();
   ctx.translate(sc.x, sc.y);
   ctx.rotate(sc.angle);
-  ctx.fillStyle = '#cbd5e1';
-  ctx.beginPath(); ctx.roundRect(-20, -10, 40, 20, 5); ctx.fill();
-  ctx.fillStyle = '#0f172a';
-  ctx.fillRect(-6, -8, 12, 16);
+  if (assets.carSafety && assets.carSafety.complete && assets.carSafety.naturalWidth) {
+    ctx.fillStyle = 'rgba(0,0,0,0.38)';
+    ctx.beginPath(); ctx.ellipse(-1, 3, 24, 12, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.drawImage(assets.carSafety, -26, -13, 52, 26);
+  } else {
+    ctx.fillStyle = '#cbd5e1';
+    ctx.beginPath(); ctx.roundRect(-20, -10, 40, 20, 5); ctx.fill();
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(-6, -8, 12, 16);
+  }
   if (sc.lightsOn) {
     const flash = Math.floor(sc.flashTimer * 6) % 2 === 0;
-    ctx.fillStyle = flash ? '#facc15' : '#f97316';
-    ctx.beginPath(); ctx.arc(0, -4, 3.5, 0, Math.PI * 2); ctx.arc(0, 4, 3.5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = flash ? 'rgba(250, 204, 21, 0.9)' : 'rgba(249, 115, 22, 0.9)';
+    ctx.beginPath(); ctx.arc(-2, -5, 4.5, 0, Math.PI * 2); ctx.arc(-2, 5, 4.5, 0, Math.PI * 2); ctx.fill();
   }
   ctx.restore();
 }
@@ -1962,6 +1994,11 @@ function render() {
   const h = window.innerHeight;
   const track = race.track;
 
+  // Refresh WebP textures automatically as soon as images finish loading
+  if (!race.textures || race.textures.version !== assets.version) {
+    race.textures = getTrackTextures(ctx, track);
+  }
+
   ctx.clearRect(0, 0, w, h);
 
   // Camera transform
@@ -1972,7 +2009,7 @@ function render() {
   ctx.scale(race.camera.zoom, race.camera.zoom);
   ctx.translate(-race.camera.x, -race.camera.y);
 
-  // Ground procedural texture
+  // Ground texture
   ctx.fillStyle = (race.textures && race.textures.ground) ? race.textures.ground : track.def.theme[0];
   ctx.fillRect(race.camera.x - w * 1.4, race.camera.y - h * 1.4, w * 2.8, h * 2.8);
 
@@ -1993,9 +2030,13 @@ function render() {
     ctx.save();
     ctx.translate(pr.x, pr.y);
     if (pr.type === 'stand') {
-      ctx.fillStyle = '#334155'; ctx.fillRect(-110, -24, 220, 48);
-      ctx.fillStyle = '#e11d48'; ctx.fillRect(-100, -18, 200, 10);
-      ctx.fillStyle = '#f8fafc'; ctx.fillRect(-100, -2, 200, 10);
+      if (assets.grandstand && assets.grandstand.complete && assets.grandstand.naturalWidth) {
+        ctx.drawImage(assets.grandstand, -125, -42, 250, 76);
+      } else {
+        ctx.fillStyle = '#334155'; ctx.fillRect(-110, -24, 220, 48);
+        ctx.fillStyle = '#e11d48'; ctx.fillRect(-100, -18, 200, 10);
+        ctx.fillStyle = '#f8fafc'; ctx.fillRect(-100, -2, 200, 10);
+      }
     } else if (pr.type === 'building') {
       ctx.fillStyle = '#1e293b'; ctx.fillRect(-26, -26, 52, 52);
       if (pr.night) {

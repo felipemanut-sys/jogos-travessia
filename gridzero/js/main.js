@@ -1,5 +1,6 @@
 // Grid Zero 2.0 — Bootstrap & Event Listeners
 
+import { preloadAssets } from './assets.js';
 import { $, audio, showToast } from './audio.js';
 import { TEAMS, TIRES, TRACKS } from './data.js';
 import {
@@ -272,6 +273,7 @@ state.onStartSession = (mode) => {
   startSession(mode);
 };
 
+preloadAssets();
 loadLocalCareer();
 bindEvents();
 updateMobileControlsVisibility();
