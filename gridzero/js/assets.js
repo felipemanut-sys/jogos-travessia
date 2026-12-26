@@ -11,7 +11,15 @@ const ASSET_MANIFEST = {
   texGravel: './assets/tex_gravel.webp',
   texDesert: './assets/tex_desert.webp',
   texSnow: './assets/tex_snow.webp',
-  texWater: './assets/tex_water.webp'
+  texWater: './assets/tex_water.webp',
+  propTree: './assets/prop_tree_green.png',
+  propPalm: './assets/prop_palm.png',
+  propPineSnow: './assets/prop_pine_snow.png',
+  propYacht: './assets/prop_yacht.png',
+  lmFerrisWheel: './assets/lm_ferris_wheel.png',
+  lmWindmill: './assets/lm_windmill.png',
+  lmLighthouse: './assets/lm_lighthouse.png',
+  lmHotelMarina: './assets/lm_hotel_marina.png'
 };
 
 export const assets = {
@@ -27,7 +35,15 @@ export const assets = {
   texGravel: null,
   texDesert: null,
   texSnow: null,
-  texWater: null
+  texWater: null,
+  propTree: null,
+  propPalm: null,
+  propPineSnow: null,
+  propYacht: null,
+  lmFerrisWheel: null,
+  lmWindmill: null,
+  lmLighthouse: null,
+  lmHotelMarina: null
 };
 
 const _tintedCarCache = new Map();

@@ -1462,15 +1462,19 @@ function drawLandmark(ctx, track, timeSec) {
       ctx.beginPath(); ctx.ellipse(0, 0, 170 + Math.sin(timeSec) * 6, 90, -0.15, 0, Math.PI * 2); ctx.stroke();
       break;
     case 'lighthouse':
-      ctx.fillStyle = '#0369a1';
-      ctx.beginPath(); ctx.arc(0, 0, 150, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#e2e8f0';
-      ctx.beginPath(); ctx.arc(0, 0, 26, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#ef4444';
-      ctx.beginPath(); ctx.arc(0, 0, 14, 0, Math.PI * 2); ctx.fill();
+      if (assets.lmLighthouse && assets.lmLighthouse.complete && assets.lmLighthouse.naturalWidth) {
+        ctx.drawImage(assets.lmLighthouse, -170, -170, 340, 340);
+      } else {
+        ctx.fillStyle = '#0369a1';
+        ctx.beginPath(); ctx.arc(0, 0, 150, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#e2e8f0';
+        ctx.beginPath(); ctx.arc(0, 0, 26, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#ef4444';
+        ctx.beginPath(); ctx.arc(0, 0, 14, 0, Math.PI * 2); ctx.fill();
+      }
       ctx.rotate(timeSec * 0.9);
       ctx.fillStyle = 'rgba(254,240,138,0.22)';
-      ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, 210, -0.18, 0.18); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, 220, -0.18, 0.18); ctx.closePath(); ctx.fill();
       break;
     case 'tower':
       ctx.fillStyle = '#334155'; ctx.fillRect(-30, -30, 60, 60);
@@ -1485,14 +1489,19 @@ function drawLandmark(ctx, track, timeSec) {
       ctx.fillStyle = 'rgba(254,243,199,0.8)'; ctx.fillRect(-130, 48, 260, 32);
       break;
     case 'ferris_wheel':
-      ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 6;
-      ctx.beginPath(); ctx.arc(0, 0, 108, 0, Math.PI * 2); ctx.stroke();
-      for (let i = 0; i < 12; i++) {
-        const a = timeSec * 0.28 + (i * Math.PI * 2) / 12;
-        ctx.strokeStyle = 'rgba(56,189,248,0.45)'; ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(a) * 108, Math.sin(a) * 108); ctx.stroke();
-        ctx.fillStyle = i % 2 === 0 ? '#f43f5e' : '#facc15';
-        ctx.beginPath(); ctx.arc(Math.cos(a) * 108, Math.sin(a) * 108, 7, 0, Math.PI * 2); ctx.fill();
+      if (assets.lmFerrisWheel && assets.lmFerrisWheel.complete && assets.lmFerrisWheel.naturalWidth) {
+        ctx.rotate(timeSec * 0.12);
+        ctx.drawImage(assets.lmFerrisWheel, -170, -170, 340, 340);
+      } else {
+        ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 6;
+        ctx.beginPath(); ctx.arc(0, 0, 108, 0, Math.PI * 2); ctx.stroke();
+        for (let i = 0; i < 12; i++) {
+          const a = timeSec * 0.28 + (i * Math.PI * 2) / 12;
+          ctx.strokeStyle = 'rgba(56,189,248,0.45)'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(a) * 108, Math.sin(a) * 108); ctx.stroke();
+          ctx.fillStyle = i % 2 === 0 ? '#f43f5e' : '#facc15';
+          ctx.beginPath(); ctx.arc(Math.cos(a) * 108, Math.sin(a) * 108, 7, 0, Math.PI * 2); ctx.fill();
+        }
       }
       break;
     case 'bridge':
@@ -1501,16 +1510,20 @@ function drawLandmark(ctx, track, timeSec) {
       ctx.fillStyle = '#ef4444'; ctx.fillRect(-36, -12, 72, 24);
       break;
     case 'windmill':
-      ctx.fillStyle = '#ec4899'; ctx.fillRect(-170, -80, 110, 50);
-      ctx.fillStyle = '#facc15'; ctx.fillRect(-170, -20, 110, 50);
-      ctx.fillStyle = '#38bdf8'; ctx.fillRect(-170, 40, 110, 50);
-      ctx.translate(70, 0);
-      ctx.fillStyle = '#f8fafc'; ctx.beginPath(); ctx.arc(0, 0, 26, 0, Math.PI * 2); ctx.fill();
-      ctx.rotate(timeSec * 0.7);
-      ctx.fillStyle = '#e2e8f0';
-      for (let i = 0; i < 4; i++) {
-        ctx.rotate(Math.PI / 2);
-        ctx.fillRect(-5, 0, 10, 82);
+      if (assets.lmWindmill && assets.lmWindmill.complete && assets.lmWindmill.naturalWidth) {
+        ctx.drawImage(assets.lmWindmill, -180, -180, 360, 360);
+      } else {
+        ctx.fillStyle = '#ec4899'; ctx.fillRect(-170, -80, 110, 50);
+        ctx.fillStyle = '#facc15'; ctx.fillRect(-170, -20, 110, 50);
+        ctx.fillStyle = '#38bdf8'; ctx.fillRect(-170, 40, 110, 50);
+        ctx.translate(70, 0);
+        ctx.fillStyle = '#f8fafc'; ctx.beginPath(); ctx.arc(0, 0, 26, 0, Math.PI * 2); ctx.fill();
+        ctx.rotate(timeSec * 0.7);
+        ctx.fillStyle = '#e2e8f0';
+        for (let i = 0; i < 4; i++) {
+          ctx.rotate(Math.PI / 2);
+          ctx.fillRect(-5, 0, 10, 82);
+        }
       }
       break;
     case 'canyon_arch':
@@ -1526,8 +1539,12 @@ function drawLandmark(ctx, track, timeSec) {
       ctx.beginPath(); ctx.ellipse(0, 0, 220, 110, 0, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = '#e2e8f0'; ctx.fillRect(-120, -14, 240, 28);
       for (const ox of [-75, 0, 75]) {
-        ctx.fillStyle = '#ffffff';
-        ctx.beginPath(); ctx.ellipse(ox, 42, 22, 9, 0.1, 0, Math.PI * 2); ctx.fill();
+        if (assets.propYacht && assets.propYacht.complete && assets.propYacht.naturalWidth) {
+          ctx.drawImage(assets.propYacht, ox - 34, 28, 68, 30);
+        } else {
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath(); ctx.ellipse(ox, 42, 22, 9, 0.1, 0, Math.PI * 2); ctx.fill();
+        }
       }
       break;
     case 'neon_arch':
@@ -1552,10 +1569,14 @@ function drawLandmark(ctx, track, timeSec) {
       ctx.beginPath(); ctx.moveTo(-240, -60); ctx.bezierCurveTo(-80, 90, 90, -110, 240, 60); ctx.stroke();
       break;
     case 'hotel_marina':
-      ctx.fillStyle = '#0284c7'; ctx.beginPath(); ctx.ellipse(0, 20, 190, 95, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#38bdf8'; ctx.globalAlpha = 0.7;
-      ctx.beginPath(); ctx.roundRect(-110, -85, 220, 65, 30); ctx.fill();
-      ctx.globalAlpha = 1;
+      ctx.fillStyle = '#0284c7'; ctx.beginPath(); ctx.ellipse(0, 20, 210, 110, 0, 0, Math.PI * 2); ctx.fill();
+      if (assets.lmHotelMarina && assets.lmHotelMarina.complete && assets.lmHotelMarina.naturalWidth) {
+        ctx.drawImage(assets.lmHotelMarina, -190, -115, 380, 220);
+      } else {
+        ctx.fillStyle = '#38bdf8'; ctx.globalAlpha = 0.7;
+        ctx.beginPath(); ctx.roundRect(-110, -85, 220, 65, 30); ctx.fill();
+        ctx.globalAlpha = 1;
+      }
       break;
   }
   ctx.restore();
@@ -2046,8 +2067,33 @@ function render() {
         }
       }
     } else if (pr.type === 'pine') {
-      ctx.fillStyle = '#14532d'; ctx.beginPath(); ctx.arc(0, 0, pr.size * 0.7, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#e2e8f0'; ctx.beginPath(); ctx.arc(0, 0, pr.size * 0.32, 0, Math.PI * 2); ctx.fill();
+      if (assets.propPineSnow && assets.propPineSnow.complete && assets.propPineSnow.naturalWidth) {
+        const s = pr.size * 2.1;
+        ctx.drawImage(assets.propPineSnow, -s * 0.5, -s * 0.5, s, s);
+      } else {
+        ctx.fillStyle = '#14532d'; ctx.beginPath(); ctx.arc(0, 0, pr.size * 0.7, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#e2e8f0'; ctx.beginPath(); ctx.arc(0, 0, pr.size * 0.32, 0, Math.PI * 2); ctx.fill();
+      }
+    } else if (pr.type === 'palm') {
+      if (assets.propPalm && assets.propPalm.complete && assets.propPalm.naturalWidth) {
+        const s = pr.size * 2.3;
+        ctx.drawImage(assets.propPalm, -s * 0.5, -s * 0.5, s, s);
+      } else {
+        ctx.fillStyle = '#15803d'; ctx.beginPath(); ctx.arc(0, 0, pr.size * 0.65, 0, Math.PI * 2); ctx.fill();
+      }
+    } else if (pr.type === 'yacht') {
+      if (assets.propYacht && assets.propYacht.complete && assets.propYacht.naturalWidth) {
+        ctx.drawImage(assets.propYacht, -42, -12, 84, 24);
+      } else {
+        ctx.fillStyle = '#f8fafc'; ctx.beginPath(); ctx.ellipse(0, 0, 22, 8, 0, 0, Math.PI * 2); ctx.fill();
+      }
+    } else if (pr.type === 'tree') {
+      if (assets.propTree && assets.propTree.complete && assets.propTree.naturalWidth) {
+        const s = pr.size * 2.2;
+        ctx.drawImage(assets.propTree, -s * 0.5, -s * 0.5, s, s);
+      } else {
+        ctx.fillStyle = '#166534'; ctx.beginPath(); ctx.arc(0, 0, pr.size * 0.65, 0, Math.PI * 2); ctx.fill();
+      }
     } else {
       ctx.fillStyle = pr.type === 'cactus' ? '#15803d' : pr.type === 'rock' ? '#78716c' : '#166534';
       ctx.beginPath(); ctx.arc(0, 0, pr.size * 0.65, 0, Math.PI * 2); ctx.fill();
