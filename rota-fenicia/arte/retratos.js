@@ -1,55 +1,67 @@
-// Retratos SVG dos personagens de Rota Fenícia (Cap. 1, Cap. 2, Cap. 3 e Cap. 4)
+// Retratos SVG dos personagens de Rota Fenícia (Cap. 1 a Cap. 5)
 
 const PALETAS = {
   // Capítulo 1
-  batnoam:       '#6e2753',
-  adon:          '#132c42',
-  milki:         '#7c2d12',
-  biblos_mestre: '#1e5631',
-  neferet:       '#0f766e',
-  citio_merc:    '#9a3412',
-  nikias:        '#1d4ed8',
-  elissa:        '#881337',
+  batnoam:        '#6e2753',
+  adon:           '#132c42',
+  milki:          '#7c2d12',
+  biblos_mestre:  '#1e5631',
+  neferet:        '#0f766e',
+  citio_merc:     '#9a3412',
+  nikias:         '#1d4ed8',
+  elissa:         '#881337',
 
   // Capítulo 2
-  hanon:         '#5b2149',
-  kallisto:      '#1d4ed8',
-  bomilcar:      '#132c42',
-  aruns:         '#9a3412',
-  mago_gadir:    '#78350f',
+  hanon:          '#5b2149',
+  kallisto:       '#1d4ed8',
+  bomilcar:       '#132c42',
+  aruns:          '#9a3412',
+  mago_gadir:     '#78350f',
 
   // Capítulo 3
-  arishat:       '#6e2753',
-  demetrio:      '#0f766e',
-  nicias:        '#2563eb',
-  quinto_fabio:  '#991b1b',
-  hasdrubal:     '#1e3a5f',
+  arishat:        '#6e2753',
+  demetrio:       '#0f766e',
+  nicias:         '#2563eb',
+  quinto_fabio:   '#991b1b',
+  hasdrubal:      '#1e3a5f',
 
   // Capítulo 4
-  mago_zakar:    '#4c1d3d',
-  sofonisba:     '#831843',
-  cipiao:        '#7f1d1d',
-  hamilcar:      '#78350f',
-  berenice:      '#0f766e'
+  mago_zakar:     '#4c1d3d',
+  sofonisba:      '#831843',
+  cipiao:         '#7f1d1d',
+  hamilcar:       '#78350f',
+  berenice:       '#0f766e',
+
+  // Capítulo 5
+  aurelia:        '#6e2753',
+  marco_lucio:    '#7f1d1d',
+  hiempsal:       '#92400e',
+  claudia_helena: '#0f766e',
+  abdalonimo:     '#4c1d95'
 };
 
 const PELE = {
-  neferet:      '#c68652',
-  hanon:        '#d8a57a',
-  bomilcar:     '#cf9a6e',
-  mago_gadir:   '#d39f74',
-  aruns:        '#dfaf87',
-  kallisto:     '#e6bc98',
-  arishat:      '#d9a67c',
-  demetrio:     '#d29c6e',
-  nicias:       '#e5ba96',
-  quinto_fabio: '#e4b792',
-  hasdrubal:    '#cfa076',
-  mago_zakar:   '#d6a176',
-  sofonisba:    '#deb089',
-  cipiao:       '#e5bc9a',
-  hamilcar:     '#c78d60',
-  berenice:     '#cf986b'
+  neferet:        '#c68652',
+  hanon:          '#d8a57a',
+  bomilcar:       '#cf9a6e',
+  mago_gadir:     '#d39f74',
+  aruns:          '#dfaf87',
+  kallisto:       '#e6bc98',
+  arishat:        '#d9a67c',
+  demetrio:       '#d29c6e',
+  nicias:         '#e5ba96',
+  quinto_fabio:   '#e4b792',
+  hasdrubal:      '#cfa076',
+  mago_zakar:     '#d6a176',
+  sofonisba:      '#deb089',
+  cipiao:         '#e5bc9a',
+  hamilcar:       '#c78d60',
+  berenice:       '#cf986b',
+  aurelia:        '#dfb089',
+  marco_lucio:    '#e6bd9a',
+  hiempsal:       '#cb9468',
+  claudia_helena: '#d9a479',
+  abdalonimo:     '#d39f73'
 };
 
 const CABELO_GRISALHO = new Set([
@@ -59,7 +71,8 @@ const CABELO_GRISALHO = new Set([
   'mago_gadir',
   'demetrio',
   'hasdrubal',
-  'hamilcar'
+  'hamilcar',
+  'abdalonimo'
 ]);
 
 export function getPortraitSVG(id) {
@@ -75,9 +88,9 @@ export function getPortraitSVG(id) {
     ? '<rect x="20" y="13" width="24" height="5" rx="2.5" fill="#c8963e" opacity="0.9"/>'
     : id === 'mago_gadir'
     ? '<circle cx="32" cy="49" r="4" fill="#c8963e"/>'
-    : id === 'arishat'
+    : id === 'arishat' || id === 'aurelia'
     ? '<path d="M18,22 Q32,12 46,22" fill="none" stroke="#c8963e" stroke-width="2.5"/><circle cx="32" cy="15" r="2.2" fill="#fde68a"/>'
-    : id === 'quinto_fabio'
+    : id === 'quinto_fabio' || id === 'marco_lucio'
     ? '<path d="M22,46 L42,58" stroke="#991b1b" stroke-width="3.2" opacity="0.85"/>'
     : id === 'demetrio'
     ? '<rect x="24" y="47" width="16" height="6" rx="2" fill="#c8963e" opacity="0.9"/>'
@@ -87,10 +100,12 @@ export function getPortraitSVG(id) {
     ? '<path d="M18,20 C20,9 44,9 46,20 Z" fill="#b45309" stroke="#fde68a" stroke-width="1.2"/>'
     : id === 'sofonisba'
     ? '<path d="M19,22 Q32,14 45,22" fill="none" stroke="#f9a8d4" stroke-width="2.2"/>'
-    : id === 'berenice'
+    : id === 'berenice' || id === 'claudia_helena'
     ? '<circle cx="32" cy="15" r="2.5" fill="#fde68a"/><path d="M21,21 Q32,15 43,21" fill="none" stroke="#5eead4" stroke-width="2"/>'
-    : id === 'hamilcar'
-    ? '<path d="M22,36 Q32,43 42,36" fill="none" stroke="#94a3b8" stroke-width="2.8" stroke-linecap="round"/>'
+    : id === 'hamilcar' || id === 'abdalonimo'
+    ? '<path d="M22,36 Q32,43 42,36" fill="none" stroke="#cbd5e1" stroke-width="2.6" stroke-linecap="round"/>'
+    : id === 'hiempsal'
+    ? '<rect x="20" y="13" width="24" height="5" rx="2" fill="#d97706" opacity="0.9"/>'
     : id === 'mago_zakar'
     ? '<path d="M24,48 L40,48" stroke="#c8963e" stroke-width="3" stroke-linecap="round"/>'
     : '';
