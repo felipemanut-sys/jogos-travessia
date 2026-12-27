@@ -135,6 +135,33 @@ body.clean-screen .controls-footer { display: none; }
   z-index: 5;
 }
 
+.fullscreen-home-btn {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+}
+
+.fullscreen-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 9px;
+}
+
+.fullscreen-home-btn svg,
+.fullscreen-icon-btn svg {
+  width: 18px;
+  height: 18px;
+  display: block;
+}
+
 .home-center {
   display: flex;
   flex-direction: column;
@@ -585,7 +612,7 @@ body.clean-screen .rotate-hint { display: none !important; }
 
 .touch-actions {
   display: grid;
-  grid-template-columns: repeat(3, minmax(58px, 68px));
+  grid-template-columns: repeat(3, minmax(64px, 74px));
   grid-template-rows: repeat(2, 54px);
   gap: 6px;
   touch-action: none;
@@ -594,6 +621,11 @@ body.clean-screen .rotate-hint { display: none !important; }
 .touch-btn {
   min-width: 48px;
   min-height: 48px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 6px;
+  white-space: nowrap;
   font-family: 'Bangers', Impact, sans-serif;
   font-size: 1.05rem;
   letter-spacing: 0.6px;
@@ -615,11 +647,24 @@ body.clean-screen .rotate-hint { display: none !important; }
 .touch-btn.atk { background: var(--red); color: #fff; }
 .touch-btn.esp { background: var(--blue); color: #fff; }
 .touch-btn.sup { background: var(--purple); color: #fff; grid-column: 2 / 4; }
-.touch-btn.grab { background: #f97316; color: #fff; font-size: 0.92rem; }
+.touch-btn.grab {
+  background: #f97316;
+  color: #fff;
+  font-size: 0.8rem;
+  letter-spacing: 0.3px;
+  padding: 0 7px;
+}
 .touch-btn.pressed {
   transform: translate(2px, 2px) scale(0.95);
   box-shadow: 1px 1px 0 var(--ink);
   filter: brightness(1.18);
+}
+
+:fullscreen,
+:-webkit-full-screen {
+  width: 100%;
+  height: 100dvh;
+  overflow: hidden;
 }
 
 @media (pointer: coarse), (max-width: 900px) {
@@ -652,8 +697,12 @@ body.clean-screen .rotate-hint { display: none !important; }
     grid-template-rows: repeat(3, 46px);
   }
   .touch-actions {
-    grid-template-columns: repeat(3, minmax(52px, 60px));
+    grid-template-columns: repeat(3, minmax(60px, 68px));
     grid-template-rows: repeat(2, 48px);
+  }
+  .touch-btn.grab {
+    font-size: 0.76rem;
+    padding: 0 5px;
   }
 }
 
@@ -710,7 +759,11 @@ body.clean-screen .rotate-hint { display: none !important; }
     grid-template-rows: repeat(3, 44px);
   }
   body:not(.clean-screen) .touch-actions {
-    grid-template-columns: repeat(3, 56px);
+    grid-template-columns: repeat(3, 62px);
     grid-template-rows: repeat(2, 46px);
+  }
+  body:not(.clean-screen) .touch-btn.grab {
+    font-size: 0.74rem;
+    padding: 0 4px;
   }
 }

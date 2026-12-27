@@ -293,6 +293,42 @@ export function bindUI() {
     });
   }
 
+  // Tela cheia (aplicada em document.documentElement para manter controles touch visíveis)
+  const fsButtons = [$('btnFullscreenHome'), $('btnFullscreenTop')].filter(Boolean);
+  const rootEl = document.documentElement;
+  const fsSupported = Boolean(rootEl.requestFullscreen || rootEl.webkitRequestFullscreen);
+  const ENTER_FS_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>';
+  const EXIT_FS_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/></svg>';
+
+  const isFullscreen = () => Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+  const syncFullscreenIcons = () => {
+    const active = isFullscreen();
+    fsButtons.forEach((btn) => {
+      btn.innerHTML = active ? EXIT_FS_SVG : ENTER_FS_SVG;
+      const label = active ? 'Sair da tela cheia' : 'Tela cheia';
+      btn.setAttribute('aria-label', label);
+      btn.title = label;
+    });
+  };
+
+  if (!fsSupported) {
+    fsButtons.forEach((btn) => btn.classList.add('hidden'));
+  } else {
+    syncFullscreenIcons();
+    const toggleFullscreen = () => {
+      if (isFullscreen()) {
+        if (document.exitFullscreen) document.exitFullscreen().catch(() => {});
+        else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+      } else {
+        if (rootEl.requestFullscreen) rootEl.requestFullscreen().catch(() => {});
+        else if (rootEl.webkitRequestFullscreen) rootEl.webkitRequestFullscreen();
+      }
+    };
+    fsButtons.forEach((btn) => btn.addEventListener('click', toggleFullscreen));
+    document.addEventListener('fullscreenchange', syncFullscreenIcons);
+    document.addEventListener('webkitfullscreenchange', syncFullscreenIcons);
+  }
+
   const setMode = (m) => {
     game.mode = m;
     const modeMap = [
