@@ -14,6 +14,13 @@ import {
   drawEmblemHQ,
   drawHeadHQ
 } from './fighter-hq.js';
+import {
+  drawShoulderArmor,
+  drawTorsoDetails,
+  drawBootDetails,
+  drawForearmDetails,
+  drawSpeedTrails
+} from './fighter-details.js';
 
 function drawStarburst(ctx, x, y, outerR, innerR, points, fill, stroke = '#0b0c12') {
   ctx.save();
@@ -371,10 +378,11 @@ export function drawFighter(ctx, f) {
   const barefoot = s.id === 'hulk';
   const cuffColor = s.id === 'wonderwoman' ? '#facc15' : bootColor;
 
-  // Capa dinâmica fluida (Batman, Superman, Thor)
+  // Capa dinâmica fluida (Batman, Superman, Thor) e linhas cinéticas (Flash)
   if (s.cape) {
     drawDynamicCapeHQ(ctx, f, s.cape, shoulderY);
   }
+  drawSpeedTrails(ctx, f, bp, shoulderY, hipY, atkPhase);
 
   // Pernas articuladas com coxas e botas marcadas
   const backLegSwing = f.state === 'walk' ? -walkCycle * 22 : f.state === 'jump' ? -14 : 0;
@@ -386,6 +394,7 @@ export function drawFighter(ctx, f) {
   const bFootX = -20 + backLegSwing * 0.8;
   drawSegmentHQ(ctx, -11, hipY + 4, bKneeX, bKneeY, bp.thighW * 0.94, bp.calfW * 0.94, thighColor, 0.18);
   drawBootLegHQ(ctx, bKneeX, bKneeY, bFootX, -6, bp.calfW * 0.9, bootColor, cuffColor, barefoot, false);
+  drawBootDetails(ctx, s, bKneeX, bKneeY, bFootX, -6, bp.calfW * 0.9);
 
   // Braço de trás (em guarda com ombro, bíceps, antebraço e punho)
   const bShX = -bp.shoulder * 0.62;
@@ -394,9 +403,11 @@ export function drawFighter(ctx, f) {
   const bFistX = -bp.shoulder * 0.45;
   const bFistY = shoulderY + 14;
   drawShoulderHQ(ctx, bShX, shoulderY, bp.upperArmW * 0.62, s.id === 'hulk' ? s.skin : s.c1);
+  drawShoulderArmor(ctx, s, bShX, shoulderY, bp.upperArmW * 0.62, false);
   drawSegmentHQ(ctx, bShX, shoulderY, bElbX, bElbY, bp.upperArmW * 0.88, bp.foreArmW * 0.88, armColor, 0.16);
   drawSegmentHQ(ctx, bElbX, bElbY, bFistX, bFistY, bp.foreArmW * 0.88, bp.foreArmW * 0.72, gloveColor, 0.1);
   drawFistHQ(ctx, bFistX, bFistY, bp.foreArmW * 0.56, gloveColor, -0.2);
+  drawForearmDetails(ctx, s, bElbX, bElbY, bFistX, bFistY, f, atkPhase, false);
 
   // Perna da frente (com chute articulado e rastro HQ)
   if (kicking) {
@@ -416,16 +427,19 @@ export function drawFighter(ctx, f) {
     const fKneeY = (hipY + kickY) * 0.5;
     drawSegmentHQ(ctx, 10, hipY + 2, fKneeX, fKneeY, bp.thighW, bp.calfW, thighColor, 0.18);
     drawBootLegHQ(ctx, fKneeX, fKneeY, 10 + reach, kickY, bp.calfW * 0.94, bootColor, cuffColor, barefoot, true);
+    drawBootDetails(ctx, s, fKneeX, fKneeY, 10 + reach, kickY, bp.calfW * 0.94);
   } else {
     const fKneeX = 14 + frontLegSwing * 0.45;
     const fKneeY = hipY + 34 - crouchOff * 0.25;
     const fFootX = 16 + frontLegSwing * 0.85;
     drawSegmentHQ(ctx, 10, hipY + 4, fKneeX, fKneeY, bp.thighW, bp.calfW, thighColor, 0.18);
     drawBootLegHQ(ctx, fKneeX, fKneeY, fFootX, -6, bp.calfW * 0.94, bootColor, cuffColor, barefoot, false);
+    drawBootDetails(ctx, s, fKneeX, fKneeY, fFootX, -6, bp.calfW * 0.94);
   }
 
-  // Tronco anatômico em "V" + cel-shading + emblema
+  // Tronco anatômico em "V" + cel-shading + detalhes exclusivos + emblema
   drawTorsoHQ(ctx, s, bp, torsoTopY, hipY);
+  drawTorsoDetails(ctx, s, bp, torsoTopY, hipY, f);
   drawEmblemHQ(ctx, s, torsoTopY);
 
   // Cabeça anatômica + cel-shading + expressão facial reativa
@@ -435,11 +449,13 @@ export function drawFighter(ctx, f) {
   // Braço da frente articulado (ombro, bíceps, antebraço e punho fechado)
   const fShX = bp.shoulder * 0.58;
   drawShoulderHQ(ctx, fShX, shoulderY, bp.upperArmW * 0.68, s.id === 'hulk' ? s.skin : s.c1);
+  drawShoulderArmor(ctx, s, fShX, shoulderY, bp.upperArmW * 0.68, true);
 
   if (f.state === 'block') {
     drawSegmentHQ(ctx, fShX, shoulderY, 22, shoulderY + 18, bp.upperArmW, bp.foreArmW, armColor, 0.18);
     drawSegmentHQ(ctx, 22, shoulderY + 18, 24, shoulderY - 12, bp.foreArmW, bp.foreArmW * 0.82, gloveColor, 0.12);
     drawFistHQ(ctx, 24, shoulderY - 14, bp.foreArmW * 0.64, gloveColor, -1.2);
+    drawForearmDetails(ctx, s, 22, shoulderY + 18, 24, shoulderY - 14, f, atkPhase, true);
   } else if (punching) {
     let fistX = 28;
     let fistY = shoulderY + 10;
@@ -476,27 +492,18 @@ export function drawFighter(ctx, f) {
     drawSegmentHQ(ctx, fShX, shoulderY, elbowX, elbowY, bp.upperArmW, bp.foreArmW, armColor, 0.18);
     drawSegmentHQ(ctx, elbowX, elbowY, fistX, fistY, bp.foreArmW, bp.foreArmW * 0.82, gloveColor, 0.12);
     drawFistHQ(ctx, fistX, fistY, bp.foreArmW * 0.66, gloveColor, 0);
+    drawForearmDetails(ctx, s, elbowX, elbowY, fistX, fistY, f, atkPhase, true);
 
-    // Garras do Wolverine com rastro de corte HQ
-    if (s.id === 'wolverine') {
-      ctx.strokeStyle = '#f8fafc';
-      ctx.lineWidth = 3.5;
-      for (let g = 0; g < 3; g++) {
-        ctx.beginPath();
-        ctx.moveTo(fistX + 5, fistY - 6 + g * 6);
-        ctx.lineTo(fistX + 40, fistY - 9 + g * 6);
-        ctx.stroke();
-      }
-      if (atkPhase === 'active') {
-        ctx.save();
-        ctx.strokeStyle = '#e0f2fe';
-        ctx.globalAlpha = 0.65;
-        ctx.lineWidth = 5;
-        ctx.beginPath();
-        ctx.arc(fistX + 8, fistY, 34, -1.0, 0.9);
-        ctx.stroke();
-        ctx.restore();
-      }
+    // Rastro de corte HQ das garras do Wolverine
+    if (s.id === 'wolverine' && atkPhase === 'active') {
+      ctx.save();
+      ctx.strokeStyle = '#e0f2fe';
+      ctx.globalAlpha = 0.65;
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.arc(fistX + 8, fistY, 34, -1.0, 0.9);
+      ctx.stroke();
+      ctx.restore();
     }
 
     // Feixe gigante de Super (Superman / Iron Man / Lanterna / Thor / Chefões)
@@ -520,17 +527,8 @@ export function drawFighter(ctx, f) {
       }
     }
 
-    // Itens por herói: Mjolnir (Thor), construto (Lanterna Verde) e raios (Flash)
-    if (s.id === 'thor') {
-      ctx.strokeStyle = INK;
-      ctx.lineWidth = 3;
-      ctx.fillStyle = '#92400e';
-      ctx.fillRect(fistX - 2, fistY - 4, 34, 8);
-      ctx.strokeRect(fistX - 2, fistY - 4, 34, 8);
-      ctx.fillStyle = '#cbd5e1';
-      ctx.fillRect(fistX + 26, fistY - 16, 26, 32);
-      ctx.strokeRect(fistX + 26, fistY - 16, 26, 32);
-    } else if (s.id === 'greenlantern' && atkPhase === 'active') {
+    // Construto esmeralda do Lanterna Verde durante golpe ativo
+    if (s.id === 'greenlantern' && atkPhase === 'active') {
       ctx.save();
       ctx.globalAlpha = 0.58;
       ctx.fillStyle = '#4ade80';
@@ -539,15 +537,6 @@ export function drawFighter(ctx, f) {
       ctx.fillRect(fistX + 6, fistY - 26, 70, 52);
       ctx.strokeRect(fistX + 6, fistY - 26, 70, 52);
       ctx.restore();
-    } else if (s.id === 'flash' && atkPhase === 'active') {
-      ctx.strokeStyle = '#fde047';
-      ctx.lineWidth = 3;
-      for (let k = 0; k < 3; k++) {
-        ctx.beginPath();
-        ctx.moveTo(-30 - k * 26, shoulderY + k * 14);
-        ctx.lineTo(-6 - k * 26, shoulderY + 6 + k * 14);
-        ctx.stroke();
-      }
     }
 
     // Laço da Mulher-Maravilha com ondulação dourada
@@ -565,6 +554,7 @@ export function drawFighter(ctx, f) {
     drawSegmentHQ(ctx, fShX, shoulderY, 24, shoulderY - 12, bp.upperArmW, bp.foreArmW, armColor, 0.18);
     drawSegmentHQ(ctx, 24, shoulderY - 12, 28, shoulderY - 48, bp.foreArmW, bp.foreArmW * 0.82, gloveColor, 0.12);
     drawFistHQ(ctx, 28, shoulderY - 50, bp.foreArmW * 0.66, gloveColor, -1.5);
+    drawForearmDetails(ctx, s, 24, shoulderY - 12, 28, shoulderY - 50, f, atkPhase, true);
   } else {
     const guardBob = Math.sin(f.animT * 6.5) * 4;
     const elbY = shoulderY + 22 + guardBob;
@@ -572,25 +562,7 @@ export function drawFighter(ctx, f) {
     drawSegmentHQ(ctx, fShX, shoulderY, 24, elbY, bp.upperArmW, bp.foreArmW, armColor, 0.18);
     drawSegmentHQ(ctx, 24, elbY, 37, handY, bp.foreArmW, bp.foreArmW * 0.82, gloveColor, 0.12);
     drawFistHQ(ctx, 38, handY, bp.foreArmW * 0.64, gloveColor, -0.35);
-
-    if (s.id === 'thor') {
-      ctx.strokeStyle = INK;
-      ctx.lineWidth = 3;
-      ctx.fillStyle = '#92400e';
-      ctx.fillRect(35, shoulderY + 6 + guardBob, 8, 40);
-      ctx.strokeRect(35, shoulderY + 6 + guardBob, 8, 40);
-      ctx.fillStyle = '#cbd5e1';
-      ctx.fillRect(23, shoulderY - 12 + guardBob, 32, 18);
-      ctx.strokeRect(23, shoulderY - 12 + guardBob, 32, 18);
-    } else if (s.id === 'greenlantern') {
-      ctx.fillStyle = '#4ade80';
-      ctx.strokeStyle = INK;
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.arc(42, shoulderY + 4 + guardBob, 5, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-    }
+    drawForearmDetails(ctx, s, 24, elbY, 38, handY, f, atkPhase, true);
   }
 
   ctx.restore();

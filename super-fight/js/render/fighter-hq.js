@@ -122,7 +122,7 @@ export function drawSegmentHQ(ctx, x1, y1, x2, y2, w1, w2, color, bulge = 0.16) 
   ctx.fillStyle = color;
   ctx.fill();
 
-  // Cel-shading dentro do contorno (sem shadowBlur)
+  // Cel-shading dentro do contorno (camadas leves)
   ctx.save();
   ctx.clip();
   // Faixa de sombra dura (lado traseiro)
@@ -497,35 +497,55 @@ export function drawEmblemHQ(ctx, s, torsoTopY) {
 
   if (s.id === 'batman') {
     ctx.beginPath();
-    ctx.ellipse(5, cy, 15, 9, 0, 0, Math.PI * 2);
+    ctx.ellipse(5, cy, 16, 9.5, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
     ctx.fillStyle = INK;
     ctx.beginPath();
-    ctx.moveTo(-6, cy - 1);
-    ctx.lineTo(0, cy - 5);
-    ctx.lineTo(5, cy - 2);
-    ctx.lineTo(10, cy - 5);
-    ctx.lineTo(16, cy - 1);
-    ctx.lineTo(10, cy + 4);
+    ctx.moveTo(-7, cy - 1);
+    ctx.lineTo(-1, cy - 5.5);
+    ctx.lineTo(3, cy - 2.5);
+    ctx.lineTo(5, cy - 6);
+    ctx.lineTo(7, cy - 2.5);
+    ctx.lineTo(11, cy - 5.5);
+    ctx.lineTo(17, cy - 1);
+    ctx.lineTo(11, cy + 4.5);
     ctx.lineTo(5, cy + 2);
-    ctx.lineTo(0, cy + 4);
+    ctx.lineTo(-1, cy + 4.5);
     ctx.closePath();
     ctx.fill();
   } else if (s.id === 'superman') {
+    // Escudo diamante vermelho/amarelo com "S" definido
+    ctx.fillStyle = '#facc15';
+    ctx.strokeStyle = '#dc2626';
+    ctx.lineWidth = 3.2;
     ctx.beginPath();
-    ctx.moveTo(-7, cy - 8);
-    ctx.lineTo(17, cy - 8);
-    ctx.lineTo(21, cy);
-    ctx.lineTo(5, cy + 14);
-    ctx.lineTo(-11, cy);
+    ctx.moveTo(-7, cy - 9);
+    ctx.lineTo(17, cy - 9);
+    ctx.lineTo(22, cy - 1);
+    ctx.lineTo(5, cy + 15);
+    ctx.lineTo(-12, cy - 1);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
-    ctx.fillStyle = '#dc2626';
-    ctx.fillRect(-3, cy - 4, 16, 4);
-    ctx.fillRect(-1, cy + 1, 12, 4);
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+
+    // Letra "S" estilizada
+    ctx.strokeStyle = '#dc2626';
+    ctx.lineWidth = 3.2;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(13, cy - 5);
+    ctx.lineTo(0, cy - 5);
+    ctx.lineTo(-2, cy - 1);
+    ctx.lineTo(11, cy + 2);
+    ctx.lineTo(9, cy + 7);
+    ctx.lineTo(-2, cy + 7);
+    ctx.stroke();
   } else if (s.id === 'ironman') {
+    ctx.fillStyle = '#38bdf8';
     ctx.beginPath();
     ctx.arc(6, cy, 9.5, 0, Math.PI * 2);
     ctx.fill();
@@ -537,16 +557,16 @@ export function drawEmblemHQ(ctx, s, torsoTopY) {
   } else if (s.id === 'flash') {
     ctx.fillStyle = '#ffffff';
     ctx.beginPath();
-    ctx.arc(5, cy, 12, 0, Math.PI * 2);
+    ctx.arc(5, cy, 12.5, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
     ctx.fillStyle = '#facc15';
     ctx.beginPath();
-    ctx.moveTo(9, cy - 10);
-    ctx.lineTo(-1, cy + 2);
-    ctx.lineTo(5, cy + 2);
-    ctx.lineTo(1, cy + 11);
-    ctx.lineTo(12, cy - 2);
+    ctx.moveTo(9, cy - 11);
+    ctx.lineTo(-2, cy + 1);
+    ctx.lineTo(5, cy + 1);
+    ctx.lineTo(0, cy + 12);
+    ctx.lineTo(13, cy - 2);
     ctx.lineTo(6, cy - 2);
     ctx.closePath();
     ctx.fill();
@@ -554,78 +574,98 @@ export function drawEmblemHQ(ctx, s, torsoTopY) {
   } else if (s.id === 'greenlantern') {
     ctx.fillStyle = '#ffffff';
     ctx.beginPath();
-    ctx.arc(5, cy, 11, 0, Math.PI * 2);
+    ctx.arc(5, cy, 11.5, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
     ctx.strokeStyle = '#16a34a';
     ctx.lineWidth = 3;
     ctx.beginPath();
     ctx.arc(5, cy, 5, 0, Math.PI * 2);
-    ctx.moveTo(-2, cy - 6);
-    ctx.lineTo(12, cy - 6);
-    ctx.moveTo(-2, cy + 6);
-    ctx.lineTo(12, cy + 6);
+    ctx.moveTo(-2, cy - 6.5);
+    ctx.lineTo(12, cy - 6.5);
+    ctx.moveTo(-2, cy + 6.5);
+    ctx.lineTo(12, cy + 6.5);
     ctx.stroke();
   } else if (s.id === 'thor') {
-    ctx.fillStyle = '#e2e8f0';
-    for (const [dx, dy] of [[-7, -4], [14, -4], [-5, 11], [12, 11]]) {
+    // 6 discos metálicos na armadura de Asgard
+    for (const [dx, dy] of [[-9, -6], [15, -6], [-7, 7], [13, 7], [-5, 19], [11, 19]]) {
+      ctx.fillStyle = '#cbd5e1';
       ctx.beginPath();
-      ctx.arc(dx, cy + dy, 4.5, 0, Math.PI * 2);
+      ctx.arc(dx, cy + dy, 4.4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(dx + 1, cy + dy - 1, 1.6, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
     }
   } else if (s.id === 'spiderman') {
+    // Aranha preta nítida com 8 pernas
     ctx.fillStyle = INK;
+    ctx.strokeStyle = INK;
     ctx.beginPath();
-    ctx.ellipse(5, cy, 5, 7, 0, 0, Math.PI * 2);
+    ctx.arc(5, cy - 4.5, 3.2, 0, Math.PI * 2);
+    ctx.ellipse(5, cy + 3, 4.5, 6.2, 0, 0, Math.PI * 2);
     ctx.fill();
-    ctx.lineWidth = 2;
+    ctx.lineWidth = 1.9;
     ctx.beginPath();
-    ctx.moveTo(-4, cy - 5);
-    ctx.lineTo(14, cy + 5);
-    ctx.moveTo(-4, cy + 5);
-    ctx.lineTo(14, cy - 5);
+    for (const dir of [-1, 1]) {
+      ctx.moveTo(5 + dir * 2, cy - 2);
+      ctx.lineTo(5 + dir * 10, cy - 8);
+      ctx.lineTo(5 + dir * 12, cy - 13);
+      ctx.moveTo(5 + dir * 3, cy);
+      ctx.lineTo(5 + dir * 12, cy - 3);
+      ctx.moveTo(5 + dir * 3, cy + 2);
+      ctx.lineTo(5 + dir * 12, cy + 5);
+      ctx.moveTo(5 + dir * 2, cy + 5);
+      ctx.lineTo(5 + dir * 9, cy + 12);
+    }
     ctx.stroke();
   } else if (s.id === 'wonderwoman') {
+    // Águia dourada no topo do corpete
     ctx.fillStyle = '#facc15';
     ctx.beginPath();
-    ctx.moveTo(-10, cy - 6);
-    ctx.lineTo(-2, cy + 6);
+    ctx.moveTo(-14, cy - 8);
+    ctx.lineTo(-4, cy + 5);
     ctx.lineTo(5, cy - 2);
-    ctx.lineTo(12, cy + 6);
-    ctx.lineTo(20, cy - 6);
-    ctx.lineTo(16, cy - 9);
-    ctx.lineTo(12, cy - 1);
-    ctx.lineTo(5, cy - 8);
-    ctx.lineTo(-2, cy - 1);
-    ctx.lineTo(-6, cy - 9);
+    ctx.lineTo(14, cy + 5);
+    ctx.lineTo(24, cy - 8);
+    ctx.lineTo(19, cy - 12);
+    ctx.lineTo(13, cy - 2);
+    ctx.lineTo(5, cy - 10);
+    ctx.lineTo(-3, cy - 2);
+    ctx.lineTo(-9, cy - 12);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
   } else if (s.id === 'wolverine') {
-    ctx.fillStyle = INK;
-    ctx.fillRect(-10, cy - 2, 10, 4);
-    ctx.fillRect(10, cy - 2, 10, 4);
-    ctx.fillRect(-8, cy + 7, 8, 4);
-    ctx.fillRect(10, cy + 7, 8, 4);
-  } else if (s.id === 'hulk') {
+    // Detalhe central sutil (listras laterais ficam em fighter-details.js)
     ctx.strokeStyle = 'rgba(11,12,18,0.45)';
-    ctx.lineWidth = 2.6;
+    ctx.lineWidth = 2.2;
     ctx.beginPath();
-    ctx.moveTo(4, cy - 10);
-    ctx.lineTo(4, cy + 20);
-    ctx.moveTo(-18, cy + 8);
-    ctx.quadraticCurveTo(4, cy + 16, 26, cy + 8);
+    ctx.moveTo(4, cy - 6);
+    ctx.lineTo(4, cy + 10);
     ctx.stroke();
-  } else {
-    // Thanos / Darkseid
+  } else if (s.id === 'hulk') {
+    // Peitoral forte com sombras em nanquim
+    ctx.strokeStyle = 'rgba(11,12,18,0.58)';
+    ctx.lineWidth = 3.2;
     ctx.beginPath();
-    ctx.moveTo(5, cy - 10);
-    ctx.lineTo(16, cy);
-    ctx.lineTo(5, cy + 11);
-    ctx.lineTo(-6, cy);
-    ctx.closePath();
-    ctx.fill();
+    ctx.moveTo(4, cy - 12);
+    ctx.lineTo(4, cy + 16);
+    ctx.moveTo(-22, cy + 9);
+    ctx.quadraticCurveTo(4, cy + 18, 30, cy + 9);
+    ctx.stroke();
+  } else if (s.id === 'darkseid') {
+    // Insígnia Ômega sutil no peito
+    ctx.strokeStyle = '#ef4444';
+    ctx.lineWidth = 2.8;
+    ctx.beginPath();
+    ctx.arc(5, cy + 1, 6.5, Math.PI * 0.78, Math.PI * 2.22);
+    ctx.moveTo(-3, cy + 7);
+    ctx.lineTo(2, cy + 7);
+    ctx.moveTo(8, cy + 7);
+    ctx.lineTo(13, cy + 7);
     ctx.stroke();
   }
   ctx.restore();
@@ -635,7 +675,7 @@ export function drawEmblemHQ(ctx, s, torsoTopY) {
 export function drawHeadHQ(ctx, s, bp, headY, expr) {
   const r = bp.headR;
   const cx = 2;
-  const fullMask = ['batman', 'spiderman', 'ironman', 'flash'].includes(s.id);
+  const fullMask = ['batman', 'spiderman', 'ironman', 'flash', 'wolverine'].includes(s.id);
   const headBase = fullMask ? s.c1 : s.skin;
 
   ctx.save();
@@ -678,14 +718,14 @@ export function drawHeadHQ(ctx, s, bp, headY, expr) {
     ctx.fillStyle = s.c1;
     ctx.beginPath();
     ctx.moveTo(-14, headY - 12);
-    ctx.lineTo(-10, headY - 40);
+    ctx.lineTo(-11, headY - 43);
     ctx.lineTo(-2, headY - 19);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
     ctx.beginPath();
     ctx.moveTo(14, headY - 12);
-    ctx.lineTo(11, headY - 40);
+    ctx.lineTo(12, headY - 43);
     ctx.lineTo(3, headY - 19);
     ctx.closePath();
     ctx.fill();
@@ -702,78 +742,115 @@ export function drawHeadHQ(ctx, s, bp, headY, expr) {
     ctx.lineWidth = 2.5;
     ctx.stroke();
   } else if (s.id === 'wolverine') {
+    // Abas pretas pontudas laterais na máscara amarela + maxilar exposto
     ctx.fillStyle = INK;
     ctx.beginPath();
-    ctx.moveTo(-12, headY - 6);
-    ctx.lineTo(-23, headY - 34);
-    ctx.lineTo(0, headY - 16);
+    ctx.moveTo(-12, headY - 4);
+    ctx.lineTo(-27, headY - 36);
+    ctx.lineTo(1, headY - 15);
     ctx.closePath();
     ctx.fill();
     ctx.beginPath();
-    ctx.moveTo(12, headY - 6);
-    ctx.lineTo(25, headY - 34);
-    ctx.lineTo(4, headY - 16);
+    ctx.moveTo(11, headY - 4);
+    ctx.lineTo(27, headY - 36);
+    ctx.lineTo(4, headY - 15);
     ctx.closePath();
     ctx.fill();
+    ctx.fillStyle = s.skin;
+    ctx.beginPath();
+    ctx.moveTo(-1, headY + 3);
+    ctx.lineTo(cx + r * 0.84, headY + 3);
+    ctx.lineTo(cx + r * 0.62, headY + r * 0.86);
+    ctx.lineTo(-1, headY + r * 0.72);
+    ctx.closePath();
+    ctx.fill();
+    ctx.lineWidth = 2.4;
+    ctx.stroke();
   } else if (s.id === 'wonderwoman') {
     ctx.fillStyle = INK;
     ctx.beginPath();
     ctx.arc(-4, headY - 4, r + 2, Math.PI * 0.78, Math.PI * 1.92);
-    ctx.lineTo(-r * 0.9, headY + 18);
+    ctx.lineTo(-r * 0.95, headY + 20);
     ctx.closePath();
     ctx.fill();
+    // Tiara dourada com ponta central e estrela vermelha
     ctx.fillStyle = '#facc15';
-    ctx.lineWidth = 2.8;
-    ctx.fillRect(-r + 5, headY - 15, r * 1.82, 7);
-    ctx.strokeRect(-r + 5, headY - 15, r * 1.82, 7);
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    ctx.moveTo(-r + 5, headY - 10);
+    ctx.lineTo(cx + 6, headY - 19);
+    ctx.lineTo(cx + r * 0.88, headY - 10);
+    ctx.lineTo(cx + r * 0.88, headY - 5);
+    ctx.lineTo(-r + 5, headY - 5);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
     ctx.fillStyle = '#ef4444';
     ctx.beginPath();
-    ctx.arc(cx + 6, headY - 11.5, 3.2, 0, Math.PI * 2);
+    ctx.moveTo(cx + 6, headY - 16);
+    ctx.lineTo(cx + 9, headY - 11);
+    ctx.lineTo(cx + 6, headY - 7);
+    ctx.lineTo(cx + 3, headY - 11);
+    ctx.closePath();
     ctx.fill();
   } else if (s.id === 'superman') {
     ctx.fillStyle = INK;
     ctx.beginPath();
-    ctx.arc(cx, headY - 8, r - 1, Math.PI * 0.95, Math.PI * 2.02);
+    ctx.arc(cx, headY - 8, r - 1, Math.PI * 0.92, Math.PI * 2.04);
     ctx.fill();
-    // Mecha clássica na testa
+    // Cacho clássico em "S" na testa
     ctx.strokeStyle = INK;
-    ctx.lineWidth = 3;
+    ctx.lineWidth = 3.2;
+    ctx.lineCap = 'round';
     ctx.beginPath();
-    ctx.arc(cx + 8, headY - 11, 4.5, 0.2, Math.PI * 1.3);
+    ctx.arc(cx + 10, headY - 12, 5, -0.3, Math.PI * 1.25);
     ctx.stroke();
   } else if (s.id === 'spiderman') {
-    ctx.strokeStyle = 'rgba(11,12,18,0.42)';
-    ctx.lineWidth = 1.5;
+    // Linhas de teia nítidas na máscara
+    ctx.strokeStyle = 'rgba(11,12,18,0.52)';
+    ctx.lineWidth = 1.4;
     ctx.beginPath();
-    ctx.moveTo(cx + 6, headY - r);
-    ctx.lineTo(cx + 6, headY + r * 0.9);
-    ctx.moveTo(cx - r * 0.85, headY - 2);
-    ctx.lineTo(cx + r * 0.9, headY - 2);
+    ctx.moveTo(cx + 8, headY - r);
+    ctx.lineTo(cx + 8, headY + r * 0.9);
+    ctx.moveTo(cx - r * 0.85, headY - 3);
+    ctx.lineTo(cx + r * 0.92, headY - 3);
+    ctx.moveTo(cx - r * 0.5, headY - r * 0.72);
+    ctx.lineTo(cx + r * 0.72, headY + r * 0.55);
+    ctx.moveTo(cx - r * 0.55, headY + r * 0.45);
+    ctx.lineTo(cx + r * 0.72, headY - r * 0.65);
     ctx.stroke();
   } else if (s.id === 'ironman') {
+    // Placas metálicas douradas e linhas do capacete
     ctx.fillStyle = '#facc15';
     ctx.lineWidth = 2.8;
     ctx.beginPath();
-    ctx.moveTo(-2, headY - 13);
-    ctx.lineTo(cx + r * 0.82, headY - 11);
-    ctx.lineTo(cx + r * 0.72, headY + r * 0.75);
-    ctx.lineTo(2, headY + r * 0.8);
+    ctx.moveTo(-2, headY - 14);
+    ctx.lineTo(cx + r * 0.82, headY - 12);
+    ctx.lineTo(cx + r * 0.74, headY + r * 0.75);
+    ctx.lineTo(2, headY + r * 0.82);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(4, headY + 8);
+    ctx.lineTo(cx + r * 0.65, headY + 8);
+    ctx.stroke();
   } else if (s.id === 'flash') {
+    // Asinhas douradas de raio no capacete
     ctx.fillStyle = '#facc15';
     ctx.lineWidth = 2.6;
     ctx.beginPath();
-    ctx.moveTo(-14, headY - 5);
-    ctx.lineTo(-36, headY - 14);
+    ctx.moveTo(-12, headY - 4);
+    ctx.lineTo(-38, headY - 16);
     ctx.lineTo(-16, headY - 15);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
     ctx.beginPath();
-    ctx.moveTo(-12, headY + 6);
-    ctx.lineTo(-32, headY + 4);
+    ctx.moveTo(-11, headY + 6);
+    ctx.lineTo(-34, headY + 3);
     ctx.lineTo(-14, headY - 3);
     ctx.closePath();
     ctx.fill();
@@ -792,67 +869,117 @@ export function drawHeadHQ(ctx, s, bp, headY, expr) {
     ctx.beginPath();
     ctx.arc(cx, headY - 9, r - 1, Math.PI, 0);
     ctx.fill();
+    // Máscara verde definida
     ctx.fillStyle = '#16a34a';
     ctx.lineWidth = 2.6;
-    ctx.fillRect(-1, headY - 10, 23, 10);
-    ctx.strokeRect(-1, headY - 10, 23, 10);
-  } else if (s.id === 'thor') {
-    ctx.fillStyle = '#facc15';
     ctx.beginPath();
-    ctx.arc(cx - 2, headY - 6, r + 1, Math.PI * 0.88, Math.PI * 2.02);
-    ctx.lineTo(-10, headY + 18);
-    ctx.lineTo(-19, headY + 22);
+    ctx.moveTo(-2, headY - 11);
+    ctx.lineTo(cx + r * 0.88, headY - 10);
+    ctx.lineTo(cx + r * 0.82, headY);
+    ctx.lineTo(cx + 6, headY - 2);
+    ctx.lineTo(-2, headY);
     ctx.closePath();
     ctx.fill();
-    ctx.strokeStyle = INK;
-    ctx.lineWidth = 2.6;
-    ctx.fillStyle = '#e2e8f0';
+    ctx.stroke();
+  } else if (s.id === 'thor') {
+    // Cabelo loiro esvoaçante sob o elmo alado metálico
+    ctx.fillStyle = '#facc15';
     ctx.beginPath();
-    ctx.moveTo(-14, headY - 12);
-    ctx.lineTo(-22, headY - 30);
-    ctx.lineTo(-6, headY - 18);
+    ctx.arc(cx - 2, headY - 5, r + 2, Math.PI * 0.85, Math.PI * 2.02);
+    ctx.lineTo(-9, headY + 20);
+    ctx.lineTo(-20, headY + 24);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    // Elmo metálico prateado
+    ctx.fillStyle = '#cbd5e1';
+    ctx.lineWidth = 2.8;
+    ctx.beginPath();
+    ctx.arc(cx, headY - 7, r - 1, Math.PI * 0.98, Math.PI * 2.02);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    // Asas laterais metálicas do elmo
+    ctx.fillStyle = '#f8fafc';
+    ctx.beginPath();
+    ctx.moveTo(-14, headY - 11);
+    ctx.lineTo(-26, headY - 32);
+    ctx.lineTo(-5, headY - 18);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
     ctx.beginPath();
-    ctx.moveTo(10, headY - 14);
-    ctx.lineTo(18, headY - 30);
-    ctx.lineTo(16, headY - 14);
+    ctx.moveTo(10, headY - 13);
+    ctx.lineTo(20, headY - 32);
+    ctx.lineTo(17, headY - 12);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
   } else if (s.id === 'hulk') {
-    ctx.fillStyle = '#14532d';
+    // Cabelo preto despenteado estilo gibi
+    ctx.fillStyle = INK;
     ctx.beginPath();
-    ctx.arc(cx, headY - 8, r + 1, Math.PI * 0.92, Math.PI * 2.04);
+    ctx.moveTo(cx - r, headY - 4);
+    ctx.lineTo(cx - r * 0.85, headY - r * 1.15);
+    ctx.lineTo(cx - r * 0.35, headY - r * 0.88);
+    ctx.lineTo(cx - r * 0.05, headY - r * 1.25);
+    ctx.lineTo(cx + r * 0.35, headY - r * 0.92);
+    ctx.lineTo(cx + r * 0.72, headY - r * 1.15);
+    ctx.lineTo(cx + r * 0.95, headY - 6);
+    ctx.lineTo(cx + r * 0.55, headY - 11);
+    ctx.lineTo(cx - r * 0.2, headY - 9);
+    ctx.closePath();
     ctx.fill();
-    ctx.stroke();
   } else if (s.id === 'thanos') {
+    // Elmo dourado com faixa frontal + 3 sulcos característicos no queixo
     ctx.fillStyle = '#eab308';
     ctx.lineWidth = 3;
-    ctx.fillRect(-r + 4, headY - 20, r * 1.85, 10);
-    ctx.strokeRect(-r + 4, headY - 20, r * 1.85, 10);
-    // Ranhuras no queixo
-    ctx.strokeStyle = 'rgba(11,12,18,0.45)';
-    ctx.lineWidth = 1.6;
     ctx.beginPath();
-    ctx.moveTo(8, headY + 12);
-    ctx.lineTo(8, headY + 19);
-    ctx.moveTo(13, headY + 12);
-    ctx.lineTo(13, headY + 19);
+    ctx.arc(cx, headY - 7, r + 1, Math.PI * 0.96, Math.PI * 2.04);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#facc15';
+    ctx.fillRect(cx + 3, headY - r - 3, 6, 13);
+    ctx.strokeRect(cx + 3, headY - r - 3, 6, 13);
+    ctx.strokeStyle = 'rgba(11,12,18,0.58)';
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.moveTo(6, headY + 11);
+    ctx.lineTo(6, headY + 20);
+    ctx.moveTo(11, headY + 11);
+    ctx.lineTo(11, headY + 21);
+    ctx.moveTo(16, headY + 11);
+    ctx.lineTo(16, headY + 19);
     ctx.stroke();
   } else if (s.id === 'darkseid') {
-    ctx.fillStyle = '#1e293b';
-    ctx.lineWidth = 2.8;
+    // Elmo azul-escuro geométrico + rachaduras de pele cinza-pedra
+    ctx.fillStyle = '#1e3a8a';
+    ctx.lineWidth = 3;
     ctx.beginPath();
-    ctx.arc(cx, headY - 6, r + 1, Math.PI * 0.85, Math.PI * 2.08);
+    ctx.arc(cx, headY - 6, r + 1, Math.PI * 0.82, Math.PI * 2.08);
+    ctx.lineTo(cx + r * 0.85, headY - 12);
+    ctx.lineTo(cx - r * 0.35, headY - 12);
+    ctx.lineTo(cx - r * 0.85, headY + 12);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    // Rachaduras sutis de gibi na pele cinza-pedra
+    ctx.strokeStyle = 'rgba(11,12,18,0.52)';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(0, headY + 2);
+    ctx.lineTo(4, headY + 6);
+    ctx.lineTo(1, headY + 11);
+    ctx.moveTo(15, headY + 3);
+    ctx.lineTo(18, headY + 7);
     ctx.stroke();
   }
 
   // Expressão facial reativa (olhos, sobrancelhas e boca)
   const eyeColor =
     expr === 'super'
-      ? (s.id === 'greenlantern' ? '#4ade80' : s.id === 'thor' ? '#bae6fd' : '#fef08a')
+      ? (s.id === 'greenlantern' ? '#4ade80' : s.id === 'thor' ? '#bae6fd' : s.id === 'darkseid' ? '#ef4444' : '#fef08a')
       : s.id === 'darkseid'
       ? '#ef4444'
       : s.id === 'ironman'
@@ -864,11 +991,32 @@ export function drawHeadHQ(ctx, s, bp, headY, expr) {
   const ex = 9;
   const ey = headY - 6;
 
+  // Brilho leve por camadas nos olhos (Darkseid Ômega / Iron Man / Super)
+  if (s.id === 'darkseid' || s.id === 'ironman' || expr === 'super') {
+    ctx.save();
+    ctx.fillStyle = s.id === 'darkseid' ? '#ef4444' : s.id === 'ironman' ? '#38bdf8' : eyeColor;
+    ctx.globalAlpha = s.id === 'darkseid' ? 0.38 : 0.28;
+    ctx.beginPath();
+    ctx.ellipse(ex + 6, ey + 1, 13, 8, 0, 0, Math.PI * 2);
+    ctx.fill();
+    if (s.id === 'darkseid') {
+      // Rastro sutil Ômega nos olhos vermelhos
+      ctx.strokeStyle = '#ef4444';
+      ctx.lineWidth = 2.5;
+      ctx.globalAlpha = 0.65;
+      ctx.beginPath();
+      ctx.moveTo(ex + 10, ey + 1);
+      ctx.lineTo(ex + 22, ey - 2);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
   // Olho
   ctx.save();
   ctx.fillStyle = eyeColor;
   ctx.strokeStyle = INK;
-  ctx.lineWidth = 2.2;
+  ctx.lineWidth = s.id === 'spiderman' ? 3.2 : 2.2;
   if (expr === 'hurt') {
     // Olho apertado de dor (><)
     ctx.lineWidth = 3;
@@ -886,6 +1034,16 @@ export function drawHeadHQ(ctx, s, bp, headY, expr) {
     ctx.beginPath();
     ctx.arc(ex + 6, ey + 1, 2, 0, Math.PI * 2);
     ctx.fill();
+  } else if (s.id === 'spiderman') {
+    // Lente branca grande e expressiva com contorno preto grosso
+    const lensH = expr === 'super' ? 11 : expr === 'attack' || expr === 'block' ? 7 : 9;
+    ctx.beginPath();
+    ctx.moveTo(ex - 3, ey - lensH * 0.55);
+    ctx.quadraticCurveTo(ex + 8, ey - lensH * 0.85, ex + 14, ey - 1);
+    ctx.quadraticCurveTo(ex + 10, ey + lensH * 0.65, ex - 2, ey + lensH * 0.4);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
   } else {
     const eyeH = expr === 'super' ? 8 : expr === 'attack' || expr === 'block' ? 5 : 6;
     const tilt = expr === 'attack' || expr === 'super' ? 2.5 : expr === 'win' ? -1.5 : 1;
