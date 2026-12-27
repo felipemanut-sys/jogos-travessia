@@ -415,6 +415,19 @@
           screenAlt: 'Tela de jogo do Área Técnica — Gestão de Clube Brasileiro'
         },
         {
+          id: 'super-fight',
+          title: 'Super Fight!',
+          category: 'acao',
+          categoryLabel: 'Ação • Luta HQ',
+          dailyTag: false,
+          desc: 'Luta 2D estilo fliperama em quadrinhos com 6 heróis, 2 chefões cósmicos, combos, Super Golpes, torneio arcade e modo 2 jogadores.',
+          defaultBadge: '6 Heróis',
+          status: 'live',
+          route: '/super-fight/',
+          screenImg: '/assets/games/super-fight-screen.webp',
+          screenAlt: 'Tela de jogo do Super Fight! — Luta 2D estilo Fliperama HQ'
+        },
+        {
           id: 'sentinela',
           title: 'Sentinela',
           category: 'estrategia',
@@ -431,6 +444,7 @@
 
       const FILTERS = [
         { id: 'all', label: 'Todos' },
+        { id: 'acao', label: 'Ação' },
         { id: 'estrategia', label: 'Estratégia' },
         { id: 'simulacao', label: 'Simulação' },
         { id: 'gestao', label: 'Gestão' },
@@ -446,7 +460,8 @@
       let progressMap = {
         biosfera: null,
         gridzero: null,
-        'area-tecnica': null
+        'area-tecnica': null,
+        'super-fight': null
       };
 
       function escapeHtml(value) {
@@ -578,15 +593,61 @@
         };
       }
 
+      function summarizeSuperFight(session, records) {
+        const totalWins = Number(records && records.totalWins) || 0;
+        const bosses = Number(records && records.bossesDefeated) || 0;
+        const topScore = records && Array.isArray(records.top) && records.top[0] ? Number(records.top[0].score) || 0 : 0;
+        const arcadeActive = Boolean(session && session.arcade && session.arcade.active);
+        const stageIdx = arcadeActive ? Math.max(0, Math.min(3, Number(session.arcade.stageIdx) || 0)) : 0;
+        const hasProgress = Boolean(session && session.p1Id) || totalWins > 0 || topScore > 0;
+        const updatedAt = toTimestamp(session && session.updatedAt);
+
+        if (!hasProgress) {
+          return {
+            hasProgress: false,
+            updatedAt: 0,
+            pct: 0,
+            badge: '6 Heróis',
+            progressText: 'Pronto para começar',
+            heroTitle: 'Volte para a arena no Super Fight!.',
+            heroSummary: 'Escolha seu herói, enfrente rivais em 4 arenas e desafie o Chefão Cósmico.'
+          };
+        }
+
+        const pct = arcadeActive ? Math.min(100, Math.round(((stageIdx + 1) / 4) * 100)) : Math.min(100, Math.max(20, totalWins * 12));
+        const badge = arcadeActive
+          ? `Torneio ${stageIdx + 1}/4`
+          : topScore > 0
+            ? `Recorde ${topScore.toLocaleString('pt-BR')}`
+            : `${totalWins} vit.`;
+
+        return {
+          hasProgress: true,
+          updatedAt,
+          pct,
+          badge,
+          progressText: arcadeActive
+            ? `Torneio em andamento • Luta ${stageIdx + 1}/4`
+            : `${totalWins} vitória(s)${bosses > 0 ? ` • ${bosses} chefão(ões)` : ''}`,
+          heroTitle: 'Continue sua batalha no Super Fight!.',
+          heroSummary: arcadeActive
+            ? `Você está na luta ${stageIdx + 1} de 4 do Torneio Fliperama.`
+            : `Você já acumula ${totalWins} vitória(s) e recorde de ${topScore.toLocaleString('pt-BR')} pontos.`
+        };
+      }
+
       function readLocalProgress() {
         const portal = safeReadJson('travessia_portal_v1') || {};
         const bioLocal = safeReadJson('travessia_biosfera_v4');
         const gzLocal = safeReadJson('gridzero_career_v3');
         const atLocal = safeReadJson('travessia_area_tecnica_v5');
+        const sfSession = safeReadJson('superfight_session_v2');
+        const sfRecords = safeReadJson('superfight_records_v2');
 
         progressMap.biosfera = summarizeBiosfera(bioLocal, portal.biosfera);
         progressMap.gridzero = summarizeGridZero(gzLocal);
         progressMap['area-tecnica'] = summarizeAreaTecnica(atLocal);
+        progressMap['super-fight'] = summarizeSuperFight(sfSession, sfRecords);
       }
 
       async function fetchCloudProgress() {
@@ -628,7 +689,7 @@
       }
 
       function getLastPlayedGame() {
-        const liveIds = ['biosfera', 'gridzero', 'area-tecnica'];
+        const liveIds = ['biosfera', 'gridzero', 'area-tecnica', 'super-fight'];
         let lastId = null;
         let lastTs = -1;
 

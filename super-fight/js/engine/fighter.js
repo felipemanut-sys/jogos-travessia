@@ -1,0 +1,559 @@
+import { W, GROUND_Y, GRAVITY, MAX_SUPER, MAX_STUN, clamp } from '../constants.js';
+import { game } from '../state.js';
+import { HERO_SPECS, AI_PROFILES } from '../data/roster.js';
+import { SFX } from '../audio/sfx.js';
+import { getRecords, saveRecords } from '../storage/persistence.js';
+import { getP1Keys, keysDown, keysJust, touchDown, touchJust, doubleTap } from '../input/controls.js';
+import { spawnComicImpact, spawnDust } from './combat.js';
+import { updateFighterAI } from './ai.js';
+
+let onKORequested = () => {};
+
+export function registerFighterCallbacks({ onKO } = {}) {
+  if (onKO) onKORequested = onKO;
+}
+
+export class Fighter {
+  constructor(heroId, slot, isAI) {
+    this.spec = HERO_SPECS[heroId];
+    this.slot = slot;
+    this.isAI = isAI;
+    this.wins = 0;
+    this.resetForRound();
+  }
+
+  resetForRound() {
+    this.x = this.slot === 0 ? 340 : W - 340;
+    this.y = GROUND_Y;
+    this.vx = 0;
+    this.vy = 0;
+    this.facing = this.slot === 0 ? 1 : -1;
+    this.maxHp = this.spec.hp;
+    this.hp = this.maxHp;
+    this.displayHp = this.maxHp;
+    this.superMeter = clamp(this.superMeter || 0, 0, MAX_SUPER);
+    this.stun = 0;
+    this.stunTimer = 0;
+    this.slowTimer = 0;
+    this.state = 'idle'; // idle|walk|crouch|jump|dash|attack|block|hitstun|knockdown|dizzy|win
+    this.stateTimer = 0;
+    this.attack = null;
+    this.attackHit = false;
+    this.comboCount = 0;
+    this.comboDamage = 0;
+    this.comboTimer = 0;
+    this.aiTimer = 0.2;
+    this.aiWant = null;
+    this.animT = 0;
+  }
+
+  isGrounded() {
+    return this.y >= GROUND_Y - 1;
+  }
+
+  bodyBox() {
+    const h = this.state === 'crouch' ? 112 : 168;
+    return { x: this.x - 42, y: this.y - h, w: 84, h };
+  }
+
+  readInput() {
+    if (this.isAI) {
+      return {
+        left: false,
+        right: false,
+        up: false,
+        down: false,
+        punch: false,
+        kick: false,
+        special: false,
+        superBtn: false,
+        dashDir: 0
+      };
+    }
+
+    if (game.mode === '2p') {
+      if (this.slot === 0) {
+        const dL = doubleTap.has('KeyA');
+        const dR = doubleTap.has('KeyD');
+        return {
+          left: keysDown.has('KeyA'),
+          right: keysDown.has('KeyD'),
+          up: keysDown.has('KeyW'),
+          down: keysDown.has('KeyS'),
+          punch: keysJust.has('KeyF'),
+          kick: keysJust.has('KeyG'),
+          special: keysJust.has('KeyH'),
+          superBtn: keysJust.has('KeyT'),
+          dashDir: dR ? 1 : dL ? -1 : 0
+        };
+      }
+      const dL = doubleTap.has('ArrowLeft');
+      const dR = doubleTap.has('ArrowRight');
+      return {
+        left: keysDown.has('ArrowLeft'),
+        right: keysDown.has('ArrowRight'),
+        up: keysDown.has('ArrowUp'),
+        down: keysDown.has('ArrowDown'),
+        punch: keysJust.has('KeyJ') || keysJust.has('Numpad1'),
+        kick: keysJust.has('KeyK') || keysJust.has('Numpad2'),
+        special: keysJust.has('KeyL') || keysJust.has('Numpad3'),
+        superBtn: keysJust.has('KeyI') || keysJust.has('Numpad5'),
+        dashDir: dR ? 1 : dL ? -1 : 0
+      };
+    }
+
+    const k = getP1Keys();
+    const dL = doubleTap.has(k.left);
+    const dR = doubleTap.has(k.right);
+    return {
+      left: keysDown.has(k.left) || touchDown.has('left'),
+      right: keysDown.has(k.right) || touchDown.has('right'),
+      up: keysDown.has(k.up) || touchDown.has('up'),
+      down: keysDown.has(k.down) || touchDown.has('down'),
+      punch: keysJust.has(k.punch) || touchJust.has('punch'),
+      kick: keysJust.has(k.kick) || touchJust.has('kick'),
+      special: keysJust.has(k.special) || touchJust.has('special'),
+      superBtn: keysJust.has(k.super) || keysJust.has('Space') || touchJust.has('super'),
+      dashDir: dR ? 1 : dL ? -1 : 0
+    };
+  }
+
+  startAttack(kind, opponent) {
+    const p = this.spec.power;
+    const defs = {
+      punch: { name: 'punch', dur: 0.25, active0: 0.07, active1: 0.16, reach: 96, dmg: 7 * p, stun: 10, level: 'mid', kb: 190, tag: 'POW!', heavy: false, cancelTo: ['kick', 'special', 'super'] },
+      kick: { name: 'kick', dur: 0.34, active0: 0.1, active1: 0.22, reach: 112, dmg: 11 * p, stun: 15, level: 'mid', kb: 270, tag: 'WHAM!', heavy: true, cancelTo: ['special', 'super'] },
+      sweep: { name: 'sweep', dur: 0.42, active0: 0.12, active1: 0.26, reach: 118, dmg: 11 * p, stun: 14, level: 'low', kb: 220, knock: true, tag: 'ZAP!', heavy: true, cancelTo: ['special'] },
+      airKick: { name: 'airKick', dur: 0.36, active0: 0.08, active1: 0.28, reach: 104, dmg: 10 * p, stun: 14, level: 'high', kb: 220, tag: 'BAM!', heavy: false, cancelTo: [] },
+      specUp: { name: 'specUp', dur: 0.48, active0: 0.1, active1: 0.34, reach: 116, dmg: 15 * p, stun: 22, level: 'mid', kb: 320, knock: true, vy: -640, vx: 260, tag: 'BOOM!', heavy: true, cancelTo: ['super'] },
+      specRush: { name: 'specRush', dur: 0.44, active0: 0.1, active1: 0.32, reach: 118, dmg: 14 * p, stun: 18, level: 'mid', kb: 310, vx: 560, tag: 'CRASH!', heavy: true, cancelTo: ['super'] },
+      specProj: { name: 'specProj', dur: 0.38, active0: 0.14, active1: 0.16, reach: 0, proj: true, cancelTo: ['super'] },
+      specBack: { name: 'specBack', dur: 0.4, active0: 0.12, active1: 0.28, reach: 145, dmg: 10 * p, stun: 14, level: 'mid', kb: 160, tag: 'WHOOSH!', heavy: false, cancelTo: [] },
+      superAtk: { name: 'superAtk', dur: 0.72, active0: 0.18, active1: 0.56, reach: 380, dmg: 26 * p, stun: 34, level: 'mid', kb: 480, knock: true, vx: 420, tag: 'MEGA K.O.!', heavy: true, isSuper: true, cancelTo: [] }
+    };
+
+    const atk = { ...defs[kind], elapsed: 0 };
+    this.state = 'attack';
+    this.attack = atk;
+    this.attackHit = false;
+    this.superMeter = clamp(this.superMeter + (kind.startsWith('spec') ? 7 : 3), 0, MAX_SUPER);
+
+    if (atk.vy) this.vy = atk.vy;
+    if (atk.vx) this.vx = this.facing * atk.vx;
+
+    // Comportamentos exclusivos de Especial (Trás + Esp.)
+    if (kind === 'specBack') {
+      if (this.spec.id === 'batman') {
+        SFX.smoke();
+        spawnDust(this.x, this.y - 60, '#cbd5e1', 10);
+        this.x = clamp(this.x - this.facing * 170, 90, W - 90);
+        spawnDust(this.x, this.y - 60, '#94a3b8', 8);
+        spawnComicImpact(this.x, this.y - 120, 'POOF!', '#e2e8f0');
+        atk.reach = 0;
+      } else if (this.spec.id === 'wonderwoman') {
+        atk.pull = true;
+        atk.reach = 260;
+        atk.tag = 'LAÇO!';
+        SFX.web();
+      } else if (this.spec.id === 'superman') {
+        atk.slow = true;
+        atk.reach = 230;
+        atk.tag = 'GELO!';
+        SFX.beam();
+      } else if (this.spec.id === 'spiderman') {
+        this.vx = this.facing * 620;
+        this.vy = -340;
+        atk.reach = 115;
+        atk.tag = 'THWIP!';
+        SFX.web();
+      } else if (this.spec.id === 'wolverine') {
+        this.vx = this.facing * 640;
+        atk.reach = 122;
+        atk.tag = 'SNIKT!';
+        SFX.claws();
+      } else {
+        atk.proj = true;
+        atk.reach = 0;
+        SFX.beam();
+      }
+    }
+
+    if (kind === 'specProj' || atk.proj) {
+      this.spawnSpecialProjectile();
+    } else if (kind === 'specUp' || kind === 'specRush') {
+      if (this.spec.id === 'wolverine') SFX.claws();
+      else if (this.spec.id === 'ironman' || this.spec.id === 'superman' || this.spec.isBoss) SFX.beam();
+      else SFX.jump();
+    }
+
+    if (kind === 'superAtk') {
+      this.superMeter = 0;
+      game.hitstop = 0.28;
+      game.superFlash = { timer: 0.65, fighter: this };
+      SFX.superFlash();
+      if (['superman', 'ironman', 'thanos', 'darkseid'].includes(this.spec.id)) {
+        atk.reach = 760;
+        atk.vx = 0;
+        atk.beam = true;
+      }
+    }
+
+    // Agarrão de perto: tratado em tryGrab()
+    if (opponent && kind === 'grab') this.tryGrab(opponent);
+  }
+
+  spawnSpecialProjectile() {
+    const id = this.spec.id;
+    const styles = {
+      batman: { kind: 'batarang', col: '#ffd21f', speed: 740, r: 22, dmg: 9, tag: 'ZING!' },
+      superman: { kind: 'beam', col: '#ef4444', speed: 940, r: 20, dmg: 11, tag: 'ZAP!' },
+      wonderwoman: { kind: 'tiara', col: '#facc15', speed: 700, r: 20, dmg: 10, boomerang: true, tag: 'CLANG!' },
+      spiderman: { kind: 'web', col: '#f8fafc', speed: 780, r: 20, dmg: 8, slow: true, tag: 'THWIP!' },
+      wolverine: { kind: 'clawWave', col: '#e2e8f0', speed: 680, r: 24, dmg: 10, tag: 'SLASH!' },
+      ironman: { kind: 'repulsor', col: '#38bdf8', speed: 880, r: 22, dmg: 10, tag: 'PEW!' },
+      thanos: { kind: 'orb', col: '#c084fc', speed: 720, r: 28, dmg: 13, tag: 'POWER!' },
+      darkseid: { kind: 'omega', col: '#ef4444', speed: 840, r: 24, dmg: 13, tag: 'ÔMEGA!' }
+    };
+    const s = styles[id] || styles.batman;
+    if (id === 'spiderman') SFX.web();
+    else if (id === 'wolverine') SFX.claws();
+    else SFX.beam();
+    game.projectiles.push({
+      owner: this,
+      x: this.x + this.facing * 56,
+      y: this.y - 108,
+      vx: this.facing * s.speed,
+      life: 1.5,
+      ...s,
+      dmg: s.dmg * this.spec.power
+    });
+  }
+
+  tryGrab(opponent) {
+    if (Math.abs(this.x - opponent.x) > 118 || !opponent.isGrounded() || opponent.state === 'knockdown') {
+      return false;
+    }
+    const techChance = opponent.isAI ? AI_PROFILES[game.difficulty].tech : 0;
+    if (
+      (opponent.state === 'attack' && opponent.attack && opponent.attack.elapsed < 0.14) ||
+      (opponent.isAI && Math.random() < techChance)
+    ) {
+      SFX.clash();
+      this.vx = -this.facing * 320;
+      opponent.vx = this.facing * 320;
+      this.state = 'idle';
+      opponent.state = 'idle';
+      spawnComicImpact((this.x + opponent.x) / 2, this.y - 110, 'ESCAPOU!', '#38bdf8');
+      return true;
+    }
+    SFX.grab();
+    this.state = 'attack';
+    this.attack = { name: 'grab', dur: 0.42, active0: 1, active1: 1, elapsed: 0, reach: 0 };
+    opponent.receiveHit(this, {
+      dmg: 14 * this.spec.power,
+      stun: 18,
+      level: 'throw',
+      kb: 420,
+      knock: true,
+      tag: 'SLAM!',
+      heavy: true
+    });
+    spawnComicImpact(opponent.x, opponent.y - 135, 'AGARROU!', '#ffd21f');
+    return true;
+  }
+
+  receiveHit(attacker, atk) {
+    if (this.state === 'knockdown' || this.hp <= 0) return;
+
+    const input = this.readInput();
+    const holdingBack = (this.facing === 1 && input.left) || (this.facing === -1 && input.right);
+    const aiBlocking =
+      this.isAI &&
+      (this.state === 'block' ||
+        ((this.state === 'idle' || this.state === 'walk' || this.state === 'crouch') &&
+          Math.random() < AI_PROFILES[game.difficulty].block));
+    const canBlock =
+      (this.state === 'idle' || this.state === 'walk' || this.state === 'crouch' || this.state === 'block') &&
+      this.isGrounded() &&
+      atk.level !== 'throw';
+    const isCrouching = this.state === 'crouch' || input.down;
+
+    let blocked = false;
+    if (canBlock && (holdingBack || aiBlocking)) {
+      if (atk.level === 'low' && !isCrouching && !this.isAI) {
+        spawnComicImpact(this.x, this.y - 165, 'BAIXO!', '#f97316');
+      } else if (atk.level === 'high' && isCrouching && !this.isAI) {
+        spawnComicImpact(this.x, this.y - 165, 'AÉREO!', '#f97316');
+      } else {
+        blocked = true;
+      }
+    }
+
+    if (blocked) {
+      const chip = atk.isSuper ? Math.round(atk.dmg * 0.22) : atk.heavy ? 2 : 1;
+      this.hp = Math.max(1, this.hp - chip);
+      this.state = 'block';
+      this.stateTimer = atk.heavy ? 0.22 : 0.15;
+      this.vx = -this.facing * (atk.kb * 0.55);
+      this.superMeter = clamp(this.superMeter + 6, 0, MAX_SUPER);
+      attacker.superMeter = clamp(attacker.superMeter + 4, 0, MAX_SUPER);
+      SFX.block();
+      spawnComicImpact(this.x + this.facing * 20, this.y - 110, isCrouching ? 'BLOQ↓' : 'BLOQ!', '#38bdf8');
+      return;
+    }
+
+    // Acerto limpo
+    const dmg = Math.max(1, Math.round(atk.dmg));
+    this.hp = Math.max(0, this.hp - dmg);
+    this.superMeter = clamp(this.superMeter + 8, 0, MAX_SUPER);
+    attacker.superMeter = clamp(attacker.superMeter + (atk.isSuper ? 0 : 10), 0, MAX_SUPER);
+
+    // Combo
+    attacker.comboCount++;
+    attacker.comboDamage += dmg;
+    attacker.comboTimer = 1.6;
+    if (attacker.slot === 0) {
+      const recordsData = getRecords();
+      if (attacker.comboCount > recordsData.maxCombo) {
+        recordsData.maxCombo = attacker.comboCount;
+        saveRecords();
+      }
+      if (game.arcade.active && attacker.comboCount > game.arcade.maxCombo) {
+        game.arcade.maxCombo = attacker.comboCount;
+      }
+    }
+
+    // Efeitos especiais (puxar laço / lentidão gelo e teia)
+    if (atk.pull) this.x = clamp(attacker.x + attacker.facing * 92, 80, W - 80);
+    if (atk.slow) this.slowTimer = 2.4;
+
+    // Tontura (Dizzy)
+    if (this.state === 'dizzy') {
+      this.stun = 0;
+      this.stunTimer = 0;
+    } else {
+      this.stun = clamp(this.stun + (atk.stun || 12), 0, MAX_STUN);
+    }
+
+    game.hitstop = atk.isSuper ? 0.14 : atk.heavy ? 0.08 : 0.045;
+    game.shake = atk.isSuper ? 16 : atk.heavy ? 9 : 4;
+    (atk.heavy || atk.isSuper ? SFX.hitHeavy : SFX.hitLight)();
+    spawnComicImpact(this.x, this.y - 108, atk.tag || 'POW!', atk.isSuper ? '#c084fc' : '#ffd21f');
+    spawnDust(this.x, this.y - 90, '#fff', atk.heavy ? 8 : 4);
+
+    if (this.hp <= 0) {
+      this.state = 'knockdown';
+      this.stateTimer = 2.5;
+      this.vx = -this.facing * 360;
+      this.vy = -480;
+      onKORequested(attacker, this);
+      return;
+    }
+
+    if (this.stun >= MAX_STUN) {
+      this.stun = 0;
+      this.state = 'dizzy';
+      this.stateTimer = 2.6;
+      this.vx = -this.facing * 180;
+      SFX.stun();
+      spawnComicImpact(this.x, this.y - 175, 'TONTO!', '#facc15');
+    } else if (atk.knock) {
+      this.state = 'knockdown';
+      this.stateTimer = 0.85;
+      this.vx = -this.facing * (atk.kb || 280);
+      this.vy = -420;
+    } else {
+      this.state = 'hitstun';
+      this.stateTimer = atk.heavy ? 0.34 : 0.24;
+      this.vx = -this.facing * (atk.kb || 210);
+    }
+  }
+
+  update(dt, opp, canControl) {
+    this.animT += dt;
+    if (this.displayHp > this.hp) this.displayHp = Math.max(this.hp, this.displayHp - dt * 55);
+    if (this.slowTimer > 0) this.slowTimer -= dt;
+    if (this.comboTimer > 0) {
+      this.comboTimer -= dt;
+      if (this.comboTimer <= 0) {
+        this.comboCount = 0;
+        this.comboDamage = 0;
+      }
+    }
+    if (this.stun > 0 && this.state !== 'hitstun') this.stun = Math.max(0, this.stun - dt * 7);
+
+    // Física vertical e horizontal
+    if (!this.isGrounded() || this.vy < 0) {
+      this.vy += GRAVITY * dt;
+      this.y += this.vy * dt;
+      if (this.y >= GROUND_Y) {
+        this.y = GROUND_Y;
+        this.vy = 0;
+        if (this.state === 'jump' || (this.state === 'attack' && this.attack && this.attack.name === 'airKick')) {
+          this.state = 'idle';
+          this.attack = null;
+          spawnDust(this.x, GROUND_Y, '#cbd5e1', 5);
+        }
+      }
+    }
+    this.x = clamp(this.x + this.vx * dt, 72, W - 72);
+    if (this.state !== 'walk' && this.state !== 'dash' && !(this.state === 'attack' && this.attack && this.attack.vx)) {
+      this.vx *= Math.pow(0.001, dt);
+    }
+
+    if (this.isGrounded() && (this.state === 'idle' || this.state === 'walk' || this.state === 'crouch')) {
+      this.facing = opp.x >= this.x ? 1 : -1;
+    }
+
+    // Timers de estados bloqueados
+    if (['block', 'hitstun', 'knockdown', 'dizzy', 'dash'].includes(this.state)) {
+      this.stateTimer -= dt;
+      if (this.state === 'dizzy' && !this.isAI) {
+        const inp = this.readInput();
+        if (inp.punch || inp.kick || inp.special) this.stateTimer -= 0.14;
+      }
+      if (this.stateTimer <= 0) {
+        this.state = 'idle';
+        this.vx = 0;
+      }
+      return;
+    }
+
+    // Golpe em andamento + janela de cancelamento de combo
+    if (this.state === 'attack' && this.attack) {
+      this.attack.elapsed += dt;
+      const a = this.attack;
+      if (!this.attackHit && a.reach > 0 && a.elapsed >= a.active0 && a.elapsed <= a.active1) {
+        const hx = this.facing === 1 ? this.x : this.x - a.reach;
+        const ob = opp.bodyBox();
+        const hitX = hx < ob.x + ob.w && hx + a.reach > ob.x;
+        const hitY = Math.abs(this.y - opp.y) < 130;
+        if (hitX && hitY) {
+          this.attackHit = true;
+          opp.receiveHit(this, a);
+        }
+      }
+
+      if (canControl && this.attackHit && a.cancelTo && a.cancelTo.length) {
+        if (!this.isAI) {
+          const inp = this.readInput();
+          if (inp.superBtn && this.superMeter >= MAX_SUPER && a.cancelTo.includes('super')) {
+            this.startAttack('superAtk', opp);
+            return;
+          }
+          if (inp.special && a.cancelTo.includes('special')) {
+            this.startAttack('specRush', opp);
+            return;
+          }
+          if (inp.kick && a.cancelTo.includes('kick')) {
+            this.startAttack('kick', opp);
+            return;
+          }
+        } else if (Math.random() < AI_PROFILES[game.difficulty].combo * dt * 12) {
+          const next = a.cancelTo[0];
+          if (next === 'kick') {
+            this.startAttack('kick', opp);
+            return;
+          }
+          if (next === 'special') {
+            this.startAttack('specRush', opp);
+            return;
+          }
+        }
+      }
+
+      if (a.elapsed >= a.dur) {
+        this.state = this.isGrounded() ? 'idle' : 'jump';
+        this.attack = null;
+      }
+      return;
+    }
+
+    if (!canControl || this.state === 'win') {
+      this.vx = 0;
+      return;
+    }
+
+    if (this.isAI) {
+      updateFighterAI(this, opp, dt);
+      return;
+    }
+
+    const inp = this.readInput();
+    const spd = this.spec.speed * (this.slowTimer > 0 ? 0.55 : 1);
+
+    // Golpe aéreo
+    if (!this.isGrounded()) {
+      if (inp.punch || inp.kick) this.startAttack('airKick', opp);
+      return;
+    }
+
+    // Super Golpe
+    if (inp.superBtn && this.superMeter >= MAX_SUPER) {
+      this.startAttack('superAtk', opp);
+      return;
+    }
+
+    // Agarrão (Soco + Chute somente perto do rival no chão)
+    const p1Keys = getP1Keys();
+    const inGrabRange = Math.abs(this.x - opp.x) <= 112 && opp.isGrounded() && opp.state !== 'knockdown';
+    if (
+      inGrabRange &&
+      ((inp.punch && inp.kick) || (this.slot === 0 && game.mode !== '2p' && inp.punch && keysDown.has(p1Keys.kick)))
+    ) {
+      if (this.tryGrab(opp)) return;
+    }
+
+    // Especiais direcionais
+    if (inp.special) {
+      const fwd = (this.facing === 1 && inp.right) || (this.facing === -1 && inp.left);
+      const back = (this.facing === 1 && inp.left) || (this.facing === -1 && inp.right);
+      if (inp.up || fwd) this.startAttack('specUp', opp);
+      else if (back) this.startAttack('specBack', opp);
+      else this.startAttack('specProj', opp);
+      return;
+    }
+
+    if (inp.kick) {
+      this.startAttack(inp.down ? 'sweep' : 'kick', opp);
+      return;
+    }
+    if (inp.punch) {
+      this.startAttack('punch', opp);
+      return;
+    }
+
+    // Dash com toque duplo
+    if (inp.dashDir !== 0) {
+      this.state = 'dash';
+      this.stateTimer = 0.16;
+      this.vx = inp.dashDir * spd * 1.95;
+      spawnDust(this.x, GROUND_Y, '#fff', 5);
+      return;
+    }
+
+    if (inp.up) {
+      this.vy = -this.spec.jump;
+      this.vx = (inp.right ? 1 : inp.left ? -1 : 0) * spd * 0.85;
+      this.state = 'jump';
+      SFX.jump();
+      return;
+    }
+
+    if (inp.down) {
+      this.state = 'crouch';
+      this.vx = 0;
+      return;
+    }
+    if (inp.left) {
+      this.state = 'walk';
+      this.vx = -spd;
+    } else if (inp.right) {
+      this.state = 'walk';
+      this.vx = spd;
+    } else {
+      this.state = 'idle';
+      this.vx = 0;
+    }
+  }
+}

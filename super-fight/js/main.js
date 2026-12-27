@@ -1,0 +1,90 @@
+import { W, H, rand } from './constants.js';
+import { game, canvas, ctx, initCanvas, resizeCanvas } from './state.js';
+import { loadKeys, clearFrameInputs, initInputHandlers } from './input/controls.js';
+import { loadRecords, loadSavedSession } from './storage/persistence.js';
+import { Fighter } from './engine/fighter.js';
+import { updateMatch, registerMatchUICallbacks } from './engine/match.js';
+import { drawStage } from './render/stage.js';
+import { drawFighter, drawProjectiles, drawEffects } from './render/fighters.js';
+import { drawHUD } from './render/hud.js';
+import {
+  showOverlay,
+  togglePause,
+  updateSchemeButtons,
+  updateDifficultyButtons,
+  updateStageButtons,
+  updateControlsFooter,
+  renderKeysTable,
+  renderVictoryModal,
+  bindUI
+} from './ui/screens.js';
+
+function render() {
+  if (!ctx || !canvas) return;
+  ctx.save();
+  ctx.scale(canvas.width / W, canvas.height / H);
+  if (game.shake > 0) ctx.translate(rand(-game.shake, game.shake), rand(-game.shake, game.shake));
+  drawStage(ctx, game.currentStage);
+  game.fighters.forEach((f) => drawFighter(ctx, f));
+  drawProjectiles(ctx);
+  drawEffects(ctx);
+  if (game.koFlash > 0) {
+    ctx.fillStyle = `rgba(255,255,255,${game.koFlash * 0.7})`;
+    ctx.fillRect(0, 0, W, H);
+  }
+  if (game.screen === 'playing' || game.screen === 'paused' || game.screen === 'victory') {
+    drawHUD(ctx);
+  }
+  ctx.restore();
+}
+
+let lastTime = performance.now();
+function loop(now) {
+  const dt = Math.min(0.05, (now - lastTime) / 1000);
+  lastTime = now;
+  if (game.screen === 'playing') updateMatch(dt);
+  render();
+  clearFrameInputs();
+  requestAnimationFrame(loop);
+}
+
+function init() {
+  initCanvas();
+  loadKeys();
+  loadRecords();
+  loadSavedSession();
+
+  registerMatchUICallbacks({
+    showOverlay,
+    updateControlsFooter,
+    renderVictory: renderVictoryModal
+  });
+
+  initInputHandlers({
+    onPauseToggle: togglePause,
+    onKeyRebound: () => {
+      updateSchemeButtons();
+      updateControlsFooter();
+      renderKeysTable();
+    }
+  });
+
+  bindUI();
+  updateSchemeButtons();
+  updateDifficultyButtons();
+  updateStageButtons();
+  updateControlsFooter();
+  resizeCanvas();
+  window.addEventListener('resize', resizeCanvas);
+
+  game.fighters = [new Fighter(game.p1Id, 0, false), new Fighter(game.p2Id, 1, true)];
+  showOverlay('home');
+  lastTime = performance.now();
+  requestAnimationFrame(loop);
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', init);
+} else {
+  init();
+}

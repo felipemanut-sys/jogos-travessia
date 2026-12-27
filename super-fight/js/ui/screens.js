@@ -1,0 +1,451 @@
+import { $ } from '../constants.js';
+import { game, focusGameCanvas } from '../state.js';
+import { HERO_ORDER, HERO_SPECS, AI_PROFILES } from '../data/roster.js';
+import { isSoundEnabled, toggleSound } from '../audio/sfx.js';
+import { getRecords, clearRecords, getSavedSession } from '../storage/persistence.js';
+import {
+  KEY_PRESETS,
+  ACTION_LABELS,
+  getP1Keys,
+  setP1Keys,
+  getActiveScheme,
+  setActiveScheme,
+  getListeningAction,
+  setListeningAction,
+  prettyKey,
+  saveKeys,
+  touchDown,
+  touchJust
+} from '../input/controls.js';
+import { startMatch, launchCurrentArcadeFight } from '../engine/match.js';
+import { drawPortrait } from '../render/fighters.js';
+
+let overlays = null;
+
+function getOverlays() {
+  if (!overlays) {
+    overlays = {
+      home: $('homeOverlay'),
+      setup: $('setupOverlay'),
+      challenge: $('challengeOverlay'),
+      pause: $('pauseOverlay'),
+      settings: $('settingsOverlay'),
+      victory: $('victoryOverlay'),
+      records: $('recordsOverlay')
+    };
+  }
+  return overlays;
+}
+
+export function showOverlay(name) {
+  const map = getOverlays();
+  Object.entries(map).forEach(([k, el]) => el.classList.toggle('hidden', k !== name));
+  document.body.classList.toggle('clean-screen', name === 'home' || name === 'setup' || name === 'challenge');
+  if (name === 'home') updateHomeButtons();
+}
+
+export function updateHomeButtons() {
+  const canResume = game.hasActiveMatch || !!getSavedSession();
+  $('btnHomeContinue').classList.toggle('hidden', !canResume);
+}
+
+export function continueSavedGame() {
+  if (game.hasActiveMatch && game.fighters.length === 2 && game.phase !== 'matchOver') {
+    game.screen = 'playing';
+    showOverlay(null);
+    updateControlsFooter();
+    focusGameCanvas();
+    return;
+  }
+  const saved = getSavedSession();
+  if (saved) {
+    game.mode = saved.mode || 'arcade';
+    game.difficulty = saved.difficulty || 'medium';
+    game.p1Id = saved.p1Id || 'batman';
+    game.p2Id = saved.p2Id || 'spiderman';
+    game.stageChoice = saved.stageChoice || 'gotham';
+    updateDifficultyButtons();
+    updateStageButtons();
+    if (saved.arcade && saved.arcade.active && saved.arcade.ladder) {
+      game.arcade = { ...saved.arcade, ladder: [...saved.arcade.ladder] };
+      launchCurrentArcadeFight();
+      return;
+    }
+    startMatch();
+  }
+}
+
+export function togglePause() {
+  if (game.screen === 'playing') {
+    game.screen = 'paused';
+    updatePauseMoves();
+    showOverlay('pause');
+  } else if (game.screen === 'paused') {
+    game.screen = 'playing';
+    showOverlay(null);
+    focusGameCanvas();
+  }
+}
+
+export function updateSchemeButtons() {
+  const scheme = getActiveScheme();
+  $('btnKeysSplit').classList.toggle('active-pick', scheme === 'split');
+  $('btnKeysArrows').classList.toggle('active-pick', scheme === 'arrows');
+}
+
+export function updateDifficultyButtons() {
+  document.querySelectorAll('.diff-btn').forEach((b) => {
+    b.classList.toggle('active-pick', b.dataset.diff === game.difficulty);
+  });
+}
+
+export function updateStageButtons() {
+  document.querySelectorAll('.stage-btn').forEach((b) => {
+    b.classList.toggle('active-pick', b.dataset.stage === game.stageChoice);
+  });
+}
+
+export function updateControlsFooter() {
+  if (game.mode === '2p') {
+    $('controlsFooter').innerHTML =
+      '<strong>J1:</strong> WASD mover • F Soco • G Chute • H Especial • T Super &nbsp;|&nbsp; <strong>J2:</strong> Setas mover • J/Num1 Soco • K/Num2 Chute • L/Num3 Especial • I/Num5 Super &nbsp;|&nbsp; <strong>P:</strong> Pausa';
+  } else {
+    const k = getP1Keys();
+    $('controlsFooter').innerHTML =
+      `<strong>Mover:</strong> ${prettyKey(k.left)}/${prettyKey(k.right)}/${prettyKey(k.up)}/${prettyKey(k.down)} &nbsp;|&nbsp; <strong>Soco:</strong> ${prettyKey(k.punch)} &nbsp;•&nbsp; <strong>Chute:</strong> ${prettyKey(k.kick)} &nbsp;•&nbsp; <strong>Especial:</strong> ${prettyKey(k.special)} &nbsp;•&nbsp; <strong>Super:</strong> ${prettyKey(k.super)} / Espaço &nbsp;|&nbsp; <strong>Agarrar:</strong> Soco+Chute perto`;
+  }
+}
+
+export function updatePauseMoves() {
+  const list =
+    game.fighters.length === 2
+      ? game.fighters.map((f) => f.spec)
+      : [HERO_SPECS[game.p1Id], HERO_SPECS[game.p2Id]];
+  $('pauseMovesGrid').innerHTML = list
+    .map(
+      (sp, i) => `
+      <div class="moves-card">
+        <h4>${i === 0 ? 'J1' : game.mode === '2p' ? 'J2' : 'RIVAL'}: ${sp.name}</h4>
+        <ul>${sp.moves.map(([m, cmd]) => `<li><strong>${m}</strong><span>${cmd}</span></li>`).join('')}</ul>
+      </div>`
+    )
+    .join('');
+}
+
+export function renderKeysTable() {
+  const listeningAction = getListeningAction();
+  const p1Keys = getP1Keys();
+  $('keysListenMsg').textContent = listeningAction
+    ? `Pressione agora a nova tecla para "${ACTION_LABELS[listeningAction]}" (ESC cancela)...`
+    : 'Clique em "Alterar" e pressione a tecla desejada (salvo automaticamente).';
+  $('keysTableBody').innerHTML = Object.entries(ACTION_LABELS)
+    .map(
+      ([act, lbl]) => `
+      <tr>
+        <td><strong>${lbl}</strong></td>
+        <td>${prettyKey(p1Keys[act])}</td>
+        <td><button class="comic-btn ${listeningAction === act ? 'danger' : 'blue'}" data-rebind="${act}" type="button">${listeningAction === act ? 'Aguardando...' : 'Alterar'}</button></td>
+      </tr>`
+    )
+    .join('');
+  $('keysTableBody')
+    .querySelectorAll('[data-rebind]')
+    .forEach((btn) => {
+      btn.addEventListener('click', () => {
+        setListeningAction(btn.dataset.rebind);
+        renderKeysTable();
+      });
+    });
+}
+
+export function renderRecordsModal() {
+  const recordsData = getRecords();
+  $('careerStatsStrip').innerHTML = `
+    <span>Vitórias: <strong>${recordsData.totalWins}</strong></span>
+    <span>Maior Combo: <strong>${recordsData.maxCombo} hits</strong></span>
+    <span>Chefões Derrotados: <strong>${recordsData.bossesDefeated}</strong></span>`;
+  const tbody = $('recordsTableBody');
+  tbody.innerHTML = recordsData.top.length
+    ? recordsData.top
+        .map(
+          (r, i) =>
+            `<tr><td><strong>#${i + 1}</strong></td><td>${r.hero}</td><td><strong>${r.score.toLocaleString('pt-BR')}</strong></td><td>${r.diff}</td><td>${r.result}</td></tr>`
+        )
+        .join('')
+    : '<tr><td colspan="5">Nenhum torneio registrado ainda. Jogue o Modo Torneio Fliperama!</td></tr>';
+}
+
+export function renderVictoryModal(info) {
+  $('victoryTag').textContent = info.tag;
+  $('victoryWinner').textContent = `${info.winnerName} VENCE!`;
+  $('victorySub').textContent = info.scoreLine;
+  $('victoryQuote').textContent = info.quote;
+
+  const scoreBox = $('victoryScoreBox');
+  const nextBtn = $('btnNextArcade');
+  scoreBox.classList.toggle('hidden', !info.showScoreBox);
+  if (info.showScoreBox) scoreBox.innerHTML = info.scoreHtml;
+
+  nextBtn.classList.toggle('hidden', !info.showNextArcade);
+  if (info.showNextArcade) nextBtn.textContent = info.nextArcadeText;
+}
+
+export function renderSelectScreen() {
+  const isArc = game.mode === 'arcade';
+  $('selectModeTag').textContent = isArc
+    ? `DESAFIO • TORNEIO FLIPERAMA (${AI_PROFILES[game.difficulty].label})`
+    : game.mode === '1p'
+      ? `DESAFIO • LUTA LIVRE 1P (${AI_PROFILES[game.difficulty].label})`
+      : 'DESAFIO • VERSUS 2 JOGADORES';
+  $('selectStageBar').classList.toggle('hidden', isArc);
+  $('arcadeRouteBar').classList.toggle('hidden', !isArc);
+  $('btnStartFight').textContent = isArc ? 'INICIAR TORNEIO!' : 'IR PARA A LUTA!';
+
+  const s1 = HERO_SPECS[game.p1Id];
+  const s2 = isArc ? HERO_SPECS[s1.universe === 'DC' ? 'thanos' : 'darkseid'] : HERO_SPECS[game.p2Id];
+  $('slotCardP1').classList.toggle('targeting', isArc || game.selectingSlot === 0);
+  $('slotCardP2').classList.toggle('targeting', !isArc && game.selectingSlot === 1);
+  $('slotLabelP1').textContent = isArc || game.selectingSlot === 0 ? 'SEU HERÓI (ESCOLHENDO)' : 'JOGADOR 1';
+  $('slotLabelP2').textContent = isArc
+    ? 'CHEFÃO FINAL DO TORNEIO'
+    : (game.mode === '1p' ? 'COMPUTADOR' : 'JOGADOR 2') + (game.selectingSlot === 1 ? ' (ESCOLHENDO)' : '');
+  $('slotNameP1').textContent = s1.name;
+  $('slotHintP1').textContent = s1.styleHint;
+  $('slotNameP2').textContent = s2.name;
+  $('slotHintP2').textContent = isArc ? '3 rivais do universo oposto + Chefão Cósmico!' : s2.styleHint;
+  drawPortrait($('slotCanvasP1').getContext('2d'), s1.id, 0, 0, 64);
+  drawPortrait($('slotCanvasP2').getContext('2d'), s2.id, 0, 0, 64);
+
+  const grid = $('rosterGrid');
+  grid.innerHTML = '';
+  HERO_ORDER.forEach((hid) => {
+    const sp = HERO_SPECS[hid];
+    const isP1 = game.p1Id === hid;
+    const isP2 = !isArc && game.p2Id === hid;
+    const card = document.createElement('div');
+    card.className = `hero-card ${sp.universe.toLowerCase()} ${isP1 && isP2 ? 'picked-both' : isP1 ? 'picked-p1' : isP2 ? 'picked-p2' : ''}`;
+    card.innerHTML = `
+      ${isP1 ? '<span class="pick-pip p1">J1</span>' : ''}
+      ${isP2 ? `<span class="pick-pip p2">${game.mode === '1p' ? 'PC' : 'J2'}</span>` : ''}
+      <canvas width="64" height="64"></canvas>
+      <span class="hero-card-name">${sp.name}</span>
+      <span class="hero-card-uni">${sp.universe}</span>`;
+    drawPortrait(card.querySelector('canvas').getContext('2d'), hid, 0, 0, 64);
+    card.addEventListener('click', () => {
+      if (isArc) game.p1Id = hid;
+      else if (game.selectingSlot === 0) {
+        game.p1Id = hid;
+        game.selectingSlot = 1;
+      } else {
+        game.p2Id = hid;
+        game.selectingSlot = 0;
+      }
+      renderSelectScreen();
+      updateControlsFooter();
+    });
+    grid.appendChild(card);
+  });
+}
+
+export function bindUI() {
+  const map = getOverlays();
+
+  const updateMuteBtn = () => {
+    const enabled = isSoundEnabled();
+    $('btnSettingsMute').textContent = enabled ? 'Som: LIGADO' : 'Som: DESLIGADO';
+    $('btnSettingsMute').classList.toggle('primary', enabled);
+    $('btnSettingsMute').classList.toggle('danger', !enabled);
+  };
+  updateMuteBtn();
+  $('btnSettingsMute').addEventListener('click', () => {
+    toggleSound();
+    updateMuteBtn();
+  });
+
+  const setMode = (m) => {
+    game.mode = m;
+    const modeMap = [
+      ['arcade', 'cardModeArcade', 'btnModeArcade', 'Escolher Torneio'],
+      ['1p', 'cardMode1P', 'btnMode1P', 'Escolher 1P'],
+      ['2p', 'cardMode2P', 'btnMode2P', 'Escolher 2P']
+    ];
+    modeMap.forEach(([key, cardId, btnId, idleTxt]) => {
+      const active = m === key;
+      $(cardId).classList.toggle('selected', active);
+      $(btnId).classList.toggle('active-pick', active);
+      $(btnId).textContent = active ? 'Selecionado ✓' : idleTxt;
+    });
+    $('selectDiffBar').classList.toggle('hidden', m === '2p');
+    $('pvpDiffNote').classList.toggle('hidden', m !== '2p');
+    renderSelectScreen();
+    updateControlsFooter();
+  };
+
+  $('cardModeArcade').addEventListener('click', () => setMode('arcade'));
+  $('cardMode1P').addEventListener('click', () => setMode('1p'));
+  $('cardMode2P').addEventListener('click', () => setMode('2p'));
+
+  const applyPreset = (name) => {
+    setP1Keys(KEY_PRESETS[name]);
+    setActiveScheme(name);
+    saveKeys();
+    updateSchemeButtons();
+    renderKeysTable();
+    updateControlsFooter();
+  };
+  $('btnKeysSplit').addEventListener('click', () => applyPreset('split'));
+  $('btnKeysArrows').addEventListener('click', () => applyPreset('arrows'));
+
+  document.querySelectorAll('.diff-btn').forEach((b) =>
+    b.addEventListener('click', () => {
+      game.difficulty = b.dataset.diff;
+      updateDifficultyButtons();
+      renderSelectScreen();
+    })
+  );
+  document.querySelectorAll('.stage-btn').forEach((b) =>
+    b.addEventListener('click', () => {
+      game.stageChoice = b.dataset.stage;
+      updateStageButtons();
+    })
+  );
+
+  const openHome = () => {
+    game.screen = 'home';
+    showOverlay('home');
+  };
+  const openSetup = () => {
+    game.screen = 'setup';
+    setMode(game.mode);
+    showOverlay('setup');
+  };
+  const openChallenge = () => {
+    game.screen = 'challenge';
+    game.selectingSlot = 0;
+    renderSelectScreen();
+    showOverlay('challenge');
+  };
+  const openSettings = () => {
+    setListeningAction(null);
+    updateMuteBtn();
+    updateSchemeButtons();
+    renderKeysTable();
+    map.settings.classList.remove('hidden');
+  };
+  const openRecords = () => {
+    renderRecordsModal();
+    map.records.classList.remove('hidden');
+  };
+
+  // Tela 1 (Início)
+  $('btnHomePlay').addEventListener('click', openSetup);
+  $('btnHomeContinue').addEventListener('click', continueSavedGame);
+  $('btnBackToGames').addEventListener('click', () => {
+    const exitEvent = new CustomEvent('superfight:exitToGames', { cancelable: true });
+    window.dispatchEvent(exitEvent);
+    if (window.parent && window.parent !== window) {
+      try {
+        window.parent.postMessage({ type: 'SUPER_FIGHT_EXIT_TO_GAMES' }, '*');
+      } catch {
+        // Ignora erro cross-origin
+      }
+      return;
+    }
+    if (!exitEvent.defaultPrevented) {
+      window.location.href = '/';
+    }
+  });
+
+  // Tela 2 (Modos e Dificuldade)
+  $('btnSetupBack').addEventListener('click', openHome);
+  $('btnOpenSettings').addEventListener('click', openSettings);
+  $('btnOpenRecords').addEventListener('click', openRecords);
+  $('btnGoChallenge').addEventListener('click', openChallenge);
+
+  // Tela 3 (Tela de Desafio)
+  $('btnChallengeBack').addEventListener('click', openSetup);
+  $('btnChallengeSettings').addEventListener('click', openSettings);
+  $('btnStartFight').addEventListener('click', startMatch);
+
+  $('slotCardP1').addEventListener('click', () => {
+    game.selectingSlot = 0;
+    renderSelectScreen();
+  });
+  $('slotCardP2').addEventListener('click', () => {
+    if (game.mode !== 'arcade') {
+      game.selectingSlot = 1;
+      renderSelectScreen();
+    }
+  });
+  $('btnRandomPair').addEventListener('click', () => {
+    const pool = [...HERO_ORDER].sort(() => Math.random() - 0.5);
+    game.p1Id = pool[0];
+    game.p2Id = pool[1];
+    renderSelectScreen();
+  });
+
+  // Tela 4 (A Luta, Pausa e Vitória)
+  $('btnPause').addEventListener('click', togglePause);
+  $('btnResume').addEventListener('click', togglePause);
+  $('btnConfigTop').addEventListener('click', () => {
+    if (game.screen === 'playing') togglePause();
+    openSettings();
+  });
+  $('btnPauseSettings').addEventListener('click', openSettings);
+  $('btnChallengeTop').addEventListener('click', openChallenge);
+  $('btnPauseChallenge').addEventListener('click', openChallenge);
+  $('btnVictoryChallenge').addEventListener('click', openChallenge);
+  $('btnSetupTop').addEventListener('click', openSetup);
+  $('btnPauseSetup').addEventListener('click', openSetup);
+  $('btnVictorySetup').addEventListener('click', openSetup);
+  $('btnHomeTop').addEventListener('click', openHome);
+  $('btnPauseHome').addEventListener('click', openHome);
+  $('btnVictoryHome').addEventListener('click', openHome);
+  $('btnRestart').addEventListener('click', () => {
+    if (game.screen === 'playing' || game.screen === 'paused' || game.screen === 'victory') {
+      startMatch();
+    }
+  });
+  $('btnRematch').addEventListener('click', startMatch);
+
+  // Fechar modais discretos
+  $('btnCloseSettings').addEventListener('click', () => {
+    setListeningAction(null);
+    map.settings.classList.add('hidden');
+  });
+  $('btnCloseRecords').addEventListener('click', () => map.records.classList.add('hidden'));
+  $('btnClearRecords').addEventListener('click', () => {
+    clearRecords();
+    renderRecordsModal();
+  });
+
+  $('btnNextArcade').addEventListener('click', () => {
+    if (!game.arcade.active) return;
+    const [f1] = game.fighters;
+    if (f1.wins >= 2) game.arcade.stageIdx++;
+    else {
+      game.arcade.continues++;
+      game.arcade.score = Math.round(game.arcade.score * 0.75);
+    }
+    launchCurrentArcadeFight();
+  });
+
+  // Controles de toque (mobile/tablet)
+  document.querySelectorAll('.touch-btn').forEach((btn) => {
+    const act = btn.dataset.act;
+    const onPress = (e) => {
+      e.preventDefault();
+      touchDown.add(act);
+      touchJust.add(act);
+    };
+    const onRelease = (e) => {
+      e.preventDefault();
+      touchDown.delete(act);
+    };
+    btn.addEventListener('touchstart', onPress, { passive: false });
+    btn.addEventListener('touchend', onRelease, { passive: false });
+    btn.addEventListener('mousedown', onPress);
+    btn.addEventListener('mouseup', onRelease);
+    btn.addEventListener('mouseleave', onRelease);
+  });
+}
