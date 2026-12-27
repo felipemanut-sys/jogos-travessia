@@ -334,13 +334,23 @@ export function drawFighter(ctx, f) {
   }
 
   // Sombra no chão
-  ctx.fillStyle = 'rgba(0,0,0,0.44)';
+  const airH = clamp((GROUND_Y - f.y) / 280, 0, 1);
+  ctx.fillStyle = `rgba(0,0,0,${0.44 * (1 - airH * 0.65)})`;
   ctx.beginPath();
-  ctx.ellipse(f.x, GROUND_Y + 4, (bp.shoulder + 22) * scale, 12, 0, 0, Math.PI * 2);
+  ctx.ellipse(f.x, GROUND_Y + 4, (bp.shoulder + 22) * scale * (1 - airH * 0.45), 12 * (1 - airH * 0.4), 0, 0, Math.PI * 2);
   ctx.fill();
 
+  // Entrada dinâmica no Round 1 (apenas visual)
+  let entryX = 0;
+  let entryY = 0;
+  if (game.round === 1 && game.phase === 'intro' && f.animT < 0.7) {
+    const e = 1 - Math.pow(1 - f.animT / 0.7, 3);
+    entryX = (1 - e) * (f.slot === 0 ? -520 : 520);
+    entryY = -(1 - e) * 90;
+  }
+
   ctx.save();
-  ctx.translate(f.x, f.y + floatY);
+  ctx.translate(f.x + entryX, f.y + floatY + entryY);
   ctx.scale(f.facing * scale, scale);
 
   // Inclinação corporal por estado / fase de golpe
@@ -864,7 +874,64 @@ export function drawEffects(ctx) {
     const alpha = clamp(e.life / e.maxLife, 0, 1);
     ctx.save();
     ctx.globalAlpha = alpha;
-    if (e.kind === 'dust') {
+    if (e.kind === 'spark') {
+      const k = 1 - alpha;
+      const sx = e.x + e.dx * e.dist * k;
+      const sy = e.y + e.dy * e.dist * k;
+      ctx.strokeStyle = e.color;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(sx, sy);
+      ctx.lineTo(sx + e.dx * e.len, sy + e.dy * e.len);
+      ctx.stroke();
+    } else if (e.kind === 'arc') {
+      ctx.strokeStyle = e.color;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      let px = e.x;
+      let py = e.y;
+      ctx.moveTo(px, py);
+      for (let i = 1; i <= 5; i++) {
+        const t = i / 5;
+        px = e.x + Math.cos(e.ang) * e.len * t + Math.sin(e.seed * i * 7.3) * 9;
+        py = e.y + Math.sin(e.ang) * e.len * t + Math.cos(e.seed * i * 5.1) * 9;
+        ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+    } else if (e.kind === 'shield') {
+      const k = 1 - alpha;
+      ctx.translate(e.x, e.y);
+      ctx.scale(e.facing, 1);
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 6;
+      ctx.beginPath();
+      ctx.moveTo(10, -48);
+      ctx.lineTo(24 + k * 16, -24);
+      ctx.lineTo(24 + k * 16, 24);
+      ctx.lineTo(10, 48);
+      ctx.stroke();
+      ctx.strokeStyle = '#e0f2fe';
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+    } else if (e.kind === 'crack') {
+      ctx.strokeStyle = '#0b0c12';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      let cx = e.x;
+      let cy = e.y + 4;
+      ctx.moveTo(cx, cy);
+      for (let i = 1; i <= 7; i++) {
+        cx += (i % 2 ? 26 : -18) + Math.sin(e.seed + i) * 8;
+        cy += 5 + Math.abs(Math.cos(e.seed * i)) * 6;
+        ctx.lineTo(cx, cy);
+      }
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(e.x, e.y + 4);
+      ctx.lineTo(e.x - 60, e.y + 14);
+      ctx.lineTo(e.x - 110, e.y + 40);
+      ctx.stroke();
+    } else if (e.kind === 'dust') {
       ctx.fillStyle = e.color;
       ctx.beginPath();
       ctx.arc(e.x, e.y, e.r, 0, Math.PI * 2);
@@ -874,7 +941,7 @@ export function drawEffects(ctx) {
       ctx.translate(e.x, e.y - (1 - alpha) * 26);
       ctx.rotate(e.rot);
       ctx.scale(popScale, popScale);
-      const burstFill = e.color === '#38bdf8' ? '#0ea5e9' : '#e52521';
+      const burstFill = e.color === '#38bdf8' ? '#0ea5e9' : e.color === '#fb923c' ? '#b91c1c' : '#e52521';
       drawStarburst(ctx, 0, -10, 62, 34, 9, burstFill, '#0b0c12');
       ctx.font = '44px Bangers, Impact, sans-serif';
       ctx.textAlign = 'center';

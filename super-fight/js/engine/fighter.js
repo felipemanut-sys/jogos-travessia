@@ -4,7 +4,7 @@ import { HERO_SPECS, AI_PROFILES } from '../data/roster.js';
 import { SFX } from '../audio/sfx.js';
 import { getRecords, saveRecords } from '../storage/persistence.js';
 import { getP1Keys, keysDown, keysJust, touchDown, touchJust, doubleTap } from '../input/controls.js';
-import { spawnComicImpact, spawnDust } from './combat.js';
+import { spawnComicImpact, spawnDust, spawnSparks, spawnArc, spawnBlockShield, spawnCrack, spawnThemeFx } from './combat.js';
 import { updateFighterAI } from './ai.js';
 
 let onKORequested = () => {};
@@ -362,11 +362,13 @@ export class Fighter {
       attacker.superMeter = clamp(attacker.superMeter + 4, 0, MAX_SUPER);
       SFX.block();
       spawnComicImpact(this.x + this.facing * 20, this.y - 110, isCrouching ? 'BLOQ↓' : 'BLOQ!', '#38bdf8');
+      spawnBlockShield(this.x + this.facing * 34, this.y - 105, this.facing);
       return;
     }
 
     // Acerto limpo
-    const dmg = Math.max(1, Math.round(atk.dmg));
+    const counter = (this.state === 'attack' && !!this.attack && atk.level !== 'throw') || false;
+    const dmg = Math.max(1, Math.round(atk.dmg * (counter ? 1.15 : 1)));
     this.hp = Math.max(0, this.hp - dmg);
     this.superMeter = clamp(this.superMeter + 8, 0, MAX_SUPER);
     attacker.superMeter = clamp(attacker.superMeter + (atk.isSuper ? 0 : 10), 0, MAX_SUPER);
@@ -399,11 +401,23 @@ export class Fighter {
       this.stun = clamp(this.stun + (atk.stun || 12), 0, MAX_STUN);
     }
 
-    game.hitstop = atk.isSuper ? 0.14 : atk.heavy ? 0.08 : 0.045;
+    game.hitstop = (atk.isSuper ? 0.14 : atk.heavy ? 0.08 : 0.045) + (counter ? 0.04 : 0);
     game.shake = atk.isSuper ? 16 : atk.heavy ? 9 : 4;
     (atk.heavy || atk.isSuper ? SFX.hitHeavy : SFX.hitLight)();
     spawnComicImpact(this.x, this.y - 108, atk.tag || 'POW!', atk.isSuper ? '#c084fc' : '#ffd21f');
     spawnDust(this.x, this.y - 90, '#fff', atk.heavy ? 8 : 4);
+    spawnSparks(this.x, this.y - 105, atk.isSuper ? '#c084fc' : '#fde047', atk.heavy ? 9 : 6, atk.heavy ? 90 : 65);
+    const aid = attacker.spec.id;
+    if (aid === 'thor') spawnArc(this.x, this.y - 105, '#bae6fd', 80);
+    else if (aid === 'greenlantern') spawnSparks(this.x, this.y - 105, '#4ade80', 6, 80);
+    else if (aid === 'wolverine') spawnSparks(this.x, this.y - 105, '#f1f5f9', 7, 85);
+    else if (aid === 'ironman') spawnSparks(this.x, this.y - 105, '#38bdf8', 5, 75);
+    else if (aid === 'flash') spawnArc(this.x, this.y - 105, '#fde047', 60);
+    else if (aid === 'hulk' && (atk.isSuper || atk.tag === 'TERREMOTO!' || atk.tag === 'ESMAGA!' || atk.tag === 'HULK ESMAGA!')) spawnCrack(this.x);
+    if (counter) {
+      spawnComicImpact(this.x, this.y - 200, 'COUNTER!', '#fb923c');
+      spawnSparks(this.x, this.y - 110, '#fb923c', 8, 100);
+    }
 
     if (this.hp <= 0) {
       this.state = 'knockdown';
@@ -435,6 +449,15 @@ export class Fighter {
 
   update(dt, opp, canControl) {
     this.animT += dt;
+    // Efeitos temáticos leves (rastro de corrida e golpes ativos)
+    if (game.phase === 'fight') {
+      if (this.spec.id === 'flash' && Math.abs(this.vx) > 250 && Math.random() < 0.5) {
+        spawnSparks(this.x - this.facing * 20, this.y - 40 - Math.random() * 60, '#fde047', 1, 40, 0.22);
+      }
+      if (this.state === 'attack' && this.attack && this.attack.elapsed >= this.attack.active0 && this.attack.elapsed <= this.attack.active1 && Math.random() < 0.45) {
+        spawnThemeFx(this);
+      }
+    }
     if (this.displayHp > this.hp) this.displayHp = Math.max(this.hp, this.displayHp - dt * 55);
     if (this.slowTimer > 0) this.slowTimer -= dt;
     if (this.comboTimer > 0) {

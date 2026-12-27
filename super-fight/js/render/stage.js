@@ -221,3 +221,18 @@ export function drawStage(ctx, name) {
     ctx.stroke();
   }
 }
+
+// Vinheta e moldura sutil de quadrinho (desenhada fora do zoom)
+export function drawComicFrame(ctx) {
+  const v = ctx.createRadialGradient(W / 2, H / 2, H * 0.55, W / 2, H / 2, W * 0.62);
+  v.addColorStop(0, 'rgba(11,12,18,0)');
+  v.addColorStop(1, 'rgba(11,12,18,0.38)');
+  ctx.fillStyle = v;
+  ctx.fillRect(0, 0, W, H);
+  ctx.strokeStyle = '#0b0c12';
+  ctx.lineWidth = 10;
+  ctx.strokeRect(5, 5, W - 10, H - 10);
+  ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(13, 13, W - 26, H - 26);
+}

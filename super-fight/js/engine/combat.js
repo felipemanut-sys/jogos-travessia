@@ -1,4 +1,4 @@
-import { W, rand } from '../constants.js';
+import { W, GROUND_Y, rand } from '../constants.js';
 import { game } from '../state.js';
 import { SFX } from '../audio/sfx.js';
 
@@ -29,6 +29,46 @@ export function spawnDust(x, y, color = '#fff', count = 5) {
       maxLife: 0.35
     });
   }
+}
+
+const MAX_FX = 150;
+function pushFx(e) {
+  if (game.effects.length < MAX_FX) game.effects.push(e);
+}
+
+// Faíscas radiais (movimento calculado no desenho a partir da vida restante)
+export function spawnSparks(x, y, color = '#fde047', count = 6, dist = 70, life = 0.32) {
+  for (let i = 0; i < count; i++) {
+    const a = rand(0, Math.PI * 2);
+    pushFx({ kind: 'spark', x, y, dx: Math.cos(a), dy: Math.sin(a), dist: dist * rand(0.5, 1), len: rand(8, 18), color, life, maxLife: life });
+  }
+}
+
+// Arco elétrico (Thor / Flash)
+export function spawnArc(x, y, color = '#bae6fd', len = 60) {
+  pushFx({ kind: 'arc', x, y, ang: rand(-Math.PI, Math.PI), len, seed: rand(0, 1000), color, life: 0.22, maxLife: 0.22 });
+}
+
+// Onda/escudo azul geométrico no ponto do bloqueio
+export function spawnBlockShield(x, y, facing) {
+  pushFx({ kind: 'shield', x, y, facing, life: 0.3, maxLife: 0.3 });
+}
+
+// Rachadura temporária no chão (Hulk)
+export function spawnCrack(x) {
+  pushFx({ kind: 'crack', x, y: GROUND_Y, seed: rand(0, 1000), life: 1.5, maxLife: 1.5 });
+}
+
+// Efeito temático leve por herói durante a fase ativa de golpes
+export function spawnThemeFx(f) {
+  const id = f.spec.id;
+  const fx = f.x + f.facing * 70;
+  const fy = f.y - 105;
+  if (id === 'flash') spawnSparks(f.x - f.facing * 10, f.y - 70, '#fde047', 2, 50, 0.25);
+  else if (id === 'greenlantern') spawnSparks(fx, fy, '#4ade80', 2, 55, 0.3);
+  else if (id === 'thor') spawnArc(fx, fy, '#bae6fd', 55);
+  else if (id === 'wolverine') spawnSparks(fx, fy, '#e2e8f0', 3, 60, 0.26);
+  else if (id === 'ironman') spawnSparks(fx, fy, '#38bdf8', 2, 50, 0.3);
 }
 
 export function updateProjectiles(dt) {
