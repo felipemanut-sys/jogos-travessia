@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Rota Fenícia: Eras do Mediterrâneo</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./estilos.css" />
+</head>
+<body class="flex flex-col h-[100dvh] w-full overflow-hidden select-none">
+
+  <!-- ==================== FAIXA SUPERIOR (HUD) ==================== -->
+  <header id="hud-header" class="shrink-0 z-30 bg-[#132c42] text-[#f6ecd9] border-b-2 border-[#c8963e] px-2 sm:px-3.5 py-1.5 shadow-md">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-1.5 sm:gap-2">
+      <div class="flex flex-wrap items-center gap-1.5 text-xs">
+        <a id="btn-voltar-hub" href="../" class="px-2 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[#fde68a] border border-[#c8963e]/40 text-[11px] sm:text-xs font-semibold flex items-center gap-1 transition" title="Voltar para o Hub de Jogos">
+          <span>←</span><span class="hidden sm:inline">Voltar para os Jogos</span><span class="sm:hidden">Jogos</span>
+        </a>
+
+        <div id="hud-stats" class="flex flex-wrap items-center gap-1 sm:gap-1.5">
+          <div class="flex items-center gap-1 bg-white/10 px-2 py-1 rounded-lg" title="Prata pesada na balança (siclos)">
+            <span>⚖️</span><span id="hud-prata" class="font-bold text-[#fde68a]">18 siclos</span>
+          </div>
+          <div class="flex items-center gap-1 bg-white/10 px-2 py-1 rounded-lg" title="Espaço usado / máximo do porão">
+            <span>📦</span><span id="hud-porao" class="font-bold">0/10</span>
+          </div>
+          <div class="flex items-center gap-1 bg-white/10 px-2 py-1 rounded-lg" title="Água e comida para a tripulação">
+            <span>💧</span><span id="hud-sup" class="font-bold">4 dias</span>
+          </div>
+          <div class="flex items-center gap-1 bg-white/10 px-2 py-1 rounded-lg" title="Integridade do casco">
+            <span>⛵</span>
+            <div class="w-9 sm:w-12 h-2 bg-black/40 rounded-full overflow-hidden">
+              <div id="hud-casco-bar" class="h-full bg-emerald-400 transition-all duration-300" style="width:100%"></div>
+            </div>
+            <span id="hud-casco" class="font-bold">100%</span>
+          </div>
+          <div class="hidden md:flex items-center gap-1 bg-[#6e2753]/85 border border-[#c8963e]/40 px-2 py-1 rounded-lg">
+            <span>🧭</span><span id="hud-era" class="font-medium">Primavera · 830 a.C.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1 sm:gap-1.5">
+        <button data-action="open-modal" data-modal="modal-ajuda" class="px-2 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold flex items-center gap-1 transition" title="Como jogar">
+          <span>❓</span><span class="hidden md:inline">Como jogar</span>
+        </button>
+        <button data-action="open-modal" data-modal="modal-rolo" class="px-2 py-1 rounded-lg bg-[#6e2753] hover:bg-[#873166] text-xs font-semibold flex items-center gap-1 transition">
+          <span>📖</span><span class="hidden sm:inline">Rolo</span>
+          <span id="badge-rolo" class="px-1.5 rounded-full bg-[#f6ecd9] text-[#6e2753] text-[10px] font-bold">1</span>
+        </button>
+        <button data-action="open-modal" data-modal="modal-extrato" class="px-2 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold flex items-center gap-1 transition">
+          <span>⚖️</span><span class="hidden sm:inline">Extrato</span>
+        </button>
+        <button data-action="toggle-sound" class="px-2 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold flex items-center gap-1 transition" title="Ligar/Desligar Ambientação e Efeitos Narrativos">
+          <span id="som-icon">🔊</span><span id="som-label" class="hidden lg:inline">Som</span>
+        </button>
+        <button data-action="open-modal" data-modal="modal-menu" class="px-2 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold transition" title="Menu da Jornada">
+          ☰ <span class="hidden sm:inline">Menu</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== PALCO CENTRAL (MODO PORTO / MODO MAR) ==================== -->
+  <main id="scene-stage" class="relative flex-1 min-h-0 w-full overflow-hidden bg-[#102940] flex items-center justify-center">
+    <div id="scene-visual" class="w-full h-full flex items-center justify-center"></div>
+    <div id="scene-atmosphere" class="pointer-events-none absolute inset-0 transition-all duration-700"></div>
+
+    <!-- Barra Flutuante -->
+    <div id="stage-floating" class="hidden absolute top-2.5 left-3 right-3 z-20 flex items-center justify-between pointer-events-none gap-2">
+      <div class="flex flex-wrap items-center gap-2 pointer-events-auto">
+        <div id="stage-pill" class="bg-[#132c42]/92 text-[#f6ecd9] border border-[#c8963e]/75 px-3 py-1 rounded-full text-[11px] sm:text-xs font-semibold shadow-md"></div>
+        <div id="stage-encomenda-pill" class="hidden bg-[#6e2753]/92 text-[#fde68a] border border-[#c8963e]/75 px-3 py-1 rounded-full text-[11px] font-semibold shadow-md"></div>
+      </div>
+      <button id="btn-ver-mapa" data-action="open-modal" data-modal="modal-mapa" class="hidden pointer-events-auto bg-[#132c42]/92 hover:bg-[#1f4568] text-[#fde68a] border border-[#c8963e] px-3 py-1.5 rounded-xl text-xs font-bold shadow-lg flex items-center gap-1.5 transition">
+        <span>🗺️</span><span>Ver Mapa</span>
+      </button>
+    </div>
+
+    <!-- Aviso rápido (Toast) -->
+    <div id="toast-box" class="hidden absolute bottom-3 left-1/2 -translate-x-1/2 z-40 bg-[#132c42] text-[#fde68a] border border-[#c8963e] px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold shadow-xl text-center"></div>
+
+    <!-- Overlay (Tela Inicial / Epílogo / Naufrágio) -->
+    <div id="scene-overlay" class="hidden absolute inset-0 z-20 flex items-center justify-center p-2.5 sm:p-4 overflow-y-auto bg-black/45"></div>
+  </main>
+
+  <!-- ==================== PAINEL INFERIOR FIXO ==================== -->
+  <section id="bottom-panel" class="hidden shrink-0 z-30 pergaminho-panel w-full h-[43dvh] sm:h-[40dvh] flex flex-col"></section>
+
+  <!-- ==================== MODAL: COMO JOGAR (4 CARTÕES CURTOS) ==================== -->
+  <div id="modal-ajuda" class="fixed inset-0 z-50 hidden bg-black/75 flex items-center justify-center p-3">
+    <div class="pergaminho-modal rounded-2xl max-w-2xl w-full max-h-[88dvh] overflow-hidden flex flex-col">
+      <div class="bg-[#132c42] text-[#f6ecd9] px-4 py-3 flex items-center justify-between shrink-0">
+        <h2 class="text-sm sm:text-base font-bold">❓ Como Jogar — Rota Fenícia</h2>
+        <button data-action="close-modal" data-modal="modal-ajuda" class="text-white/80 hover:text-white font-bold px-2">✕</button>
+      </div>
+      <div class="p-4 overflow-y-auto thin-scroll grid sm:grid-cols-2 gap-3 text-xs sm:text-sm text-[#2a2016]">
+        <div class="bg-white/88 border border-[#d5c19c] rounded-xl p-3 space-y-1">
+          <div class="font-bold text-[#6e2753]">1. Objetivo</div>
+          <p class="text-xs leading-relaxed">Comande o barco <em>Estrela de Tiro</em>, compre barato em um porto e venda caro em outro. Quite a dívida de 15 siclos em Tiro, explore os 5 portos no seu ritmo e decida o futuro da Casa Zakar rumo a Cartago.</p>
+        </div>
+        <div class="bg-white/88 border border-[#d5c19c] rounded-xl p-3 space-y-1">
+          <div class="font-bold text-[#132c42]">2. Porão e Suprimentos</div>
+          <p class="text-xs leading-relaxed">Cada dia no mar consome 1 dia de água e comida. Os primeiros 4 dias de água não ocupam carga; acima disso, dividem espaço no porão com as mercadorias. Mantenha o casco reparado na aba <strong>Barco</strong>.</p>
+        </div>
+        <div class="bg-white/88 border border-[#d5c19c] rounded-xl p-3 space-y-1">
+          <div class="font-bold text-[#6e2753]">3. Dado de Mercado</div>
+          <p class="text-xs leading-relaxed">Ao chegar com mercadorias vendáveis, role o Dado de Mercado: <strong>1</strong> reduz 1 siclo por unidade, <strong>2 a 5</strong> mantém o preço base e <strong>6</strong> soma 1 siclo por unidade. A venda e a taxa portuária são fechadas ali mesmo.</p>
+        </div>
+        <div class="bg-white/88 border border-[#d5c19c] rounded-xl p-3 space-y-1">
+          <div class="font-bold text-[#132c42]">4. Estações e Inverno</div>
+          <p class="text-xs leading-relaxed">O tempo avança pelas 4 estações. No <strong>Outono</strong>, a procura sobe (+1 siclo/unid). No <strong>Inverno (Mare Clausum)</strong>, o mar fecha com tempestades: prefira invernar seguro no porto até a Primavera.</p>
+        </div>
+      </div>
+      <div class="px-4 py-2.5 bg-[#efe1c6] border-t border-[#d5c19c] flex justify-end shrink-0">
+        <button data-action="close-modal" data-modal="modal-ajuda" class="btn-mar px-4 py-1.5 rounded-xl text-xs font-bold">Entendi ✓</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: DADO DE MERCADO + VENDA INTEGRADA ==================== -->
+  <div id="modal-dado" class="fixed inset-0 z-50 hidden bg-black/75 flex items-center justify-center p-3">
+    <div class="pergaminho-modal rounded-2xl max-w-lg w-full max-h-[90dvh] overflow-hidden flex flex-col">
+      <div class="bg-[#6e2753] text-[#f6ecd9] px-4 py-3 flex items-center justify-between shrink-0">
+        <h2 id="dado-titulo" class="text-sm sm:text-base font-bold">🎲 Dado de Mercado</h2>
+        <button data-action="close-modal" data-modal="modal-dado" class="text-white/80 hover:text-white font-bold px-2">✕</button>
+      </div>
+      <div id="dado-body" class="p-4 sm:p-5 overflow-y-auto thin-scroll space-y-3.5 text-center"></div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: INVERNO (MARE CLAUSUM) ==================== -->
+  <div id="modal-inverno" class="fixed inset-0 z-50 hidden bg-black/75 flex items-center justify-center p-3">
+    <div class="pergaminho-modal rounded-2xl max-w-md w-full overflow-hidden">
+      <div class="bg-[#132c42] text-[#fde68a] px-4 py-3 flex items-center justify-between">
+        <h2 class="text-sm sm:text-base font-bold">❄️ Mare Clausum — Inverno no Mar</h2>
+        <button data-action="close-modal" data-modal="modal-inverno" class="text-white/80 hover:text-white font-bold px-2">✕</button>
+      </div>
+      <div id="inverno-body" class="p-5 space-y-4 text-xs sm:text-sm text-[#2a2016]"></div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: VER MAPA ==================== -->
+  <div id="modal-mapa" class="fixed inset-0 z-50 hidden bg-black/75 flex items-center justify-center p-3">
+    <div class="pergaminho-modal rounded-2xl max-w-5xl w-full max-h-[90dvh] overflow-hidden flex flex-col">
+      <div class="bg-[#132c42] text-[#f6ecd9] px-4 py-2.5 flex items-center justify-between shrink-0">
+        <h2 id="modal-mapa-titulo" class="text-sm sm:text-base font-bold">🗺️ Mapa Náutico · Mediterrâneo Oriental (830 – 814 a.C.)</h2>
+        <button data-action="close-modal" data-modal="modal-mapa" class="text-white/80 hover:text-white font-bold px-2">✕</button>
+      </div>
+      <div id="modal-mapa-body" class="w-full bg-[#102940] flex items-center justify-center p-1" style="height: min(72dvh, 540px);"></div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: ROLO DAS ROTAS (3 ABAS + EXPORTAR/IMPORTAR) ==================== -->
+  <div id="modal-rolo" class="fixed inset-0 z-50 hidden bg-black/70 flex items-center justify-center p-3">
+    <div class="pergaminho-modal rounded-2xl max-w-2xl w-full max-h-[86dvh] flex flex-col overflow-hidden">
+      <div class="bg-[#6e2753] text-[#f6ecd9] px-4 py-3 flex items-center justify-between shrink-0">
+        <h2 class="text-sm sm:text-base font-bold">📖 Rolo das Rotas — Casa Zakar</h2>
+        <button data-action="close-modal" data-modal="modal-rolo" class="text-white/80 hover:text-white font-bold px-2">✕</button>
+      </div>
+      <div class="flex border-b border-[#d5c19c] bg-[#efe1c6] px-3 shrink-0">
+        <button data-action="rolo-tab" data-tab="diario" id="rtab-diario" class="px-3 py-2 text-xs font-bold border-b-2">Diário de Batnoam</button>
+        <button data-action="rolo-tab" data-tab="boatos" id="rtab-boatos" class="px-3 py-2 text-xs font-bold border-b-2">Portos e Boatos</button>
+        <button data-action="rolo-tab" data-tab="glossario" id="rtab-glossario" class="px-3 py-2 text-xs font-bold border-b-2">Glossário Histórico</button>
+      </div>
+      <div id="rolo-content" class="p-4 overflow-y-auto thin-scroll space-y-3 text-xs sm:text-sm flex-1"></div>
+      <div class="px-4 py-2.5 bg-[#efe1c6] border-t border-[#d5c19c] flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <span class="text-[11px] text-[#5a4225]">Cópia de segurança do Rolo (.json)</span>
+        <div class="flex items-center gap-2">
+          <button data-action="export-save" class="px-3 py-1.5 rounded-lg bg-[#132c42] text-[#f6ecd9] text-xs font-bold hover:opacity-90 transition">⬇ Exportar progresso</button>
+          <button data-action="import-save" class="px-3 py-1.5 rounded-lg bg-white border border-[#c8963e] text-[#2a2016] text-xs font-bold hover:bg-[#fffdf8] transition">⬆ Importar progresso</button>
+          <input id="input-import-save" type="file" accept=".json,application/json" class="hidden" />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: EXTRATO ==================== -->
+  <div id="modal-extrato" class="fixed inset-0 z-50 hidden bg-black/70 flex items-center justify-center p-3">
+    <div class="pergaminho-modal rounded-2xl max-w-2xl w-full max-h-[85dvh] flex flex-col overflow-hidden">
+      <div class="bg-[#132c42] text-[#f6ecd9] px-4 py-3 flex items-center justify-between shrink-0">
+        <h2 class="text-sm sm:text-base font-bold">⚖️ Extrato de Contas (em siclos)</h2>
+        <button data-action="close-modal" data-modal="modal-extrato" class="text-white/80 hover:text-white font-bold px-2">✕</button>
+      </div>
+      <div class="p-4 overflow-y-auto thin-scroll">
+        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+          <thead>
+            <tr class="bg-[#e6d7ba] text-[#2a2016]">
+              <th class="p-2 rounded-tl-lg">Movimentação</th>
+              <th class="p-2 text-right">Valor</th>
+              <th class="p-2 text-right rounded-tr-lg">Saldo</th>
+            </tr>
+          </thead>
+          <tbody id="extrato-tbody" class="divide-y divide-[#d5c19c]"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: MENU ==================== -->
+  <div id="modal-menu" class="fixed inset-0 z-50 hidden bg-black/70 flex items-center justify-center p-3">
+    <div class="pergaminho-modal rounded-2xl max-w-sm w-full overflow-hidden">
+      <div class="bg-[#132c42] text-[#f6ecd9] px-4 py-3 flex items-center justify-between">
+        <h2 class="text-sm sm:text-base font-bold">☰ Menu da Jornada</h2>
+        <button data-action="close-modal" data-modal="modal-menu" class="text-white/80 hover:text-white font-bold px-2">✕</button>
+      </div>
+      <div class="p-5 space-y-2.5 text-center">
+        <p class="text-xs text-[#4a3b2c]">Seu progresso é salvo automaticamente a cada porto e negociação.</p>
+        <button data-action="close-modal" data-modal="modal-menu" class="btn-mar w-full py-2.5 rounded-xl font-bold text-xs sm:text-sm">Continuar Jogando</button>
+        <button data-action="voltar-titulo" class="btn-ouro w-full py-2.5 rounded-xl font-bold text-xs sm:text-sm">🧭 Tela Inicial e Capítulos</button>
+        <button data-action="reiniciar-jornada" class="btn-terracota w-full py-2.5 rounded-xl font-bold text-xs sm:text-sm">🔄 Reiniciar Jornada do Zero</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./motor.js"></script>
+</body>
+</html>
