@@ -115,6 +115,69 @@ export function clearFrameInputs() {
   doubleTap.clear();
 }
 
+const activePointers = new Map();
+
+function syncTouchDown() {
+  touchDown.clear();
+  for (const entry of activePointers.values()) {
+    for (const act of entry.acts) touchDown.add(act);
+  }
+}
+
+function clearAllInputs() {
+  keysDown.clear();
+  for (const entry of activePointers.values()) {
+    entry.btn.classList.remove('pressed');
+  }
+  activePointers.clear();
+  touchDown.clear();
+}
+
+export function initTouchControls({ onFirstTouch } = {}) {
+  const buttons = document.querySelectorAll('.touch-btn');
+  buttons.forEach((btn) => {
+    const rawAct = btn.dataset.act || '';
+    const acts = rawAct.split('-').filter(Boolean);
+    if (!acts.length) return;
+
+    const releasePointer = (e) => {
+      const entry = activePointers.get(e.pointerId);
+      if (!entry) return;
+      activePointers.delete(e.pointerId);
+      let stillHeld = false;
+      for (const other of activePointers.values()) {
+        if (other.btn === entry.btn) {
+          stillHeld = true;
+          break;
+        }
+      }
+      if (!stillHeld) entry.btn.classList.remove('pressed');
+      syncTouchDown();
+    };
+
+    btn.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      if (onFirstTouch) onFirstTouch();
+      try {
+        btn.setPointerCapture(e.pointerId);
+      } catch {
+        // Ignora captura não suportada
+      }
+      activePointers.set(e.pointerId, { btn, acts });
+      btn.classList.add('pressed');
+      for (const act of acts) {
+        touchJust.add(act);
+      }
+      syncTouchDown();
+    });
+
+    btn.addEventListener('pointerup', releasePointer);
+    btn.addEventListener('pointercancel', releasePointer);
+    btn.addEventListener('lostpointercapture', releasePointer);
+    btn.addEventListener('contextmenu', (e) => e.preventDefault());
+  });
+}
+
 export function initInputHandlers({ onPauseToggle, onKeyRebound } = {}) {
   window.addEventListener('keydown', (e) => {
     if (listeningAction) {
@@ -152,8 +215,8 @@ export function initInputHandlers({ onPauseToggle, onKeyRebound } = {}) {
   });
 
   window.addEventListener('keyup', (e) => keysDown.delete(e.code));
-  window.addEventListener('blur', () => {
-    keysDown.clear();
-    touchDown.clear();
+  window.addEventListener('blur', clearAllInputs);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) clearAllInputs();
   });
 }

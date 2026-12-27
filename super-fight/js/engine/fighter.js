@@ -114,6 +114,7 @@ export class Fighter {
       kick: keysJust.has(k.kick) || touchJust.has('kick'),
       special: keysJust.has(k.special) || touchJust.has('special'),
       superBtn: keysJust.has(k.super) || keysJust.has('Space') || touchJust.has('super'),
+      grab: touchJust.has('grab'),
       dashDir: dR ? 1 : dL ? -1 : 0
     };
   }
@@ -312,6 +313,7 @@ export class Fighter {
     attacker.comboCount++;
     attacker.comboDamage += dmg;
     attacker.comboTimer = 1.6;
+    if (attacker.comboCount >= 3) SFX.combo(attacker.comboCount);
     if (attacker.slot === 0) {
       const recordsData = getRecords();
       if (attacker.comboCount > recordsData.maxCombo) {
@@ -494,12 +496,12 @@ export class Fighter {
       return;
     }
 
-    // Agarrão (Soco + Chute somente perto do rival no chão)
+    // Agarrão (Soco + Chute ou botão AGARRAR somente perto do rival no chão)
     const p1Keys = getP1Keys();
     const inGrabRange = Math.abs(this.x - opp.x) <= 112 && opp.isGrounded() && opp.state !== 'knockdown';
     if (
       inGrabRange &&
-      ((inp.punch && inp.kick) || (this.slot === 0 && game.mode !== '2p' && inp.punch && keysDown.has(p1Keys.kick)))
+      (inp.grab || (inp.punch && inp.kick) || (this.slot === 0 && game.mode !== '2p' && inp.punch && keysDown.has(p1Keys.kick)))
     ) {
       if (this.tryGrab(opp)) return;
     }

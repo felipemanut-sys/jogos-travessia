@@ -1,7 +1,7 @@
 import { $ } from '../constants.js';
 import { game, focusGameCanvas } from '../state.js';
 import { HERO_ORDER, HERO_SPECS, AI_PROFILES } from '../data/roster.js';
-import { isSoundEnabled, toggleSound } from '../audio/sfx.js';
+import { SFX, isSoundEnabled, toggleSound, isMusicEnabled, toggleMusic, unlockAudio } from '../audio/sfx.js';
 import { getRecords, clearRecords, getSavedSession } from '../storage/persistence.js';
 import {
   KEY_PRESETS,
@@ -14,8 +14,7 @@ import {
   setListeningAction,
   prettyKey,
   saveKeys,
-  touchDown,
-  touchJust
+  initTouchControls
 } from '../input/controls.js';
 import { startMatch, launchCurrentArcadeFight } from '../engine/match.js';
 import { drawPortrait } from '../render/fighters.js';
@@ -252,15 +251,47 @@ export function bindUI() {
 
   const updateMuteBtn = () => {
     const enabled = isSoundEnabled();
-    $('btnSettingsMute').textContent = enabled ? 'Som: LIGADO' : 'Som: DESLIGADO';
+    $('btnSettingsMute').textContent = enabled ? 'Efeitos: LIGADOS' : 'Efeitos: DESLIGADOS';
     $('btnSettingsMute').classList.toggle('primary', enabled);
     $('btnSettingsMute').classList.toggle('danger', !enabled);
   };
+  const updateMusicBtn = () => {
+    const enabled = isMusicEnabled();
+    const btn = $('btnSettingsMusic');
+    if (!btn) return;
+    btn.textContent = enabled ? 'Música: LIGADA' : 'Música: DESLIGADA';
+    btn.classList.toggle('primary', enabled);
+    btn.classList.toggle('danger', !enabled);
+  };
   updateMuteBtn();
+  updateMusicBtn();
+
   $('btnSettingsMute').addEventListener('click', () => {
     toggleSound();
     updateMuteBtn();
   });
+  const musicBtn = $('btnSettingsMusic');
+  if (musicBtn) {
+    musicBtn.addEventListener('click', () => {
+      toggleMusic();
+      updateMusicBtn();
+    });
+  }
+
+  // Som de clique/navegação e desbloqueio da trilha no primeiro clique/toque
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest('button, .mode-card, .hero-card, .slot-card');
+    if (!btn || btn.classList.contains('touch-btn')) return;
+    SFX.uiClick();
+  });
+
+  const dismissRotate = $('btnDismissRotate');
+  if (dismissRotate) {
+    dismissRotate.addEventListener('click', () => {
+      const hint = $('rotateHint');
+      if (hint) hint.classList.add('dismissed');
+    });
+  }
 
   const setMode = (m) => {
     game.mode = m;
@@ -328,6 +359,7 @@ export function bindUI() {
   const openSettings = () => {
     setListeningAction(null);
     updateMuteBtn();
+    updateMusicBtn();
     updateSchemeButtons();
     renderKeysTable();
     map.settings.classList.remove('hidden');
@@ -430,22 +462,6 @@ export function bindUI() {
     launchCurrentArcadeFight();
   });
 
-  // Controles de toque (mobile/tablet)
-  document.querySelectorAll('.touch-btn').forEach((btn) => {
-    const act = btn.dataset.act;
-    const onPress = (e) => {
-      e.preventDefault();
-      touchDown.add(act);
-      touchJust.add(act);
-    };
-    const onRelease = (e) => {
-      e.preventDefault();
-      touchDown.delete(act);
-    };
-    btn.addEventListener('touchstart', onPress, { passive: false });
-    btn.addEventListener('touchend', onRelease, { passive: false });
-    btn.addEventListener('mousedown', onPress);
-    btn.addEventListener('mouseup', onRelease);
-    btn.addEventListener('mouseleave', onRelease);
-  });
+  // Controles de toque multi-touch (Pointer Events)
+  initTouchControls({ onFirstTouch: unlockAudio });
 }

@@ -10,6 +10,7 @@ export const MAX_STUN = 100;
 
 export const STORAGE_KEY = 'superfight_keys_v2';
 export const SOUND_KEY = 'superfight_sound_v2';
+export const MUSIC_KEY = 'superfight_music_v2';
 export const RECORDS_KEY = 'superfight_records_v2';
 export const SESSION_KEY = 'superfight_session_v2';
 

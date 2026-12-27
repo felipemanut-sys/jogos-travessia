@@ -1,11 +1,134 @@
-import { SOUND_KEY } from '../constants.js';
+import { SOUND_KEY, MUSIC_KEY } from '../constants.js';
 import { game } from '../state.js';
 
 let soundEnabled = true;
+let musicEnabled = true;
+
 try {
   if (localStorage.getItem(SOUND_KEY) === 'off') soundEnabled = false;
+  if (localStorage.getItem(MUSIC_KEY) === 'off') musicEnabled = false;
 } catch {
   // Ignora falha de acesso ao localStorage
+}
+
+let ac = null;
+let bgmTimer = null;
+let bgmStep = 0;
+let activeTheme = null;
+let lastStepAt = 0;
+
+const THEMES = {
+  menu: {
+    stepMs: 185,
+    bass: [130.81, 130.81, 164.81, 196.0, 146.83, 146.83, 196.0, 220.0],
+    lead: [261.63, 0, 329.63, 392.0, 293.66, 0, 392.0, 440.0],
+    bassType: 'triangle',
+    leadType: 'sine',
+    bassGain: 0.022,
+    leadGain: 0.014
+  },
+  combat: {
+    stepMs: 145,
+    bass: [110.0, 110.0, 130.81, 110.0, 146.83, 130.81, 98.0, 123.47],
+    lead: [220.0, 261.63, 0, 293.66, 329.63, 0, 246.94, 293.66],
+    bassType: 'triangle',
+    leadType: 'square',
+    bassGain: 0.028,
+    leadGain: 0.011
+  },
+  boss: {
+    stepMs: 128,
+    bass: [82.41, 82.41, 87.31, 82.41, 116.54, 110.0, 98.0, 87.31],
+    lead: [164.81, 0, 233.08, 220.0, 196.0, 0, 174.61, 164.81],
+    bassType: 'sawtooth',
+    leadType: 'square',
+    bassGain: 0.026,
+    leadGain: 0.014
+  }
+};
+
+function ensureAudioContext() {
+  if (!ac) {
+    const C = window.AudioContext || window.webkitAudioContext;
+    if (C) ac = new C();
+  }
+  if (ac && ac.state === 'suspended' && !document.hidden) {
+    ac.resume().catch(() => {});
+  }
+  return ac;
+}
+
+function getDesiredTheme() {
+  if (!musicEnabled || document.hidden) return null;
+  if (game.screen === 'home' || game.screen === 'setup' || game.screen === 'challenge') {
+    return 'menu';
+  }
+  if (game.screen === 'playing') {
+    if (game.phase === 'ko' || game.phase === 'roundOver' || game.phase === 'matchOver') return null;
+    const rival = game.fighters[1];
+    return rival && rival.spec && rival.spec.isBoss ? 'boss' : 'combat';
+  }
+  return null;
+}
+
+function playBgmNote(freq, dur, type, gainVal) {
+  if (!freq || !musicEnabled || document.hidden || !ac || ac.state !== 'running') return;
+  const now = ac.currentTime;
+  const o = ac.createOscillator();
+  const g = ac.createGain();
+  o.type = type;
+  o.frequency.setValueAtTime(freq, now);
+  g.gain.setValueAtTime(gainVal, now);
+  g.gain.exponentialRampToValueAtTime(0.0008, now + dur);
+  o.connect(g);
+  g.connect(ac.destination);
+  o.start(now);
+  o.stop(now + dur);
+}
+
+function ensureBgmLoop() {
+  if (bgmTimer) return;
+  lastStepAt = performance.now();
+  bgmTimer = setInterval(() => {
+    const themeName = getDesiredTheme();
+    if (!themeName || !ac || ac.state !== 'running') {
+      activeTheme = null;
+      return;
+    }
+    const theme = THEMES[themeName];
+    if (activeTheme !== themeName) {
+      activeTheme = themeName;
+      bgmStep = 0;
+      lastStepAt = 0;
+    }
+    const now = performance.now();
+    if (now - lastStepAt < theme.stepMs) return;
+    lastStepAt = now;
+
+    const idx = bgmStep % theme.bass.length;
+    playBgmNote(theme.bass[idx], (theme.stepMs * 0.8) / 1000, theme.bassType, theme.bassGain);
+    if (theme.lead[idx]) {
+      playBgmNote(theme.lead[idx], (theme.stepMs * 0.55) / 1000, theme.leadType, theme.leadGain);
+    }
+    bgmStep++;
+  }, 40);
+}
+
+if (typeof document !== 'undefined') {
+  document.addEventListener('visibilitychange', () => {
+    if (!ac) return;
+    if (document.hidden) {
+      ac.suspend().catch(() => {});
+    } else if (soundEnabled || musicEnabled) {
+      ac.resume().catch(() => {});
+    }
+  });
+}
+
+export function unlockAudio() {
+  if (!soundEnabled && !musicEnabled) return;
+  ensureAudioContext();
+  ensureBgmLoop();
 }
 
 export function isSoundEnabled() {
@@ -19,56 +142,36 @@ export function toggleSound() {
   } catch {
     // Ignora falha de acesso ao localStorage
   }
+  if (soundEnabled) unlockAudio();
   return soundEnabled;
 }
 
+export function isMusicEnabled() {
+  return musicEnabled;
+}
+
+export function toggleMusic() {
+  musicEnabled = !musicEnabled;
+  try {
+    localStorage.setItem(MUSIC_KEY, musicEnabled ? 'on' : 'off');
+  } catch {
+    // Ignora falha de acesso ao localStorage
+  }
+  if (musicEnabled) unlockAudio();
+  return musicEnabled;
+}
+
 export const SFX = (() => {
-  let ac = null;
-  let bgmTimer = null;
-  let bgmStep = 0;
-
-  const BASS_LINE = [110, 110, 130.81, 110, 146.83, 130.81, 98, 123.47];
-
   const getCtx = () => {
-    if (!soundEnabled) return null;
-    if (!ac) {
-      const C = window.AudioContext || window.webkitAudioContext;
-      if (C) ac = new C();
-    }
-    if (ac && ac.state === 'suspended') ac.resume().catch(() => {});
-    return ac;
-  };
-
-  const playBgmNote = (freq, dur, type = 'triangle', gainVal = 0.028) => {
-    if (!soundEnabled || !ac || ac.state !== 'running' || game.screen !== 'playing') return;
-    const now = ac.currentTime;
-    const o = ac.createOscillator();
-    const g = ac.createGain();
-    o.type = type;
-    o.frequency.setValueAtTime(freq, now);
-    g.gain.setValueAtTime(gainVal, now);
-    g.gain.exponentialRampToValueAtTime(0.001, now + dur);
-    o.connect(g);
-    g.connect(ac.destination);
-    o.start(now);
-    o.stop(now + dur);
-  };
-
-  const ensureBgmLoop = () => {
-    if (bgmTimer) return;
-    bgmTimer = setInterval(() => {
-      if (!soundEnabled || game.screen !== 'playing' || !ac || ac.state !== 'running') return;
-      const bass = BASS_LINE[bgmStep % BASS_LINE.length];
-      playBgmNote(bass, 0.12, 'triangle', 0.032);
-      if (bgmStep % 2 === 0) playBgmNote(bass * 2, 0.06, 'square', 0.012);
-      bgmStep++;
-    }, 165);
+    if (!soundEnabled || document.hidden) return null;
+    const c = ensureAudioContext();
+    if (musicEnabled) ensureBgmLoop();
+    return c;
   };
 
   const tone = (freq, endFreq, dur, type = 'square', gainVal = 0.12) => {
     const c = getCtx();
     if (!c) return;
-    ensureBgmLoop();
     const now = c.currentTime;
     const o = c.createOscillator();
     const g = c.createGain();
@@ -100,6 +203,15 @@ export const SFX = (() => {
   };
 
   return {
+    uiClick: () => {
+      unlockAudio();
+      tone(540, 760, 0.055, 'triangle', 0.08);
+    },
+    combo: (hits = 3) => {
+      const base = Math.min(980, 440 + Math.max(0, hits - 2) * 85);
+      tone(base, base * 1.25, 0.09, 'triangle', 0.11);
+      setTimeout(() => tone(base * 1.25, base * 1.5, 0.11, 'sine', 0.09), 55);
+    },
     hitLight: () => { tone(260, 90, 0.08, 'square', 0.12); noise(0.05, 0.1); },
     hitHeavy: () => { tone(180, 48, 0.16, 'sawtooth', 0.18); noise(0.11, 0.18); },
     block: () => tone(520, 320, 0.07, 'triangle', 0.11),
@@ -115,8 +227,17 @@ export const SFX = (() => {
       setTimeout(() => tone(740, 520, 0.12, 'sine', 0.1), 110);
     },
     superFlash: () => { tone(240, 960, 0.32, 'sawtooth', 0.18); tone(120, 480, 0.35, 'square', 0.14); },
-    bell: () => { ensureBgmLoop(); tone(880, 860, 0.32, 'triangle', 0.15); tone(1320, 1290, 0.26, 'sine', 0.1); },
-    ko: () => { tone(160, 35, 0.45, 'sawtooth', 0.22); noise(0.32, 0.22); },
+    bell: () => {
+      unlockAudio();
+      tone(880, 860, 0.32, 'triangle', 0.15);
+      tone(1320, 1290, 0.26, 'sine', 0.1);
+    },
+    ko: () => {
+      activeTheme = null;
+      tone(180, 34, 0.48, 'sawtooth', 0.22);
+      noise(0.32, 0.22);
+      setTimeout(() => tone(95, 42, 0.28, 'triangle', 0.14), 140);
+    },
     win: () => {
       [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => tone(f, f * 1.01, 0.16, 'triangle', 0.12), i * 110));
     }

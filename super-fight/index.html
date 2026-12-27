@@ -187,8 +187,12 @@
           <h2 class="victory-title" style="font-size:2rem;">SOM E TECLADO</h2>
 
           <div class="settings-sound-row">
-            <span>Efeitos Sonoros de Fliperama</span>
-            <button id="btnSettingsMute" class="comic-btn primary" type="button">Som: LIGADO</button>
+            <span>Música de Fundo (BGM)</span>
+            <button id="btnSettingsMusic" class="comic-btn primary" type="button">Música: LIGADA</button>
+          </div>
+          <div class="settings-sound-row">
+            <span>Efeitos Sonoros (SFX)</span>
+            <button id="btnSettingsMute" class="comic-btn primary" type="button">Efeitos: LIGADOS</button>
           </div>
 
           <div class="scheme-bar" style="margin-bottom:8px;">
@@ -245,20 +249,31 @@
     </div>
   </main>
 
+  <div id="rotateHint" class="rotate-hint" role="status">
+    <span>📱 Dica: gire o celular para a horizontal para jogar em tela cheia!</span>
+    <button id="btnDismissRotate" class="rotate-hint-close" type="button" aria-label="Fechar aviso">✕</button>
+  </div>
+
   <footer id="controlsFooter" class="controls-footer"></footer>
 
-  <div class="touch-controls" id="touchControls">
-    <div class="touch-pad">
-      <button class="touch-btn" data-act="left">◀</button>
-      <button class="touch-btn" data-act="down">▼</button>
-      <button class="touch-btn" data-act="up">▲</button>
-      <button class="touch-btn" data-act="right">▶</button>
+  <div class="touch-controls" id="touchControls" aria-label="Controles de toque">
+    <div class="touch-dpad" aria-label="Direcional">
+      <button class="touch-btn diag" data-act="up-left" type="button" aria-label="Pular para esquerda">↖</button>
+      <button class="touch-btn dir" data-act="up" type="button" aria-label="Pular">▲</button>
+      <button class="touch-btn diag" data-act="up-right" type="button" aria-label="Pular para direita">↗</button>
+      <button class="touch-btn dir" data-act="left" type="button" aria-label="Esquerda">◀</button>
+      <span class="dpad-hub" aria-hidden="true"></span>
+      <button class="touch-btn dir" data-act="right" type="button" aria-label="Direita">▶</button>
+      <button class="touch-btn diag" data-act="down-left" type="button" aria-label="Agachar esquerda">↙</button>
+      <button class="touch-btn dir" data-act="down" type="button" aria-label="Agachar">▼</button>
+      <button class="touch-btn diag" data-act="down-right" type="button" aria-label="Agachar direita">↘</button>
     </div>
-    <div class="touch-pad">
-      <button class="touch-btn atk" data-act="punch">SOCO</button>
-      <button class="touch-btn atk" data-act="kick">CHUTE</button>
-      <button class="touch-btn" data-act="special">ESP</button>
-      <button class="touch-btn sup" data-act="super">SUPER</button>
+    <div class="touch-actions" aria-label="Botões de ação">
+      <button class="touch-btn grab" data-act="grab" type="button">AGARRAR</button>
+      <button class="touch-btn sup" data-act="super" type="button">SUPER</button>
+      <button class="touch-btn atk" data-act="punch" type="button">SOCO</button>
+      <button class="touch-btn atk" data-act="kick" type="button">CHUTE</button>
+      <button class="touch-btn esp" data-act="special" type="button">ESP</button>
     </div>
   </div>
 
