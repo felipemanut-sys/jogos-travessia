@@ -1,19 +1,24 @@
-// Cenários SVG dos portos e mapas náuticos (Mediterrâneo Oriental e Ocidental — viewBox 1000x560)
+// Cenários SVG dos portos e mapas náuticos (Oriental, Ocidental e Completo — viewBox 1000x560)
 
 const PORT_THEMES = {
   // Capítulo 1
-  tiro:     { sky: '#f2b880', sea: '#164268', accent: '#6e2753', label: 'Ilha Muralhada de Tiro · Fenícia' },
-  biblos:   { sky: '#9ec5e6', sea: '#194a75', accent: '#2f6f4e', label: 'Porto dos Cedros · Biblos' },
-  tanis:    { sky: '#f6cf8a', sea: '#2c6b68', accent: '#c8963e', label: 'Armazéns do Delta do Nilo · Tânis' },
-  citio:    { sky: '#e8b384', sea: '#184e77', accent: '#b85636', label: 'Forjas de Cobre · Cítio (Chipre)' },
-  rodes:    { sky: '#8fc1e8', sea: '#165282', accent: '#2b5998', label: 'Colina Helênica · Ilha de Rodes' },
+  tiro:       { sky: '#f2b880', sea: '#164268', accent: '#6e2753', label: 'Ilha Muralhada de Tiro · Fenícia' },
+  biblos:     { sky: '#9ec5e6', sea: '#194a75', accent: '#2f6f4e', label: 'Porto dos Cedros · Biblos' },
+  tanis:      { sky: '#f6cf8a', sea: '#2c6b68', accent: '#c8963e', label: 'Armazéns do Delta do Nilo · Tânis' },
+  citio:      { sky: '#e8b384', sea: '#184e77', accent: '#b85636', label: 'Forjas de Cobre · Cítio (Chipre)' },
+  rodes:      { sky: '#8fc1e8', sea: '#165282', accent: '#2b5998', label: 'Colina Helênica · Ilha de Rodes' },
 
   // Capítulo 2
-  cartago:  { sky: '#f3bc7e', sea: '#143c60', accent: '#6e2753', label: 'Porto de Cartago · Norte da África' },
-  utica:    { sky: '#a9cce3', sea: '#1b4f72', accent: '#c8963e', label: 'Cais Seguro de Útica · Golfo de Túnis' },
-  caere:    { sky: '#e6b286', sea: '#1a496f', accent: '#9a3412', label: 'Oficinas Etruscas de Caere · Mar Tirreno' },
-  siracusa: { sky: '#8ec2eb', sea: '#155080', accent: '#1d4ed8', label: 'Porto Helênico de Siracusa · Sicília' },
-  gadir:    { sky: '#e9c496', sea: '#103756', accent: '#78350f', label: 'Colunas de Melqart · Gadir (Ibéria)' }
+  cartago:    { sky: '#f3bc7e', sea: '#143c60', accent: '#6e2753', label: 'Porto Duplo de Cartago · Norte da África' },
+  utica:      { sky: '#a9cce3', sea: '#1b4f72', accent: '#c8963e', label: 'Cais Seguro de Útica · Golfo de Túnis' },
+  caere:      { sky: '#e6b286', sea: '#1a496f', accent: '#9a3412', label: 'Oficinas Etruscas de Caere · Mar Tirreno' },
+  siracusa:   { sky: '#8ec2eb', sea: '#155080', accent: '#1d4ed8', label: 'Porto Helênico de Siracusa · Sicília' },
+  gadir:      { sky: '#e9c496', sea: '#103756', accent: '#78350f', label: 'Colunas de Melqart · Gadir (Ibéria)' },
+
+  // Capítulo 3
+  ostia:      { sky: '#e9b88a', sea: '#18476e', accent: '#991b1b', label: 'Porto Romano de Óstia · Foz do Tibre' },
+  atenas:     { sky: '#8fc5ee', sea: '#144e7d', accent: '#2563eb', label: 'Porto do Pireu · Atenas (Grécia)' },
+  alexandria: { sky: '#f5cd88', sea: '#1b5e63', accent: '#0f766e', label: 'Farol e Biblioteca · Alexandria (Egito)' }
 };
 
 export function getPortSVG(id) {
@@ -27,7 +32,7 @@ export function getPortSVG(id) {
   let extra = '';
   if (id === 'tanis') {
     extra = `<polygon points="110,250 185,145 260,250" fill="#d4b078"/><polygon points="220,250 280,175 340,250" fill="#c29b61"/><rect x="650" y="185" width="190" height="65" fill="#d9be92"/>`;
-  } else if (id === 'rodes' || id === 'siracusa') {
+  } else if (id === 'rodes' || id === 'siracusa' || id === 'atenas') {
     extra = `<rect x="640" y="165" width="160" height="85" fill="#f3ead8"/><polygon points="630,165 720,125 810,165" fill="#d9cbb3"/><rect x="660" y="175" width="14" height="75" fill="#e2d5be"/><rect x="713" y="175" width="14" height="75" fill="#e2d5be"/><rect x="766" y="175" width="14" height="75" fill="#e2d5be"/>`;
   } else if (id === 'biblos') {
     extra = `<polygon points="660,250 695,145 730,250" fill="#2d5a3c"/><polygon points="715,250 755,130 795,250" fill="#234930"/><rect x="560" y="185" width="90" height="65" fill="#dfd0b8"/>`;
@@ -39,6 +44,10 @@ export function getPortSVG(id) {
     extra = `<rect x="615" y="140" width="26" height="110" fill="#d9c6a5"/><rect x="755" y="140" width="26" height="110" fill="#d9c6a5"/><rect x="605" y="132" width="46" height="12" fill="#c8963e"/><rect x="745" y="132" width="46" height="12" fill="#c8963e"/><rect x="665" y="192" width="66" height="58" fill="#ccb48f"/>`;
   } else if (id === 'utica') {
     extra = `<rect x="610" y="182" width="185" height="68" fill="#e5d6bc"/><polygon points="620,182 665,152 710,182" fill="#c9ae82"/><rect x="725" y="156" width="48" height="94" fill="#d2be9d"/>`;
+  } else if (id === 'ostia') {
+    extra = `<rect x="595" y="172" width="235" height="78" fill="#dfc8a8"/><path d="M620,250 A22,28 0 0 1 664,250 Z M690,250 A22,28 0 0 1 734,250 Z M760,250 A22,28 0 0 1 804,250 Z" fill="#8b4d38" opacity="0.78"/><polygon points="590,172 712,138 835,172" fill="#b85636" opacity="0.88"/>`;
+  } else if (id === 'alexandria') {
+    extra = `<rect x="755" y="112" width="38" height="138" fill="#efe2c6"/><rect x="762" y="88" width="24" height="28" fill="#dfd0b2"/><circle cx="774" cy="80" r="12" fill="#fde68a" opacity="0.9"/><rect x="580" y="176" width="155" height="74" fill="#e6d6b8"/><polygon points="575,176 657,144 740,176" fill="#cbb799"/>`;
   } else {
     extra = `<rect x="620" y="165" width="200" height="85" fill="#dfd0b8"/><rect x="640" y="135" width="55" height="115" fill="#cbb799"/><rect x="745" y="145" width="60" height="105" fill="#cbb799"/>`;
   }
@@ -89,42 +98,70 @@ function getLandmassesOriental() {
 
 function getLandmassesOcidental() {
   return `
-    <!-- Sul da Península Ibérica e Estreito -->
     <path d="M0,0 L420,0 L395,120 L315,195 L235,280 L155,345 L85,355 L0,335 Z" fill="#d3bd96" stroke="#8c734c" stroke-width="2"/>
     <text x="165" y="125" text-anchor="middle" fill="#4a3721" font-family="Cinzel, serif" font-size="16" font-weight="700">PENÍNSULA IBÉRICA</text>
     <text x="145" y="147" text-anchor="middle" fill="#7c2d12" font-size="11" font-weight="700">Minas de Prata e Estanho</text>
-
-    <!-- Costa Sul da Gália -->
     <path d="M420,0 L690,0 L650,62 L515,75 L405,65 Z" fill="#cbb58e" stroke="#8c734c" stroke-width="2"/>
-
-    <!-- Península Itálica / Etrúria -->
     <path d="M690,0 L1000,0 L1000,255 L930,275 L865,240 L795,205 L730,150 L685,78 Z" fill="#d8c198" stroke="#8c734c" stroke-width="2"/>
     <text x="855" y="95" text-anchor="middle" fill="#7c2d12" font-family="Cinzel, serif" font-size="15" font-weight="700">ETRÚRIA</text>
     <text x="855" y="114" text-anchor="middle" fill="#4a3721" font-family="Cinzel, serif" font-size="13" font-weight="700">ITÁLIA</text>
-
-    <!-- Córsega e Sardenha -->
     <path d="M578,108 L602,118 L598,172 L575,165 Z" fill="#d3bd96" stroke="#8c734c" stroke-width="2"/>
     <text x="588" y="98" text-anchor="middle" fill="#f6ecd9" font-size="10" font-weight="700" opacity="0.88">CÓRSEGA</text>
     <path d="M555,190 L605,195 L600,290 L552,282 Z" fill="#d3bd96" stroke="#8c734c" stroke-width="2"/>
     <text x="578" y="308" text-anchor="middle" fill="#f6ecd9" font-size="11" font-weight="700" opacity="0.88">SARDENHA</text>
-
-    <!-- Sicília -->
     <path d="M745,320 L862,315 L848,382 L758,360 Z" fill="#d8c198" stroke="#8c734c" stroke-width="2"/>
     <text x="795" y="346" text-anchor="middle" fill="#1d4ed8" font-family="Cinzel, serif" font-size="12" font-weight="700">SICÍLIA</text>
-
-    <!-- Norte da África / Cartago -->
     <path d="M0,415 L140,408 L295,425 L485,418 L555,365 L625,408 L675,470 L780,505 L940,520 L1000,560 L0,560 Z" fill="#dcc59c" stroke="#8c734c" stroke-width="2"/>
     <text x="360" y="515" text-anchor="middle" fill="#4a3721" font-family="Cinzel, serif" font-size="17" font-weight="700">NORTE DA ÁFRICA · DOMÍNIO DE CARTAGO</text>
-
-    <!-- Rótulos marítimos -->
     <text x="688" y="268" text-anchor="middle" fill="#f6ecd9" font-family="Cinzel, serif" font-size="12" font-weight="700" opacity="0.58">MAR TIRRENO</text>
     <text x="75" y="392" text-anchor="middle" fill="#fde68a" font-size="10" font-weight="700" opacity="0.9">ESTREITO</text>
-
     <g transform="translate(748, 452)">
       <rect width="228" height="32" rx="10" fill="#132c42" opacity="0.85" stroke="#c8963e"/>
       <text x="114" y="20" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="700">Rumo ao Leste (Tiro / Levante) →</text>
     </g>
     <g transform="translate(88, 488)">
+      <circle r="28" fill="#132c42" opacity="0.72" stroke="#c8963e" stroke-width="1.5"/>
+      <polygon points="0,-22 5,-5 22,0 5,5 0,22 -5,5 -22,0 -5,-5" fill="#fde68a" opacity="0.92"/>
+      <text y="-32" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="700">N</text>
+    </g>`;
+}
+
+function getLandmassesCompleto() {
+  return `
+    <!-- Península Itálica / Roma -->
+    <path d="M165,0 L410,0 L405,65 L350,120 L385,185 L435,215 L415,248 L360,222 L305,155 L250,95 L180,60 Z" fill="#d8c198" stroke="#8c734c" stroke-width="2"/>
+    <text x="295" y="54" text-anchor="middle" fill="#991b1b" font-family="Cinzel, serif" font-size="14" font-weight="700">ITÁLIA · ROMA</text>
+
+    <!-- Sardenha -->
+    <path d="M128,150 L162,154 L158,225 L125,218 Z" fill="#d3bd96" stroke="#8c734c" stroke-width="2"/>
+
+    <!-- Sicília -->
+    <path d="M275,248 L368,242 L355,294 L288,280 Z" fill="#d8c198" stroke="#8c734c" stroke-width="2"/>
+    <text x="322" y="266" text-anchor="middle" fill="#4a3721" font-size="10" font-weight="700">SICÍLIA</text>
+
+    <!-- Balcãs / Grécia / Atenas -->
+    <path d="M475,0 L745,0 L710,95 L670,155 L655,222 L605,248 L575,205 L540,130 L495,70 Z" fill="#d3bd96" stroke="#8c734c" stroke-width="2"/>
+    <text x="602" y="92" text-anchor="middle" fill="#1d4ed8" font-family="Cinzel, serif" font-size="15" font-weight="700">GRÉCIA</text>
+
+    <!-- Anatólia -->
+    <path d="M775,0 L1000,0 L1000,235 L865,240 L795,185 L780,95 Z" fill="#cbb58e" stroke="#8c734c" stroke-width="2"/>
+    <text x="895" y="118" text-anchor="middle" fill="#4a3721" font-family="Cinzel, serif" font-size="14" font-weight="700">ANATÓLIA</text>
+
+    <!-- Creta -->
+    <path d="M625,318 L752,324 L746,348 L628,342 Z" fill="#d8c198" stroke="#8c734c" stroke-width="2"/>
+    <text x="690" y="338" text-anchor="middle" fill="#4a3721" font-size="10" font-weight="700">CRETA</text>
+
+    <!-- Norte da África: Cartago até Egito / Alexandria -->
+    <path d="M0,360 L125,345 L188,355 L235,435 L395,465 L570,450 L745,452 L855,438 L950,455 L1000,445 L1000,560 L0,560 Z" fill="#dcc59c" stroke="#8c734c" stroke-width="2"/>
+    <path d="M845,445 L825,560 M845,445 L858,560 M845,445 L888,560" stroke="#2c7a7b" stroke-width="3.5" opacity="0.72"/>
+    <text x="235" y="518" text-anchor="middle" fill="#6e2753" font-family="Cinzel, serif" font-size="15" font-weight="700">CARTAGO · NORTE DA ÁFRICA</text>
+    <text x="820" y="528" text-anchor="middle" fill="#0f766e" font-family="Cinzel, serif" font-size="15" font-weight="700">EGITO · DELTA</text>
+
+    <!-- Rótulos marítimos -->
+    <text x="488" y="308" text-anchor="middle" fill="#f6ecd9" font-family="Cinzel, serif" font-size="12" font-weight="700" opacity="0.58">MAR JÔNICO</text>
+    <text x="745" y="275" text-anchor="middle" fill="#f6ecd9" font-family="Cinzel, serif" font-size="11" font-weight="700" opacity="0.55">MAR EGEU</text>
+
+    <g transform="translate(65, 488)">
       <circle r="28" fill="#132c42" opacity="0.72" stroke="#c8963e" stroke-width="1.5"/>
       <polygon points="0,-22 5,-5 22,0 5,5 0,22 -5,5 -22,0 -5,-5" fill="#fde68a" opacity="0.92"/>
       <text y="-32" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="700">N</text>
@@ -162,7 +199,11 @@ export function getMapSVG({ state, ports, routes, portosAto1, mapRegion = 'orien
     </g>`;
   }).join('');
 
-  const landmasses = mapRegion === 'ocidental' ? getLandmassesOcidental() : getLandmassesOriental();
+  const landmasses = mapRegion === 'completo'
+    ? getLandmassesCompleto()
+    : mapRegion === 'ocidental'
+    ? getLandmassesOcidental()
+    : getLandmassesOriental();
 
   return `<svg viewBox="0 0 1000 560" preserveAspectRatio="xMidYMid meet" class="w-full h-full">
     <defs><radialGradient id="seaGrad" cx="50%" cy="50%" r="65%"><stop offset="0%" stop-color="#1e5684"/><stop offset="100%" stop-color="#0f2c4a"/></radialGradient></defs>

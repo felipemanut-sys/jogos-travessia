@@ -1,5 +1,5 @@
 // Motor principal de Rota Fenícia: Eras do Mediterrâneo (ES Module)
-// Suporta Capítulo 1 (Batnoam), Capítulo 2 (Hanon + Herança do Cap. 1) e expansão futura (Cap. 3 a 5)
+// Suporta Capítulo 1 (Batnoam), Capítulo 2 (Hanon), Capítulo 3 (Arishat) e expansão futura (Cap. 4 e 5)
 
 import {
   CAPITULO_DATA as CAP1_DATA,
@@ -7,21 +7,30 @@ import {
   DIFICULDADES,
   STORAGE_KEY as CAP1_STORAGE_KEY
 } from './dados/cap1.js';
-import { CAPITULO_DATA as CAP2_DATA } from './dados/cap2.js';
+import {
+  CAPITULO_DATA as CAP2_DATA,
+  STORAGE_KEY as CAP2_STORAGE_KEY
+} from './dados/cap2.js';
+import { CAPITULO_DATA as CAP3_DATA } from './dados/cap3.js';
 import { getPortraitSVG } from './arte/retratos.js';
 import { getPortSVG, getMapSVG } from './arte/cenarios.js';
 
 const CHAPTER_REGISTRY = {
   cap1: async () => CAP1_DATA,
-  cap2: async () => CAP2_DATA
+  cap2: async () => CAP2_DATA,
+  cap3: async () => CAP3_DATA
 };
 
-// Libera Cap. 2 sem alterar dados/cap1.js
-const CAPITULOS_LISTA = CAPITULOS_META.map(c => (
-  c.id === 'cap2'
-    ? { ...c, titulo: 'Cap. 2 · Hanon — A Rota da Prata', periodo: '580 – 540 a.C.', disponivel: true }
-    : c
-));
+// Libera Cap. 2 e Cap. 3 sem alterar dados/cap1.js nem dados/cap2.js
+const CAPITULOS_LISTA = CAPITULOS_META.map(c => {
+  if (c.id === 'cap2') {
+    return { ...c, titulo: 'Cap. 2 · Hanon — A Rota da Prata', periodo: '580 – 540 a.C.', disponivel: true };
+  }
+  if (c.id === 'cap3') {
+    return { ...c, titulo: 'Cap. 3 · Arishat — O Auge em Cartago', periodo: '300 – 265 a.C.', disponivel: true };
+  }
+  return c;
+});
 
 let CAP = CAP1_DATA;
 let selectedChapterId = 'cap1';
@@ -31,13 +40,29 @@ function isCap2() {
   return CAP.id === 'cap2';
 }
 
-// ==================== HERANÇA DO CAPÍTULO 1 PARA O CAPÍTULO 2 ====================
+function isCap3() {
+  return CAP.id === 'cap3';
+}
+
+// ==================== HERANÇAS ENTRE CAPÍTULOS ====================
 function lerHerancaCap1() {
   try {
     const raw = localStorage.getItem(CAP1_STORAGE_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw);
     if (parsed && ['purpura', 'batedora', 'vizinhos'].includes(parsed.escolhaFinal)) {
+      return parsed.escolhaFinal;
+    }
+  } catch (e) {}
+  return null;
+}
+
+function lerHerancaCap2() {
+  try {
+    const raw = localStorage.getItem(CAP2_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (parsed && ['conselho', 'kallisto', 'porto_duplo'].includes(parsed.escolhaFinal)) {
       return parsed.escolhaFinal;
     }
   } catch (e) {}
@@ -274,7 +299,9 @@ function createInitialState(diffId = selectedDifficulty) {
   const melhorias = { porao: false, casco: false, velas: false, remos: false };
   let prata = diff.prataInicial;
   let reputacao = 0;
+  let poraoExtra = 0;
   const herancaCap1 = isCap2() ? lerHerancaCap1() : null;
+  const herancaCap2 = isCap3() ? lerHerancaCap2() : null;
   const extrato = [
     { motivo: `Reserva inicial da Casa Zakar em ${startPort.nome} (${diff.nome})`, delta: prata, saldo: prata }
   ];
@@ -304,10 +331,36 @@ function createInitialState(diffId = selectedDifficulty) {
     }
   }
 
+  if (isCap3() && herancaCap2) {
+    if (herancaCap2 === 'conselho') {
+      prata += 10;
+      extrato.unshift({ motivo: 'Herança de Hanon (apoio do Conselho)', delta: 10, saldo: prata });
+      rolo.push({
+        titulo: 'Herança de Hanon · Apoio do Conselho',
+        texto: 'A lealdade de Hanon ao Conselho garante +10 siclos iniciais e taxa portuária reduzida em 1 siclo em Cartago, mas os portos gregos cobram taxa maior no início.'
+      });
+    } else if (herancaCap2 === 'kallisto') {
+      reputacao += 2;
+      rolo.push({
+        titulo: 'Herança de Hanon · Casa Mista Cartago–Siracusa',
+        texto: 'A união de Hanon e Kallisto garante descontos e +2 de reputação inicial em Siracusa e Atenas, enquanto o Conselho cobra +1 siclo na taxa de Cartago.'
+      });
+    } else if (herancaCap2 === 'porto_duplo') {
+      poraoExtra = 2;
+      reputacao += 1;
+      rolo.push({
+        titulo: 'Herança de Hanon · Porto Duplo de Cartago',
+        texto: 'Os investimentos de Hanon no Cothon deram a Arishat um navio com +2 espaços extras de porão e reputação equilibrada em todos os portos.'
+      });
+    }
+  }
+
   return {
     chapterId: CAP.id,
     dificuldade: diff.id,
     herancaCap1,
+    herancaCap2,
+    poraoExtra,
     screen: 'title',
     ato: 1,
     ano: CAP.anoInicial,
@@ -332,6 +385,7 @@ function createInitialState(diffId = selectedDifficulty) {
     dividaPaga: false,
     amizadeNeferet: false,
     amizadeKallisto: false,
+    parceiroNicias: false,
     ensinouAlfabeto: false,
     segredoGuardado: true,
     escolhaFinal: null,
@@ -503,7 +557,7 @@ function fmtSiclos(n) {
 }
 
 function getMaxPorao() {
-  return state.melhorias.porao ? 14 : 10;
+  return (state.melhorias.porao ? 14 : 10) + (state.poraoExtra || 0);
 }
 
 function getPoraoUsado() {
@@ -523,7 +577,25 @@ function getEstacao() {
 function getTaxaPorto(id) {
   const extra = getDifficultyConfig().taxaExtra || 0;
   let base = 1;
-  if (isCap2()) {
+  if (isCap3()) {
+    if (id === 'cartago') {
+      base = state.ato === 1 ? 2 : state.ato === 2 ? 3 : 4;
+      if (state.herancaCap2 === 'conselho') base = Math.max(0, base - 1);
+      if (state.herancaCap2 === 'kallisto') base += 1;
+    } else if (id === 'siracusa') {
+      base = 2;
+      if (state.herancaCap2 === 'kallisto') base = Math.max(0, base - 1);
+      if (state.herancaCap2 === 'conselho') base += 1;
+    } else if (id === 'atenas') {
+      base = state.parceiroNicias ? 1 : 2;
+      if (state.herancaCap2 === 'kallisto') base = Math.max(0, base - 1);
+      if (state.herancaCap2 === 'conselho' && !state.parceiroNicias) base += 1;
+    } else if (id === 'ostia') {
+      base = state.ato === 3 ? 3 : 2;
+    } else if (id === 'alexandria') {
+      base = 1;
+    }
+  } else if (isCap2()) {
     if (id === 'cartago') {
       base = state.ato === 1 ? 2 : state.ato === 2 ? 3 : 4;
       if (state.herancaCap1 === 'purpura') base = Math.max(0, base - 1);
@@ -697,7 +769,9 @@ function calcularResumoVenda(comDescontoAlianca = false) {
 
   const somaItens = linhas.reduce((acc, l) => acc + l.sub, 0);
   const bonusVel = (qtdTotal > 0 && state.bonusVelocidade) ? 2 : 0;
-  const temAliancaAqui = isCap2()
+  const temAliancaAqui = isCap3()
+    ? ((state.port === 'atenas' && state.parceiroNicias) || ((state.port === 'siracusa' || state.port === 'atenas') && state.herancaCap2 === 'kallisto'))
+    : isCap2()
     ? (state.port === 'siracusa' && state.amizadeKallisto)
     : (state.port === 'tanis' && state.amizadeNeferet);
   const bonusAlianca = (qtdTotal > 0 && temAliancaAqui) ? 1 : 0;
@@ -779,14 +853,22 @@ function renderDadoBody() {
     ? { t: 'Grande Escassez!', e: '+1 siclo por unidade', c: 'text-emerald-800 bg-emerald-50 border-emerald-200' }
     : { t: 'Procura Normal', e: 'Preço base de mercado', c: 'text-[#132c42] bg-amber-50 border-amber-200' };
 
-  const podeAliancaNeferet = !isCap2() && state.port === 'tanis' && !state.amizadeNeferet && state.cargo.cedro > 0;
+  const podeAliancaNeferet = !isCap2() && !isCap3() && state.port === 'tanis' && !state.amizadeNeferet && state.cargo.cedro > 0;
   const podeAliancaKallisto = isCap2() && state.port === 'siracusa' && !state.amizadeKallisto && r.qtdTotal > 0;
-  const podeAlianca = podeAliancaNeferet || podeAliancaKallisto;
+  const podeParceiroNicias = isCap3() && state.port === 'atenas' && !state.parceiroNicias && r.qtdTotal > 0;
+  const podeAlianca = podeAliancaNeferet || podeAliancaKallisto || podeParceiroNicias;
   const rAlianca = podeAlianca ? calcularResumoVenda(true) : null;
-  const aliancaNome = isCap2() ? 'Kallisto' : 'Neferet';
-  const aliancaBeneficio = isCap2()
+
+  const aliancaNome = isCap3() ? 'Nicias (Atenas)' : isCap2() ? 'Kallisto' : 'Neferet';
+  const aliancaBeneficio = isCap3()
+    ? 'Lei de Atenas: Nicias assina contratos públicos no Pireu, reduz sua taxa e dá +1 siclo nas vendas futuras'
+    : isCap2()
     ? 'Metade da taxa em Siracusa e +1 siclo em vendas futuras na Sicília'
     : 'Metade da taxa no Egito e +1 siclo em vendas futuras';
+
+  const avisoAtenas = podeParceiroNicias
+    ? '<div class="bg-blue-50 border border-blue-200 rounded-xl p-2 text-left text-[11px] text-[#132c42]"><strong>⚖️ Lei de Atenas:</strong> Diferente de Alexandria, em Atenas uma mulher precisa de representante local para contratos públicos. Você pode firmar parceria permanente com Nicias abaixo.</div>'
+    : '';
 
   body.innerHTML = `
     <div class="flex items-center justify-center gap-4">
@@ -797,12 +879,14 @@ function renderDadoBody() {
       </div>
     </div>
 
+    ${avisoAtenas}
+
     <div class="bg-white/90 border border-[#d5c19c] rounded-xl p-3 text-left text-xs space-y-1.5">
       <div class="font-bold text-[#132c42] border-b border-[#e6d7ba] pb-1">Detalhamento da Balança</div>
       ${r.linhas.map(l => `<div class="flex justify-between"><span>${l.emoji} ${l.q}x ${l.nome} (${fmtSiclos(l.unit)}/unid)</span><strong>+${fmtSiclos(l.sub)}</strong></div>`).join('')}
       ${r.bonusVel > 0 ? '<div class="flex justify-between text-emerald-800"><span>★ Bônus de Velocidade</span><strong>+2 siclos</strong></div>' : ''}
       ${r.ajOutono > 0 ? '<div class="flex justify-between text-amber-800"><span>🍂 Alta procura de Outono (já incluído)</span><strong>+1 siclo/unid</strong></div>' : ''}
-      ${r.bonusAlianca > 0 ? `<div class="flex justify-between text-emerald-800"><span>🤝 Aliança com ${aliancaNome}</span><strong>+1 siclo</strong></div>` : ''}
+      ${r.bonusAlianca > 0 ? `<div class="flex justify-between text-emerald-800"><span>🤝 Aliança comercial local</span><strong>+1 siclo</strong></div>` : ''}
       ${r.msgEncomenda ? `<div class="flex justify-between ${r.bonusEncomenda >= 0 ? 'text-emerald-800' : 'text-rose-800'}"><span>📜 ${r.msgEncomenda}</span><strong>${r.bonusEncomenda >= 0 ? '+' : ''}${fmtSiclos(r.bonusEncomenda)}</strong></div>` : ''}
       ${r.taxa > 0 ? `<div class="flex justify-between text-rose-800"><span>🏛️ Taxa portuária de ${CAP.ports[state.port].nome}</span><strong>–${fmtSiclos(r.taxa)}</strong></div>` : ''}
       <div class="flex justify-between pt-1.5 border-t border-[#d5c19c] text-sm font-extrabold text-[#132c42]">
@@ -849,13 +933,16 @@ function concluirVendaNoPopup(selarAlianca) {
   if (r.bonusVel > 0) state.bonusVelocidade = false;
 
   if (state.encomenda && state.encomenda.destino === state.port && r.msgEncomenda) {
-    if (state.encomenda.id === 'cedro_neferet' || state.encomenda.id === 'prata_kallisto') state.reputacao++;
+    if (['cedro_neferet', 'prata_kallisto', 'papiro_biblioteca'].includes(state.encomenda.id)) state.reputacao++;
     state.encomenda = null;
   }
 
   if (selarAlianca) {
     state.reputacao++;
-    if (isCap2()) {
+    if (isCap3()) {
+      state.parceiroNicias = true;
+      addRolo('Representação em Atenas (Nicias)', 'Na Atenas antiga, mulheres precisavam de um representante local para contratos públicos. Arishat firmou parceria com Nicias no Pireu, em contraste com Alexandria, onde assinava contratos diretamente.');
+    } else if (isCap2()) {
       state.amizadeKallisto = true;
       addRolo('Parceria com Kallisto (Siracusa)', 'Apesar da desconfiança do Conselho de Cartago, Hanon firmou parceria comercial com Kallisto em Siracusa, reduzindo taxas na Sicília e ganhando +1 siclo em vendas futuras.');
     } else {
@@ -966,7 +1053,7 @@ function ouvirBoato() {
 }
 
 function abrirEncomendaPorto() {
-  if (!isCap2() && state.port === 'rodes' && state.ato >= 2 && !state.ensinouAlfabeto) {
+  if (!isCap2() && !isCap3() && state.port === 'rodes' && state.ato >= 2 && !state.ensinouAlfabeto) {
     state.dialog = {
       idx: 0,
       lines: [
@@ -998,10 +1085,13 @@ function abrirEncomendaPorto() {
     return;
   }
 
+  const speaker = isCap3()
+    ? { char: 'arishat', nome: 'Arishat Zakar (Casa Zakar)' }
+    : isCap2()
+    ? { char: 'hanon', nome: 'Hanon Zakar (Casa Zakar)' }
+    : { char: 'adon', nome: 'Adon (Timoneiro)' };
+
   if (state.encomenda) {
-    const speaker = isCap2()
-      ? { char: 'hanon', nome: 'Hanon Zakar (Casa Zakar)' }
-      : { char: 'adon', nome: 'Adon (Timoneiro)' };
     state.dialog = {
       idx: 0,
       lines: [{ ...speaker, texto: `Já temos uma encomenda ativa: ${state.encomenda.descricao}. Vamos entregá-la em ${CAP.ports[state.encomenda.destino].nome} antes de aceitar outra.` }]
@@ -1012,9 +1102,6 @@ function abrirEncomendaPorto() {
 
   const of = CAP.ofertasEncomenda[state.port];
   if (!of || (of.atoMin && state.ato < of.atoMin)) {
-    const speaker = isCap2()
-      ? { char: 'hanon', nome: 'Hanon Zakar (Casa Zakar)' }
-      : { char: 'adon', nome: 'Adon (Timoneiro)' };
     state.dialog = {
       idx: 0,
       lines: [{ ...speaker, texto: 'Não há encomendas especiais disponíveis neste porto agora. Que tal ouvir os boatos de preços?' }]
@@ -1114,19 +1201,57 @@ function conversaHistoricaPorto() {
     ]
   };
 
-  const map = isCap2() ? cenasCap2 : cenasCap1;
+  const cenasCap3 = {
+    cartago: state.ato === 1
+      ? [
+          { char: 'hasdrubal', nome: 'Hasdrúbal (Almirante do Porto Duplo)', texto: 'Nosso Porto Duplo abriga centenas de navios mercantes na bacia externa e a frota de guerra na ilha circular interna. Junte 45 siclos para ampliar sua frota!' },
+          { char: 'arishat', nome: 'Arishat Zakar (Casa Zakar)', texto: 'Cartago está no auge, mas precisamos de reservas fortes antes de abrir rotas até Atenas e Alexandria.' }
+        ]
+      : state.ato === 2
+      ? [
+          { char: 'hasdrubal', nome: 'Hasdrúbal (Almirante do Porto Duplo)', texto: 'Atenas e Alexandria estão abertas, Arishat! Note como cada cidade trata mulheres mercadoras de modo distinto — e vigie as patrulhas romanas perto da Itália.' }
+        ]
+      : [
+          { char: 'hasdrubal', nome: 'Hasdrúbal (Almirante do Porto Duplo)', texto: '265 a.C.: a crise na Sicília explodiu. Roma não quer mais ser só parceira comercial — quer disputar o domínio do mar contra Cartago!' },
+          { char: 'arishat', nome: 'Arishat Zakar (Casa Zakar)', texto: 'A Primeira Guerra Púnica está às portas. Quando estiver pronta em Cartago, decidirei como preparar a Casa Zakar para Mago.' }
+        ],
+    siracusa: [
+      { char: 'arishat', nome: 'Arishat Zakar (Casa Zakar)', texto: 'Siracusa fica bem no meio entre Cartago e Roma. Cada navio que atraca aqui sente a tensão crescente pelo controle da Sicília.' }
+    ],
+    ostia: [
+      { char: 'quinto_fabio', nome: 'Quinto Fábio (Mercador Romano em Óstia)', texto: 'Por décadas, tratados entre Roma e Cartago garantiram paz no comércio. Mas jovens senadores em Roma já falam em construir frotas próprias de guerra.' }
+    ],
+    atenas: [
+      { char: 'nicias', nome: 'Nicias (Parceiro Comercial em Atenas)', texto: 'No Pireu, a lei ateniense exige que um cidadão homem assine contratos públicos em nome de mulheres estrangeiras. Conte comigo como representante, Arishat.' }
+    ],
+    alexandria: [
+      { char: 'demetrio', nome: 'Demétrio (Biblioteca de Alexandria)', texto: 'Bem-vinda a Alexandria, Arishat! Aqui, sob o brilho do Farol e da Biblioteca, mulheres assinam contratos livremente com o próprio selo, sem precisar de tutor.' }
+    ]
+  };
+
+  const map = isCap3() ? cenasCap3 : isCap2() ? cenasCap2 : cenasCap1;
   state.dialog = { idx: 0, lines: map[state.port] || Object.values(map)[0] };
   render();
 }
 
 function cumprirMetaAto1() {
-  const meta = isCap2() ? (CAP.metaAto1Siclos || 30) : 15;
+  const meta = isCap3() ? (CAP.metaAto1Siclos || 45) : isCap2() ? (CAP.metaAto1Siclos || 30) : 15;
   if (state.prata < meta || state.dividaPaga) return;
-  alterarPrata(-meta, isCap2() ? 'Financiamento da expedição ao oeste em Cartago' : 'Quitação da dívida do pai em Tiro');
+
+  const motivo = isCap3()
+    ? 'Expansão da frota da Casa Zakar no Porto Duplo'
+    : isCap2()
+    ? 'Financiamento da expedição ao oeste em Cartago'
+    : 'Quitação da dívida do pai em Tiro';
+
+  alterarPrata(-meta, motivo);
   state.dividaPaga = true;
   playNarrativeSound('lyre');
 
-  if (isCap2()) {
+  if (isCap3()) {
+    addRolo('300 a.C. · Frota Expandida no Porto Duplo', 'Arishat investiu 45 siclos no auge de Cartago. Agora pode continuar negociando ou avançar para 285 a.C. (Ato 2) quando quiser.');
+    showToast('Frota expandida! Você escolhe quando avançar para 285 a.C.');
+  } else if (isCap2()) {
     addRolo('580 a.C. · Expedição Financiada', 'Hanon reuniu 30 siclos em Cartago para financiar a expedição ao Mediterrâneo Ocidental. Agora pode continuar navegando ou avançar para 565 a.C. (Ato 2).');
     showToast('Expedição financiada! Você escolhe quando avançar para 565 a.C.');
   } else {
@@ -1143,7 +1268,17 @@ function avancarAto2() {
   state.viagensNaEstacao = 0;
   playNarrativeSound('lyre');
 
-  if (isCap2()) {
+  if (isCap3()) {
+    state.ano = 285;
+    addRolo('285 a.C. · Rotas de Atenas e Alexandria (Ato 2)', 'Atenas (Pireu) e Alexandria (Egito helenístico) foram abertas! Em Alexandria mulheres assinam contratos livremente; em Atenas é preciso representante local.');
+    state.dialog = {
+      idx: 0,
+      lines: [
+        { char: 'arishat', nome: 'Arishat Zakar (Casa Zakar)', texto: 'Nossas velas agora alcançam todo o Mediterrâneo! Atenas e Alexandria estão abertas para negócios.' },
+        { char: 'demetrio', nome: 'Demétrio (Biblioteca de Alexandria)', texto: 'Os armazéns de trigo e papiro de Alexandria esperam seu selo, Arishat — e cuidado com os piratas perto de Creta!' }
+      ]
+    };
+  } else if (isCap2()) {
     state.ano = 565;
     addRolo('565 a.C. · A Rota da Prata (Ato 2)', 'Siracusa (Sicília) e Gadir (sul da Espanha) foram abertas! O Conselho de Cartago impõe o Segredo de Rota contra os gregos.');
     state.dialog = {
@@ -1174,7 +1309,17 @@ function avancarAto3() {
   state.viagensNaEstacao = 0;
   playNarrativeSound('lyre');
 
-  if (isCap2()) {
+  if (isCap3()) {
+    state.ano = 265;
+    addRolo('265 a.C. · Crise na Sicília (Ato 3)', 'Às vésperas da Primeira Guerra Púnica (264 a.C.), Roma deixa de ser apenas parceira comercial e disputa o controle da Sicília com Cartago.');
+    state.dialog = {
+      idx: 0,
+      lines: [
+        { char: 'hasdrubal', nome: 'Hasdrúbal (Almirante do Porto Duplo)', texto: 'A crise na Sicília rompeu os tratados antigos! Roma prepara navios de guerra contra Cartago.' },
+        { char: 'arishat', nome: 'Arishat Zakar (Casa Zakar)', texto: 'Farei minhas últimas viagens de preparação e decidirei em Cartago como proteger o legado da Casa Zakar para Mago.' }
+      ]
+    };
+  } else if (isCap2()) {
     state.ano = 545;
     addRolo('545 a.C. · Véspera de Alália (Ato 3)', 'A disputa pelo Mar Tirreno entre cartagineses, etruscos e gregos chega ao limite às vésperas da Batalha de Alália (c. 540 a.C.).');
     state.dialog = {
@@ -1200,7 +1345,29 @@ function avancarAto3() {
 }
 
 function abrirDilemaFinal() {
-  if (isCap2()) {
+  if (isCap3()) {
+    state.dialog = {
+      idx: 0,
+      lines: [{ char: 'arishat', nome: 'Arishat Zakar (Casa Zakar)', texto: 'Em 265 a.C., a guerra com Roma parece inevitável. Como prepararei a Casa Zakar para o futuro Capítulo 4 (Mago nas Guerras Púnicas)?' }],
+      choices: [
+        {
+          label: '1. Reforçar a frota mercante de Cartago para furar futuros bloqueios',
+          tags: ['Casco reforçado no Cap. 4', 'Maior velocidade'],
+          fn: () => finalizarCap('frota')
+        },
+        {
+          label: '2. Esconder parte das reservas e cartas náuticas em Alexandria',
+          tags: ['Mais siclos de reserva no Cap. 4', 'Porto seguro no leste'],
+          fn: () => finalizarCap('alexandria')
+        },
+        {
+          label: '3. Manter pontes diplomáticas com famílias mercantes da Sicília e de Roma',
+          tags: ['Taxas menores em portos neutros', 'Melhor reputação no Cap. 4'],
+          fn: () => finalizarCap('diplomacia')
+        }
+      ]
+    };
+  } else if (isCap2()) {
     state.dialog = {
       idx: 0,
       lines: [{ char: 'hanon', nome: 'Hanon Zakar (Casa Zakar)', texto: 'Às vésperas da Batalha de Alália (540 a.C.), o Conselho cobra posição sobre a Rota da Prata e Siracusa. Qual será o legado da Casa Zakar para Arishat?' }],
@@ -1364,7 +1531,7 @@ function passoMar() {
     }
 
     if (state.sailDay >= state.sailTarget) {
-      if (!isCap2() && state.sailTo === 'tanis') {
+      if (!isCap2() && !isCap3() && state.sailTo === 'tanis') {
         state.seaEvent = 'delta';
         setAtmosphere('fog');
         render();
@@ -1386,6 +1553,29 @@ function passoMar() {
 function sortearEventoMar() {
   const est = getEstacao();
   const r = Math.random();
+
+  if (isCap3()) {
+    if (state.riscoInverno || (est === 'Outono' && r < 0.42)) {
+      state.seaEvent = 'tempestade_jonico';
+      setAtmosphere('wind');
+      playNarrativeSound('storm');
+    } else if ((state.sailTo === 'alexandria' || state.sailFrom === 'alexandria' || state.sailTo === 'atenas') && r < 0.5) {
+      state.seaEvent = 'piratas_creta';
+      setAtmosphere('night');
+    } else if ((state.sailTo === 'ostia' || state.sailFrom === 'ostia' || state.sailTo === 'siracusa') && r < 0.55) {
+      state.seaEvent = 'patrulha_romana';
+      setAtmosphere('wind');
+    } else if (r < 0.55) {
+      state.seaEvent = 'tempestade_jonico';
+      setAtmosphere('wind');
+      playNarrativeSound('storm');
+    } else {
+      state.seaEvent = 'calmaria';
+      setAtmosphere('normal');
+    }
+    render();
+    return;
+  }
 
   if (isCap2()) {
     if (state.riscoInverno || (est === 'Outono' && r < 0.42)) {
@@ -1478,7 +1668,31 @@ function resolverEventoMar(ev, op) {
       alterarPrata(3, 'Troca rápida de sinais e água com barco grego');
       addRolo('Contato Grego em Alto-Mar', 'Hanon aceitou trocar sinais com mercadores gregos em alto-mar, arriscando o sigilo exigido pelo Conselho de Cartago.');
     }
-  } else if (ev === 'tempestade_tirreno' || ev === 'inverno') {
+  } else if (ev === 'piratas_creta') {
+    if (op === 'A' && state.prata >= 4) {
+      alterarPrata(-4, 'Resgate para afastar piratas perto de Creta');
+    } else if (op === 'B') {
+      if (state.melhorias.remos) {
+        showToast('Remos de Escolta escaparam dos piratas sem dano!');
+      } else {
+        alterarCasco(-18, true);
+        if (state.encomenda && state.encomenda.fragil) state.encomenda.estado = 'trincado';
+      }
+    } else {
+      const k = Object.keys(state.cargo).find(x => state.cargo[x] > 0);
+      if (k) {
+        state.cargo[k]--;
+        state.extrato.unshift({ motivo: `Piratas de Creta: 1 ${CAP.products[k].nome} entregue`, delta: 0, saldo: state.prata });
+      }
+    }
+  } else if (ev === 'patrulha_romana') {
+    if (op === 'A' && state.prata >= 3) {
+      alterarPrata(-3, 'Inspeção de patrulha naval romana no sul da Itália');
+    } else {
+      state.sailTarget += 2;
+      showToast('Contornando patrulha romana pelo mar aberto (+2 dias).');
+    }
+  } else if (ev === 'tempestade_tirreno' || ev === 'tempestade_jonico' || ev === 'inverno') {
     if (op === 'A') {
       const k = Object.keys(state.cargo).find(x => state.cargo[x] > 0);
       if (k) {
@@ -1591,8 +1805,15 @@ function updateHUD() {
 function renderTitleOverlay(overlay) {
   const temSave = hasValidSave(CAP);
   const diffAtual = getDifficultyConfig(selectedDifficulty);
-  const herancaDetectada = isCap2() ? lerHerancaCap1() : null;
-  const herancaInfo = herancaDetectada && CAP.herancasCap1 ? CAP.herancasCap1[herancaDetectada] : null;
+
+  let herancaInfo = null;
+  if (isCap2()) {
+    const h = lerHerancaCap1();
+    if (h && CAP.herancasCap1?.[h]) herancaInfo = CAP.herancasCap1[h];
+  } else if (isCap3()) {
+    const h = lerHerancaCap2();
+    if (h && CAP.herancasCap2?.[h]) herancaInfo = CAP.herancasCap2[h];
+  }
 
   const diffButtons = Object.values(DIFICULDADES).map(d => {
     const active = selectedDifficulty === d.id;
@@ -1700,7 +1921,7 @@ function render() {
       panel.classList.add('hidden');
       overlay.classList.remove('hidden');
       const navio = CAP.navio || 'Estrela de Tiro';
-      const protag = isCap2() ? 'Hanon Zakar' : 'Batnoam';
+      const protag = isCap3() ? 'Arishat Zakar' : isCap2() ? 'Hanon Zakar' : 'Batnoam';
       overlay.innerHTML = `
         <div class="pergaminho-modal rounded-2xl max-w-md w-full p-6 text-center space-y-4">
           <div class="text-4xl">🌊</div>
@@ -1717,7 +1938,35 @@ function render() {
       panel.classList.add('hidden');
       overlay.classList.remove('hidden');
 
-      if (isCap2()) {
+      if (isCap3()) {
+        resumoLegadoAtual = `ROTA FENÍCIA: ERAS DO MEDITERRÂNEO — CAPÍTULO 3 CONCLUÍDO (265 a.C.)\nProtagonista: Arishat Zakar (Casa Zakar) | Dificuldade: ${getDifficultyConfig().nome}\nViagens: ${state.viagensTotais} | Prata final: ${fmtSiclos(state.prata)} | Portos: ${state.portosVisitados.length}/5\nParceria: ${state.parceiroNicias ? 'Nicias (Atenas)' : '—'}\nLegado para Mago (Cap. 4): ${CAP.legados[state.escolhaFinal] || ''}`;
+        overlay.innerHTML = `
+          <div class="pergaminho-modal rounded-2xl max-w-xl w-full p-5 sm:p-6 space-y-4 max-h-[88dvh] overflow-y-auto thin-scroll">
+            <div class="flex items-center justify-between border-b border-[#d5c19c] pb-3">
+              <div>
+                <div class="text-xs font-bold text-[#6e2753] uppercase">265 a.C. · Rolo das Rotas (Cap. 3)</div>
+                <h2 class="text-xl font-extrabold text-[#132c42]">Legado de Arishat Zakar</h2>
+              </div>
+              <div class="sinete w-12 h-12 rounded-full flex items-center justify-center text-[#fde68a] text-xl font-bold">★</div>
+            </div>
+            <p class="text-xs sm:text-sm italic text-[#4a3b2c] bg-white/75 p-3 rounded-xl border border-[#d5c19c]">
+              "De Cartago a Alexandria, de Óstia a Atenas, vi o auge do nosso mar e a tempestade que Roma traz. Mago, use o que preparei para atravessar a guerra." — Arishat Zakar
+            </p>
+            <div class="grid grid-cols-3 gap-2 text-center text-xs">
+              <div class="bg-white/85 p-2 rounded-xl border border-[#d5c19c]"><div class="font-bold text-[#132c42] text-base">${state.viagensTotais}</div>Viagens</div>
+              <div class="bg-white/85 p-2 rounded-xl border border-[#d5c19c]"><div class="font-bold text-[#6e2753] text-base">${fmtSiclos(state.prata)}</div>Prata Final</div>
+              <div class="bg-white/85 p-2 rounded-xl border border-[#d5c19c]"><div class="font-bold text-emerald-700 text-base">${state.portosVisitados.length}/5</div>Portos</div>
+            </div>
+            <div class="text-xs sm:text-sm bg-amber-50 border border-amber-200 p-3 rounded-xl text-[#2a2016]">
+              <strong>Herança gravada para o Cap. 4 (Mago):</strong> ${CAP.legados[state.escolhaFinal] || ''}
+            </div>
+            <div class="flex flex-wrap gap-2 justify-end pt-1">
+              <button data-action="copiar-resumo" class="btn-mar px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm">📋 Copiar Resumo</button>
+              <button data-action="voltar-titulo" class="btn-ouro px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm">🧭 Capítulos</button>
+              <button data-action="iniciar-jogo" class="btn-purpura px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm">🔄 Jogar Cap. 3 Novamente</button>
+            </div>
+          </div>`;
+      } else if (isCap2()) {
         resumoLegadoAtual = `ROTA FENÍCIA: ERAS DO MEDITERRÂNEO — CAPÍTULO 2 CONCLUÍDO (540 a.C.)\nProtagonista: Hanon Zakar (Casa Zakar) | Dificuldade: ${getDifficultyConfig().nome}\nViagens: ${state.viagensTotais} | Prata final: ${fmtSiclos(state.prata)} | Portos: ${state.portosVisitados.length}/5\nParceria: ${state.amizadeKallisto ? 'Kallisto (Siracusa)' : '—'}\nLegado para Arishat (Cap. 3): ${CAP.legados[state.escolhaFinal] || ''}`;
         overlay.innerHTML = `
           <div class="pergaminho-modal rounded-2xl max-w-xl w-full p-5 sm:p-6 space-y-4 max-h-[88dvh] overflow-y-auto thin-scroll">
@@ -1741,7 +1990,7 @@ function render() {
             </div>
             <div class="flex flex-wrap gap-2 justify-end pt-1">
               <button data-action="copiar-resumo" class="btn-mar px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm">📋 Copiar Resumo</button>
-              <button data-action="voltar-titulo" class="btn-ouro px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm">🧭 Capítulos</button>
+              <button data-action="iniciar-cap3-heranca" class="btn-ouro px-4 py-2.5 rounded-xl font-extrabold text-xs sm:text-sm shadow">⛵ Seguir para o Cap. 3 (Arishat)</button>
               <button data-action="iniciar-jogo" class="btn-purpura px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm">🔄 Jogar Cap. 2 Novamente</button>
             </div>
           </div>`;
@@ -1860,13 +2109,21 @@ function renderPortPanel(panel) {
 
   if (state.portTab === 'conversar') {
     const basePort = CAP.portoInicial;
-    const metaValor = isCap2() ? (CAP.metaAto1Siclos || 30) : 15;
+    const metaValor = isCap3() ? (CAP.metaAto1Siclos || 45) : isCap2() ? (CAP.metaAto1Siclos || 30) : 15;
     const podeAto2 = state.port === basePort && state.ato === 1 && state.dividaPaga;
-    const podeAto3 = isCap2()
+    const podeAto3 = isCap3()
+      ? (state.port === 'cartago' && state.ato === 2 && (state.portosVisitados.includes('atenas') || state.portosVisitados.includes('alexandria') || state.viagensTotais >= 3))
+      : isCap2()
       ? (state.port === 'cartago' && state.ato === 2 && (state.portosVisitados.includes('siracusa') || state.portosVisitados.includes('gadir') || state.viagensTotais >= 3))
       : (state.port === 'tiro' && state.ato === 2 && (state.portosVisitados.includes('citio') || state.portosVisitados.includes('rodes') || state.viagensTotais >= 3));
 
-    const meta = isCap2()
+    const meta = isCap3()
+      ? (state.ato === 1
+          ? (!state.dividaPaga ? 'Objetivo: Expanda os negócios entre Cartago, Siracusa e Óstia até acumular 45 siclos.' : 'Frota expandida! Navegue no seu ritmo ou avance para 285 a.C. (Ato 2) em Cartago.')
+          : state.ato === 2
+          ? 'Ato 2 (285 a.C.): Explore Atenas e Alexandria no seu ritmo e avance para 265 a.C. em Cartago quando quiser.'
+          : 'Ato 3 (265 a.C.): Crise na Sicília (véspera da 1ª Guerra Púnica). Decida o destino da Casa Zakar em Cartago.')
+      : isCap2()
       ? (state.ato === 1
           ? (!state.dividaPaga ? 'Objetivo: Consolide a frota e junte 30 siclos em Cartago para financiar a expedição ao oeste.' : 'Expedição financiada! Navegue no seu ritmo ou avance para 565 a.C. (Ato 2) em Cartago.')
           : state.ato === 2
@@ -1878,12 +2135,14 @@ function renderPortPanel(panel) {
           ? 'Ato 2 (822 a.C.): Explore Chipre e Rodes no seu ritmo antes de avançar para 814 a.C.'
           : 'Ato 3 (814 a.C.): Prepare seu barco e decida em Tiro como partir para fundar Cartago.');
 
-    const labelMetaBtn = isCap2()
+    const labelMetaBtn = isCap3()
+      ? '⚖️ Expandir Frota do Porto Duplo (45 siclos)'
+      : isCap2()
       ? '⚖️ Financiar Expedição ao Oeste (30 siclos)'
       : '⚖️ Pagar Dívida do Pai (15 siclos)';
-    const labelAto2 = isCap2() ? '★ Avançar para 565 a.C. (Ato 2)' : '★ Avançar para 822 a.C. (Ato 2)';
-    const labelAto3 = isCap2() ? '★ Avançar para 545 a.C. (Ato 3)' : '★ Avançar para 814 a.C. (Ato 3)';
-    const labelFinal = isCap2() ? '⛵ Decidir o Destino da Casa Zakar' : '⛵ Decidir a Partida para Cartago';
+    const labelAto2 = isCap3() ? '★ Avançar para 285 a.C. (Ato 2)' : isCap2() ? '★ Avançar para 565 a.C. (Ato 2)' : '★ Avançar para 822 a.C. (Ato 2)';
+    const labelAto3 = isCap3() ? '★ Avançar para 265 a.C. (Ato 3)' : isCap2() ? '★ Avançar para 545 a.C. (Ato 3)' : '★ Avançar para 814 a.C. (Ato 3)';
+    const labelFinal = isCap3() ? '⛵ Decidir o Futuro para Mago' : isCap2() ? '⛵ Decidir o Destino da Casa Zakar' : '⛵ Decidir a Partida para Cartago';
 
     body = `
       <div class="max-w-5xl mx-auto w-full space-y-2.5">
@@ -2008,7 +2267,7 @@ function renderSeaPanel(panel) {
     return;
   }
 
-  const charPadrao = isCap2() ? 'hanon' : 'adon';
+  const charPadrao = isCap3() ? 'arishat' : isCap2() ? 'hanon' : 'adon';
   const evData = {
     estrela: {
       char: 'adon',
@@ -2048,10 +2307,38 @@ function renderSeaPanel(panel) {
         { k: 'B', l: 'Trocar sinais e suprimentos no mar', t: ['+3 siclos', 'Arrisca o sigilo'] }
       ]
     },
+    piratas_creta: {
+      char: 'hasdrubal',
+      titulo: 'Piratas Perto de Creta',
+      texto: 'Embarcações leves saem das enseadas de Creta tentando cercar nosso navio! Como reagir?',
+      ops: [
+        { k: 'A', l: 'Pagar resgate de passagem (4 siclos)', t: ['–4 siclos', '0% dano'], dis: state.prata < 4 },
+        { k: 'B', l: 'Forçar os remos e romper o cerco', t: [state.melhorias.remos ? '0% dano (Remos de Escolta)' : '–18% casco'] },
+        { k: 'C', l: 'Lançar 1 carga como distração', t: ['–1 carga', '0% dano'] }
+      ]
+    },
+    patrulha_romana: {
+      char: 'quinto_fabio',
+      titulo: 'Patrulha Naval Romana · Sul da Itália',
+      texto: 'Uma galé romana exige taxa de inspeção de 3 siclos perto da costa italiana.',
+      ops: [
+        { k: 'A', l: 'Pagar 3 siclos e seguir sem atraso', t: ['–3 siclos'], dis: state.prata < 3 },
+        { k: 'B', l: 'Contornar pelo mar aberto', t: ['+2 dias'] }
+      ]
+    },
     tempestade_tirreno: {
       char: 'aruns',
       titulo: 'Tempestade no Mar Tirreno',
       texto: 'Rajadas fortes levantam ondas entre a Sardenha e a Itália! Aliviamos 1 carga ao mar ou seguramos tudo?',
+      ops: [
+        { k: 'A', l: 'Lançar 1 carga ao mar', t: ['–1 carga', '0% dano'] },
+        { k: 'B', l: 'Segurar toda a carga', t: ['–20% casco'] }
+      ]
+    },
+    tempestade_jonico: {
+      char: 'arishat',
+      titulo: 'Tempestade no Mar Jônico',
+      texto: 'Ventos ciclônicos varrem o Mar Jônico! Aliviamos 1 carga ao mar ou enfrentamos as ondas?',
       ops: [
         { k: 'A', l: 'Lançar 1 carga ao mar', t: ['–1 carga', '0% dano'] },
         { k: 'B', l: 'Segurar toda a carga', t: ['–20% casco'] }
@@ -2077,7 +2364,7 @@ function renderSeaPanel(panel) {
     },
     calmaria: {
       char: charPadrao,
-      titulo: isCap2() ? 'Calmaria no Mediterrâneo Ocidental' : 'Calmaria no Mar Egeu',
+      titulo: isCap3() ? 'Calmaria no Mar Jônico' : isCap2() ? 'Calmaria no Mediterrâneo Ocidental' : 'Calmaria no Mar Egeu',
       texto: 'A vela murchou completamente. Esperamos a brisa ou remamos em ritmo forte?',
       ops: [
         { k: 'A', l: 'Aguardar a brisa', t: [state.melhorias.remos ? '0 dias (Remos)' : '+1 dia'] },
@@ -2132,7 +2419,9 @@ function setRoloTab(t) {
 
 function renderRoloModal() {
   const diarioBtn = document.getElementById('rtab-diario');
-  if (diarioBtn) diarioBtn.textContent = isCap2() ? 'Diário de Hanon' : 'Diário de Batnoam';
+  if (diarioBtn) {
+    diarioBtn.textContent = isCap3() ? 'Diário de Arishat' : isCap2() ? 'Diário de Hanon' : 'Diário de Batnoam';
+  }
 
   ['diario', 'boatos', 'glossario'].forEach(t => {
     const el = document.getElementById(`rtab-${t}`);
@@ -2144,7 +2433,13 @@ function renderRoloModal() {
 
   if (state.roloTab === 'diario') {
     const badges = [];
-    if (isCap2()) {
+    if (isCap3()) {
+      if (state.herancaCap2 && CAP.herancasCap2?.[state.herancaCap2]) {
+        badges.push(`★ ${CAP.herancasCap2[state.herancaCap2].titulo}`);
+      }
+      if (state.dividaPaga) badges.push('✓ Frota expandida no Porto Duplo');
+      if (state.parceiroNicias) badges.push('🤝 Representação com Nicias (Atenas)');
+    } else if (isCap2()) {
       if (state.herancaCap1 && CAP.herancasCap1?.[state.herancaCap1]) {
         badges.push(`★ ${CAP.herancasCap1[state.herancaCap1].titulo}`);
       }
@@ -2209,6 +2504,9 @@ function handleGlobalClick(e) {
       break;
     case 'iniciar-cap2-heranca':
       carregarCapitulo('cap2').then(() => iniciarNovaJornada());
+      break;
+    case 'iniciar-cap3-heranca':
+      carregarCapitulo('cap3').then(() => iniciarNovaJornada());
       break;
     case 'iniciar-jogo':
       iniciarNovaJornada();

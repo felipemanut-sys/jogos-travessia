@@ -1,4 +1,4 @@
-// Retratos SVG dos personagens de Rota Fenícia (Cap. 1 e Cap. 2)
+// Retratos SVG dos personagens de Rota Fenícia (Cap. 1, Cap. 2 e Cap. 3)
 
 const PALETAS = {
   // Capítulo 1
@@ -16,32 +16,53 @@ const PALETAS = {
   kallisto:      '#1d4ed8',
   bomilcar:      '#132c42',
   aruns:         '#9a3412',
-  mago_gadir:    '#78350f'
+  mago_gadir:    '#78350f',
+
+  // Capítulo 3
+  arishat:       '#6e2753',
+  demetrio:      '#0f766e',
+  nicias:        '#2563eb',
+  quinto_fabio:  '#991b1b',
+  hasdrubal:     '#1e3a5f'
 };
 
 const PELE = {
-  neferet:    '#c68652',
-  hanon:      '#d8a57a',
-  bomilcar:   '#cf9a6e',
-  mago_gadir: '#d39f74',
-  aruns:      '#dfaf87',
-  kallisto:   '#e6bc98'
+  neferet:      '#c68652',
+  hanon:        '#d8a57a',
+  bomilcar:     '#cf9a6e',
+  mago_gadir:   '#d39f74',
+  aruns:        '#dfaf87',
+  kallisto:     '#e6bc98',
+  arishat:      '#d9a67c',
+  demetrio:     '#d29c6e',
+  nicias:       '#e5ba96',
+  quinto_fabio: '#e4b792',
+  hasdrubal:    '#cfa076'
 };
 
-const CABELO_GRISALHO = new Set(['adon', 'biblos_mestre', 'bomilcar', 'mago_gadir']);
+const CABELO_GRISALHO = new Set(['adon', 'biblos_mestre', 'bomilcar', 'mago_gadir', 'demetrio', 'hasdrubal']);
 
 export function getPortraitSVG(id) {
   const bg = PALETAS[id] || '#132c42';
   const skin = PELE[id] || '#e2b48d';
   const hair = CABELO_GRISALHO.has(id) ? '#cbd5e1' : '#291d14';
+
   const detalhe = id === 'kallisto'
     ? '<path d="M19,21 Q32,14 45,21" fill="none" stroke="#fde68a" stroke-width="2.2"/>'
-    : id === 'bomilcar'
+    : id === 'bomilcar' || id === 'hasdrubal'
     ? '<path d="M22,36 Q32,42 42,36" fill="none" stroke="#cbd5e1" stroke-width="2.4" stroke-linecap="round"/>'
     : id === 'aruns'
     ? '<rect x="20" y="13" width="24" height="5" rx="2.5" fill="#c8963e" opacity="0.9"/>'
     : id === 'mago_gadir'
     ? '<circle cx="32" cy="49" r="4" fill="#c8963e"/>'
+    : id === 'arishat'
+    ? '<path d="M18,22 Q32,12 46,22" fill="none" stroke="#c8963e" stroke-width="2.5"/><circle cx="32" cy="15" r="2.2" fill="#fde68a"/>'
+    : id === 'quinto_fabio'
+    ? '<path d="M22,46 L42,58" stroke="#991b1b" stroke-width="3.2" opacity="0.85"/>'
+    : id === 'demetrio'
+    ? '<rect x="24" y="47" width="16" height="6" rx="2" fill="#c8963e" opacity="0.9"/>'
+    : id === 'nicias'
+    ? '<path d="M20,19 Q32,14 44,19" fill="none" stroke="#93c5fd" stroke-width="2"/>'
     : '';
 
   return `<svg viewBox="0 0 64 64" class="w-full h-full rounded-xl border-2 border-[#c8963e] shadow-sm">
