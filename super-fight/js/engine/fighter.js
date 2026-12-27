@@ -172,6 +172,36 @@ export class Fighter {
         atk.reach = 122;
         atk.tag = 'SNIKT!';
         SFX.claws();
+      } else if (this.spec.id === 'flash') {
+        spawnDust(this.x, this.y - 40, '#fde047', 8);
+        this.x = clamp(this.x + this.facing * 190, 90, W - 90);
+        spawnDust(this.x, this.y - 40, '#facc15', 8);
+        spawnComicImpact(this.x, this.y - 120, 'ZZZT!', '#fde047');
+        atk.reach = 125;
+        atk.tag = 'ZZZT!';
+        SFX.jump();
+      } else if (this.spec.id === 'greenlantern') {
+        atk.reach = 190;
+        atk.kb = 520;
+        atk.dmg = 8 * this.spec.power;
+        atk.tag = 'ESCUDO!';
+        spawnComicImpact(this.x + this.facing * 90, this.y - 110, 'VONTADE!', '#4ade80');
+        SFX.beam();
+      } else if (this.spec.id === 'thor') {
+        this.vx = this.facing * 500;
+        atk.reach = 140;
+        atk.dmg = 13 * this.spec.power;
+        atk.tag = 'ASGARD!';
+        SFX.claws();
+      } else if (this.spec.id === 'hulk') {
+        atk.reach = 170;
+        atk.level = 'low';
+        atk.knock = true;
+        atk.stun = 22;
+        atk.dmg = 13 * this.spec.power;
+        atk.tag = 'TERREMOTO!';
+        spawnDust(this.x + this.facing * 90, this.y, '#a16207', 12);
+        game.hitstop = Math.max(game.hitstop || 0, 0.06);
       } else {
         atk.proj = true;
         atk.reach = 0;
@@ -179,11 +209,19 @@ export class Fighter {
       }
     }
 
+    if (kind === 'specUp') {
+      const sid = this.spec.id;
+      if (sid === 'thor') { atk.reach = 130; atk.vy = -720; this.vy = -720; atk.tag = 'TROVÃO!'; spawnComicImpact(this.x + this.facing * 60, this.y - 220, 'KRA-KOOM!', '#93c5fd'); }
+      else if (sid === 'hulk') { atk.dmg *= 1.2; atk.stun = 28; atk.reach = 130; atk.tag = 'ESMAGA!'; spawnDust(this.x, this.y, '#a16207', 10); }
+      else if (sid === 'greenlantern') { atk.reach = 175; atk.tag = 'CONSTRUTO!'; atk.dmg *= 1.1; spawnComicImpact(this.x + this.facing * 100, this.y - 130, 'MARTELO!', '#4ade80'); }
+      else if (sid === 'flash') { atk.reach = 125; atk.dur = 0.4; atk.tag = 'TORNADO!'; atk.vx = 380; this.vx = this.facing * 380; }
+    }
+
     if (kind === 'specProj' || atk.proj) {
       this.spawnSpecialProjectile();
     } else if (kind === 'specUp' || kind === 'specRush') {
       if (this.spec.id === 'wolverine') SFX.claws();
-      else if (this.spec.id === 'ironman' || this.spec.id === 'superman' || this.spec.isBoss) SFX.beam();
+      else if (this.spec.id === 'ironman' || this.spec.id === 'superman' || this.spec.id === 'greenlantern' || this.spec.isBoss) SFX.beam();
       else SFX.jump();
     }
 
@@ -196,6 +234,26 @@ export class Fighter {
         atk.reach = 760;
         atk.vx = 0;
         atk.beam = true;
+      } else if (this.spec.id === 'greenlantern') {
+        atk.reach = 760;
+        atk.vx = 0;
+        atk.beam = true;
+      } else if (this.spec.id === 'thor') {
+        atk.reach = 620;
+        atk.vx = 0;
+        atk.beam = true;
+        atk.tag = 'TEMPESTADE!';
+      } else if (this.spec.id === 'flash') {
+        atk.reach = 520;
+        atk.vx = 900;
+        this.vx = this.facing * 900;
+        atk.tag = 'INFINITO!';
+      } else if (this.spec.id === 'hulk') {
+        atk.reach = 440;
+        atk.vx = 700;
+        this.vx = this.facing * 700;
+        atk.dmg *= 1.1;
+        atk.tag = 'HULK ESMAGA!';
       }
     }
 
@@ -213,6 +271,10 @@ export class Fighter {
       wolverine: { kind: 'clawWave', col: '#e2e8f0', speed: 680, r: 24, dmg: 10, tag: 'SLASH!' },
       ironman: { kind: 'repulsor', col: '#38bdf8', speed: 880, r: 22, dmg: 10, tag: 'PEW!' },
       thanos: { kind: 'orb', col: '#c084fc', speed: 720, r: 28, dmg: 13, tag: 'POWER!' },
+      flash: { kind: 'bolt', col: '#fde047', speed: 1100, r: 18, dmg: 8, tag: 'ZAP!' },
+      greenlantern: { kind: 'lanternBlast', col: '#4ade80', speed: 820, r: 26, dmg: 11, tag: 'WHOOM!' },
+      thor: { kind: 'mjolnir', col: '#cbd5e1', speed: 700, r: 28, dmg: 14, boomerang: true, stun: 18, kb: 280, tag: 'KRA-KOOM!' },
+      hulk: { kind: 'shockwave', col: '#a3e635', speed: 520, r: 46, dmg: 13, dy: 50, stun: 20, kb: 300, tag: 'SMASH!' },
       darkseid: { kind: 'omega', col: '#ef4444', speed: 840, r: 24, dmg: 13, tag: 'ÔMEGA!' }
     };
     const s = styles[id] || styles.batman;
@@ -222,7 +284,7 @@ export class Fighter {
     game.projectiles.push({
       owner: this,
       x: this.x + this.facing * 56,
-      y: this.y - 108,
+      y: this.y - (s.dy ? 108 - s.dy : 108),
       vx: this.facing * s.speed,
       life: 1.5,
       ...s,

@@ -9,6 +9,10 @@ const BODY_PROFILES = {
   spiderman:   { shoulder: 26, waist: 18, torsoH: 66, legW: 16, armW: 14, headR: 22 },
   wolverine:   { shoulder: 34, waist: 25, torsoH: 64, legW: 20, armW: 18, headR: 23 },
   ironman:     { shoulder: 33, waist: 22, torsoH: 72, legW: 20, armW: 17, headR: 23 },
+  flash:       { shoulder: 28, waist: 19, torsoH: 68, legW: 17, armW: 15, headR: 22 },
+  greenlantern:{ shoulder: 34, waist: 23, torsoH: 72, legW: 19, armW: 17, headR: 23 },
+  thor:        { shoulder: 39, waist: 25, torsoH: 74, legW: 21, armW: 19, headR: 23 },
+  hulk:        { shoulder: 50, waist: 30, torsoH: 78, legW: 27, armW: 25, headR: 24 },
   thanos:      { shoulder: 42, waist: 29, torsoH: 78, legW: 24, armW: 22, headR: 25 },
   darkseid:    { shoulder: 42, waist: 30, torsoH: 78, legW: 24, armW: 22, headR: 24 }
 };
@@ -134,7 +138,7 @@ export function drawPortrait(pctx, heroId, x, y, size) {
   pctx.stroke();
 
   // Cabeça estilizada HQ
-  pctx.fillStyle = ['batman', 'spiderman', 'ironman'].includes(s.id) ? s.c1 : s.skin;
+  pctx.fillStyle = ['batman', 'spiderman', 'ironman', 'flash'].includes(s.id) ? s.c1 : s.skin;
   pctx.beginPath();
   pctx.arc(cx, cy, r, 0, Math.PI * 2);
   pctx.fill();
@@ -216,6 +220,60 @@ export function drawPortrait(pctx, heroId, x, y, size) {
     pctx.moveTo(cx - r, cy);
     pctx.lineTo(cx + r, cy);
     pctx.stroke();
+  } else if (s.id === 'flash') {
+    pctx.fillStyle = '#dc2626';
+    pctx.beginPath();
+    pctx.arc(cx, cy, r, Math.PI * 0.95, Math.PI * 2.05);
+    pctx.fill();
+    pctx.stroke();
+    pctx.fillStyle = '#facc15';
+    pctx.beginPath();
+    pctx.moveTo(cx - r, cy - r * 0.1);
+    pctx.lineTo(cx - r * 1.55, cy - r * 0.35);
+    pctx.lineTo(cx - r, cy - r * 0.45);
+    pctx.closePath();
+    pctx.fill();
+    pctx.stroke();
+    pctx.beginPath();
+    pctx.moveTo(cx + r, cy - r * 0.1);
+    pctx.lineTo(cx + r * 1.55, cy - r * 0.35);
+    pctx.lineTo(cx + r, cy - r * 0.45);
+    pctx.closePath();
+    pctx.fill();
+    pctx.stroke();
+  } else if (s.id === 'greenlantern') {
+    pctx.fillStyle = '#0b0c12';
+    pctx.beginPath();
+    pctx.arc(cx, cy - r * 0.38, r * 0.96, Math.PI, 0);
+    pctx.fill();
+    pctx.fillStyle = '#16a34a';
+    pctx.fillRect(cx - r * 0.85, cy - r * 0.35, r * 1.7, r * 0.5);
+    pctx.strokeRect(cx - r * 0.85, cy - r * 0.35, r * 1.7, r * 0.5);
+  } else if (s.id === 'thor') {
+    pctx.fillStyle = '#facc15';
+    pctx.beginPath();
+    pctx.arc(cx, cy - r * 0.2, r * 1.05, Math.PI * 0.9, Math.PI * 2.1);
+    pctx.lineTo(cx + r * 0.9, cy + r * 1.1);
+    pctx.lineTo(cx - r * 0.9, cy + r * 1.1);
+    pctx.closePath();
+    pctx.fill();
+    pctx.fillStyle = s.skin;
+    pctx.beginPath();
+    pctx.arc(cx, cy + r * 0.05, r * 0.75, 0, Math.PI * 2);
+    pctx.fill();
+    pctx.fillStyle = '#e2e8f0';
+    pctx.fillRect(cx - r * 1.25, cy - r * 1.0, r * 0.38, r * 0.7);
+    pctx.fillRect(cx + r * 0.87, cy - r * 1.0, r * 0.38, r * 0.7);
+  } else if (s.id === 'hulk') {
+    pctx.fillStyle = '#14532d';
+    pctx.beginPath();
+    pctx.arc(cx, cy - r * 0.2, r * 1.0, Math.PI, 0);
+    pctx.fill();
+    pctx.lineWidth = 3.5;
+    pctx.beginPath();
+    pctx.moveTo(cx - r * 0.7, cy - r * 0.3);
+    pctx.lineTo(cx + r * 0.7, cy - r * 0.2);
+    pctx.stroke();
   } else if (s.id === 'thanos') {
     pctx.fillStyle = '#eab308';
     pctx.fillRect(cx - r * 0.95, cy - r * 0.85, r * 1.9, r * 0.45);
@@ -244,7 +302,7 @@ export function drawPortrait(pctx, heroId, x, y, size) {
 export function drawFighter(ctx, f) {
   const s = f.spec;
   const bp = BODY_PROFILES[s.id] || BODY_PROFILES.batman;
-  const scale = s.isBoss ? 1.15 : 1.0;
+  const scale = s.isBoss ? 1.15 : s.id === 'hulk' ? 1.14 : 1.0;
   const crouchOff = f.state === 'crouch' ? 40 : 0;
   const idleBob = f.state === 'idle' ? Math.sin(f.animT * 6.5) * 3 : 0;
   const walkCycle = f.state === 'walk' ? Math.sin(f.animT * 13) : 0;
@@ -422,6 +480,30 @@ export function drawFighter(ctx, f) {
     ctx.beginPath();
     ctx.arc(5, torsoTopY + 26, 4.5, 0, Math.PI * 2);
     ctx.fill();
+  } else if (s.id === 'flash') {
+    ctx.beginPath();
+    ctx.arc(4, torsoTopY + 26, 12, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#dc2626';
+    ctx.beginPath();
+    ctx.moveTo(8, torsoTopY + 16);
+    ctx.lineTo(-2, torsoTopY + 28);
+    ctx.lineTo(4, torsoTopY + 28);
+    ctx.lineTo(0, torsoTopY + 37);
+    ctx.lineTo(11, torsoTopY + 24);
+    ctx.lineTo(5, torsoTopY + 24);
+    ctx.closePath();
+    ctx.fill();
+  } else if (s.id === 'hulk') {
+    ctx.strokeStyle = 'rgba(11,12,18,0.5)';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(4, torsoTopY + 12);
+    ctx.lineTo(4, torsoTopY + 44);
+    ctx.moveTo(-16, torsoTopY + 30);
+    ctx.lineTo(24, torsoTopY + 30);
+    ctx.stroke();
   } else {
     ctx.beginPath();
     ctx.arc(4, torsoTopY + 26, 10, 0, Math.PI * 2);
@@ -430,7 +512,7 @@ export function drawFighter(ctx, f) {
   }
 
   // Cabeça
-  ctx.fillStyle = ['batman', 'spiderman', 'ironman'].includes(s.id) ? s.c1 : s.skin;
+  ctx.fillStyle = ['batman', 'spiderman', 'ironman', 'flash'].includes(s.id) ? s.c1 : s.skin;
   ctx.strokeStyle = '#0b0c12';
   ctx.lineWidth = 4;
   ctx.beginPath();
@@ -488,6 +570,56 @@ export function drawFighter(ctx, f) {
     ctx.fillStyle = '#facc15';
     ctx.fillRect(-4, headY - 12, 22, 24);
     ctx.strokeRect(-4, headY - 12, 22, 24);
+  } else if (s.id === 'flash') {
+    ctx.fillStyle = '#facc15';
+    ctx.beginPath();
+    ctx.moveTo(-18, headY - 4);
+    ctx.lineTo(-38, headY - 12);
+    ctx.lineTo(-18, headY - 14);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(-14, headY + 8);
+    ctx.lineTo(-34, headY + 6);
+    ctx.lineTo(-16, headY - 2);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = s.skin;
+    ctx.fillRect(4, headY - 2, 16, 12);
+  } else if (s.id === 'greenlantern') {
+    ctx.fillStyle = '#0b0c12';
+    ctx.beginPath();
+    ctx.arc(2, headY - 8, bp.headR - 1, Math.PI, 0);
+    ctx.fill();
+    ctx.fillStyle = '#16a34a';
+    ctx.fillRect(-2, headY - 8, 24, 10);
+    ctx.strokeRect(-2, headY - 8, 24, 10);
+  } else if (s.id === 'thor') {
+    ctx.fillStyle = '#facc15';
+    ctx.beginPath();
+    ctx.arc(2, headY - 6, bp.headR + 1, Math.PI * 0.95, Math.PI * 2.05);
+    ctx.lineTo(-10, headY + 14);
+    ctx.lineTo(-18, headY + 20);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = '#e2e8f0';
+    ctx.fillRect(-16, headY - 28, 8, 14);
+    ctx.strokeRect(-16, headY - 28, 8, 14);
+    ctx.fillRect(10, headY - 28, 8, 14);
+    ctx.strokeRect(10, headY - 28, 8, 14);
+  } else if (s.id === 'hulk') {
+    ctx.fillStyle = '#14532d';
+    ctx.beginPath();
+    ctx.arc(2, headY - 6, bp.headR, Math.PI, 0);
+    ctx.fill();
+    ctx.strokeStyle = '#0b0c12';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(6, headY - 10);
+    ctx.lineTo(22, headY - 14);
+    ctx.stroke();
   } else if (s.id === 'thanos') {
     ctx.fillStyle = '#eab308';
     ctx.fillRect(-bp.headR + 4, headY - 18, bp.headR * 1.8, 9);
@@ -498,7 +630,7 @@ export function drawFighter(ctx, f) {
   ctx.fillRect(8, headY - 6, 12, 6);
 
   // Braço da frente articulado (guarda / startup / active / recovery / vitória)
-  const gloveColor = s.id === 'ironman' ? s.c2 : s.id === 'thanos' ? '#eab308' : s.id === 'wonderwoman' ? '#facc15' : s.c1;
+  const gloveColor = s.id === 'ironman' ? s.c2 : s.id === 'thanos' ? '#eab308' : s.id === 'wonderwoman' ? '#facc15' : s.id === 'thor' ? '#94a3b8' : s.id === 'greenlantern' ? '#f8fafc' : s.id === 'flash' ? '#facc15' : s.id === 'hulk' ? s.skin : s.c1;
   if (f.state === 'block') {
     drawLimb(ctx, bp.shoulder * 0.5, shoulderY, 20, shoulderY + 18, bp.armW, s.c1);
     drawLimb(ctx, 20, shoulderY + 18, 22, shoulderY - 12, bp.armW, gloveColor, gloveColor);
@@ -554,10 +686,49 @@ export function drawFighter(ctx, f) {
 
     // Feixe gigante de Super (Superman / Iron Man / Chefões)
     if (f.attack.beam && f.attack.elapsed >= f.attack.active0) {
-      ctx.fillStyle = s.id === 'ironman' ? '#38bdf8' : s.id === 'thanos' ? '#c084fc' : '#ef4444';
-      ctx.fillRect(fistX - 10, torsoTopY + 2, 760, 48);
+      ctx.fillStyle = s.id === 'ironman' ? '#38bdf8' : s.id === 'thanos' ? '#c084fc' : s.id === 'greenlantern' ? '#22c55e' : s.id === 'thor' ? '#93c5fd' : '#ef4444';
+      ctx.fillRect(fistX - 10, torsoTopY + 2, f.attack.reach, 48);
       ctx.fillStyle = '#fff';
-      ctx.fillRect(fistX - 10, torsoTopY + 16, 760, 20);
+      ctx.fillRect(fistX - 10, torsoTopY + 16, f.attack.reach, 20);
+      if (s.id === 'thor') {
+        ctx.strokeStyle = '#fde047';
+        ctx.lineWidth = 4;
+        for (let k = 0; k < 4; k++) {
+          const bx = fistX + 60 + k * 120;
+          ctx.beginPath();
+          ctx.moveTo(bx, torsoTopY - 140);
+          ctx.lineTo(bx - 16, torsoTopY - 70);
+          ctx.lineTo(bx + 10, torsoTopY - 50);
+          ctx.lineTo(bx - 6, torsoTopY + 6);
+          ctx.stroke();
+        }
+      }
+    }
+
+    // Itens por herói: Mjolnir (Thor) e construto/anel (Lanterna Verde)
+    if (s.id === 'thor') {
+      ctx.fillStyle = '#92400e';
+      ctx.fillRect(fistX - 2, fistY - 4, 34, 8);
+      ctx.fillStyle = '#cbd5e1';
+      ctx.fillRect(fistX + 26, fistY - 16, 26, 32);
+      ctx.strokeRect(fistX + 26, fistY - 16, 26, 32);
+    } else if (s.id === 'greenlantern' && atkPhase === 'active') {
+      ctx.save();
+      ctx.globalAlpha = 0.55;
+      ctx.fillStyle = '#4ade80';
+      ctx.strokeStyle = '#14532d';
+      ctx.fillRect(fistX + 6, fistY - 26, 70, 52);
+      ctx.strokeRect(fistX + 6, fistY - 26, 70, 52);
+      ctx.restore();
+    } else if (s.id === 'flash' && atkPhase === 'active') {
+      ctx.strokeStyle = '#fde047';
+      ctx.lineWidth = 3;
+      for (let k = 0; k < 3; k++) {
+        ctx.beginPath();
+        ctx.moveTo(-30 - k * 26, shoulderY + k * 14);
+        ctx.lineTo(-6 - k * 26, shoulderY + 6 + k * 14);
+        ctx.stroke();
+      }
     }
 
     // Laço da Mulher-Maravilha com ondulação dourada
@@ -578,6 +749,19 @@ export function drawFighter(ctx, f) {
     const guardBob = Math.sin(f.animT * 6.5) * 4;
     drawLimb(ctx, bp.shoulder * 0.45, shoulderY, 24, shoulderY + 22 + guardBob, bp.armW, s.c1);
     drawLimb(ctx, 24, shoulderY + 22 + guardBob, 36, shoulderY + 4 + guardBob, bp.armW, gloveColor, gloveColor);
+    if (s.id === 'thor') {
+      ctx.fillStyle = '#92400e';
+      ctx.fillRect(34, shoulderY + 6 + guardBob, 8, 40);
+      ctx.fillStyle = '#cbd5e1';
+      ctx.fillRect(22, shoulderY - 12 + guardBob, 32, 18);
+      ctx.strokeRect(22, shoulderY - 12 + guardBob, 32, 18);
+    } else if (s.id === 'greenlantern') {
+      ctx.fillStyle = '#4ade80';
+      ctx.beginPath();
+      ctx.arc(40, shoulderY + 6 + guardBob, 5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
   }
 
   ctx.restore();
@@ -609,6 +793,52 @@ export function drawProjectiles(ctx) {
       ctx.strokeRect(-38, -9, 76, 18);
       ctx.fillStyle = '#fff';
       ctx.fillRect(-26, -3, 52, 6);
+    } else if (p.kind === 'bolt') {
+      ctx.beginPath();
+      ctx.moveTo(-34, -4);
+      ctx.lineTo(-6, -14);
+      ctx.lineTo(-10, -2);
+      ctx.lineTo(30, -6);
+      ctx.lineTo(4, 14);
+      ctx.lineTo(8, 2);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    } else if (p.kind === 'lanternBlast') {
+      ctx.globalAlpha = 0.9;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, p.r * 1.6, p.r, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#dcfce7';
+      ctx.beginPath();
+      ctx.ellipse(0, 0, p.r * 0.9, p.r * 0.45, 0, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (p.kind === 'mjolnir') {
+      ctx.rotate(performance.now() * 0.02);
+      ctx.fillStyle = '#92400e';
+      ctx.fillRect(-4, -4, 36, 8);
+      ctx.strokeRect(-4, -4, 36, 8);
+      ctx.fillStyle = '#cbd5e1';
+      ctx.fillRect(-26, -16, 30, 32);
+      ctx.strokeRect(-26, -16, 30, 32);
+      ctx.fillStyle = '#93c5fd';
+      ctx.fillRect(-20, -4, 18, 8);
+    } else if (p.kind === 'shockwave') {
+      ctx.globalAlpha = 0.85;
+      ctx.lineWidth = 8;
+      ctx.strokeStyle = '#0b0c12';
+      ctx.beginPath();
+      ctx.arc(-10, 0, p.r, -1.1, 1.1);
+      ctx.stroke();
+      ctx.strokeStyle = p.col;
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(-10, 0, p.r, -1.1, 1.1);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(-24, 0, p.r * 0.7, -1.1, 1.1);
+      ctx.stroke();
     } else if (p.kind === 'batarang' || p.kind === 'tiara') {
       ctx.rotate(performance.now() * 0.018);
       ctx.beginPath();

@@ -1,6 +1,6 @@
 import { MAX_HP } from '../constants.js';
 
-export const HERO_ORDER = ['batman', 'superman', 'wonderwoman', 'spiderman', 'wolverine', 'ironman'];
+export const HERO_ORDER = ['batman', 'superman', 'wonderwoman', 'flash', 'greenlantern', 'spiderman', 'wolverine', 'ironman', 'thor', 'hulk'];
 
 export const HERO_SPECS = {
   batman: {
@@ -135,6 +135,94 @@ export const HERO_SPECS = {
       ['Super: Unibeam Máximo', 'Botão Super (Barra 100%)']
     ]
   },
+  flash: {
+    id: 'flash',
+    name: 'FLASH',
+    universe: 'DC',
+    styleHint: 'Velocidade • Raios e Tornado',
+    speed: 500,
+    jump: 1000,
+    power: 0.88,
+    hp: 92,
+    c1: '#dc2626',
+    c2: '#facc15',
+    accent: '#facc15',
+    cape: null,
+    skin: '#f1c29b',
+    superName: 'IMPACTO INFINITO',
+    moves: [
+      ['Raio da Força de Aceleração', 'Especial (Neutro)'],
+      ['Tornado Giratório', 'Frente/Cima + Esp.'],
+      ['Vibração Relâmpago', 'Trás + Esp.'],
+      ['Super: Impacto Infinito', 'Botão Super (Barra 100%)']
+    ]
+  },
+  greenlantern: {
+    id: 'greenlantern',
+    name: 'LANTERNA VERDE',
+    universe: 'DC',
+    styleHint: 'Equilíbrio • Construtos de Anel',
+    speed: 385,
+    jump: 980,
+    power: 1.02,
+    hp: MAX_HP,
+    c1: '#16a34a',
+    c2: '#14532d',
+    accent: '#86efac',
+    cape: null,
+    skin: '#e0a97c',
+    superName: 'FORÇA DE VONTADE',
+    moves: [
+      ['Canhão de Energia', 'Especial (Neutro)'],
+      ['Martelo Construto', 'Frente/Cima + Esp.'],
+      ['Escudo de Vontade', 'Trás + Esp.'],
+      ['Super: Força de Vontade', 'Botão Super (Barra 100%)']
+    ]
+  },
+  thor: {
+    id: 'thor',
+    name: 'THOR',
+    universe: 'MARVEL',
+    styleHint: 'Força • Mjolnir e Trovão',
+    speed: 360,
+    jump: 960,
+    power: 1.16,
+    hp: MAX_HP,
+    c1: '#475569',
+    c2: '#1e3a8a',
+    accent: '#e2e8f0',
+    cape: '#b91c1c',
+    skin: '#f3c6a0',
+    superName: 'TEMPESTADE DE ASGARD',
+    moves: [
+      ['Arremesso do Mjolnir', 'Especial (Neutro)'],
+      ['Chamado do Trovão', 'Frente/Cima + Esp.'],
+      ['Investida de Asgard', 'Trás + Esp.'],
+      ['Super: Tempestade de Asgard', 'Botão Super (Barra 100%)']
+    ]
+  },
+  hulk: {
+    id: 'hulk',
+    name: 'HULK',
+    universe: 'MARVEL',
+    styleHint: 'Tanque • Esmaga e Terremoto',
+    speed: 310,
+    jump: 930,
+    power: 1.26,
+    hp: 115,
+    c1: '#22c55e',
+    c2: '#7e22ce',
+    accent: '#a3e635',
+    cape: null,
+    skin: '#22c55e',
+    superName: 'HULK ESMAGA!',
+    moves: [
+      ['Palma Sônica', 'Especial (Neutro)'],
+      ['Salto Esmagador', 'Frente/Cima + Esp.'],
+      ['Terremoto Gama', 'Trás + Esp.'],
+      ['Super: HULK ESMAGA!', 'Botão Super (Barra 100%)']
+    ]
+  },
   thanos: {
     id: 'thanos',
     name: 'THANOS',
@@ -195,6 +283,10 @@ export function getIntroQuotes(id1, id2) {
     batman_spiderman: ['Gotham não precisa de piadas, garoto.', 'Calma, morcegão! É só um treino amistoso!'],
     ironman_superman: ['Vamos ver o que essa armadura aguenta.', 'Prepare-se, escoteiro: tecnologia vence força!'],
     wolverine_wonderwoman: ['A verdade corta mais fundo que garras.', 'Quero ver segurar meu adamantium, princesa!'],
+    flash_spiderman: ['Já terminei antes de você piscar!', 'Rápido, mas eu tenho sentido-aranha!'],
+    superman_thor: ['Um deus contra o Homem de Aço. Justo.', 'Que os trovões decidam, filho de Krypton!'],
+    hulk_superman: ['HULK ESMAGA ESCOTEIRO!', 'Respire fundo, grandão. Não quero te machucar.'],
+    greenlantern_ironman: ['Meu anel contra sua armadura, Stark.', 'Vontade não vence repulsores, Lanterna!'],
     batman_ironman: ['Dinheiro não substitui disciplina, Stark.', 'Que tal comparar nossos brinquedos, Wayne?']
   };
   if (custom[pair]) return id1 < id2 ? custom[pair] : [custom[pair][1], custom[pair][0]];
@@ -205,6 +297,10 @@ export function getIntroQuotes(id1, id2) {
     spiderman: 'Hora do show! Cadê a câmera?',
     wolverine: 'SNIKT! Vamos acabar logo com isso.',
     ironman: 'JARVIS, aumente a potência dos repulsores.',
+    flash: 'Corra o quanto quiser, eu chego antes!',
+    greenlantern: 'Em plena luz ou em noite escura…',
+    thor: 'Pelo trovão de Asgard!',
+    hulk: 'HULK ESMAGAR!',
     thanos: 'O equilíbrio do multiverso é inevitável!',
     darkseid: 'Ajoelhe-se diante dos Raios Ômega!'
   };
@@ -219,6 +315,10 @@ export function getVictoryQuote(id) {
     spiderman: 'Com grandes combos vêm grandes responsabilidades!',
     wolverine: 'Eu sou o melhor no que eu faço, cara.',
     ironman: 'Mais uma vitória brilhante para as Indústrias Stark!',
+    flash: 'Nem deu tempo de suar!',
+    greenlantern: 'A vontade é a arma mais poderosa do universo.',
+    thor: 'Vitória digna do Valhalla!',
+    hulk: 'HULK MAIS FORTE!',
     thanos: 'Equilíbrio perfeito, como tudo deve ser.',
     darkseid: 'Apokolips reina sobre todos os mundos!'
   };

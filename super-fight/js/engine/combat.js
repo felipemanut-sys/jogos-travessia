@@ -62,12 +62,12 @@ export function updateProjectiles(dt) {
       if (p.x + p.r > b.x && p.x - p.r < b.x + b.w && p.y + p.r > b.y && p.y - p.r < b.y + b.h) {
         target.receiveHit(p.owner, {
           dmg: p.dmg,
-          stun: 12,
+          stun: p.stun || 12,
           level: 'mid',
-          kb: 200,
+          kb: p.kb || 200,
           tag: p.tag,
           slow: p.slow,
-          heavy: false
+          heavy: !!p.stun
         });
         game.projectiles.splice(i, 1);
         continue;
