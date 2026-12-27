@@ -1,78 +1,19 @@
 import { W, GROUND_Y, clamp } from '../constants.js';
 import { game } from '../state.js';
 import { HERO_SPECS } from '../data/roster.js';
-
-const BODY_PROFILES = {
-  batman:      { shoulder: 33, waist: 23, torsoH: 72, legW: 19, armW: 16, headR: 23 },
-  superman:    { shoulder: 36, waist: 24, torsoH: 74, legW: 21, armW: 18, headR: 23 },
-  wonderwoman: { shoulder: 27, waist: 19, torsoH: 68, legW: 17, armW: 14, headR: 22 },
-  spiderman:   { shoulder: 26, waist: 18, torsoH: 66, legW: 16, armW: 14, headR: 22 },
-  wolverine:   { shoulder: 34, waist: 25, torsoH: 64, legW: 20, armW: 18, headR: 23 },
-  ironman:     { shoulder: 33, waist: 22, torsoH: 72, legW: 20, armW: 17, headR: 23 },
-  flash:       { shoulder: 28, waist: 19, torsoH: 68, legW: 17, armW: 15, headR: 22 },
-  greenlantern:{ shoulder: 34, waist: 23, torsoH: 72, legW: 19, armW: 17, headR: 23 },
-  thor:        { shoulder: 39, waist: 25, torsoH: 74, legW: 21, armW: 19, headR: 23 },
-  hulk:        { shoulder: 50, waist: 30, torsoH: 78, legW: 27, armW: 25, headR: 24 },
-  thanos:      { shoulder: 42, waist: 29, torsoH: 78, legW: 24, armW: 22, headR: 25 },
-  darkseid:    { shoulder: 42, waist: 30, torsoH: 78, legW: 24, armW: 22, headR: 24 }
-};
-
-function drawCape(ctx, color, shoulderY, sway, wave, lengthScale = 1) {
-  ctx.fillStyle = color;
-  ctx.strokeStyle = '#0b0c12';
-  ctx.lineWidth = 4;
-  ctx.beginPath();
-  ctx.moveTo(-18, shoulderY);
-  ctx.bezierCurveTo(
-    -58 - sway * 0.5, shoulderY + 34,
-    -76 - sway - wave * 0.6, -54 * lengthScale,
-    -72 - sway - wave, -12
-  );
-  ctx.lineTo(-42 - wave * 0.4, -22);
-  ctx.lineTo(-22 - wave * 0.25, -10);
-  ctx.lineTo(-6, -24);
-  ctx.closePath();
-  ctx.fill();
-  ctx.stroke();
-
-  // Sombra chapada em nanquim na dobra da capa
-  ctx.fillStyle = 'rgba(11,12,18,0.28)';
-  ctx.beginPath();
-  ctx.moveTo(-18, shoulderY);
-  ctx.lineTo(-56 - sway * 0.5, -16);
-  ctx.lineTo(-34 - sway * 0.3, -20);
-  ctx.closePath();
-  ctx.fill();
-}
-
-function drawLimb(ctx, x1, y1, x2, y2, w, color, bootOrGlove = null) {
-  ctx.save();
-  ctx.lineCap = 'round';
-  ctx.strokeStyle = '#0b0c12';
-  ctx.lineWidth = w + 7;
-  ctx.beginPath();
-  ctx.moveTo(x1, y1);
-  ctx.lineTo(x2, y2);
-  ctx.stroke();
-
-  ctx.strokeStyle = color;
-  ctx.lineWidth = w;
-  ctx.beginPath();
-  ctx.moveTo(x1, y1);
-  ctx.lineTo(x2, y2);
-  ctx.stroke();
-
-  if (bootOrGlove) {
-    ctx.strokeStyle = '#0b0c12';
-    ctx.fillStyle = bootOrGlove;
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.arc(x2, y2, w * 0.58, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-  }
-  ctx.restore();
-}
+import {
+  INK,
+  getBodyProfile,
+  getExpression,
+  drawSegmentHQ,
+  drawShoulderHQ,
+  drawFistHQ,
+  drawBootLegHQ,
+  drawDynamicCapeHQ,
+  drawTorsoHQ,
+  drawEmblemHQ,
+  drawHeadHQ
+} from './fighter-hq.js';
 
 function drawStarburst(ctx, x, y, outerR, innerR, points, fill, stroke = '#0b0c12') {
   ctx.save();
@@ -301,14 +242,14 @@ export function drawPortrait(pctx, heroId, x, y, size) {
 
 export function drawFighter(ctx, f) {
   const s = f.spec;
-  const bp = BODY_PROFILES[s.id] || BODY_PROFILES.batman;
-  const scale = s.isBoss ? 1.15 : s.id === 'hulk' ? 1.14 : 1.0;
+  const bp = getBodyProfile(s.id);
+  const scale = bp.scale || (s.isBoss ? 1.15 : 1.0);
   const crouchOff = f.state === 'crouch' ? 40 : 0;
   const idleBob = f.state === 'idle' ? Math.sin(f.animT * 6.5) * 3 : 0;
   const walkCycle = f.state === 'walk' ? Math.sin(f.animT * 13) : 0;
   const bob = f.state === 'walk' ? Math.abs(walkCycle) * 5 : idleBob;
   const floatY =
-    f.state === 'win' && (s.id === 'superman' || s.id === 'ironman' || s.isBoss)
+    f.state === 'win' && (s.id === 'superman' || s.id === 'ironman' || s.id === 'thor' || s.id === 'greenlantern' || s.isBoss)
       ? -24 - Math.sin(f.animT * 5) * 8
       : 0;
 
@@ -333,7 +274,7 @@ export function drawFighter(ctx, f) {
     }
   }
 
-  // Sombra no chão
+  // Sombra no chão responsiva ao pulo
   const airH = clamp((GROUND_Y - f.y) / 280, 0, 1);
   ctx.fillStyle = `rgba(0,0,0,${0.44 * (1 - airH * 0.65)})`;
   ctx.beginPath();
@@ -387,32 +328,80 @@ export function drawFighter(ctx, f) {
 
   const hipY = -72 + crouchOff * 0.65 + bob;
   const torsoTopY = hipY - bp.torsoH;
-  const shoulderY = torsoTopY + 14;
-  const headY = torsoTopY - 22;
-  const bootColor = s.id === 'batman' || s.id === 'spiderman' ? s.c2 : s.id === 'ironman' ? s.c2 : s.id === 'superman' ? '#dc2626' : s.c2;
+  const shoulderY = torsoTopY + 13;
+  const headY = torsoTopY - 23;
 
-  // Capa ondulando (Batman / Superman)
+  // Paleta anatômica por personagem (coxa, bota, braço, luva)
+  const thighColor =
+    s.id === 'wonderwoman' ? s.skin :
+    s.id === 'superman' ? s.c1 :
+    s.id === 'flash' ? s.c1 :
+    s.id === 'greenlantern' ? '#111827' :
+    s.id === 'hulk' ? s.c2 :
+    s.c2;
+
+  const bootColor =
+    s.id === 'superman' ? '#dc2626' :
+    s.id === 'wonderwoman' ? '#b91c1c' :
+    s.id === 'flash' ? '#facc15' :
+    s.id === 'greenlantern' ? '#16a34a' :
+    s.id === 'thor' ? '#475569' :
+    s.id === 'hulk' ? s.skin :
+    s.id === 'batman' ? '#111827' :
+    s.id === 'spiderman' ? '#dc2626' :
+    s.c2;
+
+  const armColor =
+    s.id === 'wonderwoman' || s.id === 'thor' || s.id === 'wolverine' || s.id === 'hulk'
+      ? s.skin
+      : s.c1;
+
+  const gloveColor =
+    s.id === 'ironman' ? s.c2 :
+    s.id === 'thanos' ? '#eab308' :
+    s.id === 'wonderwoman' ? '#facc15' :
+    s.id === 'thor' ? '#94a3b8' :
+    s.id === 'greenlantern' ? '#f8fafc' :
+    s.id === 'flash' ? '#facc15' :
+    s.id === 'batman' ? '#111827' :
+    s.id === 'wolverine' ? s.c2 :
+    s.id === 'hulk' ? s.skin :
+    s.c1;
+
+  const barefoot = s.id === 'hulk';
+  const cuffColor = s.id === 'wonderwoman' ? '#facc15' : bootColor;
+
+  // Capa dinâmica fluida (Batman, Superman, Thor)
   if (s.cape) {
-    const sway = (Math.abs(f.vx) * 0.04) + (atkPhase === 'active' ? 18 : 0);
-    const wave = Math.sin(f.animT * 8) * 10;
-    drawCape(ctx, s.cape, shoulderY - 4, sway, wave, s.id === 'batman' ? 1.05 : 0.95);
+    drawDynamicCapeHQ(ctx, f, s.cape, shoulderY);
   }
 
-  // Pernas articuladas (trás e frente)
+  // Pernas articuladas com coxas e botas marcadas
   const backLegSwing = f.state === 'walk' ? -walkCycle * 22 : f.state === 'jump' ? -14 : 0;
   const frontLegSwing = f.state === 'walk' ? walkCycle * 22 : f.state === 'jump' ? 16 : 0;
 
   // Perna de trás
-  drawLimb(ctx, -12, hipY, -18 + backLegSwing * 0.4, hipY + 34 - crouchOff * 0.25, bp.legW * 0.92, s.c2);
-  drawLimb(ctx, -18 + backLegSwing * 0.4, hipY + 34 - crouchOff * 0.25, -20 + backLegSwing * 0.8, -6, bp.legW * 0.82, bootColor, bootColor);
+  const bKneeX = -18 + backLegSwing * 0.4;
+  const bKneeY = hipY + 34 - crouchOff * 0.25;
+  const bFootX = -20 + backLegSwing * 0.8;
+  drawSegmentHQ(ctx, -11, hipY + 4, bKneeX, bKneeY, bp.thighW * 0.94, bp.calfW * 0.94, thighColor, 0.18);
+  drawBootLegHQ(ctx, bKneeX, bKneeY, bFootX, -6, bp.calfW * 0.9, bootColor, cuffColor, barefoot, false);
 
-  // Braço de trás (em guarda)
-  drawLimb(ctx, -bp.shoulder * 0.55, shoulderY, -bp.shoulder * 0.72, shoulderY + 30, bp.armW * 0.85, s.c1, s.id === 'ironman' ? s.c2 : s.c1);
+  // Braço de trás (em guarda com ombro, bíceps, antebraço e punho)
+  const bShX = -bp.shoulder * 0.62;
+  const bElbX = -bp.shoulder * 0.82;
+  const bElbY = shoulderY + 22;
+  const bFistX = -bp.shoulder * 0.45;
+  const bFistY = shoulderY + 14;
+  drawShoulderHQ(ctx, bShX, shoulderY, bp.upperArmW * 0.62, s.id === 'hulk' ? s.skin : s.c1);
+  drawSegmentHQ(ctx, bShX, shoulderY, bElbX, bElbY, bp.upperArmW * 0.88, bp.foreArmW * 0.88, armColor, 0.16);
+  drawSegmentHQ(ctx, bElbX, bElbY, bFistX, bFistY, bp.foreArmW * 0.88, bp.foreArmW * 0.72, gloveColor, 0.1);
+  drawFistHQ(ctx, bFistX, bFistY, bp.foreArmW * 0.56, gloveColor, -0.2);
 
   // Perna da frente (com chute articulado e rastro HQ)
   if (kicking) {
     const reach = atkPhase === 'startup' ? 30 : atkPhase === 'active' ? (f.attack.name === 'sweep' ? 92 : 84) : 48;
-    const kickY = f.attack.name === 'sweep' ? -18 : f.attack.name === 'airKick' ? hipY + 6 : hipY - 12;
+    const kickY = f.attack.name === 'sweep' ? -16 : f.attack.name === 'airKick' ? hipY + 6 : hipY - 12;
     if (atkPhase === 'active') {
       ctx.save();
       ctx.strokeStyle = s.accent;
@@ -423,254 +412,70 @@ export function drawFighter(ctx, f) {
       ctx.stroke();
       ctx.restore();
     }
-    drawLimb(ctx, 10, hipY, 10 + reach * 0.5, (hipY + kickY) * 0.5, bp.legW, s.c2);
-    drawLimb(ctx, 10 + reach * 0.5, (hipY + kickY) * 0.5, 10 + reach, kickY, bp.legW * 0.85, bootColor, bootColor);
+    const fKneeX = 10 + reach * 0.48;
+    const fKneeY = (hipY + kickY) * 0.5;
+    drawSegmentHQ(ctx, 10, hipY + 2, fKneeX, fKneeY, bp.thighW, bp.calfW, thighColor, 0.18);
+    drawBootLegHQ(ctx, fKneeX, fKneeY, 10 + reach, kickY, bp.calfW * 0.94, bootColor, cuffColor, barefoot, true);
   } else {
-    drawLimb(ctx, 10, hipY, 14 + frontLegSwing * 0.45, hipY + 34 - crouchOff * 0.25, bp.legW, s.c2);
-    drawLimb(ctx, 14 + frontLegSwing * 0.45, hipY + 34 - crouchOff * 0.25, 16 + frontLegSwing * 0.85, -6, bp.legW * 0.85, bootColor, bootColor);
+    const fKneeX = 14 + frontLegSwing * 0.45;
+    const fKneeY = hipY + 34 - crouchOff * 0.25;
+    const fFootX = 16 + frontLegSwing * 0.85;
+    drawSegmentHQ(ctx, 10, hipY + 4, fKneeX, fKneeY, bp.thighW, bp.calfW, thighColor, 0.18);
+    drawBootLegHQ(ctx, fKneeX, fKneeY, fFootX, -6, bp.calfW * 0.94, bootColor, cuffColor, barefoot, false);
   }
 
-  // Tronco / Peitoral trapezoidal estilo HQ
-  ctx.fillStyle = s.c1;
-  ctx.strokeStyle = '#0b0c12';
-  ctx.lineWidth = 4;
-  ctx.beginPath();
-  ctx.moveTo(-bp.shoulder, torsoTopY);
-  ctx.lineTo(bp.shoulder, torsoTopY);
-  ctx.lineTo(bp.waist, hipY + 6);
-  ctx.lineTo(-bp.waist, hipY + 6);
-  ctx.closePath();
-  ctx.fill();
-  ctx.stroke();
+  // Tronco anatômico em "V" + cel-shading + emblema
+  drawTorsoHQ(ctx, s, bp, torsoTopY, hipY);
+  drawEmblemHQ(ctx, s, torsoTopY);
 
-  // Sombra chapada em nanquim no lado esquerdo do tronco
-  ctx.fillStyle = 'rgba(11,12,18,0.22)';
-  ctx.beginPath();
-  ctx.moveTo(-bp.shoulder, torsoTopY);
-  ctx.lineTo(-2, torsoTopY);
-  ctx.lineTo(-6, hipY + 6);
-  ctx.lineTo(-bp.waist, hipY + 6);
-  ctx.closePath();
-  ctx.fill();
+  // Cabeça anatômica + cel-shading + expressão facial reativa
+  const expr = getExpression(f, atkPhase);
+  drawHeadHQ(ctx, s, bp, headY, expr);
 
-  // Cinto / Faixa de utilidades
-  ctx.fillStyle = s.id === 'batman' || s.id === 'wonderwoman' || s.id === 'superman' ? s.accent : s.c2;
-  ctx.fillRect(-bp.waist, hipY - 8, bp.waist * 2, 12);
-  ctx.strokeRect(-bp.waist, hipY - 8, bp.waist * 2, 12);
+  // Braço da frente articulado (ombro, bíceps, antebraço e punho fechado)
+  const fShX = bp.shoulder * 0.58;
+  drawShoulderHQ(ctx, fShX, shoulderY, bp.upperArmW * 0.68, s.id === 'hulk' ? s.skin : s.c1);
 
-  // Emblema no peito por personagem
-  ctx.fillStyle = s.accent;
-  ctx.strokeStyle = '#0b0c12';
-  ctx.lineWidth = 2.5;
-  if (s.id === 'batman') {
-    ctx.beginPath();
-    ctx.ellipse(4, torsoTopY + 26, 15, 9, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-    ctx.fillStyle = '#0b0c12';
-    ctx.beginPath();
-    ctx.ellipse(4, torsoTopY + 26, 10, 4.5, 0, 0, Math.PI * 2);
-    ctx.fill();
-  } else if (s.id === 'superman') {
-    ctx.beginPath();
-    ctx.moveTo(-8, torsoTopY + 18);
-    ctx.lineTo(16, torsoTopY + 18);
-    ctx.lineTo(20, torsoTopY + 26);
-    ctx.lineTo(4, torsoTopY + 40);
-    ctx.lineTo(-12, torsoTopY + 26);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-  } else if (s.id === 'ironman') {
-    ctx.beginPath();
-    ctx.arc(5, torsoTopY + 26, 9, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-    ctx.fillStyle = '#e0f2fe';
-    ctx.beginPath();
-    ctx.arc(5, torsoTopY + 26, 4.5, 0, Math.PI * 2);
-    ctx.fill();
-  } else if (s.id === 'flash') {
-    ctx.beginPath();
-    ctx.arc(4, torsoTopY + 26, 12, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-    ctx.fillStyle = '#dc2626';
-    ctx.beginPath();
-    ctx.moveTo(8, torsoTopY + 16);
-    ctx.lineTo(-2, torsoTopY + 28);
-    ctx.lineTo(4, torsoTopY + 28);
-    ctx.lineTo(0, torsoTopY + 37);
-    ctx.lineTo(11, torsoTopY + 24);
-    ctx.lineTo(5, torsoTopY + 24);
-    ctx.closePath();
-    ctx.fill();
-  } else if (s.id === 'hulk') {
-    ctx.strokeStyle = 'rgba(11,12,18,0.5)';
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.moveTo(4, torsoTopY + 12);
-    ctx.lineTo(4, torsoTopY + 44);
-    ctx.moveTo(-16, torsoTopY + 30);
-    ctx.lineTo(24, torsoTopY + 30);
-    ctx.stroke();
-  } else {
-    ctx.beginPath();
-    ctx.arc(4, torsoTopY + 26, 10, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-  }
-
-  // Cabeça
-  ctx.fillStyle = ['batman', 'spiderman', 'ironman', 'flash'].includes(s.id) ? s.c1 : s.skin;
-  ctx.strokeStyle = '#0b0c12';
-  ctx.lineWidth = 4;
-  ctx.beginPath();
-  ctx.arc(2, headY, bp.headR, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.stroke();
-
-  // Detalhes da cabeça por personagem
-  if (s.id === 'batman') {
-    ctx.fillStyle = s.c1;
-    ctx.beginPath();
-    ctx.moveTo(-14, headY - 12);
-    ctx.lineTo(-10, headY - 38);
-    ctx.lineTo(-2, headY - 18);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.moveTo(14, headY - 12);
-    ctx.lineTo(10, headY - 38);
-    ctx.lineTo(2, headY - 18);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-    ctx.fillStyle = s.skin;
-    ctx.fillRect(-4, headY + 4, 20, 12);
-  } else if (s.id === 'wolverine') {
-    ctx.fillStyle = '#0b0c12';
-    ctx.beginPath();
-    ctx.moveTo(-12, headY - 6);
-    ctx.lineTo(-22, headY - 32);
-    ctx.lineTo(0, headY - 16);
-    ctx.closePath();
-    ctx.fill();
-    ctx.beginPath();
-    ctx.moveTo(12, headY - 6);
-    ctx.lineTo(24, headY - 32);
-    ctx.lineTo(4, headY - 16);
-    ctx.closePath();
-    ctx.fill();
-  } else if (s.id === 'wonderwoman') {
-    ctx.fillStyle = '#0b0c12';
-    ctx.beginPath();
-    ctx.arc(-2, headY - 4, bp.headR + 1, Math.PI * 0.85, Math.PI * 1.9);
-    ctx.fill();
-    ctx.fillStyle = '#facc15';
-    ctx.fillRect(-bp.headR + 4, headY - 13, bp.headR * 1.8, 7);
-    ctx.strokeRect(-bp.headR + 4, headY - 13, bp.headR * 1.8, 7);
-  } else if (s.id === 'superman') {
-    ctx.fillStyle = '#0b0c12';
-    ctx.beginPath();
-    ctx.arc(2, headY - 7, bp.headR - 2, Math.PI, 0);
-    ctx.fill();
-  } else if (s.id === 'ironman') {
-    ctx.fillStyle = '#facc15';
-    ctx.fillRect(-4, headY - 12, 22, 24);
-    ctx.strokeRect(-4, headY - 12, 22, 24);
-  } else if (s.id === 'flash') {
-    ctx.fillStyle = '#facc15';
-    ctx.beginPath();
-    ctx.moveTo(-18, headY - 4);
-    ctx.lineTo(-38, headY - 12);
-    ctx.lineTo(-18, headY - 14);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.moveTo(-14, headY + 8);
-    ctx.lineTo(-34, headY + 6);
-    ctx.lineTo(-16, headY - 2);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-    ctx.fillStyle = s.skin;
-    ctx.fillRect(4, headY - 2, 16, 12);
-  } else if (s.id === 'greenlantern') {
-    ctx.fillStyle = '#0b0c12';
-    ctx.beginPath();
-    ctx.arc(2, headY - 8, bp.headR - 1, Math.PI, 0);
-    ctx.fill();
-    ctx.fillStyle = '#16a34a';
-    ctx.fillRect(-2, headY - 8, 24, 10);
-    ctx.strokeRect(-2, headY - 8, 24, 10);
-  } else if (s.id === 'thor') {
-    ctx.fillStyle = '#facc15';
-    ctx.beginPath();
-    ctx.arc(2, headY - 6, bp.headR + 1, Math.PI * 0.95, Math.PI * 2.05);
-    ctx.lineTo(-10, headY + 14);
-    ctx.lineTo(-18, headY + 20);
-    ctx.closePath();
-    ctx.fill();
-    ctx.fillStyle = '#e2e8f0';
-    ctx.fillRect(-16, headY - 28, 8, 14);
-    ctx.strokeRect(-16, headY - 28, 8, 14);
-    ctx.fillRect(10, headY - 28, 8, 14);
-    ctx.strokeRect(10, headY - 28, 8, 14);
-  } else if (s.id === 'hulk') {
-    ctx.fillStyle = '#14532d';
-    ctx.beginPath();
-    ctx.arc(2, headY - 6, bp.headR, Math.PI, 0);
-    ctx.fill();
-    ctx.strokeStyle = '#0b0c12';
-    ctx.lineWidth = 4;
-    ctx.beginPath();
-    ctx.moveTo(6, headY - 10);
-    ctx.lineTo(22, headY - 14);
-    ctx.stroke();
-  } else if (s.id === 'thanos') {
-    ctx.fillStyle = '#eab308';
-    ctx.fillRect(-bp.headR + 4, headY - 18, bp.headR * 1.8, 9);
-    ctx.strokeRect(-bp.headR + 4, headY - 18, bp.headR * 1.8, 9);
-  }
-
-  ctx.fillStyle = s.id === 'darkseid' ? '#ef4444' : s.id === 'ironman' ? '#38bdf8' : s.id === 'thanos' ? '#fde047' : '#fff';
-  ctx.fillRect(8, headY - 6, 12, 6);
-
-  // Braço da frente articulado (guarda / startup / active / recovery / vitória)
-  const gloveColor = s.id === 'ironman' ? s.c2 : s.id === 'thanos' ? '#eab308' : s.id === 'wonderwoman' ? '#facc15' : s.id === 'thor' ? '#94a3b8' : s.id === 'greenlantern' ? '#f8fafc' : s.id === 'flash' ? '#facc15' : s.id === 'hulk' ? s.skin : s.c1;
   if (f.state === 'block') {
-    drawLimb(ctx, bp.shoulder * 0.5, shoulderY, 20, shoulderY + 18, bp.armW, s.c1);
-    drawLimb(ctx, 20, shoulderY + 18, 22, shoulderY - 12, bp.armW, gloveColor, gloveColor);
+    drawSegmentHQ(ctx, fShX, shoulderY, 22, shoulderY + 18, bp.upperArmW, bp.foreArmW, armColor, 0.18);
+    drawSegmentHQ(ctx, 22, shoulderY + 18, 24, shoulderY - 12, bp.foreArmW, bp.foreArmW * 0.82, gloveColor, 0.12);
+    drawFistHQ(ctx, 24, shoulderY - 14, bp.foreArmW * 0.64, gloveColor, -1.2);
   } else if (punching) {
     let fistX = 28;
     let fistY = shoulderY + 10;
+    let elbowX = (fShX + fistX) * 0.5;
+    let elbowY = shoulderY + 14;
     if (atkPhase === 'startup') {
-      fistX = -18 * atkProg;
-      fistY = shoulderY + 6;
+      fistX = -16 * atkProg;
+      fistY = shoulderY + 8;
+      elbowX = -8 * atkProg;
+      elbowY = shoulderY + 18;
     } else if (atkPhase === 'active') {
-      const ext = f.attack.name === 'superAtk' ? 92 : 76;
+      const ext = f.attack.name === 'superAtk' ? 94 : 78;
       fistX = ext;
-      fistY = shoulderY + 6;
+      fistY = shoulderY + 4;
+      elbowX = (fShX + ext) * 0.52;
+      elbowY = shoulderY + 7;
       // Arco/rastro de movimento em soco
       ctx.save();
       ctx.strokeStyle = s.accent;
       ctx.globalAlpha = 0.52;
       ctx.lineWidth = 8;
       ctx.beginPath();
-      ctx.moveTo(16, shoulderY + 6);
-      ctx.lineTo(ext + 14, shoulderY + 6);
+      ctx.moveTo(16, shoulderY + 4);
+      ctx.lineTo(ext + 14, shoulderY + 4);
       ctx.stroke();
       ctx.restore();
     } else {
       fistX = 48 * (1 - atkProg * 0.55);
       fistY = shoulderY + 14;
+      elbowX = (fShX + fistX) * 0.5;
+      elbowY = shoulderY + 16;
     }
 
-    drawLimb(ctx, bp.shoulder * 0.5, shoulderY, (bp.shoulder * 0.5 + fistX) * 0.5, shoulderY + 12, bp.armW, s.c1);
-    drawLimb(ctx, (bp.shoulder * 0.5 + fistX) * 0.5, shoulderY + 12, fistX, fistY, bp.armW, gloveColor, gloveColor);
+    drawSegmentHQ(ctx, fShX, shoulderY, elbowX, elbowY, bp.upperArmW, bp.foreArmW, armColor, 0.18);
+    drawSegmentHQ(ctx, elbowX, elbowY, fistX, fistY, bp.foreArmW, bp.foreArmW * 0.82, gloveColor, 0.12);
+    drawFistHQ(ctx, fistX, fistY, bp.foreArmW * 0.66, gloveColor, 0);
 
     // Garras do Wolverine com rastro de corte HQ
     if (s.id === 'wolverine') {
@@ -678,8 +483,8 @@ export function drawFighter(ctx, f) {
       ctx.lineWidth = 3.5;
       for (let g = 0; g < 3; g++) {
         ctx.beginPath();
-        ctx.moveTo(fistX + 4, fistY - 6 + g * 6);
-        ctx.lineTo(fistX + 38, fistY - 9 + g * 6);
+        ctx.moveTo(fistX + 5, fistY - 6 + g * 6);
+        ctx.lineTo(fistX + 40, fistY - 9 + g * 6);
         ctx.stroke();
       }
       if (atkPhase === 'active') {
@@ -694,7 +499,7 @@ export function drawFighter(ctx, f) {
       }
     }
 
-    // Feixe gigante de Super (Superman / Iron Man / Chefões)
+    // Feixe gigante de Super (Superman / Iron Man / Lanterna / Thor / Chefões)
     if (f.attack.beam && f.attack.elapsed >= f.attack.active0) {
       ctx.fillStyle = s.id === 'ironman' ? '#38bdf8' : s.id === 'thanos' ? '#c084fc' : s.id === 'greenlantern' ? '#22c55e' : s.id === 'thor' ? '#93c5fd' : '#ef4444';
       ctx.fillRect(fistX - 10, torsoTopY + 2, f.attack.reach, 48);
@@ -715,18 +520,22 @@ export function drawFighter(ctx, f) {
       }
     }
 
-    // Itens por herói: Mjolnir (Thor) e construto/anel (Lanterna Verde)
+    // Itens por herói: Mjolnir (Thor), construto (Lanterna Verde) e raios (Flash)
     if (s.id === 'thor') {
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 3;
       ctx.fillStyle = '#92400e';
       ctx.fillRect(fistX - 2, fistY - 4, 34, 8);
+      ctx.strokeRect(fistX - 2, fistY - 4, 34, 8);
       ctx.fillStyle = '#cbd5e1';
       ctx.fillRect(fistX + 26, fistY - 16, 26, 32);
       ctx.strokeRect(fistX + 26, fistY - 16, 26, 32);
     } else if (s.id === 'greenlantern' && atkPhase === 'active') {
       ctx.save();
-      ctx.globalAlpha = 0.55;
+      ctx.globalAlpha = 0.58;
       ctx.fillStyle = '#4ade80';
       ctx.strokeStyle = '#14532d';
+      ctx.lineWidth = 3;
       ctx.fillRect(fistX + 6, fistY - 26, 70, 52);
       ctx.strokeRect(fistX + 6, fistY - 26, 70, 52);
       ctx.restore();
@@ -753,22 +562,32 @@ export function drawFighter(ctx, f) {
       ctx.restore();
     }
   } else if (f.state === 'win') {
-    drawLimb(ctx, bp.shoulder * 0.5, shoulderY, 22, shoulderY - 12, bp.armW, s.c1);
-    drawLimb(ctx, 22, shoulderY - 12, 26, shoulderY - 48, bp.armW, gloveColor, gloveColor);
+    drawSegmentHQ(ctx, fShX, shoulderY, 24, shoulderY - 12, bp.upperArmW, bp.foreArmW, armColor, 0.18);
+    drawSegmentHQ(ctx, 24, shoulderY - 12, 28, shoulderY - 48, bp.foreArmW, bp.foreArmW * 0.82, gloveColor, 0.12);
+    drawFistHQ(ctx, 28, shoulderY - 50, bp.foreArmW * 0.66, gloveColor, -1.5);
   } else {
     const guardBob = Math.sin(f.animT * 6.5) * 4;
-    drawLimb(ctx, bp.shoulder * 0.45, shoulderY, 24, shoulderY + 22 + guardBob, bp.armW, s.c1);
-    drawLimb(ctx, 24, shoulderY + 22 + guardBob, 36, shoulderY + 4 + guardBob, bp.armW, gloveColor, gloveColor);
+    const elbY = shoulderY + 22 + guardBob;
+    const handY = shoulderY + 4 + guardBob;
+    drawSegmentHQ(ctx, fShX, shoulderY, 24, elbY, bp.upperArmW, bp.foreArmW, armColor, 0.18);
+    drawSegmentHQ(ctx, 24, elbY, 37, handY, bp.foreArmW, bp.foreArmW * 0.82, gloveColor, 0.12);
+    drawFistHQ(ctx, 38, handY, bp.foreArmW * 0.64, gloveColor, -0.35);
+
     if (s.id === 'thor') {
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 3;
       ctx.fillStyle = '#92400e';
-      ctx.fillRect(34, shoulderY + 6 + guardBob, 8, 40);
+      ctx.fillRect(35, shoulderY + 6 + guardBob, 8, 40);
+      ctx.strokeRect(35, shoulderY + 6 + guardBob, 8, 40);
       ctx.fillStyle = '#cbd5e1';
-      ctx.fillRect(22, shoulderY - 12 + guardBob, 32, 18);
-      ctx.strokeRect(22, shoulderY - 12 + guardBob, 32, 18);
+      ctx.fillRect(23, shoulderY - 12 + guardBob, 32, 18);
+      ctx.strokeRect(23, shoulderY - 12 + guardBob, 32, 18);
     } else if (s.id === 'greenlantern') {
       ctx.fillStyle = '#4ade80';
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.arc(40, shoulderY + 6 + guardBob, 5, 0, Math.PI * 2);
+      ctx.arc(42, shoulderY + 4 + guardBob, 5, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
     }
@@ -781,7 +600,7 @@ export function drawFighter(ctx, f) {
     for (let i = 0; i < 3; i++) {
       const ang = f.animT * 6.5 + i * ((Math.PI * 2) / 3);
       ctx.fillStyle = '#ffd21f';
-      ctx.strokeStyle = '#0b0c12';
+      ctx.strokeStyle = INK;
       ctx.lineWidth = 2;
       ctx.beginPath();
       ctx.arc(f.x + Math.cos(ang) * 36, f.y - 188 + Math.sin(ang) * 10, 7.5, 0, Math.PI * 2);
