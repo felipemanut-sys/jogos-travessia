@@ -13,46 +13,49 @@
 <body class="flex flex-col h-[100dvh] w-full overflow-hidden select-none">
 
   <!-- ==================== FAIXA SUPERIOR INTEGRADA (PETRÓLEO TRANSLÚCIDO + ÍCONES SVG) ==================== -->
-  <header id="hud-header" class="fixed top-0 inset-x-0 z-30 hud-glass px-2.5 sm:px-4 py-1.5">
-    <div class="max-w-7xl mx-auto flex items-center justify-between gap-2">
-      <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
+  <header id="hud-header" class="fixed top-0 inset-x-0 z-30 hud-glass px-2.5 sm:px-5 lg:px-6 py-1.5">
+    <div class="w-full flex items-center justify-between gap-2 sm:gap-3">
+      <!-- Esquerda: Voltar -->
+      <div class="flex items-center shrink-0">
         <a id="btn-voltar-hub" href="../" class="hud-btn px-2.5 py-1 rounded-lg text-[#fde68a] text-[11px] sm:text-xs font-semibold flex items-center gap-1 shrink-0" title="Voltar para o Hub de Jogos">
           <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
           <span class="hidden sm:inline">Voltar para os Jogos</span>
           <span class="sm:hidden">Jogos</span>
         </a>
+      </div>
 
-        <div id="hud-stats" class="flex flex-wrap items-center gap-1 sm:gap-1.5 text-[11px] sm:text-xs">
-          <div class="hud-chip flex items-center gap-1.5 px-2.5 py-1 rounded-lg" title="Reserva em balança / moedas">
-            <svg class="w-3.5 h-3.5 text-[#c9a25e] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M12 8v8"/><path d="M9.5 10.5c0-1 1.1-1.5 2.5-1.5s2.5.5 2.5 1.5-1.1 1.5-2.5 1.5-2.5.5-2.5 1.5 1.1 1.5 2.5 1.5 2.5-.5 2.5-1.5"/></svg>
-            <span id="hud-prata" class="font-bold text-[#fde68a]">18 siclos</span>
-          </div>
+      <!-- Centro: Indicadores bem espaçados -->
+      <div id="hud-stats" class="flex-1 flex flex-wrap items-center justify-center gap-1 sm:gap-2 lg:gap-2.5 text-[11px] sm:text-xs min-w-0">
+        <div class="hud-chip flex items-center gap-1.5 px-2.5 py-1 rounded-lg" title="Reserva em balança / moedas">
+          <svg class="w-3.5 h-3.5 text-[#c9a25e] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M12 8v8"/><path d="M9.5 10.5c0-1 1.1-1.5 2.5-1.5s2.5.5 2.5 1.5-1.1 1.5-2.5 1.5-2.5.5-2.5 1.5 1.1 1.5 2.5 1.5 2.5-.5 2.5-1.5"/></svg>
+          <span id="hud-prata" class="font-bold text-[#fde68a] whitespace-nowrap">18 siclos</span>
+        </div>
 
-          <div class="hud-chip flex items-center gap-1.5 px-2 py-1 rounded-lg" title="Espaço usado / máximo do porão">
-            <svg class="w-3.5 h-3.5 text-[#c9a25e] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
-            <span id="hud-porao" class="font-semibold">0/10</span>
-          </div>
+        <div class="hud-chip flex items-center gap-1.5 px-2.5 py-1 rounded-lg" title="Espaço usado / máximo do porão">
+          <svg class="w-3.5 h-3.5 text-[#c9a25e] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
+          <span id="hud-porao" class="font-semibold whitespace-nowrap">0/10</span>
+        </div>
 
-          <div class="hud-chip flex items-center gap-1.5 px-2 py-1 rounded-lg" title="Água e comida para a tripulação">
-            <svg class="w-3.5 h-3.5 text-[#c9a25e] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
-            <span id="hud-sup" class="font-semibold">4 dias</span>
-          </div>
+        <div class="hud-chip flex items-center gap-1.5 px-2.5 py-1 rounded-lg" title="Água e comida para a tripulação">
+          <svg class="w-3.5 h-3.5 text-[#c9a25e] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+          <span id="hud-sup" class="font-semibold whitespace-nowrap">4 dias</span>
+        </div>
 
-          <div class="hud-chip flex items-center gap-1.5 px-2 py-1 rounded-lg" title="Integridade do casco">
-            <svg class="w-3.5 h-3.5 text-[#c9a25e] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-            <div class="w-8 sm:w-12 h-1.5 bg-black/50 rounded-full overflow-hidden">
-              <div id="hud-casco-bar" class="h-full bg-emerald-400 transition-all duration-300" style="width:100%"></div>
-            </div>
-            <span id="hud-casco" class="font-semibold">100%</span>
+        <div class="hud-chip flex items-center gap-1.5 px-2.5 py-1 rounded-lg" title="Integridade do casco">
+          <svg class="w-3.5 h-3.5 text-[#c9a25e] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          <div class="w-8 sm:w-12 h-1.5 bg-black/50 rounded-full overflow-hidden">
+            <div id="hud-casco-bar" class="h-full bg-emerald-400 transition-all duration-300" style="width:100%"></div>
           </div>
+          <span id="hud-casco" class="font-semibold whitespace-nowrap">100%</span>
+        </div>
 
-          <div class="hidden lg:flex hud-chip items-center gap-1.5 px-2.5 py-1 rounded-lg">
-            <svg class="w-3.5 h-3.5 text-[#c9a25e] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
-            <span id="hud-era" class="font-medium text-[#f4ead5]">Primavera · 830 a.C.</span>
-          </div>
+        <div class="hidden lg:flex hud-chip items-center gap-1.5 px-2.5 py-1 rounded-lg">
+          <svg class="w-3.5 h-3.5 text-[#c9a25e] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+          <span id="hud-era" class="font-medium text-[#f4ead5] whitespace-nowrap">Primavera · 830 a.C.</span>
         </div>
       </div>
 
+      <!-- Direita: Rolo, Tela cheia e Menu -->
       <div class="flex items-center gap-1.5 shrink-0">
         <button data-action="open-modal" data-modal="modal-rolo" class="hud-btn-accent px-2.5 py-1 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition" title="Rolo das Rotas">
           <svg class="w-3.5 h-3.5 text-[#fde68a]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
@@ -164,7 +167,10 @@
   <div id="modal-mapa" class="fixed inset-0 z-50 hidden bg-black/80 flex items-center justify-center p-3">
     <div class="petroleo-modal rounded-2xl max-w-5xl w-full max-h-[90dvh] overflow-hidden flex flex-col">
       <div class="bg-[#0b1824] text-[#fde68a] border-b border-[#c9a25e]/40 px-4 py-2.5 flex items-center justify-between shrink-0">
-        <h2 id="modal-mapa-titulo" class="text-sm sm:text-base font-bold">Mapa Náutico · Mediterrâneo Oriental (830 – 814 a.C.)</h2>
+        <div class="flex items-center gap-2 min-w-0">
+          <svg class="w-4 h-4 sm:w-5 sm:h-5 text-[#c9a25e] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>
+          <h2 id="modal-mapa-titulo" class="text-sm sm:text-base font-bold truncate">Mapa Náutico · Mediterrâneo Oriental (830 – 814 a.C.)</h2>
+        </div>
         <button data-action="close-modal" data-modal="modal-mapa" class="text-[#c9bca4] hover:text-white font-bold px-2">✕</button>
       </div>
       <div id="modal-mapa-body" class="w-full bg-[#0b1824] flex items-center justify-center p-1" style="height: min(74dvh, 560px);"></div>

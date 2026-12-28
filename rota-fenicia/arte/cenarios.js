@@ -241,12 +241,31 @@ function getLandmassesMareNostrum() {
     </g>`;
 }
 
+function getDockedShipOffset(portId, mapRegion = 'oriental') {
+  if (mapRegion === 'oriental') {
+    const offsets = {
+      tiro:   { dx: -44, dy: 8 },
+      biblos: { dx: -44, dy: 4 },
+      tanis:  { dx: -48, dy: 0 },
+      citio:  { dx: -42, dy: 18 },
+      rodes:  { dx: 42, dy: 20 }
+    };
+    return offsets[portId] || { dx: -42, dy: 10 };
+  }
+  const genericOffsets = {
+    gadir: { dx: 42, dy: 12 },
+    tiro:  { dx: -44, dy: 8 }
+  };
+  return genericOffsets[portId] || { dx: -42, dy: 10 };
+}
+
 export function getMapSVG({ state, ports, routes, portosAto1, mapRegion = 'oriental', isModal = false }) {
   const unlocked = state.ato >= 2 ? Object.keys(ports) : portosAto1;
   const currentPort = ports[state.port] || Object.values(ports)[0];
   const curPos = getEffectivePortPos(currentPort.id, currentPort, mapRegion);
-  const sx = state.screen === 'sea' ? state.shipPos.x : curPos.x;
-  const sy = state.screen === 'sea' ? state.shipPos.y : curPos.y;
+  const dockedOffset = state.screen === 'sea' ? { dx: 0, dy: 0 } : getDockedShipOffset(currentPort.id, mapRegion);
+  const sx = state.screen === 'sea' ? state.shipPos.x : curPos.x + dockedOffset.dx;
+  const sy = state.screen === 'sea' ? state.shipPos.y : curPos.y + dockedOffset.dy;
 
   const routeLines = Object.entries(routes).map(([k, r]) => {
     const [a, b] = k.split('-');
@@ -300,7 +319,7 @@ export function getMapSVG({ state, ports, routes, portosAto1, mapRegion = 'orien
     ${portNodes}
     <g id="map-ship-group" transform="translate(${sx}, ${sy})">
       <g class="ship-bob" filter="url(#shipShadow)">
-        <image href="${SHIP_SPRITE_IMAGE}" x="-26" y="-30" width="52" height="52" preserveAspectRatio="xMidYMid meet"/>
+        <image href="${SHIP_SPRITE_IMAGE}" x="-23" y="-23" width="46" height="46" preserveAspectRatio="xMidYMid meet"/>
       </g>
     </g>
   </svg>`;

@@ -843,7 +843,7 @@ function openModal(id) {
   if (id === 'modal-extrato') renderExtratoModal();
   if (id === 'modal-mapa') {
     const titulo = document.getElementById('modal-mapa-titulo');
-    if (titulo) titulo.textContent = CAP.mapaTitulo;
+    if (titulo) titulo.textContent = String(CAP.mapaTitulo || 'Mapa Náutico').replace(/^[^\p{L}\p{N}]+/u, '').trim();
     document.getElementById('modal-mapa-body').innerHTML = getMapSVG({
       state,
       ports: CAP.ports,
@@ -2563,25 +2563,31 @@ function renderDialogPanel(panel) {
   const line = d.lines[d.idx];
   const isLast = d.idx === d.lines.length - 1;
   const choicesHTML = (isLast && d.choices)
-    ? `<div class="grid sm:grid-cols-${d.choices.length > 2 ? '3' : '2'} gap-2 pt-2">
+    ? `<div class="grid sm:grid-cols-${d.choices.length > 2 ? '3' : '2'} gap-2.5 pt-2">
         ${d.choices.map((c, i) => `
-          <button data-action="dialog-choice" data-idx="${i}" class="choice-btn text-left p-2.5 rounded-xl">
+          <button data-action="dialog-choice" data-idx="${i}" class="choice-btn text-left p-3 rounded-xl">
             <div class="font-bold text-xs sm:text-sm text-[#fde68a]">${c.label}</div>
             <div class="flex flex-wrap gap-1 mt-1">${c.tags.map(t => `<span class="px-2 py-0.5 rounded-full bg-[#c9a25e]/20 border border-[#c9a25e]/40 text-[#fde68a] text-[10px] font-semibold">${t}</span>`).join('')}</div>
           </button>`).join('')}
       </div>`
     : `<div class="flex justify-end pt-2">
-        <button data-action="avancar-dialogo" class="btn-ouro px-5 py-2 rounded-xl text-xs sm:text-sm font-extrabold">${isLast ? 'Continuar ✓' : 'Próximo →'}</button>
+        <button data-action="avancar-dialogo" class="btn-ouro px-5 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold shadow">${isLast ? 'Continuar ✓' : 'Próximo →'}</button>
       </div>`;
 
   panel.innerHTML = `
     <div class="p-3 sm:p-4 overflow-y-auto thin-scroll flex-1 flex items-center">
-      <div class="max-w-6xl mx-auto w-full space-y-2">
-        <div class="flex items-start gap-3">
-          <div class="w-16 h-16 sm:w-20 sm:h-20 shrink-0">${getPortraitSVG(line.char)}</div>
-          <div class="petroleo-card rounded-xl p-3 flex-1">
-            <div class="text-xs font-bold text-[#c9a25e] uppercase tracking-wide">${line.nome}</div>
-            <p class="text-xs sm:text-sm text-[#f4ead5] mt-1 leading-relaxed">"${line.texto}"</p>
+      <div class="panel-inner-wide space-y-2.5">
+        <div class="flex items-start gap-3.5 sm:gap-4">
+          <div class="shrink-0">
+            <div class="w-24 h-24 sm:w-32 sm:h-32 rounded-2xl p-0.5 bg-gradient-to-br from-[#f2d089] via-[#c9a25e] to-[#785524] shadow-xl">
+              <div class="w-full h-full rounded-[14px] overflow-hidden bg-[#0b1824]">
+                ${getPortraitSVG(line.char)}
+              </div>
+            </div>
+          </div>
+          <div class="petroleo-card rounded-2xl p-3.5 sm:p-4 flex-1 min-w-0">
+            <div class="text-xs sm:text-[13px] font-extrabold text-[#c9a25e] uppercase tracking-wider">${line.nome}</div>
+            <p class="text-sm sm:text-[15.5px] font-medium text-[#f6ecd9] mt-1.5 leading-relaxed">"${line.texto}"</p>
           </div>
         </div>
         ${choicesHTML}
@@ -2603,7 +2609,7 @@ function getPortConversationPortrait() {
 
 function renderPortPanel(panel) {
   const p = CAP.ports[state.port];
-  const tab = (id, label) => `<button data-action="port-tab" data-tab="${id}" class="px-3.5 py-2 text-xs sm:text-sm font-bold border-b-2 transition ${state.portTab === id ? 'border-[#c9a25e] text-[#fde68a] bg-[#132638]/90' : 'border-transparent text-[#c9bca4] hover:text-[#f4ead5] hover:bg-[#132638]/45'}">${label}</button>`;
+  const tab = (id, label) => `<button data-action="port-tab" data-tab="${id}" class="px-4 py-2.5 text-xs sm:text-sm font-bold border-b-2 transition ${state.portTab === id ? 'border-[#e2bf79] text-[#fde68a] bg-[#13283b]/90' : 'border-transparent text-[#c9bca4] hover:text-[#f4ead5] hover:bg-[#13283b]/45'}">${label}</button>`;
   let body = '';
 
   if (state.portTab === 'conversar') {
@@ -2665,47 +2671,47 @@ function renderPortPanel(panel) {
 
     const portraitInfo = getPortConversationPortrait();
     const acaoPrincipalHTML = noPortoAvanco && state.ato === 1 && !state.dividaPaga
-      ? `<button data-action="pagar-divida" ${state.prata < metaValor ? 'disabled' : ''} class="btn-ouro w-full px-3 py-2 rounded-xl text-xs font-extrabold shadow disabled:opacity-45">${labelMetaBtn}</button>`
+      ? `<button data-action="pagar-divida" ${state.prata < metaValor ? 'disabled' : ''} class="btn-ouro w-full px-3.5 py-2.5 rounded-xl text-xs sm:text-[13px] font-extrabold shadow disabled:opacity-45">${labelMetaBtn}</button>`
       : podeAto2
-      ? `<button data-action="avancar-ato2" class="btn-ouro w-full px-3 py-2 rounded-xl text-xs font-extrabold shadow">${labelAto2}</button>`
+      ? `<button data-action="avancar-ato2" class="btn-ouro w-full px-3.5 py-2.5 rounded-xl text-xs sm:text-[13px] font-extrabold shadow">${labelAto2}</button>`
       : podeAto3
-      ? `<button data-action="avancar-ato3" class="btn-ouro w-full px-3 py-2 rounded-xl text-xs font-extrabold shadow">${labelAto3}</button>`
+      ? `<button data-action="avancar-ato3" class="btn-ouro w-full px-3.5 py-2.5 rounded-xl text-xs sm:text-[13px] font-extrabold shadow">${labelAto3}</button>`
       : noPortoAvanco && state.ato === 3
-      ? `<button data-action="dilema-final" class="btn-terracota w-full px-3 py-2 rounded-xl text-xs font-extrabold shadow">${labelFinal}</button>`
+      ? `<button data-action="dilema-final" class="btn-terracota w-full px-3.5 py-2.5 rounded-xl text-xs sm:text-[13px] font-extrabold shadow">${labelFinal}</button>`
       : '';
 
     body = `
-      <div class="max-w-6xl mx-auto w-full h-full flex items-center">
-        <div class="petroleo-card rounded-2xl p-3 sm:p-3.5 w-full flex flex-col md:flex-row md:items-center gap-3.5">
-          <div class="flex items-center gap-3 md:contents">
-            <div class="shrink-0 flex flex-col items-center gap-1">
-              <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl p-0.5 bg-gradient-to-br from-[#e2bf79] to-[#8a6530] shadow-lg">
-                <div class="w-full h-full rounded-[14px] overflow-hidden bg-[#0d1b28]">
+      <div class="panel-inner-wide h-full flex items-center">
+        <div class="petroleo-card rounded-2xl p-3.5 sm:p-4 lg:p-5 w-full flex flex-col md:flex-row md:items-center gap-4 lg:gap-5">
+          <div class="flex items-center gap-3.5 md:contents">
+            <div class="shrink-0 flex flex-col items-center gap-1.5">
+              <div class="w-24 h-24 sm:w-[120px] sm:h-[120px] lg:w-[126px] lg:h-[126px] rounded-2xl p-[3px] bg-gradient-to-br from-[#f2d089] via-[#c9a25e] to-[#785524] shadow-xl">
+                <div class="w-full h-full rounded-[13px] overflow-hidden bg-[#0b1824]">
                   ${getPortraitSVG(portraitInfo.id)}
                 </div>
               </div>
-              <span class="text-[10px] font-semibold text-[#c9bca4] tracking-wide max-w-[112px] truncate">${portraitInfo.label}</span>
+              <span class="text-[11px] font-semibold text-[#d9ccb3] tracking-wide max-w-[126px] truncate">${portraitInfo.label}</span>
             </div>
-            <div class="flex-1 min-w-0 space-y-2">
-              <p class="text-xs sm:text-sm text-[#f4ead5] leading-relaxed">${p.desc}</p>
-              <div class="rounded-xl bg-[#0d1b28]/75 border border-[#c9a25e]/35 border-l-[3px] border-l-[#c9a25e] px-3 py-2 text-xs font-semibold text-[#fde68a] leading-snug">
+            <div class="flex-1 min-w-0 space-y-2.5">
+              <p class="text-[13px] sm:text-[15px] font-medium text-[#f6ecd9] leading-relaxed">${p.desc}</p>
+              <div class="rounded-xl bg-[#0b1824]/80 border border-[#c9a25e]/40 border-l-[3px] border-l-[#e2bf79] px-3.5 py-2.5 text-xs sm:text-[13.5px] font-semibold text-[#fde68a] leading-snug">
                 ${meta}
               </div>
             </div>
           </div>
-          <div class="flex flex-col gap-1.5 shrink-0 md:w-64">
-            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-1 gap-1.5">
-              <button data-action="ouvir-boato" class="btn-mar px-3 py-2 rounded-xl text-xs font-bold text-left flex items-center justify-between gap-2">
+          <div class="flex flex-col gap-2 shrink-0 md:w-64 lg:w-72">
+            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-1 gap-2">
+              <button data-action="ouvir-boato" class="btn-mar px-3.5 py-2.5 rounded-xl text-xs sm:text-[13px] font-bold text-left flex items-center justify-between gap-2">
                 <span>Boatos e preços</span>
-                <span class="text-[#c9a25e] text-[11px]">→</span>
+                <span class="text-[#e2bf79] text-xs">→</span>
               </button>
-              <button data-action="abrir-encomenda" class="btn-purpura px-3 py-2 rounded-xl text-xs font-bold text-left flex items-center justify-between gap-2">
+              <button data-action="abrir-encomenda" class="btn-purpura px-3.5 py-2.5 rounded-xl text-xs sm:text-[13px] font-bold text-left flex items-center justify-between gap-2">
                 <span>Encomenda Especial</span>
-                <span class="text-[#fde68a] text-[11px]">→</span>
+                <span class="text-[#fde68a] text-xs">→</span>
               </button>
-              <button data-action="historia-local" class="btn-bronze-outline col-span-2 sm:col-span-1 px-3 py-2 rounded-xl text-xs font-bold text-left flex items-center justify-between gap-2">
+              <button data-action="historia-local" class="btn-bronze-outline col-span-2 sm:col-span-1 px-3.5 py-2.5 rounded-xl text-xs sm:text-[13px] font-bold text-left flex items-center justify-between gap-2">
                 <span>História local</span>
-                <span class="text-[#c9a25e] text-[11px]">→</span>
+                <span class="text-[#e2bf79] text-xs">→</span>
               </button>
             </div>
             ${acaoPrincipalHTML}
@@ -2713,64 +2719,107 @@ function renderPortPanel(panel) {
         </div>
       </div>`;
   } else if (state.portTab === 'mercado') {
+    const poraoItens = Object.entries(state.cargo || {})
+      .filter(([pid, q]) => q > 0 && CAP.products[pid])
+      .map(([pid, qty]) => ({ pid, qty, pr: CAP.products[pid] }));
+    const usado = getEspacoUsado();
+    const maxP = getMaxPorao();
+    const aguaExtra = Math.max(0, state.suprimentos - 4);
+
     body = `
-      <div class="max-w-6xl mx-auto w-full space-y-2.5">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div class="text-xs text-[#c9bca4]">
-            Compre mercadorias locais para levar a outros portos (taxa portuária aqui: <strong class="text-[#fde68a]">${fmtMoeda(getTaxaPorto(state.port))}</strong>).
+      <div class="panel-inner-wide h-full flex flex-col justify-center gap-2.5">
+        <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,1.62fr)_minmax(0,1fr)] gap-3 items-start">
+          <!-- Coluna Esquerda (~62%): Mercadorias do Porto -->
+          <div class="space-y-2.5 min-w-0">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="text-xs sm:text-[13px] text-[#d9ccb3]">
+                Mercadorias locais para comércio (taxa portuária aqui: <strong class="text-[#fde68a]">${fmtMoeda(getTaxaPorto(state.port))}</strong>).
+              </div>
+              ${temCargaVendavel() ? '<button data-action="abrir-dado" class="btn-purpura px-4 py-2 rounded-xl text-xs font-bold shadow">Rolar Dado / Vender Carga</button>' : ''}
+            </div>
+            <div class="grid sm:grid-cols-2 xl:grid-cols-3 gap-2.5">
+              ${p.compra.map(pid => {
+                const pr = CAP.products[pid];
+                const preco = pr.compra[state.port];
+                return `<div class="petroleo-card rounded-xl p-3 flex items-center justify-between gap-2.5">
+                  <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-14 h-14 rounded-xl bg-[#0b1824] border border-[#c9a25e]/45 flex items-center justify-center shrink-0">
+                      ${getProductIconHTML(pid, pr.emoji, 'w-12 h-12')}
+                    </div>
+                    <div class="min-w-0">
+                      <div class="font-bold text-xs sm:text-[14px] text-[#f6ecd9] truncate">${pr.nome}</div>
+                      <div class="text-xs text-[#d9ccb3] mt-0.5">Compra: <strong class="text-[#fde68a]">${fmtMoeda(preco)}</strong></div>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    <button data-action="comprar-produto" data-pid="${pid}" data-delta="-1" class="w-8 h-8 rounded-lg bg-[#0b1824] border border-[#c9a25e]/45 text-[#f4ead5] text-sm font-bold hover:border-[#fde68a]">−</button>
+                    <span class="w-6 text-center font-extrabold text-sm sm:text-base text-[#fde68a]">${state.cargo[pid] || 0}</span>
+                    <button data-action="comprar-produto" data-pid="${pid}" data-delta="1" class="w-8 h-8 rounded-lg bg-[#c9a25e] text-[#0b1824] text-sm font-extrabold hover:bg-[#e2bf79]">+</button>
+                  </div>
+                </div>`;
+              }).join('')}
+            </div>
           </div>
-          ${temCargaVendavel() ? '<button data-action="abrir-dado" class="btn-purpura px-4 py-2 rounded-xl text-xs font-bold shadow">Rolar Dado / Vender Carga</button>' : ''}
-        </div>
-        <div class="grid sm:grid-cols-3 gap-2.5">
-          ${p.compra.map(pid => {
-            const pr = CAP.products[pid];
-            const preco = pr.compra[state.port];
-            return `<div class="petroleo-card rounded-xl p-2.5 flex items-center justify-between gap-2">
-              <div class="flex items-center gap-2.5 min-w-0">
-                <div class="w-10 h-10 rounded-lg bg-[#0d1b28] border border-[#c9a25e]/40 flex items-center justify-center shrink-0">
-                  ${getProductIconHTML(pid, pr.emoji, 'w-8 h-8')}
-                </div>
-                <div class="min-w-0">
-                  <div class="font-bold text-xs sm:text-sm text-[#f4ead5] truncate">${pr.nome}</div>
-                  <div class="text-[11px] text-[#c9bca4]">Compra: <strong class="text-[#fde68a]">${fmtMoeda(preco)}</strong></div>
-                </div>
-              </div>
-              <div class="flex items-center gap-1.5 shrink-0">
-                <button data-action="comprar-produto" data-pid="${pid}" data-delta="-1" class="w-7 h-7 rounded-lg bg-[#0d1b28] border border-[#c9a25e]/40 text-[#f4ead5] font-bold hover:border-[#c9a25e]">−</button>
-                <span class="w-5 text-center font-bold text-sm text-[#fde68a]">${state.cargo[pid] || 0}</span>
-                <button data-action="comprar-produto" data-pid="${pid}" data-delta="1" class="w-7 h-7 rounded-lg bg-[#c9a25e] text-[#0d1b28] font-extrabold hover:bg-[#e2bf79]">+</button>
-              </div>
-            </div>`;
-          }).join('')}
+
+          <!-- Coluna Direita (~38%): Seu Porão -->
+          <div class="petroleo-card-soft rounded-2xl p-3 sm:p-3.5 space-y-2.5 min-w-0">
+            <div class="flex items-center justify-between gap-2 border-b border-[#c9a25e]/25 pb-2">
+              <div class="font-bold text-xs sm:text-[13px] text-[#fde68a] tracking-wide uppercase">Seu Porão</div>
+              <span class="text-[11px] sm:text-xs font-semibold text-[#d9ccb3]">${usado}/${maxP} espaços</span>
+            </div>
+            ${poraoItens.length || aguaExtra > 0
+              ? `<div class="space-y-1.5">
+                  ${poraoItens.map(({ pid, qty, pr }) => `
+                    <div class="flex items-center justify-between gap-2 rounded-lg bg-[#0b1824]/70 border border-[#c9a25e]/20 px-2.5 py-1.5">
+                      <div class="flex items-center gap-2 min-w-0">
+                        <div class="w-8 h-8 rounded-md bg-[#13283b] border border-[#c9a25e]/30 flex items-center justify-center shrink-0">
+                          ${getProductIconHTML(pid, pr.emoji, 'w-6 h-6')}
+                        </div>
+                        <span class="text-xs sm:text-[13px] font-semibold text-[#f4ead5] truncate">${pr.nome}</span>
+                      </div>
+                      <span class="text-xs font-bold text-[#fde68a] shrink-0">${qty} unid (${qty} esp.)</span>
+                    </div>`).join('')}
+                  ${aguaExtra > 0 ? `
+                    <div class="flex items-center justify-between gap-2 rounded-lg bg-[#0b1824]/70 border border-[#c9a25e]/20 px-2.5 py-1.5">
+                      <span class="text-xs font-semibold text-[#c9bca4]">Água e comida extras</span>
+                      <span class="text-xs font-bold text-[#fde68a] shrink-0">${aguaExtra} ${aguaExtra === 1 ? 'dia' : 'dias'} · ${aguaExtra} esp.</span>
+                    </div>` : ''}
+                </div>`
+              : `<div class="rounded-xl bg-[#0b1824]/55 border border-dashed border-[#c9a25e]/25 px-3 py-4 text-center">
+                  <p class="text-xs sm:text-[13px] text-[#c9bca4]">Porão vazio no momento.</p>
+                  <p class="text-[11px] text-[#a89b84] mt-0.5">Compre mercadorias ao lado para lucrar em outros portos.</p>
+                </div>`
+            }
+          </div>
         </div>
       </div>`;
   } else {
     const destinos = Object.keys(CAP.ports).filter(id => id !== state.port && (state.ato >= 2 || CAP.portosAto1.includes(id)));
     const unid = CAP.moedaSingular || 'siclo';
     body = `
-      <div class="max-w-6xl mx-auto w-full space-y-2.5">
+      <div class="panel-inner-wide space-y-2.5">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex flex-wrap items-center gap-2">
-            <div class="petroleo-card rounded-xl px-3 py-1.5 flex items-center gap-2">
-              <span class="text-xs font-bold text-[#f4ead5]">Casco ${state.casco}%</span>
-              <button data-action="consertar-casco" ${state.prata < 1 || state.casco >= 100 ? 'disabled' : ''} class="px-2.5 py-1 rounded-lg bg-[#c9a25e] text-[#0d1b28] text-[11px] font-extrabold disabled:opacity-40">+10% (1 ${unid})</button>
+            <div class="petroleo-card rounded-xl px-3.5 py-2 flex items-center gap-2.5">
+              <span class="text-xs sm:text-[13px] font-bold text-[#f4ead5]">Casco ${state.casco}%</span>
+              <button data-action="consertar-casco" ${state.prata < 1 || state.casco >= 100 ? 'disabled' : ''} class="px-2.5 py-1 rounded-lg bg-[#c9a25e] text-[#0d1b28] text-[11px] sm:text-xs font-extrabold disabled:opacity-40">+10% (1 ${unid})</button>
             </div>
-            <div class="petroleo-card rounded-xl px-3 py-1.5 flex items-center gap-2">
-              <span class="text-xs font-bold text-[#f4ead5]">Água e Comida (${state.suprimentos} dias)</span>
-              <button data-action="ajustar-agua" data-delta="-1" class="w-6 h-6 rounded bg-[#0d1b28] border border-[#c9a25e]/40 text-[#f4ead5] font-bold text-xs">−</button>
-              <button data-action="ajustar-agua" data-delta="1" class="w-6 h-6 rounded bg-[#c9a25e] text-[#0d1b28] font-extrabold text-xs">+</button>
-              <span class="text-[10px] text-[#c9bca4]">(1 ${unid}/dia)</span>
+            <div class="petroleo-card rounded-xl px-3.5 py-2 flex items-center gap-2">
+              <span class="text-xs sm:text-[13px] font-bold text-[#f4ead5]">Água e Comida (${state.suprimentos} dias)</span>
+              <button data-action="ajustar-agua" data-delta="-1" class="w-7 h-7 rounded bg-[#0d1b28] border border-[#c9a25e]/40 text-[#f4ead5] font-bold text-xs">−</button>
+              <button data-action="ajustar-agua" data-delta="1" class="w-7 h-7 rounded bg-[#c9a25e] text-[#0d1b28] font-extrabold text-xs">+</button>
+              <span class="text-[11px] text-[#c9bca4]">(1 ${unid}/dia)</span>
             </div>
-            ${state.prata < 2 && state.suprimentos < 5 ? '<button data-action="escambo-agua" class="btn-terracota px-3 py-1.5 rounded-xl text-xs font-bold">Escambo de Água</button>' : ''}
+            ${state.prata < 2 && state.suprimentos < 5 ? '<button data-action="escambo-agua" class="btn-terracota px-3.5 py-2 rounded-xl text-xs font-bold">Escambo de Água</button>' : ''}
           </div>
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
-          <span class="text-xs font-bold text-[#c9a25e]">Zarpar para:</span>
+          <span class="text-xs sm:text-[13px] font-bold text-[#c9a25e]">Zarpar para:</span>
           ${destinos.map(id => {
             const d = getDiasViagem(state.port, id);
             const temEnc = state.encomenda && state.encomenda.destino === id;
-            return `<button data-action="zarpar" data-dest="${id}" class="btn-mar px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5">
+            return `<button data-action="zarpar" data-dest="${id}" class="btn-mar px-3.5 py-2 rounded-xl text-xs sm:text-[13px] font-bold flex items-center gap-1.5">
               <span>${CAP.ports[id].nome}</span>
               <span class="text-[#fde68a]">(${d} ${d === 1 ? 'dia' : 'dias'})</span>
               ${temEnc ? '<span class="px-1.5 py-0.5 rounded bg-[#6e2753] text-[#fde68a] text-[10px]">Encomenda</span>' : ''}
@@ -2778,13 +2827,13 @@ function renderPortPanel(panel) {
           }).join('')}
         </div>
 
-        <div class="grid sm:grid-cols-2 gap-2">
+        <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
           ${CAP.melhorias.map(m => {
             const jaTem = state.melhorias[m.id];
             const bloqueada = state.ato < m.atoMin;
-            return `<div class="${jaTem ? 'bg-emerald-950/35 border border-emerald-400/50' : 'petroleo-card'} rounded-xl p-2.5 flex flex-col justify-between gap-1.5">
+            return `<div class="${jaTem ? 'bg-emerald-950/35 border border-emerald-400/50' : 'petroleo-card'} rounded-xl p-3 flex flex-col justify-between gap-1.5">
               <div class="flex items-start justify-between gap-2">
-                <div class="font-bold text-xs text-[#fde68a]">${m.nome}</div>
+                <div class="font-bold text-xs sm:text-[13px] text-[#fde68a]">${m.nome}</div>
                 ${jaTem
                   ? '<span class="px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-[10px] font-bold shrink-0">✓ Instalada</span>'
                   : bloqueada
@@ -2792,8 +2841,8 @@ function renderPortPanel(panel) {
                   : `<button data-action="comprar-melhoria" data-id="${m.id}" ${state.prata < m.custo ? 'disabled' : ''} class="btn-ouro px-2.5 py-1 rounded-lg text-[11px] font-extrabold shrink-0 disabled:opacity-45">${fmtMoeda(m.custo)}</button>`
                 }
               </div>
-              <p class="text-[11px] text-[#f4ead5] leading-snug"><strong class="text-[#c9a25e]">O que muda:</strong> ${m.muda}</p>
-              <p class="text-[10px] text-[#c9bca4] italic leading-snug">Na história: ${m.historia}</p>
+              <p class="text-[11px] sm:text-xs text-[#f4ead5] leading-snug"><strong class="text-[#c9a25e]">O que muda:</strong> ${m.muda}</p>
+              <p class="text-[10.5px] text-[#c9bca4] italic leading-snug">Na história: ${m.historia}</p>
             </div>`;
           }).join('')}
         </div>
@@ -2801,9 +2850,11 @@ function renderPortPanel(panel) {
   }
 
   panel.innerHTML = `
-    <div class="flex items-center justify-between px-3 sm:px-5 border-b border-[#c9a25e]/30 bg-[#0b1824] shrink-0">
-      <div class="flex items-center gap-1">${tab('conversar', 'Conversar')}${tab('mercado', 'Mercado')}${tab('barco', 'Barco')}</div>
-      <span class="hidden sm:inline text-[11px] font-semibold text-[#c9bca4]">Porão livre: <strong class="text-[#fde68a]">${getEspacoLivre()} de ${getMaxPorao()} espaços</strong></span>
+    <div class="flex items-center justify-between px-4 sm:px-6 border-b border-[#c9a25e]/28 bg-[#091520]/90 shrink-0">
+      <div class="panel-inner-wide flex items-center justify-between">
+        <div class="flex items-center gap-1">${tab('conversar', 'Conversar')}${tab('mercado', 'Mercado')}${tab('barco', 'Barco')}</div>
+        <span class="hidden sm:inline text-xs font-semibold text-[#c9bca4]">Porão livre: <strong class="text-[#fde68a]">${getEspacoLivre()} de ${getMaxPorao()} espaços</strong></span>
+      </div>
     </div>
     <div class="p-3 sm:p-3.5 overflow-y-auto thin-scroll flex-1">${body}</div>`;
 }
