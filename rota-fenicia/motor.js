@@ -2725,9 +2725,11 @@ function renderPortPanel(panel) {
     const maxP = getMaxPorao();
     const usado = Math.max(0, maxP - getEspacoLivre());
     const aguaExtra = Math.max(0, state.suprimentos - 4);
-    const encEspaco = state.encomenda ? Number(state.encomenda.espaco || 0) : 0;
-    const temEncomendaNoPorao = Boolean(state.encomenda && encEspaco > 0);
+    const encEspaco = (state.encomenda && state.encomenda.id === 'vidro') ? 2 : 0;
+    const temEncomendaAtiva = Boolean(state.encomenda);
     const encDestinoNome = state.encomenda && CAP.ports[state.encomenda.destino] ? CAP.ports[state.encomenda.destino].nome : '';
+    const encDescricao = state.encomenda ? (state.encomenda.descricao || `Entrega em ${encDestinoNome || 'destino'}`) : '';
+    const encEspacoLabel = encEspaco > 0 ? `${encEspaco} esp.` : 'Contrato';
 
     body = `
       <div class="panel-inner-wide h-full flex flex-col justify-center gap-2.5">
@@ -2770,7 +2772,7 @@ function renderPortPanel(panel) {
               <div class="font-bold text-xs sm:text-[13px] text-[#fde68a] tracking-wide uppercase">Seu Porão</div>
               <span class="text-[11px] sm:text-xs font-semibold text-[#d9ccb3]">${usado}/${maxP} espaços</span>
             </div>
-            ${poraoItens.length || aguaExtra > 0 || temEncomendaNoPorao
+            ${poraoItens.length || aguaExtra > 0 || temEncomendaAtiva
               ? `<div class="space-y-1.5">
                   ${poraoItens.map(({ pid, qty, pr }) => `
                     <div class="flex items-center justify-between gap-2 rounded-lg bg-[#0b1824]/70 border border-[#c9a25e]/20 px-2.5 py-1.5">
@@ -2782,10 +2784,10 @@ function renderPortPanel(panel) {
                       </div>
                       <span class="text-xs font-bold text-[#fde68a] shrink-0">${qty} unid (${qty} esp.)</span>
                     </div>`).join('')}
-                  ${temEncomendaNoPorao ? `
-                    <div class="flex items-center justify-between gap-2 rounded-lg bg-[#6e2753]/35 border border-[#c9a25e]/35 px-2.5 py-1.5">
-                      <span class="text-xs font-semibold text-[#fde68a]">Encomenda (${encDestinoNome || 'destino'})</span>
-                      <span class="text-xs font-bold text-[#fde68a] shrink-0">${encEspaco} ${encEspaco === 1 ? 'esp.' : 'esp.'}</span>
+                  ${temEncomendaAtiva ? `
+                    <div class="flex items-center justify-between gap-2 rounded-lg bg-[#6e2753]/35 border border-[#c9a25e]/40 px-2.5 py-1.5">
+                      <span class="text-xs font-semibold text-[#fde68a]">Encomenda: ${encDescricao}</span>
+                      <span class="text-xs font-bold text-[#fde68a] shrink-0">${encEspacoLabel}</span>
                     </div>` : ''}
                   ${aguaExtra > 0 ? `
                     <div class="flex items-center justify-between gap-2 rounded-lg bg-[#0b1824]/70 border border-[#c9a25e]/20 px-2.5 py-1.5">
