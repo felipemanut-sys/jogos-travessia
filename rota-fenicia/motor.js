@@ -230,12 +230,50 @@ function updateAmbientMode() {
   }
 }
 
+function syncSoundUI() {
+  const label = document.getElementById('menu-som-label');
+  if (label) label.textContent = soundOn ? 'Som: Ligado' : 'Som: Desligado';
+}
+
 function toggleSound() {
   soundOn = !soundOn;
-  const icon = document.getElementById('som-icon');
-  if (icon) icon.textContent = soundOn ? '🔊' : '🔇';
+  syncSoundUI();
   if (soundOn) initAudio();
   updateAmbientMode();
+}
+
+function isFullscreenActive() {
+  try {
+    return Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+  } catch (e) {
+    return false;
+  }
+}
+
+function syncFullscreenUI() {
+  const active = isFullscreenActive();
+  const iconEnter = document.getElementById('fs-icon-enter');
+  const iconExit = document.getElementById('fs-icon-exit');
+  const btn = document.getElementById('btn-fullscreen');
+  const menuLabel = document.getElementById('menu-fs-label');
+
+  if (iconEnter) iconEnter.classList.toggle('hidden', active);
+  if (iconExit) iconExit.classList.toggle('hidden', !active);
+  if (btn) btn.title = active ? 'Sair da tela cheia' : 'Tela cheia';
+  if (menuLabel) menuLabel.textContent = active ? 'Sair tela cheia' : 'Tela cheia';
+}
+
+function toggleFullscreen() {
+  try {
+    if (isFullscreenActive()) {
+      const exitFn = document.exitFullscreen || document.webkitExitFullscreen;
+      if (exitFn) Promise.resolve(exitFn.call(document)).catch(() => {});
+    } else {
+      const el = document.documentElement;
+      const reqFn = el.requestFullscreen || el.webkitRequestFullscreen;
+      if (reqFn) Promise.resolve(reqFn.call(el)).catch(() => {});
+    }
+  } catch (e) {}
 }
 
 function playNarrativeSound(type) {
@@ -976,33 +1014,33 @@ function renderDadoBody() {
 
   if (d === null) {
     body.innerHTML = `
-      <p class="text-xs sm:text-sm text-[#4a3b2c]">
-        Os mercadores de <strong>${CAP.ports[state.port].nome}</strong> examinam sua carga no cais. Role o dado para definir a procura do dia:
+      <p class="text-xs sm:text-sm text-[#e7dbc4]">
+        Os mercadores de <strong class="text-[#fde68a]">${CAP.ports[state.port].nome}</strong> examinam sua carga no cais. Role o dado para definir a procura do dia:
       </p>
-      <div class="bg-white/80 border border-[#d5c19c] rounded-xl p-2.5 text-xs text-[#2a2016] flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1">
-        <strong>No porão para venda:</strong> ${itens.length ? itens.join(' · ') : 'Nenhuma mercadoria para venda aqui'}
+      <div class="petroleo-card rounded-xl p-2.5 text-xs text-[#f4ead5] flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1">
+        <strong class="text-[#c9a25e]">No porão para venda:</strong> ${itens.length ? itens.join(' · ') : 'Nenhuma mercadoria para venda aqui'}
       </div>
       <div class="flex justify-center py-2">
-        <div id="dice-box" class="w-20 h-20 rounded-2xl bg-[#6e2753] text-[#fde68a] border-4 border-[#c8963e] shadow-lg flex items-center justify-center p-2">
+        <div id="dice-box" class="w-20 h-20 rounded-2xl bg-[#6e2753] text-[#fde68a] border-2 border-[#c9a25e] shadow-lg flex items-center justify-center p-2">
           <img src="${DADO_SPRITE_IMAGE}" alt="Dado de Mercado" class="w-full h-full sprite-icon" />
         </div>
       </div>
-      <div class="text-[11px] text-[#5a4225] bg-white/75 rounded-xl p-2 border border-[#d5c19c]">
-        <strong>1:</strong> Porto abastecido (–1 ${unid}/unid) · <strong>2–5:</strong> Procura normal · <strong>6:</strong> Grande escassez (+1 ${unid}/unid)
+      <div class="text-[11px] text-[#d9ccb3] petroleo-card-soft rounded-xl p-2">
+        <strong class="text-[#fde68a]">1:</strong> Porto abastecido (–1 ${unid}/unid) · <strong class="text-[#fde68a]">2–5:</strong> Procura normal · <strong class="text-[#fde68a]">6:</strong> Grande escassez (+1 ${unid}/unid)
       </div>
       <div class="space-y-2">
-        <button data-action="rolar-dado" class="btn-purpura w-full py-3 rounded-xl font-bold text-sm shadow-md">🎲 Rolar Dado de Mercado</button>
-        <button data-action="close-modal" data-modal="modal-dado" class="w-full py-1.5 text-xs font-semibold text-[#5a4225] hover:underline">Manter carga por enquanto</button>
+        <button data-action="rolar-dado" class="btn-purpura w-full py-3 rounded-xl font-bold text-sm shadow-md">Rolar Dado de Mercado</button>
+        <button data-action="close-modal" data-modal="modal-dado" class="w-full py-1.5 text-xs font-semibold text-[#c9bca4] hover:text-[#fde68a]">Manter carga por enquanto</button>
       </div>`;
     return;
   }
 
   const r = calcularResumoVenda(false);
   const info = d === 1
-    ? { t: 'Porto Abastecido', e: `–1 ${unid} por unidade`, c: 'text-rose-800 bg-rose-50 border-rose-200' }
+    ? { t: 'Porto Abastecido', e: `–1 ${unid} por unidade`, c: 'text-rose-200 bg-rose-950/55 border-rose-500/45' }
     : d === 6
-    ? { t: 'Grande Escassez!', e: `+1 ${unid} por unidade`, c: 'text-emerald-800 bg-emerald-50 border-emerald-200' }
-    : { t: 'Procura Normal', e: 'Preço base de mercado', c: 'text-[#132c42] bg-amber-50 border-amber-200' };
+    ? { t: 'Grande Escassez!', e: `+1 ${unid} por unidade`, c: 'text-emerald-200 bg-emerald-950/55 border-emerald-500/45' }
+    : { t: 'Procura Normal', e: 'Preço base de mercado', c: 'text-[#fde68a] bg-[#162c40] border-[#c9a25e]/45' };
 
   const podeAliancaNeferet = !isCap2() && !isCap3() && !isCap4() && !isCap5() && state.port === 'tanis' && !state.amizadeNeferet && state.cargo.cedro > 0;
   const podeAliancaKallisto = isCap2() && state.port === 'siracusa' && !state.amizadeKallisto && r.qtdTotal > 0;
@@ -1024,50 +1062,50 @@ function renderDadoBody() {
     : 'Metade da taxa no Egito e +1 siclo em vendas futuras';
 
   const avisoAtenas = podeParceiroNicias
-    ? '<div class="bg-blue-50 border border-blue-200 rounded-xl p-2 text-left text-[11px] text-[#132c42]"><strong>⚖️ Lei de Atenas:</strong> Diferente de Alexandria, em Atenas uma mulher precisa de representante local para contratos públicos. Você pode firmar parceria permanente com Nicias abaixo.</div>'
+    ? '<div class="bg-sky-950/60 border border-sky-400/40 rounded-xl p-2 text-left text-[11px] text-sky-100"><strong>Lei de Atenas:</strong> Diferente de Alexandria, em Atenas uma mulher precisa de representante local para contratos públicos. Você pode firmar parceria permanente com Nicias abaixo.</div>'
     : '';
 
   body.innerHTML = `
     <div class="flex items-center justify-center gap-4">
-      <div class="w-16 h-16 rounded-2xl bg-[#132c42] text-[#fde68a] border-4 border-[#c8963e] shadow-lg flex items-center justify-center text-3xl font-extrabold shrink-0">${d}</div>
+      <div class="w-16 h-16 rounded-2xl bg-[#0b1824] text-[#fde68a] border-2 border-[#c9a25e] shadow-lg flex items-center justify-center text-3xl font-extrabold shrink-0">${d}</div>
       <div class="rounded-xl border px-3.5 py-2 text-left flex-1 ${info.c}">
         <div class="font-bold text-sm">${info.t}</div>
-        <div class="text-xs font-semibold">${info.e}</div>
+        <div class="text-xs font-semibold opacity-90">${info.e}</div>
       </div>
     </div>
 
     ${avisoAtenas}
 
-    <div class="bg-white/90 border border-[#d5c19c] rounded-xl p-3 text-left text-xs space-y-1.5">
-      <div class="font-bold text-[#132c42] border-b border-[#e6d7ba] pb-1">Detalhamento da Balança</div>
-      ${r.linhas.map(l => `<div class="flex items-center justify-between gap-2"><span class="inline-flex items-center gap-1.5">${getProductIconHTML(l.k, l.emoji, 'w-5 h-5')}<span>${l.q}x ${l.nome} (${fmtMoeda(l.unit)}/unid)</span></span><strong>+${fmtMoeda(l.sub)}</strong></div>`).join('')}
-      ${r.bonusVel > 0 ? `<div class="flex justify-between text-emerald-800"><span>★ Bônus de Velocidade</span><strong>+${fmtMoeda(2)}</strong></div>` : ''}
-      ${r.ajDiario > 0 ? `<div class="flex justify-between text-emerald-800"><span>📖 Diário completo de Gadir (já incluído)</span><strong>+1 ${unid}/unid</strong></div>` : ''}
-      ${r.ajOutono > 0 ? `<div class="flex justify-between text-amber-800"><span>🍂 Alta procura de Outono (já incluído)</span><strong>+1 ${unid}/unid</strong></div>` : ''}
-      ${r.bonusAlianca > 0 ? `<div class="flex justify-between text-emerald-800"><span>🤝 Aliança comercial local</span><strong>+${fmtMoeda(1)}</strong></div>` : ''}
-      ${r.msgEncomenda ? `<div class="flex justify-between ${r.bonusEncomenda >= 0 ? 'text-emerald-800' : 'text-rose-800'}"><span>📜 ${r.msgEncomenda}</span><strong>${r.bonusEncomenda >= 0 ? '+' : ''}${fmtMoeda(r.bonusEncomenda)}</strong></div>` : ''}
-      ${r.taxa > 0 ? `<div class="flex justify-between text-rose-800"><span>🏛️ Taxa portuária de ${CAP.ports[state.port].nome}</span><strong>–${fmtMoeda(r.taxa)}</strong></div>` : ''}
-      <div class="flex justify-between pt-1.5 border-t border-[#d5c19c] text-sm font-extrabold text-[#132c42]">
+    <div class="petroleo-card rounded-xl p-3 text-left text-xs space-y-1.5 text-[#f4ead5]">
+      <div class="font-bold text-[#fde68a] border-b border-[#c9a25e]/30 pb-1">Detalhamento da Balança</div>
+      ${r.linhas.map(l => `<div class="flex items-center justify-between gap-2"><span class="inline-flex items-center gap-1.5">${getProductIconHTML(l.k, l.emoji, 'w-5 h-5')}<span>${l.q}x ${l.nome} (${fmtMoeda(l.unit)}/unid)</span></span><strong class="text-[#fde68a]">+${fmtMoeda(l.sub)}</strong></div>`).join('')}
+      ${r.bonusVel > 0 ? `<div class="flex justify-between text-emerald-300"><span>★ Bônus de Velocidade</span><strong>+${fmtMoeda(2)}</strong></div>` : ''}
+      ${r.ajDiario > 0 ? `<div class="flex justify-between text-emerald-300"><span>Diário completo de Gadir (já incluído)</span><strong>+1 ${unid}/unid</strong></div>` : ''}
+      ${r.ajOutono > 0 ? `<div class="flex justify-between text-amber-300"><span>Alta procura de Outono (já incluído)</span><strong>+1 ${unid}/unid</strong></div>` : ''}
+      ${r.bonusAlianca > 0 ? `<div class="flex justify-between text-emerald-300"><span>Aliança comercial local</span><strong>+${fmtMoeda(1)}</strong></div>` : ''}
+      ${r.msgEncomenda ? `<div class="flex justify-between ${r.bonusEncomenda >= 0 ? 'text-emerald-300' : 'text-rose-300'}"><span>${r.msgEncomenda}</span><strong>${r.bonusEncomenda >= 0 ? '+' : ''}${fmtMoeda(r.bonusEncomenda)}</strong></div>` : ''}
+      ${r.taxa > 0 ? `<div class="flex justify-between text-rose-300"><span>Taxa portuária de ${CAP.ports[state.port].nome}</span><strong>–${fmtMoeda(r.taxa)}</strong></div>` : ''}
+      <div class="flex justify-between pt-1.5 border-t border-[#c9a25e]/30 text-sm font-extrabold text-[#f4ead5]">
         <span>Saldo líquido da venda</span>
-        <span class="${r.liquido >= 0 ? 'text-emerald-700' : 'text-rose-700'}">${r.liquido >= 0 ? '+' : ''}${fmtMoeda(r.liquido)}</span>
+        <span class="${r.liquido >= 0 ? 'text-emerald-300' : 'text-rose-300'}">${r.liquido >= 0 ? '+' : ''}${fmtMoeda(r.liquido)}</span>
       </div>
     </div>
 
     <div class="space-y-2 pt-1">
       ${podeAlianca ? `
         <button data-action="concluir-venda" data-alianca="0" class="btn-purpura w-full py-2.5 rounded-xl font-bold text-xs sm:text-sm shadow-md">
-          ⚖️ Vender pelo preço cheio (${r.liquido >= 0 ? '+' : ''}${fmtMoeda(r.liquido)})
+          Vender pelo preço cheio (${r.liquido >= 0 ? '+' : ''}${fmtMoeda(r.liquido)})
         </button>
         <button data-action="concluir-venda" data-alianca="1" class="btn-ouro w-full py-2.5 rounded-xl font-extrabold text-xs sm:text-sm shadow-md">
-          🤝 Desconto de 20% e selar parceria com ${aliancaNome} (${rAlianca.liquido >= 0 ? '+' : ''}${fmtMoeda(rAlianca.liquido)})
+          Desconto de 20% e selar parceria com ${aliancaNome} (${rAlianca.liquido >= 0 ? '+' : ''}${fmtMoeda(rAlianca.liquido)})
           <div class="text-[10px] font-semibold opacity-90">${aliancaBeneficio}</div>
         </button>
       ` : `
         <button data-action="concluir-venda" data-alianca="0" class="btn-purpura w-full py-3 rounded-xl font-bold text-sm shadow-md">
-          ⚖️ Vender toda a carga (${r.liquido >= 0 ? '+' : ''}${fmtMoeda(r.liquido)})
+          Vender toda a carga (${r.liquido >= 0 ? '+' : ''}${fmtMoeda(r.liquido)})
         </button>
       `}
-      <button data-action="close-modal" data-modal="modal-dado" class="w-full py-1.5 text-xs font-semibold text-[#5a4225] hover:underline">
+      <button data-action="close-modal" data-modal="modal-dado" class="w-full py-1.5 text-xs font-semibold text-[#c9bca4] hover:text-[#fde68a]">
         Manter carga por enquanto
       </button>
     </div>`;
@@ -2242,49 +2280,49 @@ function renderTitleOverlay(overlay) {
 
   const diffButtons = Object.values(DIFICULDADES).map(d => {
     const active = selectedDifficulty === d.id;
-    return `<button data-action="set-difficulty" data-diff="${d.id}" class="diff-pill px-2.5 py-1.5 rounded-lg border text-[11px] font-bold ${active ? 'active' : 'bg-white/80 text-[#2a2016] border-[#d5c19c] hover:border-[#c8963e]'}">
+    return `<button data-action="set-difficulty" data-diff="${d.id}" class="diff-pill px-2.5 py-1.5 rounded-lg border text-[11px] font-bold ${active ? 'active' : 'bg-[#0b1824]/80 text-[#f4ead5] border-[#c9a25e]/35 hover:border-[#fde68a]'}">
       ${d.nome}
     </button>`;
   }).join('');
 
   const chapterButtons = CAPITULOS_LISTA.map(c => {
     const isSelected = selectedChapterId === c.id;
-    return `<button data-action="select-chapter" data-chapter="${c.id}" class="text-left px-2.5 py-1.5 rounded-xl border-2 text-xs transition ${isSelected ? 'border-[#6e2753] bg-white shadow-sm' : 'border-[#d5c19c] bg-white/75 hover:border-[#c8963e]'}">
+    return `<button data-action="select-chapter" data-chapter="${c.id}" class="text-left px-2.5 py-1.5 rounded-xl border text-xs transition ${isSelected ? 'border-[#fde68a] bg-[#19354d] shadow-sm' : 'border-[#c9a25e]/30 bg-[#0b1824]/70 hover:border-[#c9a25e]'}">
       <div class="flex items-center justify-between gap-1">
-        <span class="font-bold text-[#132c42] truncate">${c.titulo}</span>
-        <span class="px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold shrink-0">Jogável</span>
+        <span class="font-bold text-[#f4ead5] truncate">${c.titulo}</span>
+        <span class="px-1.5 py-0.5 rounded-full bg-emerald-950/90 border border-emerald-400/40 text-emerald-200 text-[10px] font-bold shrink-0">Jogável</span>
       </div>
-      <div class="text-[10px] text-[#6b5740]">${c.periodo}</div>
+      <div class="text-[10px] text-[#c9bca4]">${c.periodo}</div>
     </button>`;
   }).join('');
 
   overlay.innerHTML = `
-    <div id="title-card" class="pergaminho-modal rounded-2xl max-w-xl w-full p-4 sm:p-5 text-center space-y-3 max-h-[86dvh] overflow-y-auto thin-scroll">
+    <div id="title-card" class="petroleo-modal rounded-2xl max-w-xl w-full p-4 sm:p-5 text-center space-y-3 max-h-[84dvh] overflow-y-auto thin-scroll">
       <div class="space-y-1">
-        <div class="inline-block px-3 py-0.5 rounded-full bg-[#6e2753] text-[#fde68a] text-[11px] font-bold tracking-wide">${CAP.subtitulo.toUpperCase()}</div>
-        <h1 class="text-xl sm:text-2xl font-extrabold text-[#132c42] leading-tight">Rota Fenícia:<br><span class="text-[#6e2753]">Eras do Mediterrâneo</span></h1>
+        <div class="inline-block px-3 py-0.5 rounded-full bg-[#6e2753] border border-[#c9a25e]/50 text-[#fde68a] text-[11px] font-bold tracking-wide">${CAP.subtitulo.toUpperCase()}</div>
+        <h1 class="text-xl sm:text-2xl font-extrabold text-[#f4ead5] leading-tight">Rota Fenícia:<br><span class="text-[#fde68a]">Eras do Mediterrâneo</span></h1>
       </div>
 
       ${herancaInfo ? `
-        <div class="bg-amber-50 border border-amber-300 rounded-xl px-3 py-1.5 text-left text-[11px] text-[#4a3b2c]">
-          <strong class="text-[#6e2753]">★ ${herancaInfo.titulo}:</strong> ${herancaInfo.resumo}
+        <div class="bg-[#1b3146] border border-[#c9a25e]/60 rounded-xl px-3 py-1.5 text-left text-[11px] text-[#e7dbc4]">
+          <strong class="text-[#fde68a]">★ ${herancaInfo.titulo}:</strong> ${herancaInfo.resumo}
         </div>` : ''}
 
       <div class="flex flex-col sm:flex-row gap-2 justify-center">
-        <button data-action="iniciar-jogo" class="btn-purpura px-6 py-2.5 rounded-xl font-bold text-sm shadow-md">⛵ Jogar</button>
-        ${temSave ? '<button data-action="continuar-jogo" class="btn-mar px-6 py-2.5 rounded-xl font-bold text-sm shadow-md">🧭 Continuar Jogo</button>' : ''}
+        <button data-action="iniciar-jogo" class="btn-ouro px-6 py-2.5 rounded-xl font-extrabold text-sm shadow-md">Jogar</button>
+        ${temSave ? '<button data-action="continuar-jogo" class="btn-purpura px-6 py-2.5 rounded-xl font-bold text-sm shadow-md">Continuar Jogo</button>' : ''}
       </div>
 
-      <div class="bg-white/75 border border-[#d5c19c] rounded-xl p-2.5 space-y-1.5 text-left">
+      <div class="petroleo-card-soft rounded-xl p-2.5 space-y-1.5 text-left">
         <div class="flex flex-wrap items-center justify-between gap-1.5">
-          <span class="text-[11px] font-bold uppercase tracking-wide text-[#5a4225]">Dificuldade</span>
+          <span class="text-[11px] font-bold uppercase tracking-wide text-[#c9a25e]">Dificuldade</span>
           <div class="flex items-center gap-1.5">${diffButtons}</div>
         </div>
-        <div class="text-[11px] text-[#4a3b2c] text-right">${diffResumo}</div>
+        <div class="text-[11px] text-[#c9bca4] text-right">${diffResumo}</div>
       </div>
 
       <div class="text-left space-y-1.5">
-        <div class="text-[11px] font-bold uppercase tracking-wide text-[#5a4225]">Capítulos da Saga (5 Gerações)</div>
+        <div class="text-[11px] font-bold uppercase tracking-wide text-[#c9a25e]">Capítulos da Saga (5 Gerações)</div>
         <div class="grid sm:grid-cols-2 gap-1.5">
           ${chapterButtons}
         </div>
@@ -2308,7 +2346,7 @@ function render() {
     }
 
     if (state.encomenda) {
-      encPill.textContent = `📜 Encomenda: ${state.encomenda.descricao}`;
+      encPill.textContent = `Encomenda: ${state.encomenda.descricao}`;
       encPill.classList.remove('hidden');
     } else {
       encPill.classList.add('hidden');
@@ -2343,11 +2381,10 @@ function render() {
       const navio = CAP.navio || 'Estrela de Tiro';
       const protag = isCap5() ? 'Aurelia Zakar' : isCap4() ? 'Mago Zakar' : isCap3() ? 'Arishat Zakar' : isCap2() ? 'Hanon Zakar' : 'Batnoam';
       overlay.innerHTML = `
-        <div class="pergaminho-modal rounded-2xl max-w-md w-full p-6 text-center space-y-4">
-          <div class="text-4xl">🌊</div>
-          <h2 class="text-xl font-extrabold text-[#943d22]">O Casco Não Resistiu!</h2>
-          <p class="text-xs sm:text-sm text-[#4a3b2c]">O <em>${navio}</em> foi rebocado ao último porto seguro, mas ${protag} salvou o Sinete de Cornalina e o Rolo das Rotas.</p>
-          <button data-action="retomar-porto" class="btn-mar w-full py-3 rounded-xl font-bold text-sm">⚓ Retomar do Último Porto</button>
+        <div class="petroleo-modal rounded-2xl max-w-md w-full p-6 text-center space-y-4">
+          <h2 class="text-xl font-extrabold text-rose-300">O Casco Não Resistiu!</h2>
+          <p class="text-xs sm:text-sm text-[#e7dbc4]">O <em>${navio}</em> foi rebocado ao último porto seguro, mas ${protag} salvou o Sinete de Cornalina e o Rolo das Rotas.</p>
+          <button data-action="retomar-porto" class="btn-ouro w-full py-3 rounded-xl font-extrabold text-sm">Retomar do Último Porto</button>
         </div>`;
       return;
     }
@@ -2369,153 +2406,107 @@ function render() {
         ].join('\n');
 
         overlay.innerHTML = `
-          <div class="pergaminho-modal rounded-2xl max-w-2xl w-full p-5 sm:p-6 space-y-3.5 max-h-[88dvh] overflow-y-auto thin-scroll">
-            <div class="flex items-center justify-between border-b border-[#d5c19c] pb-3">
+          <div class="petroleo-modal rounded-2xl max-w-2xl w-full p-5 sm:p-6 space-y-3.5 max-h-[84dvh] overflow-y-auto thin-scroll">
+            <div class="flex items-center justify-between border-b border-[#c9a25e]/35 pb-3">
               <div>
-                <div class="text-xs font-bold text-[#6e2753] uppercase">Saga Encerrada · 830 a.C. – 15 d.C.</div>
-                <h2 class="text-lg sm:text-xl font-extrabold text-[#132c42]">Crônica Completa da Casa Zakar</h2>
+                <div class="text-xs font-bold text-[#c9a25e] uppercase">Saga Encerrada · 830 a.C. – 15 d.C.</div>
+                <h2 class="text-lg sm:text-xl font-extrabold text-[#fde68a]">Crônica Completa da Casa Zakar</h2>
               </div>
-              <div class="sinete w-12 h-12 rounded-full overflow-hidden border-2 border-[#c8963e] shrink-0"><img src="${SINETE_IMAGE}" alt="Sinete de Cornalina" class="w-full h-full object-cover" /></div>
+              <div class="sinete w-12 h-12 rounded-full overflow-hidden border-2 border-[#c9a25e] shrink-0"><img src="${SINETE_IMAGE}" alt="Sinete de Cornalina" class="w-full h-full object-cover" /></div>
             </div>
 
-            <p class="text-xs sm:text-sm italic text-[#4a3b2c] bg-white/75 p-3 rounded-xl border border-[#d5c19c]">
+            <p class="text-xs sm:text-sm italic text-[#e7dbc4] petroleo-card-soft p-3 rounded-xl">
               "De Batnoam em Tiro até Aurelia no Mare Nostrum: 850 anos de viagens, línguas, moedas e escolhas que atravessaram todo o Mediterrâneo."
             </p>
 
             <div class="grid grid-cols-3 gap-2 text-center text-xs">
-              <div class="bg-white/85 p-2 rounded-xl border border-[#d5c19c]"><div class="font-bold text-[#132c42] text-base">${state.viagensTotais}</div>Viagens (Cap. 5)</div>
-              <div class="bg-white/85 p-2 rounded-xl border border-[#d5c19c]"><div class="font-bold text-[#6e2753] text-base">${fmtMoeda(state.prata)}</div>Saldo Final</div>
-              <div class="bg-white/85 p-2 rounded-xl border border-[#d5c19c]"><div class="font-bold text-emerald-700 text-base">${state.portosVisitados.length}/5</div>Portos</div>
+              <div class="petroleo-card p-2 rounded-xl"><div class="font-bold text-[#fde68a] text-base">${state.viagensTotais}</div>Viagens (Cap. 5)</div>
+              <div class="petroleo-card p-2 rounded-xl"><div class="font-bold text-[#fde68a] text-base">${fmtMoeda(state.prata)}</div>Saldo Final</div>
+              <div class="petroleo-card p-2 rounded-xl"><div class="font-bold text-emerald-300 text-base">${state.portosVisitados.length}/5</div>Portos</div>
             </div>
 
             <div class="space-y-2 text-left">
-              <div class="text-[11px] font-bold uppercase tracking-wide text-[#5a4225]">Linha do Tempo das 5 Gerações (Batnoam → Hanon → Arishat → Mago → Aurelia)</div>
+              <div class="text-[11px] font-bold uppercase tracking-wide text-[#c9a25e]">Linha do Tempo das 5 Gerações (Batnoam → Hanon → Arishat → Mago → Aurelia)</div>
               ${cronica.map(item => `
-                <div class="bg-white/88 border border-[#d5c19c] rounded-xl p-2.5">
+                <div class="petroleo-card rounded-xl p-2.5">
                   <div class="flex flex-wrap items-center justify-between gap-1">
-                    <span class="font-bold text-xs text-[#132c42]">${item.nome}</span>
-                    <span class="text-[10px] font-bold text-[#6e2753]">${item.gen}</span>
+                    <span class="font-bold text-xs text-[#fde68a]">${item.nome}</span>
+                    <span class="text-[10px] font-bold text-[#c9a25e]">${item.gen}</span>
                   </div>
-                  <p class="text-[11px] text-[#4a3b2c] mt-0.5 leading-snug">${item.legado}</p>
+                  <p class="text-[11px] text-[#d9ccb3] mt-0.5 leading-snug">${item.legado}</p>
                 </div>`).join('')}
             </div>
 
             <div class="flex flex-wrap gap-2 justify-end pt-1">
-              <button data-action="copiar-resumo" class="btn-mar px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm">📋 Copiar Crônica de Estudos</button>
-              <button data-action="voltar-titulo" class="btn-ouro px-4 py-2.5 rounded-xl font-extrabold text-xs sm:text-sm shadow">🧭 Seleção de Capítulos</button>
-              <button data-action="iniciar-jogo" class="btn-purpura px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm">🔄 Rejogar Cap. 5</button>
-            </div>
-          </div>`;
-      } else if (isCap4()) {
-        resumoLegadoAtual = `ROTA FENÍCIA: ERAS DO MEDITERRÂNEO — CAPÍTULO 4 CONCLUÍDO (146 a.C.)\nProtagonista: Mago Zakar (Casa Zakar) | Dificuldade: ${getDifficultyConfig().nome}\nViagens: ${state.viagensTotais} | Prata final: ${fmtMoeda(state.prata)} | Portos: ${state.portosVisitados.length}/5\nAliada: ${state.amizadeBerenice ? 'Berenice (Alexandria)' : '—'}\nLegado para Aurelia (Cap. 5): ${CAP.legados[state.escolhaFinal] || ''}`;
-        overlay.innerHTML = `
-          <div class="pergaminho-modal rounded-2xl max-w-xl w-full p-5 sm:p-6 space-y-4 max-h-[88dvh] overflow-y-auto thin-scroll">
-            <div class="flex items-center justify-between border-b border-[#d5c19c] pb-3">
-              <div>
-                <div class="text-xs font-bold text-[#6e2753] uppercase">146 a.C. · Rolo das Rotas (Cap. 4)</div>
-                <h2 class="text-xl font-extrabold text-[#132c42]">Legado de Mago Zakar</h2>
-              </div>
-              <div class="sinete w-12 h-12 rounded-full overflow-hidden border-2 border-[#c8963e] shrink-0"><img src="${SINETE_IMAGE}" alt="Sinete de Cornalina" class="w-full h-full object-cover" /></div>
-            </div>
-            <p class="text-xs sm:text-sm italic text-[#4a3b2c] bg-white/75 p-3 rounded-xl border border-[#d5c19c]">
-              "Cartago arde atrás de nós, mas as rotas e o sangue da Casa Zakar sobrevivem ao cerco. Que Aurelia encontre um novo amanhecer no Mar Romano." — Mago Zakar
-            </p>
-            <div class="grid grid-cols-3 gap-2 text-center text-xs">
-              <div class="bg-white/85 p-2 rounded-xl border border-[#d5c19c]"><div class="font-bold text-[#132c42] text-base">${state.viagensTotais}</div>Viagens</div>
-              <div class="bg-white/85 p-2 rounded-xl border border-[#d5c19c]"><div class="font-bold text-[#6e2753] text-base">${fmtMoeda(state.prata)}</div>Prata Final</div>
-              <div class="bg-white/85 p-2 rounded-xl border border-[#d5c19c]"><div class="font-bold text-emerald-700 text-base">${state.portosVisitados.length}/5</div>Portos</div>
-            </div>
-            <div class="text-xs sm:text-sm bg-amber-50 border border-amber-200 p-3 rounded-xl text-[#2a2016]">
-              <strong>Herança gravada para o Cap. 5 (Aurelia):</strong> ${CAP.legados[state.escolhaFinal] || ''}
-            </div>
-            <div class="flex flex-wrap gap-2 justify-end pt-1">
-              <button data-action="copiar-resumo" class="btn-mar px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm">📋 Copiar Resumo</button>
-              <button data-action="iniciar-cap5-heranca" class="btn-ouro px-4 py-2.5 rounded-xl font-extrabold text-xs sm:text-sm shadow">⛵ Seguir para o Cap. 5 (Aurelia)</button>
-              <button data-action="iniciar-jogo" class="btn-purpura px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm">🔄 Jogar Cap. 4 Novamente</button>
-            </div>
-          </div>`;
-      } else if (isCap3()) {
-        resumoLegadoAtual = `ROTA FENÍCIA: ERAS DO MEDITERRÂNEO — CAPÍTULO 3 CONCLUÍDO (265 a.C.)\nProtagonista: Arishat Zakar (Casa Zakar) | Dificuldade: ${getDifficultyConfig().nome}\nViagens: ${state.viagensTotais} | Prata final: ${fmtMoeda(state.prata)} | Portos: ${state.portosVisitados.length}/5\nParceria: ${state.parceiroNicias ? 'Nicias (Atenas)' : '—'}\nLegado para Mago (Cap. 4): ${CAP.legados[state.escolhaFinal] || ''}`;
-        overlay.innerHTML = `
-          <div class="pergaminho-modal rounded-2xl max-w-xl w-full p-5 sm:p-6 space-y-4 max-h-[88dvh] overflow-y-auto thin-scroll">
-            <div class="flex items-center justify-between border-b border-[#d5c19c] pb-3">
-              <div>
-                <div class="text-xs font-bold text-[#6e2753] uppercase">265 a.C. · Rolo das Rotas (Cap. 3)</div>
-                <h2 class="text-xl font-extrabold text-[#132c42]">Legado de Arishat Zakar</h2>
-              </div>
-              <div class="sinete w-12 h-12 rounded-full overflow-hidden border-2 border-[#c8963e] shrink-0"><img src="${SINETE_IMAGE}" alt="Sinete de Cornalina" class="w-full h-full object-cover" /></div>
-            </div>
-            <p class="text-xs sm:text-sm italic text-[#4a3b2c] bg-white/75 p-3 rounded-xl border border-[#d5c19c]">
-              "De Cartago a Alexandria, de Óstia a Atenas, vi o auge do nosso mar e a tempestade que Roma traz. Mago, use o que preparei para atravessar a guerra." — Arishat Zakar
-            </p>
-            <div class="grid grid-cols-3 gap-2 text-center text-xs">
-              <div class="bg-white/85 p-2 rounded-xl border border-[#d5c19c]"><div class="font-bold text-[#132c42] text-base">${state.viagensTotais}</div>Viagens</div>
-              <div class="bg-white/85 p-2 rounded-xl border border-[#d5c19c]"><div class="font-bold text-[#6e2753] text-base">${fmtMoeda(state.prata)}</div>Prata Final</div>
-              <div class="bg-white/85 p-2 rounded-xl border border-[#d5c19c]"><div class="font-bold text-emerald-700 text-base">${state.portosVisitados.length}/5</div>Portos</div>
-            </div>
-            <div class="text-xs sm:text-sm bg-amber-50 border border-amber-200 p-3 rounded-xl text-[#2a2016]">
-              <strong>Herança gravada para o Cap. 4 (Mago):</strong> ${CAP.legados[state.escolhaFinal] || ''}
-            </div>
-            <div class="flex flex-wrap gap-2 justify-end pt-1">
-              <button data-action="copiar-resumo" class="btn-mar px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm">📋 Copiar Resumo</button>
-              <button data-action="iniciar-cap4-heranca" class="btn-ouro px-4 py-2.5 rounded-xl font-extrabold text-xs sm:text-sm shadow">⛵ Seguir para o Cap. 4 (Mago)</button>
-              <button data-action="iniciar-jogo" class="btn-purpura px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm">🔄 Jogar Cap. 3 Novamente</button>
-            </div>
-          </div>`;
-      } else if (isCap2()) {
-        resumoLegadoAtual = `ROTA FENÍCIA: ERAS DO MEDITERRÂNEO — CAPÍTULO 2 CONCLUÍDO (540 a.C.)\nProtagonista: Hanon Zakar (Casa Zakar) | Dificuldade: ${getDifficultyConfig().nome}\nViagens: ${state.viagensTotais} | Prata final: ${fmtMoeda(state.prata)} | Portos: ${state.portosVisitados.length}/5\nParceria: ${state.amizadeKallisto ? 'Kallisto (Siracusa)' : '—'}\nLegado para Arishat (Cap. 3): ${CAP.legados[state.escolhaFinal] || ''}`;
-        overlay.innerHTML = `
-          <div class="pergaminho-modal rounded-2xl max-w-xl w-full p-5 sm:p-6 space-y-4 max-h-[88dvh] overflow-y-auto thin-scroll">
-            <div class="flex items-center justify-between border-b border-[#d5c19c] pb-3">
-              <div>
-                <div class="text-xs font-bold text-[#6e2753] uppercase">540 a.C. · Rolo das Rotas (Cap. 2)</div>
-                <h2 class="text-xl font-extrabold text-[#132c42]">Legado de Hanon Zakar</h2>
-              </div>
-              <div class="sinete w-12 h-12 rounded-full overflow-hidden border-2 border-[#c8963e] shrink-0"><img src="${SINETE_IMAGE}" alt="Sinete de Cornalina" class="w-full h-full object-cover" /></div>
-            </div>
-            <p class="text-xs sm:text-sm italic text-[#4a3b2c] bg-white/75 p-3 rounded-xl border border-[#d5c19c]">
-              "Das minas de Gadir aos cais de Cartago e Siracusa, a Casa Zakar cruzou todo o mar ocidental. Guarde este Rolo, Arishat: o próximo capítulo pertence a você." — Hanon Zakar
-            </p>
-            <div class="grid grid-cols-3 gap-2 text-center text-xs">
-              <div class="bg-white/85 p-2 rounded-xl border border-[#d5c19c]"><div class="font-bold text-[#132c42] text-base">${state.viagensTotais}</div>Viagens</div>
-              <div class="bg-white/85 p-2 rounded-xl border border-[#d5c19c]"><div class="font-bold text-[#6e2753] text-base">${fmtMoeda(state.prata)}</div>Prata Final</div>
-              <div class="bg-white/85 p-2 rounded-xl border border-[#d5c19c]"><div class="font-bold text-emerald-700 text-base">${state.portosVisitados.length}/5</div>Portos</div>
-            </div>
-            <div class="text-xs sm:text-sm bg-amber-50 border border-amber-200 p-3 rounded-xl text-[#2a2016]">
-              <strong>Herança gravada para o Cap. 3 (Arishat):</strong> ${CAP.legados[state.escolhaFinal] || ''}
-            </div>
-            <div class="flex flex-wrap gap-2 justify-end pt-1">
-              <button data-action="copiar-resumo" class="btn-mar px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm">📋 Copiar Resumo</button>
-              <button data-action="iniciar-cap3-heranca" class="btn-ouro px-4 py-2.5 rounded-xl font-extrabold text-xs sm:text-sm shadow">⛵ Seguir para o Cap. 3 (Arishat)</button>
-              <button data-action="iniciar-jogo" class="btn-purpura px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm">🔄 Jogar Cap. 2 Novamente</button>
+              <button data-action="copiar-resumo" class="btn-mar px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm">Copiar Crônica de Estudos</button>
+              <button data-action="voltar-titulo" class="btn-ouro px-4 py-2.5 rounded-xl font-extrabold text-xs sm:text-sm shadow">Seleção de Capítulos</button>
+              <button data-action="iniciar-jogo" class="btn-purpura px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm">Rejogar Cap. 5</button>
             </div>
           </div>`;
       } else {
-        resumoLegadoAtual = `ROTA FENÍCIA: ERAS DO MEDITERRÂNEO — CAPÍTULO 1 CONCLUÍDO (814 a.C.)\nProtagonista: Batnoam (Casa Zakar) | Dificuldade: ${getDifficultyConfig().nome}\nViagens: ${state.viagensTotais} | Prata final: ${fmtMoeda(state.prata)} | Portos: ${state.portosVisitados.length}/5\nAlianças: ${state.amizadeNeferet ? 'Neferet (Egito)' : '—'} | ${state.ensinouAlfabeto ? 'Alfabeto em Rodes' : '—'}\nLegado para Cartago (Cap. 2): ${CAP.legados[state.escolhaFinal] || ''}`;
+        const epMeta = isCap4()
+          ? {
+              tag: '146 a.C. · Rolo das Rotas (Cap. 4)',
+              titulo: 'Legado de Mago Zakar',
+              citacao: '"Cartago arde atrás de nós, mas as rotas e o sangue da Casa Zakar sobrevivem ao cerco. Que Aurelia encontre um novo amanhecer no Mar Romano." — Mago Zakar',
+              rotuloLegado: 'Herança gravada para o Cap. 5 (Aurelia):',
+              nextAction: 'iniciar-cap5-heranca',
+              nextLabel: 'Seguir para o Cap. 5 (Aurelia)',
+              resumo: `ROTA FENÍCIA: ERAS DO MEDITERRÂNEO — CAPÍTULO 4 CONCLUÍDO (146 a.C.)\nProtagonista: Mago Zakar (Casa Zakar) | Dificuldade: ${getDifficultyConfig().nome}\nViagens: ${state.viagensTotais} | Prata final: ${fmtMoeda(state.prata)} | Portos: ${state.portosVisitados.length}/5\nAliada: ${state.amizadeBerenice ? 'Berenice (Alexandria)' : '—'}\nLegado para Aurelia (Cap. 5): ${CAP.legados[state.escolhaFinal] || ''}`
+            }
+          : isCap3()
+          ? {
+              tag: '265 a.C. · Rolo das Rotas (Cap. 3)',
+              titulo: 'Legado de Arishat Zakar',
+              citacao: '"De Cartago a Alexandria, de Óstia a Atenas, vi o auge do nosso mar e a tempestade que Roma traz. Mago, use o que preparei para atravessar a guerra." — Arishat Zakar',
+              rotuloLegado: 'Herança gravada para o Cap. 4 (Mago):',
+              nextAction: 'iniciar-cap4-heranca',
+              nextLabel: 'Seguir para o Cap. 4 (Mago)',
+              resumo: `ROTA FENÍCIA: ERAS DO MEDITERRÂNEO — CAPÍTULO 3 CONCLUÍDO (265 a.C.)\nProtagonista: Arishat Zakar (Casa Zakar) | Dificuldade: ${getDifficultyConfig().nome}\nViagens: ${state.viagensTotais} | Prata final: ${fmtMoeda(state.prata)} | Portos: ${state.portosVisitados.length}/5\nParceria: ${state.parceiroNicias ? 'Nicias (Atenas)' : '—'}\nLegado para Mago (Cap. 4): ${CAP.legados[state.escolhaFinal] || ''}`
+            }
+          : isCap2()
+          ? {
+              tag: '540 a.C. · Rolo das Rotas (Cap. 2)',
+              titulo: 'Legado de Hanon Zakar',
+              citacao: '"Das minas de Gadir aos cais de Cartago e Siracusa, a Casa Zakar cruzou todo o mar ocidental. Guarde este Rolo, Arishat: o próximo capítulo pertence a você." — Hanon Zakar',
+              rotuloLegado: 'Herança gravada para o Cap. 3 (Arishat):',
+              nextAction: 'iniciar-cap3-heranca',
+              nextLabel: 'Seguir para o Cap. 3 (Arishat)',
+              resumo: `ROTA FENÍCIA: ERAS DO MEDITERRÂNEO — CAPÍTULO 2 CONCLUÍDO (540 a.C.)\nProtagonista: Hanon Zakar (Casa Zakar) | Dificuldade: ${getDifficultyConfig().nome}\nViagens: ${state.viagensTotais} | Prata final: ${fmtMoeda(state.prata)} | Portos: ${state.portosVisitados.length}/5\nParceria: ${state.amizadeKallisto ? 'Kallisto (Siracusa)' : '—'}\nLegado para Arishat (Cap. 3): ${CAP.legados[state.escolhaFinal] || ''}`
+            }
+          : {
+              tag: '814 a.C. · Rolo das Rotas',
+              titulo: 'Legado da Casa Zakar',
+              citacao: '"Deixo Tiro sob a Estrela Fenícia rumo a Qart-Hadasht (Cartago). Que meus descendentes guardem estas rotas e nunca esqueçam os povos que este mar uniu." — Batnoam',
+              rotuloLegado: 'Decisão Final:',
+              nextAction: 'iniciar-cap2-heranca',
+              nextLabel: 'Seguir para o Cap. 2 (Cartago)',
+              resumo: `ROTA FENÍCIA: ERAS DO MEDITERRÂNEO — CAPÍTULO 1 CONCLUÍDO (814 a.C.)\nProtagonista: Batnoam (Casa Zakar) | Dificuldade: ${getDifficultyConfig().nome}\nViagens: ${state.viagensTotais} | Prata final: ${fmtMoeda(state.prata)} | Portos: ${state.portosVisitados.length}/5\nAlianças: ${state.amizadeNeferet ? 'Neferet (Egito)' : '—'} | ${state.ensinouAlfabeto ? 'Alfabeto em Rodes' : '—'}\nLegado para Cartago (Cap. 2): ${CAP.legados[state.escolhaFinal] || ''}`
+            };
+
+        resumoLegadoAtual = epMeta.resumo;
         overlay.innerHTML = `
-          <div class="pergaminho-modal rounded-2xl max-w-xl w-full p-5 sm:p-6 space-y-4 max-h-[88dvh] overflow-y-auto thin-scroll">
-            <div class="flex items-center justify-between border-b border-[#d5c19c] pb-3">
+          <div class="petroleo-modal rounded-2xl max-w-xl w-full p-5 sm:p-6 space-y-4 max-h-[84dvh] overflow-y-auto thin-scroll">
+            <div class="flex items-center justify-between border-b border-[#c9a25e]/35 pb-3">
               <div>
-                <div class="text-xs font-bold text-[#6e2753] uppercase">814 a.C. · Rolo das Rotas</div>
-                <h2 class="text-xl font-extrabold text-[#132c42]">Legado da Casa Zakar</h2>
+                <div class="text-xs font-bold text-[#c9a25e] uppercase">${epMeta.tag}</div>
+                <h2 class="text-xl font-extrabold text-[#fde68a]">${epMeta.titulo}</h2>
               </div>
-              <div class="sinete w-12 h-12 rounded-full overflow-hidden border-2 border-[#c8963e] shrink-0"><img src="${SINETE_IMAGE}" alt="Sinete de Cornalina" class="w-full h-full object-cover" /></div>
+              <div class="sinete w-12 h-12 rounded-full overflow-hidden border-2 border-[#c9a25e] shrink-0"><img src="${SINETE_IMAGE}" alt="Sinete de Cornalina" class="w-full h-full object-cover" /></div>
             </div>
-            <p class="text-xs sm:text-sm italic text-[#4a3b2c] bg-white/75 p-3 rounded-xl border border-[#d5c19c]">
-              "Deixo Tiro sob a Estrela Fenícia rumo a Qart-Hadasht (Cartago). Que meus descendentes guardem estas rotas e nunca esqueçam os povos que este mar uniu." — Batnoam
-            </p>
+            <p class="text-xs sm:text-sm italic text-[#e7dbc4] petroleo-card-soft p-3 rounded-xl">${epMeta.citacao}</p>
             <div class="grid grid-cols-3 gap-2 text-center text-xs">
-              <div class="bg-white/85 p-2 rounded-xl border border-[#d5c19c]"><div class="font-bold text-[#132c42] text-base">${state.viagensTotais}</div>Viagens</div>
-              <div class="bg-white/85 p-2 rounded-xl border border-[#d5c19c]"><div class="font-bold text-[#6e2753] text-base">${fmtMoeda(state.prata)}</div>Prata Final</div>
-              <div class="bg-white/85 p-2 rounded-xl border border-[#d5c19c]"><div class="font-bold text-emerald-700 text-base">${state.portosVisitados.length}/5</div>Portos</div>
+              <div class="petroleo-card p-2 rounded-xl"><div class="font-bold text-[#fde68a] text-base">${state.viagensTotais}</div>Viagens</div>
+              <div class="petroleo-card p-2 rounded-xl"><div class="font-bold text-[#fde68a] text-base">${fmtMoeda(state.prata)}</div>Prata Final</div>
+              <div class="petroleo-card p-2 rounded-xl"><div class="font-bold text-emerald-300 text-base">${state.portosVisitados.length}/5</div>Portos</div>
             </div>
-            <div class="text-xs sm:text-sm bg-amber-50 border border-amber-200 p-3 rounded-xl text-[#2a2016]">
-              <strong>Decisão Final:</strong> ${CAP.legados[state.escolhaFinal] || ''}
+            <div class="text-xs sm:text-sm petroleo-card p-3 rounded-xl text-[#f4ead5]">
+              <strong class="text-[#fde68a]">${epMeta.rotuloLegado}</strong> ${CAP.legados[state.escolhaFinal] || ''}
             </div>
             <div class="flex flex-wrap gap-2 justify-end pt-1">
-              <button data-action="copiar-resumo" class="btn-mar px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm">📋 Copiar Resumo</button>
-              <button data-action="iniciar-cap2-heranca" class="btn-ouro px-4 py-2.5 rounded-xl font-extrabold text-xs sm:text-sm shadow">⛵ Seguir para o Cap. 2 (Cartago)</button>
-              <button data-action="iniciar-jogo" class="btn-purpura px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm">🔄 Jogar Novamente</button>
+              <button data-action="copiar-resumo" class="btn-mar px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm">Copiar Resumo</button>
+              <button data-action="${epMeta.nextAction}" class="btn-ouro px-4 py-2.5 rounded-xl font-extrabold text-xs sm:text-sm shadow">${epMeta.nextLabel}</button>
+              <button data-action="iniciar-jogo" class="btn-purpura px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm">Jogar Novamente</button>
             </div>
           </div>`;
       }
@@ -2529,13 +2520,13 @@ function render() {
     if (state.screen === 'port') {
       visual.innerHTML = getPortSVG(state.port);
       btnMapa.classList.remove('hidden');
-      document.getElementById('stage-pill').textContent = `${CAP.ports[state.port].nome} (${CAP.ports[state.port].regiao}) · Ato ${state.ato} · ${fmtAno(state.ano)}`;
+      document.getElementById('stage-pill').textContent = `${CAP.ports[state.port].nome} · ${CAP.ports[state.port].regiao} — Ato ${state.ato} · ${fmtAno(state.ano)}`;
       if (state.dialog) renderDialogPanel(panel);
       else renderPortPanel(panel);
     } else if (state.screen === 'sea') {
       visual.innerHTML = mapMarkup();
       btnMapa.classList.add('hidden');
-      document.getElementById('stage-pill').textContent = `No Mar: ${CAP.ports[state.sailFrom].nome} → ${CAP.ports[state.sailTo].nome} (Dia ${state.sailDay} de ${state.sailTarget})`;
+      document.getElementById('stage-pill').textContent = `No Mar: ${CAP.ports[state.sailFrom].nome} → ${CAP.ports[state.sailTo].nome} — Dia ${state.sailDay} de ${state.sailTarget}`;
       renderSeaPanel(panel);
     }
   } catch (err) {
@@ -2574,23 +2565,23 @@ function renderDialogPanel(panel) {
   const choicesHTML = (isLast && d.choices)
     ? `<div class="grid sm:grid-cols-${d.choices.length > 2 ? '3' : '2'} gap-2 pt-2">
         ${d.choices.map((c, i) => `
-          <button data-action="dialog-choice" data-idx="${i}" class="choice-btn text-left p-2.5 rounded-xl bg-white/95 border-2 border-[#d5c19c]">
-            <div class="font-bold text-xs sm:text-sm text-[#132c42]">${c.label}</div>
-            <div class="flex flex-wrap gap-1 mt-1">${c.tags.map(t => `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10px] font-bold">${t}</span>`).join('')}</div>
+          <button data-action="dialog-choice" data-idx="${i}" class="choice-btn text-left p-2.5 rounded-xl">
+            <div class="font-bold text-xs sm:text-sm text-[#fde68a]">${c.label}</div>
+            <div class="flex flex-wrap gap-1 mt-1">${c.tags.map(t => `<span class="px-2 py-0.5 rounded-full bg-[#c9a25e]/20 border border-[#c9a25e]/40 text-[#fde68a] text-[10px] font-semibold">${t}</span>`).join('')}</div>
           </button>`).join('')}
       </div>`
     : `<div class="flex justify-end pt-2">
-        <button data-action="avancar-dialogo" class="btn-mar px-5 py-2 rounded-xl text-xs sm:text-sm font-bold">${isLast ? 'Continuar ✓' : 'Próximo →'}</button>
+        <button data-action="avancar-dialogo" class="btn-ouro px-5 py-2 rounded-xl text-xs sm:text-sm font-extrabold">${isLast ? 'Continuar ✓' : 'Próximo →'}</button>
       </div>`;
 
   panel.innerHTML = `
     <div class="p-3 sm:p-4 overflow-y-auto thin-scroll flex-1 flex items-center">
-      <div class="max-w-5xl mx-auto w-full space-y-2">
+      <div class="max-w-6xl mx-auto w-full space-y-2">
         <div class="flex items-start gap-3">
-          <div class="w-14 h-14 sm:w-16 sm:h-16 shrink-0">${getPortraitSVG(line.char)}</div>
-          <div class="bg-white/92 border border-[#d5c19c] rounded-xl p-3 flex-1">
-            <div class="text-xs font-bold text-[#6e2753] uppercase">${line.nome}</div>
-            <p class="text-xs sm:text-sm text-[#2a2016] mt-0.5 leading-relaxed">"${line.texto}"</p>
+          <div class="w-16 h-16 sm:w-20 sm:h-20 shrink-0">${getPortraitSVG(line.char)}</div>
+          <div class="petroleo-card rounded-xl p-3 flex-1">
+            <div class="text-xs font-bold text-[#c9a25e] uppercase tracking-wide">${line.nome}</div>
+            <p class="text-xs sm:text-sm text-[#f4ead5] mt-1 leading-relaxed">"${line.texto}"</p>
           </div>
         </div>
         ${choicesHTML}
@@ -2598,9 +2589,21 @@ function renderDialogPanel(panel) {
     </div>`;
 }
 
+function getPortConversationPortrait() {
+  const protagonist = isCap5() ? 'aurelia' : isCap4() ? 'mago_zakar' : isCap3() ? 'arishat' : isCap2() ? 'hanon' : 'batnoam';
+  if (state.port === CAP.portoInicial) {
+    return { id: protagonist, label: CAP.protagonista || 'Capitã' };
+  }
+  const boato = CAP.boatos && CAP.boatos[state.port];
+  if (boato && boato.char) {
+    return { id: boato.char, label: boato.nome || CAP.ports[state.port]?.nome || '' };
+  }
+  return { id: protagonist, label: CAP.protagonista || 'Capitã' };
+}
+
 function renderPortPanel(panel) {
   const p = CAP.ports[state.port];
-  const tab = (id, label) => `<button data-action="port-tab" data-tab="${id}" class="px-3.5 py-2 text-xs sm:text-sm font-bold border-b-2 transition ${state.portTab === id ? 'border-[#6e2753] text-[#6e2753] bg-white/65' : 'border-transparent text-[#5a4225] hover:bg-white/30'}">${label}</button>`;
+  const tab = (id, label) => `<button data-action="port-tab" data-tab="${id}" class="px-3.5 py-2 text-xs sm:text-sm font-bold border-b-2 transition ${state.portTab === id ? 'border-[#c9a25e] text-[#fde68a] bg-[#132638]/90' : 'border-transparent text-[#c9bca4] hover:text-[#f4ead5] hover:bg-[#132638]/45'}">${label}</button>`;
   let body = '';
 
   if (state.portTab === 'conversar') {
@@ -2648,66 +2651,94 @@ function renderPortPanel(panel) {
           : 'Ato 3 (814 a.C.): Prepare seu barco e decida em Tiro como partir para fundar Cartago.');
 
     const labelMetaBtn = isCap5()
-      ? '⚖️ Firmar Licença Imperial (60 denários)'
+      ? 'Firmar Licença Imperial (60 denários)'
       : isCap4()
-      ? '⚖️ Garantir Provisões e Barco Inteiro (50 siclos)'
+      ? 'Garantir Provisões e Barco (50 siclos)'
       : isCap3()
-      ? '⚖️ Expandir Frota do Porto Duplo (45 siclos)'
+      ? 'Expandir Frota do Porto Duplo (45 siclos)'
       : isCap2()
-      ? '⚖️ Financiar Expedição ao Oeste (30 siclos)'
-      : '⚖️ Pagar Dívida do Pai (15 siclos)';
+      ? 'Financiar Expedição ao Oeste (30 siclos)'
+      : 'Pagar Dívida do Pai (15 siclos)';
     const labelAto2 = isCap5() ? '★ Avançar para 27 a.C. (Ato 2)' : isCap4() ? '★ Avançar para 170 a.C. (Ato 2)' : isCap3() ? '★ Avançar para 285 a.C. (Ato 2)' : isCap2() ? '★ Avançar para 565 a.C. (Ato 2)' : '★ Avançar para 822 a.C. (Ato 2)';
     const labelAto3 = isCap5() ? '★ Avançar para 14 d.C. (Ato 3)' : isCap4() ? '★ Avançar para 146 a.C. (Ato 3)' : isCap3() ? '★ Avançar para 265 a.C. (Ato 3)' : isCap2() ? '★ Avançar para 545 a.C. (Ato 3)' : '★ Avançar para 814 a.C. (Ato 3)';
-    const labelFinal = isCap5() ? '⛵ Decidir o Destino do Rolo das Rotas' : isCap4() ? '⛵ Decidir a Fuga Final de Cartago' : isCap3() ? '⛵ Decidir o Futuro para Mago' : isCap2() ? '⛵ Decidir o Destino da Casa Zakar' : '⛵ Decidir a Partida para Cartago';
+    const labelFinal = isCap5() ? 'Decidir o Destino do Rolo das Rotas' : isCap4() ? 'Decidir a Fuga Final de Cartago' : isCap3() ? 'Decidir o Futuro para Mago' : isCap2() ? 'Decidir o Destino da Casa Zakar' : 'Decidir a Partida para Cartago';
+
+    const portraitInfo = getPortConversationPortrait();
+    const acaoPrincipalHTML = noPortoAvanco && state.ato === 1 && !state.dividaPaga
+      ? `<button data-action="pagar-divida" ${state.prata < metaValor ? 'disabled' : ''} class="btn-ouro w-full px-3 py-2 rounded-xl text-xs font-extrabold shadow disabled:opacity-45">${labelMetaBtn}</button>`
+      : podeAto2
+      ? `<button data-action="avancar-ato2" class="btn-ouro w-full px-3 py-2 rounded-xl text-xs font-extrabold shadow">${labelAto2}</button>`
+      : podeAto3
+      ? `<button data-action="avancar-ato3" class="btn-ouro w-full px-3 py-2 rounded-xl text-xs font-extrabold shadow">${labelAto3}</button>`
+      : noPortoAvanco && state.ato === 3
+      ? `<button data-action="dilema-final" class="btn-terracota w-full px-3 py-2 rounded-xl text-xs font-extrabold shadow">${labelFinal}</button>`
+      : '';
 
     body = `
-      <div class="max-w-5xl mx-auto w-full space-y-2.5">
-        <div class="bg-white/88 border border-[#d5c19c] rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <div>
-            <div class="font-bold text-xs sm:text-sm text-[#132c42]">${p.nome} — ${p.regiao}</div>
-            <p class="text-xs text-[#4a3b2c]">${p.desc}</p>
-            <div class="text-[11px] font-semibold text-[#6e2753] mt-1">🎯 ${meta}</div>
+      <div class="max-w-6xl mx-auto w-full h-full flex items-center">
+        <div class="petroleo-card rounded-2xl p-3 sm:p-3.5 w-full flex flex-col md:flex-row md:items-center gap-3.5">
+          <div class="flex items-center gap-3 md:contents">
+            <div class="shrink-0 flex flex-col items-center gap-1">
+              <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl p-0.5 bg-gradient-to-br from-[#e2bf79] to-[#8a6530] shadow-lg">
+                <div class="w-full h-full rounded-[14px] overflow-hidden bg-[#0d1b28]">
+                  ${getPortraitSVG(portraitInfo.id)}
+                </div>
+              </div>
+              <span class="text-[10px] font-semibold text-[#c9bca4] tracking-wide max-w-[112px] truncate">${portraitInfo.label}</span>
+            </div>
+            <div class="flex-1 min-w-0 space-y-2">
+              <p class="text-xs sm:text-sm text-[#f4ead5] leading-relaxed">${p.desc}</p>
+              <div class="rounded-xl bg-[#0d1b28]/75 border border-[#c9a25e]/35 border-l-[3px] border-l-[#c9a25e] px-3 py-2 text-xs font-semibold text-[#fde68a] leading-snug">
+                ${meta}
+              </div>
+            </div>
           </div>
-          <div class="flex flex-wrap gap-1.5 shrink-0">
-            <button data-action="ouvir-boato" class="btn-mar px-3 py-2 rounded-xl text-xs font-bold">🗣️ Boatos e preços</button>
-            <button data-action="abrir-encomenda" class="btn-purpura px-3 py-2 rounded-xl text-xs font-bold">📜 Encomenda Especial</button>
-            <button data-action="historia-local" class="px-3 py-2 rounded-xl text-xs font-bold bg-[#efe1c6] border border-[#c8963e] text-[#2a2016]">🏛️ História local</button>
+          <div class="flex flex-col gap-1.5 shrink-0 md:w-64">
+            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-1 gap-1.5">
+              <button data-action="ouvir-boato" class="btn-mar px-3 py-2 rounded-xl text-xs font-bold text-left flex items-center justify-between gap-2">
+                <span>Boatos e preços</span>
+                <span class="text-[#c9a25e] text-[11px]">→</span>
+              </button>
+              <button data-action="abrir-encomenda" class="btn-purpura px-3 py-2 rounded-xl text-xs font-bold text-left flex items-center justify-between gap-2">
+                <span>Encomenda Especial</span>
+                <span class="text-[#fde68a] text-[11px]">→</span>
+              </button>
+              <button data-action="historia-local" class="btn-bronze-outline col-span-2 sm:col-span-1 px-3 py-2 rounded-xl text-xs font-bold text-left flex items-center justify-between gap-2">
+                <span>História local</span>
+                <span class="text-[#c9a25e] text-[11px]">→</span>
+              </button>
+            </div>
+            ${acaoPrincipalHTML}
           </div>
-        </div>
-        <div class="flex flex-wrap items-center gap-2">
-          ${noPortoAvanco && state.ato === 1 && !state.dividaPaga ? `<button data-action="pagar-divida" ${state.prata < metaValor ? 'disabled' : ''} class="btn-purpura px-4 py-2 rounded-xl text-xs font-bold disabled:opacity-45">${labelMetaBtn}</button>` : ''}
-          ${podeAto2 ? `<button data-action="avancar-ato2" class="btn-ouro px-4 py-2 rounded-xl text-xs font-extrabold shadow">${labelAto2}</button>` : ''}
-          ${podeAto3 ? `<button data-action="avancar-ato3" class="btn-ouro px-4 py-2 rounded-xl text-xs font-extrabold shadow">${labelAto3}</button>` : ''}
-          ${noPortoAvanco && state.ato === 3 ? `<button data-action="dilema-final" class="btn-terracota px-4 py-2 rounded-xl text-xs font-extrabold shadow">${labelFinal}</button>` : ''}
         </div>
       </div>`;
   } else if (state.portTab === 'mercado') {
     body = `
-      <div class="max-w-5xl mx-auto w-full space-y-2.5">
+      <div class="max-w-6xl mx-auto w-full space-y-2.5">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <div class="text-xs text-[#4a3b2c]">
-            Compre mercadorias locais para levar a outros portos (taxa portuária aqui: <strong>${fmtMoeda(getTaxaPorto(state.port))}</strong>).
+          <div class="text-xs text-[#c9bca4]">
+            Compre mercadorias locais para levar a outros portos (taxa portuária aqui: <strong class="text-[#fde68a]">${fmtMoeda(getTaxaPorto(state.port))}</strong>).
           </div>
-          ${temCargaVendavel() ? '<button data-action="abrir-dado" class="btn-purpura px-4 py-2 rounded-xl text-xs font-bold shadow">🎲 Rolar Dado / Vender Carga</button>' : ''}
+          ${temCargaVendavel() ? '<button data-action="abrir-dado" class="btn-purpura px-4 py-2 rounded-xl text-xs font-bold shadow">Rolar Dado / Vender Carga</button>' : ''}
         </div>
-        <div class="grid sm:grid-cols-3 gap-2">
+        <div class="grid sm:grid-cols-3 gap-2.5">
           ${p.compra.map(pid => {
             const pr = CAP.products[pid];
             const preco = pr.compra[state.port];
-            return `<div class="bg-white/92 border border-[#d5c19c] rounded-xl p-2.5 flex items-center justify-between gap-2">
-              <div class="flex items-center gap-2 min-w-0">
-                <div class="w-9 h-9 rounded-lg bg-[#f6ecd9] border border-[#d5c19c] flex items-center justify-center shrink-0">
-                  ${getProductIconHTML(pid, pr.emoji, 'w-7 h-7')}
+            return `<div class="petroleo-card rounded-xl p-2.5 flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-10 h-10 rounded-lg bg-[#0d1b28] border border-[#c9a25e]/40 flex items-center justify-center shrink-0">
+                  ${getProductIconHTML(pid, pr.emoji, 'w-8 h-8')}
                 </div>
                 <div class="min-w-0">
-                  <div class="font-bold text-xs sm:text-sm truncate">${pr.nome}</div>
-                  <div class="text-[11px] text-[#6b5740]">Compra: <strong>${fmtMoeda(preco)}</strong></div>
+                  <div class="font-bold text-xs sm:text-sm text-[#f4ead5] truncate">${pr.nome}</div>
+                  <div class="text-[11px] text-[#c9bca4]">Compra: <strong class="text-[#fde68a]">${fmtMoeda(preco)}</strong></div>
                 </div>
               </div>
               <div class="flex items-center gap-1.5 shrink-0">
-                <button data-action="comprar-produto" data-pid="${pid}" data-delta="-1" class="w-7 h-7 rounded-lg bg-[#e6d7ba] font-bold">−</button>
-                <span class="w-5 text-center font-bold text-sm">${state.cargo[pid] || 0}</span>
-                <button data-action="comprar-produto" data-pid="${pid}" data-delta="1" class="w-7 h-7 rounded-lg bg-[#132c42] text-white font-bold">+</button>
+                <button data-action="comprar-produto" data-pid="${pid}" data-delta="-1" class="w-7 h-7 rounded-lg bg-[#0d1b28] border border-[#c9a25e]/40 text-[#f4ead5] font-bold hover:border-[#c9a25e]">−</button>
+                <span class="w-5 text-center font-bold text-sm text-[#fde68a]">${state.cargo[pid] || 0}</span>
+                <button data-action="comprar-produto" data-pid="${pid}" data-delta="1" class="w-7 h-7 rounded-lg bg-[#c9a25e] text-[#0d1b28] font-extrabold hover:bg-[#e2bf79]">+</button>
               </div>
             </div>`;
           }).join('')}
@@ -2717,32 +2748,32 @@ function renderPortPanel(panel) {
     const destinos = Object.keys(CAP.ports).filter(id => id !== state.port && (state.ato >= 2 || CAP.portosAto1.includes(id)));
     const unid = CAP.moedaSingular || 'siclo';
     body = `
-      <div class="max-w-5xl mx-auto w-full space-y-3">
+      <div class="max-w-6xl mx-auto w-full space-y-2.5">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex flex-wrap items-center gap-2">
-            <div class="bg-white/90 border border-[#d5c19c] rounded-xl px-3 py-1.5 flex items-center gap-2">
-              <span class="text-xs font-bold">🛠️ Casco ${state.casco}%</span>
-              <button data-action="consertar-casco" ${state.prata < 1 || state.casco >= 100 ? 'disabled' : ''} class="px-2.5 py-1 rounded-lg bg-[#132c42] text-white text-[11px] font-bold disabled:opacity-40">+10% (1 ${unid})</button>
+            <div class="petroleo-card rounded-xl px-3 py-1.5 flex items-center gap-2">
+              <span class="text-xs font-bold text-[#f4ead5]">Casco ${state.casco}%</span>
+              <button data-action="consertar-casco" ${state.prata < 1 || state.casco >= 100 ? 'disabled' : ''} class="px-2.5 py-1 rounded-lg bg-[#c9a25e] text-[#0d1b28] text-[11px] font-extrabold disabled:opacity-40">+10% (1 ${unid})</button>
             </div>
-            <div class="bg-white/90 border border-[#d5c19c] rounded-xl px-3 py-1.5 flex items-center gap-2">
-              <span class="text-xs font-bold">💧 Água e Comida (${state.suprimentos} dias)</span>
-              <button data-action="ajustar-agua" data-delta="-1" class="w-6 h-6 rounded bg-[#e6d7ba] font-bold text-xs">−</button>
-              <button data-action="ajustar-agua" data-delta="1" class="w-6 h-6 rounded bg-[#132c42] text-white font-bold text-xs">+</button>
-              <span class="text-[10px] text-[#6b5740]">(1 ${unid}/dia)</span>
+            <div class="petroleo-card rounded-xl px-3 py-1.5 flex items-center gap-2">
+              <span class="text-xs font-bold text-[#f4ead5]">Água e Comida (${state.suprimentos} dias)</span>
+              <button data-action="ajustar-agua" data-delta="-1" class="w-6 h-6 rounded bg-[#0d1b28] border border-[#c9a25e]/40 text-[#f4ead5] font-bold text-xs">−</button>
+              <button data-action="ajustar-agua" data-delta="1" class="w-6 h-6 rounded bg-[#c9a25e] text-[#0d1b28] font-extrabold text-xs">+</button>
+              <span class="text-[10px] text-[#c9bca4]">(1 ${unid}/dia)</span>
             </div>
-            ${state.prata < 2 && state.suprimentos < 5 ? '<button data-action="escambo-agua" class="btn-terracota px-3 py-1.5 rounded-xl text-xs font-bold">🤝 Escambo de Água</button>' : ''}
+            ${state.prata < 2 && state.suprimentos < 5 ? '<button data-action="escambo-agua" class="btn-terracota px-3 py-1.5 rounded-xl text-xs font-bold">Escambo de Água</button>' : ''}
           </div>
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
-          <span class="text-xs font-bold text-[#5a4225]">🧭 Zarpar para:</span>
+          <span class="text-xs font-bold text-[#c9a25e]">Zarpar para:</span>
           ${destinos.map(id => {
             const d = getDiasViagem(state.port, id);
             const temEnc = state.encomenda && state.encomenda.destino === id;
             return `<button data-action="zarpar" data-dest="${id}" class="btn-mar px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5">
               <span>${CAP.ports[id].nome}</span>
               <span class="text-[#fde68a]">(${d} ${d === 1 ? 'dia' : 'dias'})</span>
-              ${temEnc ? '<span class="px-1.5 py-0.5 rounded bg-[#6e2753] text-[10px]">📜</span>' : ''}
+              ${temEnc ? '<span class="px-1.5 py-0.5 rounded bg-[#6e2753] text-[#fde68a] text-[10px]">Encomenda</span>' : ''}
             </button>`;
           }).join('')}
         </div>
@@ -2751,18 +2782,18 @@ function renderPortPanel(panel) {
           ${CAP.melhorias.map(m => {
             const jaTem = state.melhorias[m.id];
             const bloqueada = state.ato < m.atoMin;
-            return `<div class="bg-white/90 border ${jaTem ? 'border-emerald-400 bg-emerald-50/40' : 'border-[#d5c19c]'} rounded-xl p-2.5 flex flex-col justify-between gap-1.5">
+            return `<div class="${jaTem ? 'bg-emerald-950/35 border border-emerald-400/50' : 'petroleo-card'} rounded-xl p-2.5 flex flex-col justify-between gap-1.5">
               <div class="flex items-start justify-between gap-2">
-                <div class="font-bold text-xs text-[#132c42]">${m.emoji} ${m.nome}</div>
+                <div class="font-bold text-xs text-[#fde68a]">${m.nome}</div>
                 ${jaTem
-                  ? '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold shrink-0">✓ Instalada</span>'
+                  ? '<span class="px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-[10px] font-bold shrink-0">✓ Instalada</span>'
                   : bloqueada
-                  ? `<span class="px-2 py-0.5 rounded-full bg-gray-200 text-gray-700 text-[10px] font-bold shrink-0">Ato ${m.atoMin}</span>`
+                  ? `<span class="px-2 py-0.5 rounded-full bg-[#0d1b28] border border-[#c9a25e]/30 text-[#c9bca4] text-[10px] font-bold shrink-0">Ato ${m.atoMin}</span>`
                   : `<button data-action="comprar-melhoria" data-id="${m.id}" ${state.prata < m.custo ? 'disabled' : ''} class="btn-ouro px-2.5 py-1 rounded-lg text-[11px] font-extrabold shrink-0 disabled:opacity-45">${fmtMoeda(m.custo)}</button>`
                 }
               </div>
-              <p class="text-[11px] text-[#2a2016] leading-snug"><strong>O que muda:</strong> ${m.muda}</p>
-              <p class="text-[10px] text-[#6b5740] italic leading-snug">Na história: ${m.historia}</p>
+              <p class="text-[11px] text-[#f4ead5] leading-snug"><strong class="text-[#c9a25e]">O que muda:</strong> ${m.muda}</p>
+              <p class="text-[10px] text-[#c9bca4] italic leading-snug">Na história: ${m.historia}</p>
             </div>`;
           }).join('')}
         </div>
@@ -2770,19 +2801,19 @@ function renderPortPanel(panel) {
   }
 
   panel.innerHTML = `
-    <div class="flex items-center justify-between px-3 sm:px-5 border-b border-[#d5c19c] bg-[#efe1c6]/85 shrink-0">
-      <div class="flex items-center gap-1">${tab('conversar', '💬 Conversar')}${tab('mercado', '⚖️ Mercado')}${tab('barco', '⛵ Barco')}</div>
-      <span class="hidden sm:inline text-[11px] font-semibold text-[#6b5740]">Porão livre: <strong>${getEspacoLivre()} de ${getMaxPorao()} espaços</strong></span>
+    <div class="flex items-center justify-between px-3 sm:px-5 border-b border-[#c9a25e]/30 bg-[#0b1824] shrink-0">
+      <div class="flex items-center gap-1">${tab('conversar', 'Conversar')}${tab('mercado', 'Mercado')}${tab('barco', 'Barco')}</div>
+      <span class="hidden sm:inline text-[11px] font-semibold text-[#c9bca4]">Porão livre: <strong class="text-[#fde68a]">${getEspacoLivre()} de ${getMaxPorao()} espaços</strong></span>
     </div>
-    <div class="p-3 sm:p-4 overflow-y-auto thin-scroll flex-1">${body}</div>`;
+    <div class="p-3 sm:p-3.5 overflow-y-auto thin-scroll flex-1">${body}</div>`;
 }
 
 function renderSeaPanel(panel) {
   if (!state.seaEvent) {
     panel.innerHTML = `<div class="p-4 flex-1 flex items-center justify-center text-center">
       <div class="space-y-1">
-        <div class="font-bold text-sm text-[#132c42]">⛵ Navegando de ${CAP.ports[state.sailFrom].nome} para ${CAP.ports[state.sailTo].nome}</div>
-        <p class="text-xs text-[#5a4225]">Dia ${state.sailDay} de ${state.sailTarget} · ${getEstacao()} · A tripulação mantém o rumo sob as velas.</p>
+        <div class="font-bold text-sm text-[#fde68a]">Navegando de ${CAP.ports[state.sailFrom].nome} para ${CAP.ports[state.sailTo].nome}</div>
+        <p class="text-xs text-[#c9bca4]">Dia ${state.sailDay} de ${state.sailTarget} · ${getEstacao()} · A tripulação mantém o rumo sob as velas.</p>
       </div>
     </div>`;
     return;
@@ -2961,19 +2992,19 @@ function renderSeaPanel(panel) {
   }[state.seaEvent];
 
   panel.innerHTML = `<div class="p-3 sm:p-4 overflow-y-auto thin-scroll flex-1 flex items-center">
-    <div class="max-w-5xl mx-auto w-full space-y-2.5">
+    <div class="max-w-6xl mx-auto w-full space-y-2.5">
       <div class="flex items-center gap-3">
-        <div class="w-14 h-14 shrink-0">${getPortraitSVG(evData.char)}</div>
-        <div>
-          <div class="text-xs font-bold text-[#6e2753] uppercase">${evData.titulo}</div>
-          <p class="text-xs sm:text-sm text-[#2a2016]">"${evData.texto}"</p>
+        <div class="w-16 h-16 shrink-0">${getPortraitSVG(evData.char)}</div>
+        <div class="petroleo-card rounded-xl p-2.5 flex-1">
+          <div class="text-xs font-bold text-[#c9a25e] uppercase tracking-wide">${evData.titulo}</div>
+          <p class="text-xs sm:text-sm text-[#f4ead5] mt-0.5 leading-relaxed">"${evData.texto}"</p>
         </div>
       </div>
       <div class="grid sm:grid-cols-${evData.ops.length} gap-2">
         ${evData.ops.map(o => `
-          <button data-action="evento-mar" data-ev="${state.seaEvent}" data-op="${o.k}" ${o.dis ? 'disabled' : ''} class="choice-btn text-left p-2.5 rounded-xl bg-white/95 border-2 border-[#d5c19c] disabled:opacity-45">
-            <div class="font-bold text-xs sm:text-sm text-[#132c42]">${o.k}. ${o.l}</div>
-            <div class="flex flex-wrap gap-1 mt-1">${o.t.map(tag => `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10px] font-bold">${tag}</span>`).join('')}</div>
+          <button data-action="evento-mar" data-ev="${state.seaEvent}" data-op="${o.k}" ${o.dis ? 'disabled' : ''} class="choice-btn petroleo-card text-left p-2.5 rounded-xl disabled:opacity-45">
+            <div class="font-bold text-xs sm:text-sm text-[#fde68a]">${o.k}. ${o.l}</div>
+            <div class="flex flex-wrap gap-1 mt-1">${o.t.map(tag => `<span class="px-2 py-0.5 rounded-full bg-[#c9a25e]/20 border border-[#c9a25e]/40 text-[#fde68a] text-[10px] font-bold">${tag}</span>`).join('')}</div>
           </button>`).join('')}
       </div>
     </div>
@@ -2995,7 +3026,7 @@ function renderRoloModal() {
   ['diario', 'boatos', 'glossario'].forEach(t => {
     const el = document.getElementById(`rtab-${t}`);
     if (el) {
-      el.className = `px-3 py-2 text-xs font-bold border-b-2 transition ${state.roloTab === t ? 'border-[#6e2753] text-[#6e2753] bg-white/60' : 'border-transparent text-[#5a4225]'}`;
+      el.className = `px-3 py-2 text-xs font-bold border-b-2 transition ${state.roloTab === t ? 'border-[#c9a25e] text-[#fde68a] bg-[#132638]/85' : 'border-transparent text-[#c9bca4] hover:text-[#f4ead5]'}`;
     }
   });
   const content = document.getElementById('rolo-content');
@@ -3007,56 +3038,56 @@ function renderRoloModal() {
         badges.push(`★ ${CAP.herancasCap4[state.herancaCap4].titulo}`);
       }
       if (state.dividaPaga) badges.push('✓ Licença imperial obtida');
-      if (state.amizadeClaudia) badges.push('🤝 Sociedade com Cláudia Helena (Alexandria)');
+      if (state.amizadeClaudia) badges.push('Sociedade com Cláudia Helena (Alexandria)');
     } else if (isCap4()) {
       if (state.herancaCap3 && CAP.herancasCap3?.[state.herancaCap3]) {
         badges.push(`★ ${CAP.herancasCap3[state.herancaCap3].titulo}`);
       }
       if (state.dividaPaga) badges.push('✓ Bloqueio superado');
-      if (state.amizadeBerenice) badges.push('🤝 Refúgio com Berenice (Alexandria)');
+      if (state.amizadeBerenice) badges.push('Refúgio com Berenice (Alexandria)');
     } else if (isCap3()) {
       if (state.herancaCap2 && CAP.herancasCap2?.[state.herancaCap2]) {
         badges.push(`★ ${CAP.herancasCap2[state.herancaCap2].titulo}`);
       }
       if (state.dividaPaga) badges.push('✓ Frota expandida no Porto Duplo');
-      if (state.parceiroNicias) badges.push('🤝 Representação com Nicias (Atenas)');
+      if (state.parceiroNicias) badges.push('Representação com Nicias (Atenas)');
     } else if (isCap2()) {
       if (state.herancaCap1 && CAP.herancasCap1?.[state.herancaCap1]) {
         badges.push(`★ ${CAP.herancasCap1[state.herancaCap1].titulo}`);
       }
       if (state.dividaPaga) badges.push('✓ Expedição ao oeste financiada');
-      if (state.amizadeKallisto) badges.push('🤝 Parceria com Kallisto (Siracusa)');
+      if (state.amizadeKallisto) badges.push('Parceria com Kallisto (Siracusa)');
     } else {
       if (state.dividaPaga) badges.push('✓ Dívida do pai quitada');
-      if (state.amizadeNeferet) badges.push('🤝 Aliança com Neferet (Egito)');
-      if (state.ensinouAlfabeto) badges.push('✍️ Alfabeto ensinado em Rodes');
+      if (state.amizadeNeferet) badges.push('Aliança com Neferet (Egito)');
+      if (state.ensinouAlfabeto) badges.push('Alfabeto ensinado em Rodes');
     }
     content.innerHTML = `
-      ${badges.length ? `<div class="flex flex-wrap gap-1.5 mb-2">${badges.map(b => `<span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-bold">${b}</span>`).join('')}</div>` : ''}
-      ${state.rolo.map(n => `<div class="bg-white/85 p-3 rounded-xl border border-[#d5c19c]"><div class="font-bold text-[#6e2753]">${n.titulo}</div><p class="text-[#4a3b2c] mt-0.5">${n.texto}</p></div>`).join('')}`;
+      ${badges.length ? `<div class="flex flex-wrap gap-1.5 mb-2">${badges.map(b => `<span class="px-2.5 py-1 rounded-full bg-[#c9a25e]/20 border border-[#c9a25e]/40 text-[#fde68a] text-xs font-bold">${b}</span>`).join('')}</div>` : ''}
+      ${state.rolo.map(n => `<div class="petroleo-card p-3 rounded-xl"><div class="font-bold text-[#fde68a]">${n.titulo}</div><p class="text-[#c9bca4] mt-0.5">${n.texto}</p></div>`).join('')}`;
   } else if (state.roloTab === 'boatos') {
     if (!state.boatosDescobertos.length) {
-      content.innerHTML = '<p class="text-[#5a4225] bg-white/80 p-4 rounded-xl border border-[#d5c19c]">Você ainda não ouviu boatos comerciais. Na aba <strong>Conversar</strong> de qualquer porto, clique em <strong>Boatos e preços</strong> para registrar dicas aqui.</p>';
+      content.innerHTML = '<p class="text-[#c9bca4] petroleo-card p-4 rounded-xl">Você ainda não ouviu boatos comerciais. Na aba <strong class="text-[#fde68a]">Conversar</strong> de qualquer porto, clique em <strong class="text-[#fde68a]">Boatos e preços</strong> para registrar dicas aqui.</p>';
     } else {
       content.innerHTML = state.boatosDescobertos.map(pid => `
-        <div class="bg-white/85 p-3 rounded-xl border border-[#d5c19c]">
-          <div class="font-bold text-[#132c42]">⚓ ${CAP.ports[pid].nome} (${CAP.ports[pid].regiao})</div>
-          <p class="text-[#4a3b2c] mt-0.5">${CAP.boatos[pid].resumo}</p>
+        <div class="petroleo-card p-3 rounded-xl">
+          <div class="font-bold text-[#fde68a]">${CAP.ports[pid].nome} (${CAP.ports[pid].regiao})</div>
+          <p class="text-[#c9bca4] mt-0.5">${CAP.boatos[pid].resumo}</p>
         </div>`).join('');
     }
   } else {
-    content.innerHTML = `<div class="grid sm:grid-cols-2 gap-2">${CAP.glossario.map(([k, v]) => `<div class="bg-white/85 p-2.5 rounded-xl border border-[#d5c19c]"><strong>${k}:</strong> ${v}</div>`).join('')}</div>`;
+    content.innerHTML = `<div class="grid sm:grid-cols-2 gap-2">${CAP.glossario.map(([k, v]) => `<div class="petroleo-card p-2.5 rounded-xl text-[#c9bca4]"><strong class="text-[#fde68a]">${k}:</strong> ${v}</div>`).join('')}</div>`;
   }
 }
 
 function renderExtratoModal() {
   const titulo = document.querySelector('#modal-extrato h2');
-  if (titulo) titulo.textContent = `⚖️ Extrato de Contas (em ${CAP.moedaPlural || 'siclos'})`;
+  if (titulo) titulo.textContent = `Extrato de Contas (em ${CAP.moedaPlural || 'siclos'})`;
   document.getElementById('extrato-tbody').innerHTML = state.extrato.map(e => `
     <tr>
-      <td class="p-2">${e.motivo}</td>
-      <td class="p-2 text-right font-bold ${e.delta > 0 ? 'text-emerald-700' : e.delta < 0 ? 'text-rose-700' : 'text-[#6b5740]'}">${e.delta > 0 ? '+' : ''}${fmtMoeda(e.delta)}</td>
-      <td class="p-2 text-right font-bold">${fmtMoeda(e.saldo)}</td>
+      <td class="p-2 text-[#f4ead5]">${e.motivo}</td>
+      <td class="p-2 text-right font-bold ${e.delta > 0 ? 'text-emerald-300' : e.delta < 0 ? 'text-rose-300' : 'text-[#c9bca4]'}">${e.delta > 0 ? '+' : ''}${fmtMoeda(e.delta)}</td>
+      <td class="p-2 text-right font-bold text-[#fde68a]">${fmtMoeda(e.saldo)}</td>
     </tr>`).join('');
 }
 
@@ -3075,6 +3106,17 @@ function handleGlobalClick(e) {
       break;
     case 'toggle-sound':
       toggleSound();
+      break;
+    case 'toggle-fullscreen':
+      toggleFullscreen();
+      break;
+    case 'menu-ajuda':
+      closeModal('modal-menu');
+      openModal('modal-ajuda');
+      break;
+    case 'menu-extrato':
+      closeModal('modal-menu');
+      openModal('modal-extrato');
       break;
     case 'set-difficulty':
       if (DIFICULDADES[target.dataset.diff]) {
@@ -3229,8 +3271,12 @@ function setupImportListener() {
 
 function bootstrap() {
   document.addEventListener('click', handleGlobalClick);
+  document.addEventListener('fullscreenchange', syncFullscreenUI);
+  document.addEventListener('webkitfullscreenchange', syncFullscreenUI);
   setupHubBackButton();
   setupImportListener();
+  syncSoundUI();
+  syncFullscreenUI();
   render();
 }
 

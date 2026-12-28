@@ -1,10 +1,14 @@
 :root {
-  --papiro: #f6ecd9;
-  --mar: #132c42;
+  --petroleo-deep: #0b1824;
+  --petroleo: #0d1b28;
+  --petroleo-elev: #132638;
+  --petroleo-card: #162c40;
+  --bronze: #c9a25e;
+  --bronze-soft: rgba(201, 162, 94, 0.34);
+  --pergaminho: #f4ead5;
+  --pergaminho-muted: #c9bca4;
   --purpura: #6e2753;
   --terracota: #b85636;
-  --ouro: #c8963e;
-  --tinta: #2a2016;
 }
 
 * {
@@ -19,8 +23,8 @@ body {
   padding: 0;
   overflow: hidden;
   font-family: 'Inter', sans-serif;
-  background-color: #0e2235;
-  color: var(--tinta);
+  background-color: var(--petroleo-deep);
+  color: var(--pergaminho);
 }
 
 h1,
@@ -70,51 +74,176 @@ h3,
   transition: transform 0.65s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-.pergaminho-panel {
-  background: linear-gradient(180deg, #fbf4e6 0%, #efe1c6 100%);
-  border-top: 2px solid #c8963e;
-  box-shadow: 0 -8px 26px rgba(5, 14, 24, 0.48);
+/* ==================== BARRA SUPERIOR INTEGRADA (PETRÓLEO TRANSLÚCIDO) ==================== */
+.hud-glass {
+  background: linear-gradient(180deg, rgba(10, 22, 34, 0.86) 0%, rgba(13, 27, 40, 0.72) 100%);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid rgba(201, 162, 94, 0.48);
+  box-shadow: 0 4px 18px rgba(4, 10, 18, 0.38);
 }
 
-.pergaminho-modal {
-  background: linear-gradient(180deg, #fbf4e6 0%, #f1e3c8 100%);
-  border: 2px solid #c8963e;
-  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.65);
+.hud-chip {
+  background: rgba(11, 24, 36, 0.56);
+  border: 1px solid rgba(201, 162, 94, 0.28);
+  color: var(--pergaminho);
+}
+
+.hud-btn {
+  background: rgba(19, 38, 56, 0.72);
+  border: 1px solid rgba(201, 162, 94, 0.36);
+  color: var(--pergaminho);
+  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+}
+
+.hud-btn:hover {
+  background: rgba(31, 61, 88, 0.88);
+  border-color: var(--bronze);
+}
+
+.hud-btn-accent {
+  background: linear-gradient(135deg, rgba(110, 39, 83, 0.92) 0%, rgba(138, 49, 104, 0.92) 100%);
+  border: 1px solid rgba(201, 162, 94, 0.52);
+  color: #fdf5e4;
+}
+
+.hud-btn-accent:hover {
+  border-color: #fde68a;
+}
+
+/* ==================== DEGRADÊS DA PINTURA (FUSÃO TOPO/BASE) ==================== */
+.stage-top-fade {
+  background: linear-gradient(180deg, rgba(9, 20, 31, 0.62) 0%, rgba(9, 20, 31, 0.18) 55%, rgba(9, 20, 31, 0) 100%);
+}
+
+.stage-bottom-fade {
+  background: linear-gradient(0deg, rgba(13, 27, 40, 0.92) 0%, rgba(13, 27, 40, 0.42) 48%, rgba(13, 27, 40, 0) 100%);
+}
+
+.stage-placa {
+  background: rgba(11, 24, 36, 0.82);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(201, 162, 94, 0.62);
+  color: var(--pergaminho);
+  box-shadow: 0 6px 18px rgba(4, 10, 18, 0.5);
+}
+
+.btn-ver-mapa-hero {
+  background: rgba(11, 24, 36, 0.86);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid var(--bronze);
+  color: #fde68a;
+  box-shadow: 0 8px 22px rgba(4, 10, 18, 0.55);
+  transition: background-color 0.15s ease, transform 0.12s ease, border-color 0.15s ease;
+}
+
+.btn-ver-mapa-hero:hover {
+  background: rgba(21, 44, 65, 0.94);
+  border-color: #fde68a;
+  transform: translateY(-1px);
+}
+
+/* ==================== PAINEL INFERIOR E MODAIS EM PETRÓLEO NOTURNO ==================== */
+.petroleo-panel {
+  background: linear-gradient(180deg, #102233 0%, #0b1824 100%);
+  border-top: 1.5px solid rgba(201, 162, 94, 0.65);
+  box-shadow: 0 -10px 28px rgba(4, 10, 18, 0.62);
+  color: var(--pergaminho);
+}
+
+.petroleo-modal {
+  background: linear-gradient(180deg, #132638 0%, #0d1b28 100%);
+  border: 1.5px solid rgba(201, 162, 94, 0.72);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72);
+  color: var(--pergaminho);
+}
+
+.petroleo-card {
+  background: rgba(22, 44, 64, 0.76);
+  border: 1px solid rgba(201, 162, 94, 0.3);
+}
+
+.petroleo-card-soft {
+  background: rgba(13, 27, 40, 0.68);
+  border: 1px solid rgba(201, 162, 94, 0.24);
 }
 
 .sinete {
   background: radial-gradient(circle at 35% 35%, #d96b4d 0%, #b85636 62%, #7a2c17 100%);
-  box-shadow: 0 4px 12px rgba(122, 44, 23, 0.45), inset 0 2px 4px rgba(255, 224, 200, 0.45);
+  box-shadow: 0 4px 12px rgba(122, 44, 23, 0.55), inset 0 2px 4px rgba(255, 224, 200, 0.35);
 }
 
 .btn-mar {
-  background: linear-gradient(135deg, #132c42 0%, #214c72 100%);
+  background: linear-gradient(135deg, #193854 0%, #244f75 100%);
+  border: 1px solid rgba(201, 162, 94, 0.42);
   color: #f6ecd9;
+  transition: filter 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+}
+
+.btn-mar:hover:not(:disabled) {
+  filter: brightness(1.1);
+  border-color: var(--bronze);
 }
 
 .btn-purpura {
-  background: linear-gradient(135deg, #6e2753 0%, #8f346c 100%);
-  color: #f6ecd9;
+  background: linear-gradient(135deg, #6e2753 0%, #92356f 100%);
+  border: 1px solid rgba(201, 162, 94, 0.48);
+  color: #fdf5e4;
+  transition: filter 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+}
+
+.btn-purpura:hover:not(:disabled) {
+  filter: brightness(1.08);
+  border-color: #fde68a;
 }
 
 .btn-terracota {
-  background: linear-gradient(135deg, #b85636 0%, #943d22 100%);
-  color: #f6ecd9;
+  background: linear-gradient(135deg, #b85636 0%, #8f3b20 100%);
+  border: 1px solid rgba(253, 230, 138, 0.35);
+  color: #fdf5e4;
+  transition: filter 0.15s ease, transform 0.12s ease;
+}
+
+.btn-terracota:hover:not(:disabled) {
+  filter: brightness(1.08);
 }
 
 .btn-ouro {
-  background: linear-gradient(135deg, #d8a649 0%, #b8852b 100%);
-  color: #24190c;
+  background: linear-gradient(135deg, #d8ae5d 0%, #b58632 100%);
+  border: 1px solid #fde68a;
+  color: #181108;
+  transition: filter 0.15s ease, transform 0.12s ease;
+}
+
+.btn-ouro:hover:not(:disabled) {
+  filter: brightness(1.06);
+}
+
+.btn-bronze-outline {
+  background: rgba(201, 162, 94, 0.12);
+  border: 1px solid rgba(201, 162, 94, 0.5);
+  color: #f4ead5;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.btn-bronze-outline:hover:not(:disabled) {
+  background: rgba(201, 162, 94, 0.22);
+  border-color: #fde68a;
 }
 
 .choice-btn {
+  background: rgba(22, 44, 64, 0.86);
+  border: 1px solid rgba(201, 162, 94, 0.4);
+  color: var(--pergaminho);
   transition: transform 0.12s ease, border-color 0.12s ease, background-color 0.12s ease;
 }
 
 .choice-btn:hover:not(:disabled) {
   transform: translateY(-1px);
-  border-color: #c8963e;
-  background-color: #fffdf8;
+  border-color: #fde68a;
+  background-color: rgba(31, 61, 88, 0.94);
 }
 
 .diff-pill {
@@ -122,9 +251,9 @@ h3,
 }
 
 .diff-pill.active {
-  background-color: #132c42;
-  color: #fde68a;
-  border-color: #c8963e;
+  background-color: #c9a25e;
+  color: #101c28;
+  border-color: #fde68a;
 }
 
 .thin-scroll::-webkit-scrollbar {
@@ -133,43 +262,49 @@ h3,
 }
 
 .thin-scroll::-webkit-scrollbar-track {
-  background: rgba(0, 0, 0, 0.05);
+  background: rgba(255, 255, 255, 0.04);
 }
 
 .thin-scroll::-webkit-scrollbar-thumb {
-  background: rgba(200, 150, 62, 0.5);
+  background: rgba(201, 162, 94, 0.45);
   border-radius: 999px;
 }
 
-/* Enquadramento compacto para notebooks (1280x720 / 1366x768) e celular deitado */
+.title-backdrop-scrim {
+  background: radial-gradient(circle at 50% 45%, rgba(9, 20, 31, 0.32) 0%, rgba(9, 20, 31, 0.78) 100%);
+}
+
+.sprite-icon {
+  object-fit: contain;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.35));
+}
+
+/* ==================== PROPORÇÃO 66% PINTURA / 34% PAINEL EM 100dvh ==================== */
+#bottom-panel {
+  height: 33dvh;
+}
+
 @media (max-height: 760px) {
   #bottom-panel {
-    height: 41dvh;
+    height: 34.5dvh;
+  }
+}
+
+@media (max-width: 640px) {
+  #bottom-panel {
+    height: 40dvh;
   }
 }
 
 @media (max-height: 520px) and (orientation: landscape) {
   #hud-header {
-    padding-top: 0.2rem;
-    padding-bottom: 0.2rem;
+    padding-top: 0.25rem;
+    padding-bottom: 0.25rem;
   }
   #bottom-panel {
-    height: 48dvh;
+    height: 44dvh;
   }
   #title-card {
     padding: 0.85rem 1rem;
   }
-}
-
-.title-backdrop-scrim {
-  background: radial-gradient(circle at 50% 45%, rgba(9, 22, 36, 0.34) 0%, rgba(9, 22, 36, 0.72) 100%);
-}
-
-.port-scene-vignette {
-  background: linear-gradient(180deg, rgba(10, 22, 36, 0) 0%, rgba(10, 22, 36, 0.76) 100%);
-}
-
-.sprite-icon {
-  object-fit: contain;
-  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.28));
 }

@@ -82,10 +82,7 @@ export function getPortSVG(id) {
 
   if (PORT_IMAGES[id]) {
     return `<div class="port-scene-wrap relative w-full h-full overflow-hidden">
-      <img src="${PORT_IMAGES[id]}" alt="${themes.label}" class="w-full h-full object-cover block" loading="eager" decoding="async" />
-      <div class="port-scene-vignette pointer-events-none absolute inset-x-0 bottom-0 h-20 flex items-end justify-center pb-2.5 px-4">
-        <span class="font-serif-title text-[#f6ecd9] text-xs sm:text-base font-bold tracking-wide drop-shadow">${themes.label}</span>
-      </div>
+      <img src="${PORT_IMAGES[id]}" alt="${themes.label}" class="w-full h-full object-cover object-center block" loading="eager" decoding="async" />
     </div>`;
   }
 
