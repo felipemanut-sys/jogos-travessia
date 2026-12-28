@@ -2725,6 +2725,9 @@ function renderPortPanel(panel) {
     const maxP = getMaxPorao();
     const usado = Math.max(0, maxP - getEspacoLivre());
     const aguaExtra = Math.max(0, state.suprimentos - 4);
+    const encEspaco = state.encomenda ? Number(state.encomenda.espaco || 0) : 0;
+    const temEncomendaNoPorao = Boolean(state.encomenda && encEspaco > 0);
+    const encDestinoNome = state.encomenda && CAP.ports[state.encomenda.destino] ? CAP.ports[state.encomenda.destino].nome : '';
 
     body = `
       <div class="panel-inner-wide h-full flex flex-col justify-center gap-2.5">
@@ -2737,18 +2740,18 @@ function renderPortPanel(panel) {
               </div>
               ${temCargaVendavel() ? '<button data-action="abrir-dado" class="btn-purpura px-4 py-2 rounded-xl text-xs font-bold shadow">Rolar Dado / Vender Carga</button>' : ''}
             </div>
-            <div class="grid sm:grid-cols-2 xl:grid-cols-3 gap-2.5">
+            <div class="mercado-cards-grid">
               ${p.compra.map(pid => {
                 const pr = CAP.products[pid];
                 const preco = pr.compra[state.port];
-                return `<div class="petroleo-card rounded-xl p-3 flex items-center justify-between gap-2.5">
+                return `<div class="petroleo-card rounded-xl p-3 flex items-center justify-between gap-3">
                   <div class="flex items-center gap-3 min-w-0">
-                    <div class="w-14 h-14 rounded-xl bg-[#0b1824] border border-[#c9a25e]/45 flex items-center justify-center shrink-0">
-                      ${getProductIconHTML(pid, pr.emoji, 'w-12 h-12')}
+                    <div class="w-12 h-12 rounded-xl bg-[#0b1824] border border-[#c9a25e]/45 flex items-center justify-center shrink-0">
+                      ${getProductIconHTML(pid, pr.emoji, 'w-11 h-11')}
                     </div>
                     <div class="min-w-0">
-                      <div class="font-bold text-xs sm:text-[14px] text-[#f6ecd9] truncate">${pr.nome}</div>
-                      <div class="text-xs text-[#d9ccb3] mt-0.5">Compra: <strong class="text-[#fde68a]">${fmtMoeda(preco)}</strong></div>
+                      <div class="font-bold text-xs sm:text-[14px] text-[#f6ecd9] leading-snug">${pr.nome}</div>
+                      <div class="text-xs text-[#d9ccb3] mt-0.5 leading-snug">Compra: <strong class="text-[#fde68a]">${fmtMoeda(preco)}</strong></div>
                     </div>
                   </div>
                   <div class="flex items-center gap-1.5 shrink-0">
@@ -2767,7 +2770,7 @@ function renderPortPanel(panel) {
               <div class="font-bold text-xs sm:text-[13px] text-[#fde68a] tracking-wide uppercase">Seu Porão</div>
               <span class="text-[11px] sm:text-xs font-semibold text-[#d9ccb3]">${usado}/${maxP} espaços</span>
             </div>
-            ${poraoItens.length || aguaExtra > 0
+            ${poraoItens.length || aguaExtra > 0 || temEncomendaNoPorao
               ? `<div class="space-y-1.5">
                   ${poraoItens.map(({ pid, qty, pr }) => `
                     <div class="flex items-center justify-between gap-2 rounded-lg bg-[#0b1824]/70 border border-[#c9a25e]/20 px-2.5 py-1.5">
@@ -2775,14 +2778,19 @@ function renderPortPanel(panel) {
                         <div class="w-8 h-8 rounded-md bg-[#13283b] border border-[#c9a25e]/30 flex items-center justify-center shrink-0">
                           ${getProductIconHTML(pid, pr.emoji, 'w-6 h-6')}
                         </div>
-                        <span class="text-xs sm:text-[13px] font-semibold text-[#f4ead5] truncate">${pr.nome}</span>
+                        <span class="text-xs sm:text-[13px] font-semibold text-[#f4ead5]">${pr.nome}</span>
                       </div>
                       <span class="text-xs font-bold text-[#fde68a] shrink-0">${qty} unid (${qty} esp.)</span>
                     </div>`).join('')}
+                  ${temEncomendaNoPorao ? `
+                    <div class="flex items-center justify-between gap-2 rounded-lg bg-[#6e2753]/35 border border-[#c9a25e]/35 px-2.5 py-1.5">
+                      <span class="text-xs font-semibold text-[#fde68a]">Encomenda (${encDestinoNome || 'destino'})</span>
+                      <span class="text-xs font-bold text-[#fde68a] shrink-0">${encEspaco} ${encEspaco === 1 ? 'esp.' : 'esp.'}</span>
+                    </div>` : ''}
                   ${aguaExtra > 0 ? `
                     <div class="flex items-center justify-between gap-2 rounded-lg bg-[#0b1824]/70 border border-[#c9a25e]/20 px-2.5 py-1.5">
                       <span class="text-xs font-semibold text-[#c9bca4]">Água e comida extras</span>
-                      <span class="text-xs font-bold text-[#fde68a] shrink-0">${aguaExtra} ${aguaExtra === 1 ? 'dia' : 'dias'} · ${aguaExtra} esp.</span>
+                      <span class="text-xs font-bold text-[#fde68a] shrink-0">${aguaExtra} ${aguaExtra === 1 ? 'dia' : 'dias'} (${aguaExtra} esp.)</span>
                     </div>` : ''}
                 </div>`
               : `<div class="rounded-xl bg-[#0b1824]/55 border border-dashed border-[#c9a25e]/25 px-3 py-4 text-center">

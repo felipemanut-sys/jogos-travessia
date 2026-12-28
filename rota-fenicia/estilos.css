@@ -182,6 +182,18 @@ h3,
   margin-right: auto;
 }
 
+.mercado-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  gap: 0.625rem;
+}
+
+@media (max-width: 640px) {
+  .mercado-cards-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 .petroleo-modal {
   background:
     radial-gradient(ellipse 90% 40% at 50% 0%, rgba(30, 58, 84, 0.45) 0%, rgba(19, 38, 56, 0) 65%),
