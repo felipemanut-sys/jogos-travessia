@@ -2722,8 +2722,8 @@ function renderPortPanel(panel) {
     const poraoItens = Object.entries(state.cargo || {})
       .filter(([pid, q]) => q > 0 && CAP.products[pid])
       .map(([pid, qty]) => ({ pid, qty, pr: CAP.products[pid] }));
-    const usado = getEspacoUsado();
     const maxP = getMaxPorao();
+    const usado = Math.max(0, maxP - getEspacoLivre());
     const aguaExtra = Math.max(0, state.suprimentos - 4);
 
     body = `
