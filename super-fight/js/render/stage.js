@@ -1,5 +1,6 @@
 import { W, H, GROUND_Y } from '../constants.js';
 import { game } from '../state.js';
+import { drawIllustratedArena } from './arenas.js';
 
 function drawCloud(ctx, x, y, w, h, color) {
   ctx.save();
@@ -16,6 +17,9 @@ export function drawStage(ctx, name) {
   const t = performance.now() * 0.001;
   const midX = game.fighters.length === 2 ? (game.fighters[0].x + game.fighters[1].x) * 0.5 : W * 0.5;
   const px = ((midX - W * 0.5) / (W * 0.5)) * 28;
+
+  // Tenta desenhar a arena ilustrada; se não carregou ou falhou, usa o cenário geométrico abaixo
+  if (drawIllustratedArena(ctx, name, px)) return;
 
   const g = ctx.createLinearGradient(0, 0, 0, GROUND_Y);
   if (name === 'gotham') {

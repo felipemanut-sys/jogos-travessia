@@ -281,13 +281,6 @@ export function drawFighter(ctx, f) {
     }
   }
 
-  // Sombra no chão responsiva ao pulo
-  const airH = clamp((GROUND_Y - f.y) / 280, 0, 1);
-  ctx.fillStyle = `rgba(0,0,0,${0.44 * (1 - airH * 0.65)})`;
-  ctx.beginPath();
-  ctx.ellipse(f.x, GROUND_Y + 4, (bp.shoulder + 22) * scale * (1 - airH * 0.45), 12 * (1 - airH * 0.4), 0, 0, Math.PI * 2);
-  ctx.fill();
-
   // Entrada dinâmica no Round 1 (apenas visual)
   let entryX = 0;
   let entryY = 0;
@@ -296,6 +289,23 @@ export function drawFighter(ctx, f) {
     entryX = (1 - e) * (f.slot === 0 ? -520 : 520);
     entryY = -(1 - e) * 90;
   }
+
+  // Sombra translúcida suave no chão abaixo dos pés (ancoragem na perspectiva da arena)
+  const airH = clamp((GROUND_Y - (f.y + entryY + floatY)) / 280, 0, 1);
+  const shX = f.x + entryX;
+  const shRx = (bp.shoulder + 28) * scale * (1 - airH * 0.42);
+  const shRy = 14 * (1 - airH * 0.38);
+  const shAlpha = 1 - airH * 0.62;
+  ctx.save();
+  ctx.fillStyle = `rgba(6, 8, 15, ${(0.22 * shAlpha).toFixed(3)})`;
+  ctx.beginPath();
+  ctx.ellipse(shX, GROUND_Y + 5, shRx * 1.18, shRy * 1.24, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = `rgba(6, 8, 15, ${(0.38 * shAlpha).toFixed(3)})`;
+  ctx.beginPath();
+  ctx.ellipse(shX, GROUND_Y + 4, shRx * 0.86, shRy * 0.84, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
 
   ctx.save();
   ctx.translate(f.x + entryX, f.y + floatY + entryY);
@@ -728,19 +738,97 @@ export function drawEffects(ctx) {
       ctx.arc(e.x, e.y, e.r, 0, Math.PI * 2);
       ctx.fill();
     } else {
-      const popScale = alpha > 0.72 ? 1.25 : 0.96 + alpha * 0.2;
-      ctx.translate(e.x, e.y - (1 - alpha) * 26);
-      ctx.rotate(e.rot);
-      ctx.scale(popScale, popScale);
-      const burstFill = e.color === '#38bdf8' ? '#0ea5e9' : e.color === '#fb923c' ? '#b91c1c' : '#e52521';
-      drawStarburst(ctx, 0, -10, 62, 34, 9, burstFill, '#0b0c12');
-      ctx.font = '44px Bangers, Impact, sans-serif';
+      // Onomatopeias de gibi estilizadas (pulso rápido de ~18 frames / 0.32s)
+      const rawTag = String(e.text || 'POW!').toUpperCase();
+      let label = rawTag;
+      let outerFill = '#e52521';
+      let innerFill = '#facc15';
+      let textFill = e.color || '#ffd21f';
+      let isMajor = false;
+
+      if (['TROVÃO!', 'KRA-KOOM!', 'WHOOM!', 'VONTADE!', 'CONSTRUTO!', 'ESCUDO!', 'ZZZT!', 'ZAP!', 'PEW!', 'TEMPESTADE!'].includes(rawTag)) {
+        label = 'ZZZAP!';
+        outerFill = e.color === '#4ade80' ? '#16a34a' : '#0284c7';
+        innerFill = e.color === '#4ade80' ? '#86efac' : '#7dd3fc';
+        textFill = '#fef08a';
+        isMajor = true;
+      } else if (['MEGA K.O.!', 'BOOM!', 'HULK ESMAGA!', 'ESMAGA!', 'TERREMOTO!', 'INFINITO!', 'POWER!', 'ÔMEGA!'].includes(rawTag)) {
+        label = 'KABOOM!';
+        outerFill = '#dc2626';
+        innerFill = '#f97316';
+        textFill = '#ffd21f';
+        isMajor = true;
+      } else if (['CRASH!', 'SLAM!', 'SMASH!', 'ASGARD!'].includes(rawTag)) {
+        label = 'CRASH!';
+        outerFill = '#ea580c';
+        innerFill = '#facc15';
+        textFill = '#ffffff';
+        isMajor = true;
+      } else if (['WHAM!', 'BAM!', 'SLASH!', 'SNIKT!'].includes(rawTag)) {
+        label = 'BAM!';
+        outerFill = '#e11d48';
+        innerFill = '#fde047';
+        textFill = '#ffffff';
+      } else if (rawTag === 'POW!' || rawTag === 'ZING!' || rawTag === 'CLANG!') {
+        label = 'POW!';
+        outerFill = '#e52521';
+        innerFill = '#facc15';
+        textFill = '#ffd21f';
+      } else if (rawTag.startsWith('BLOQ') || rawTag === 'CLASH!' || rawTag === 'ESCAPOU!') {
+        outerFill = '#0284c7';
+        innerFill = '#38bdf8';
+        textFill = '#ffffff';
+      } else if (rawTag === 'COUNTER!') {
+        outerFill = '#b91c1c';
+        innerFill = '#fb923c';
+        textFill = '#fef08a';
+        isMajor = true;
+      }
+
+      // Animação rápida de 15–20 frames (0.32s para impactos, 0.45s para especiais/callouts)
+      const animDur = isMajor ? 0.36 : 0.30;
+      const elapsed = e.maxLife - e.life;
+      if (elapsed >= animDur) {
+        ctx.restore();
+        return;
+      }
+      const p = clamp(elapsed / animDur, 0, 1);
+      // Pulsa na entrada (0 -> 0.25), estabiliza (0.25 -> 0.7), some rápido (0.7 -> 1)
+      let popScale = 1;
+      let fxAlpha = 1;
+      if (p < 0.25) {
+        const k = p / 0.25;
+        popScale = 0.55 + k * 0.82;
+      } else if (p < 0.72) {
+        const k = (p - 0.25) / 0.47;
+        popScale = 1.37 - k * 0.3;
+      } else {
+        const k = (p - 0.72) / 0.28;
+        popScale = 1.07 - k * 0.25;
+        fxAlpha = 1 - k;
+      }
+
+      ctx.globalAlpha = fxAlpha;
+      ctx.translate(e.x, e.y - p * 22);
+      ctx.rotate(e.rot || -0.09);
+      ctx.scale(popScale * (isMajor ? 1.12 : 1.0), popScale * (isMajor ? 1.12 : 1.0));
+
+      // Balão de impacto em dupla camada (estrela externa + miolo vibrante)
+      const spikes = isMajor ? 12 : 9;
+      drawStarburst(ctx, 0, -10, isMajor ? 74 : 62, isMajor ? 40 : 34, spikes, outerFill, '#0b0c12');
+      drawStarburst(ctx, 0, -10, isMajor ? 52 : 44, isMajor ? 28 : 24, spikes, innerFill, '#0b0c12');
+
+      ctx.font = `italic 900 ${isMajor ? 46 : 42}px Bangers, Impact, sans-serif`;
       ctx.textAlign = 'center';
-      ctx.lineWidth = 7;
+      ctx.lineJoin = 'round';
+      // Sombra dura de nanquim deslocada + borda preta grossa
+      ctx.fillStyle = '#0b0c12';
+      ctx.fillText(label, 4, 9);
+      ctx.lineWidth = 8.5;
       ctx.strokeStyle = '#0b0c12';
-      ctx.strokeText(e.text, 0, 4);
-      ctx.fillStyle = e.color;
-      ctx.fillText(e.text, 0, 4);
+      ctx.strokeText(label, 0, 5);
+      ctx.fillStyle = textFill;
+      ctx.fillText(label, 0, 5);
     }
     ctx.restore();
   });

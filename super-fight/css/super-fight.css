@@ -119,13 +119,24 @@ body.clean-screen .controls-footer { display: none; }
 }
 .discreet-btn.light:hover { background: #e2e8f0; border-color: var(--ink); color: var(--ink); }
 
-/* Tela 1: Início limpo */
+/* Tela 1: Início limpo + Fundo ilustrado dos Menus (Início, Modos, Desafio e Recordes) */
+#homeOverlay,
+#setupOverlay,
+#challengeOverlay,
+#recordsOverlay {
+  background:
+    linear-gradient(180deg, rgba(11, 12, 18, 0.54) 0%, rgba(11, 12, 18, 0.76) 100%),
+    url('../assets/ui/menu-bg.webp') center / cover no-repeat,
+    radial-gradient(circle at 50% 42%, rgba(255, 210, 31, 0.18), transparent 55%),
+    rgba(11, 12, 18, 0.86);
+}
+
 .home-overlay {
   background:
-    radial-gradient(circle at 50% 42%, rgba(255, 210, 31, 0.18), transparent 55%),
-    radial-gradient(circle at 15% 80%, rgba(229, 37, 33, 0.28), transparent 45%),
-    radial-gradient(circle at 85% 20%, rgba(29, 99, 237, 0.28), transparent 45%),
-    rgba(11, 12, 18, 0.84);
+    radial-gradient(circle at 50% 44%, rgba(255, 210, 31, 0.16), transparent 52%),
+    linear-gradient(180deg, rgba(11, 12, 18, 0.44) 0%, rgba(11, 12, 18, 0.72) 100%),
+    url('../assets/ui/menu-bg.webp') center / cover no-repeat,
+    rgba(11, 12, 18, 0.86);
 }
 
 .back-games-btn {
