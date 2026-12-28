@@ -21,7 +21,29 @@ import {
 } from './dados/cap4.js';
 import { CAPITULO_DATA as CAP5_DATA } from './dados/cap5.js';
 import { getPortraitSVG } from './arte/retratos.js';
-import { getPortSVG, getMapSVG } from './arte/cenarios.js';
+import { getPortSVG, getMapSVG, getEffectivePortPos, getEffectiveRoutePts } from './arte/cenarios.js';
+
+const CAPA_IMAGE = './assets/capa.webp';
+const DADO_SPRITE_IMAGE = './assets/sprites/dado.webp';
+const SINETE_IMAGE = './assets/retratos/sinete.webp';
+
+const PRODUCT_SPRITES = {
+  purpura:        './assets/sprites/purpura.webp',
+  cedro:          './assets/sprites/cedro.webp',
+  papiro:         './assets/sprites/papiro.webp',
+  cobre:          './assets/sprites/cobre.webp',
+  vinho:          './assets/sprites/vinho.webp',
+  vidro:          './assets/sprites/vidro.webp',
+  vidro_refinado: './assets/sprites/vidro.webp'
+};
+
+function getProductIconHTML(pid, fallbackEmoji = '', sizeClass = 'w-7 h-7') {
+  const src = PRODUCT_SPRITES[pid];
+  if (src) {
+    return `<img src="${src}" alt="" class="${sizeClass} sprite-icon inline-block align-middle shrink-0" loading="lazy" decoding="async" />`;
+  }
+  return `<span class="inline-block align-middle">${fallbackEmoji}</span>`;
+}
 
 const CHAPTER_REGISTRY = {
   cap1: async () => CAP1_DATA,
@@ -739,9 +761,26 @@ function temCargaVendavel() {
 function getRoute(a, b) {
   const k1 = `${a}-${b}`;
   const k2 = `${b}-${a}`;
-  if (CAP.routes[k1]) return { dias: CAP.routes[k1].dias, risco: CAP.routes[k1].risco, bloqueada: Boolean(CAP.routes[k1].bloqueada), pts: CAP.routes[k1].pts };
-  if (CAP.routes[k2]) return { dias: CAP.routes[k2].dias, risco: CAP.routes[k2].risco, bloqueada: Boolean(CAP.routes[k2].bloqueada), pts: [...CAP.routes[k2].pts].reverse() };
-  return { dias: 5, risco: 'Médio', bloqueada: false, pts: [[CAP.ports[a].x, CAP.ports[a].y], [CAP.ports[b].x, CAP.ports[b].y]] };
+  const region = CAP.mapRegion || 'oriental';
+  if (CAP.routes[k1]) {
+    return {
+      dias: CAP.routes[k1].dias,
+      risco: CAP.routes[k1].risco,
+      bloqueada: Boolean(CAP.routes[k1].bloqueada),
+      pts: getEffectiveRoutePts(a, b, CAP.routes[k1].pts, region)
+    };
+  }
+  if (CAP.routes[k2]) {
+    return {
+      dias: CAP.routes[k2].dias,
+      risco: CAP.routes[k2].risco,
+      bloqueada: Boolean(CAP.routes[k2].bloqueada),
+      pts: getEffectiveRoutePts(a, b, [...CAP.routes[k2].pts].reverse(), region)
+    };
+  }
+  const pa = getEffectivePortPos(a, CAP.ports[a], region);
+  const pb = getEffectivePortPos(b, CAP.ports[b], region);
+  return { dias: 5, risco: 'Médio', bloqueada: false, pts: [[pa.x, pa.y], [pb.x, pb.y]] };
 }
 
 function getDiasViagem(orig, dest) {
@@ -918,7 +957,7 @@ function calcularResumoVenda(comDescontoAlianca = false) {
 }
 
 function abrirPopupDado() {
-  document.getElementById('dado-titulo').textContent = `🎲 Dado de Mercado · ${CAP.ports[state.port].nome}`;
+  document.getElementById('dado-titulo').textContent = `Dado de Mercado · ${CAP.ports[state.port].nome}`;
   renderDadoBody();
   document.getElementById('modal-dado').classList.remove('hidden');
 }
@@ -930,9 +969,9 @@ function renderDadoBody() {
 
   const itens = Object.keys(state.cargo)
     .filter(k => state.cargo[k] > 0 && !CAP.products[k].compra[state.port])
-    .map(k => `${CAP.products[k].emoji} ${state.cargo[k]}x ${CAP.products[k].nome}`);
+    .map(k => `<span class="inline-flex items-center gap-1">${getProductIconHTML(k, CAP.products[k].emoji, 'w-5 h-5')}<span>${state.cargo[k]}x ${CAP.products[k].nome}</span></span>`);
   if (state.encomenda && state.encomenda.id === 'vidro' && state.port === state.encomenda.destino) {
-    itens.push(`🏺 ${state.encomenda.descricao} (${state.encomenda.estado})`);
+    itens.push(`<span class="inline-flex items-center gap-1">${getProductIconHTML('vidro', '🏺', 'w-5 h-5')}<span>${state.encomenda.descricao} (${state.encomenda.estado})</span></span>`);
   }
 
   if (d === null) {
@@ -940,11 +979,13 @@ function renderDadoBody() {
       <p class="text-xs sm:text-sm text-[#4a3b2c]">
         Os mercadores de <strong>${CAP.ports[state.port].nome}</strong> examinam sua carga no cais. Role o dado para definir a procura do dia:
       </p>
-      <div class="bg-white/80 border border-[#d5c19c] rounded-xl p-2.5 text-xs text-[#2a2016]">
+      <div class="bg-white/80 border border-[#d5c19c] rounded-xl p-2.5 text-xs text-[#2a2016] flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1">
         <strong>No porão para venda:</strong> ${itens.length ? itens.join(' · ') : 'Nenhuma mercadoria para venda aqui'}
       </div>
       <div class="flex justify-center py-2">
-        <div id="dice-box" class="w-20 h-20 rounded-2xl bg-[#6e2753] text-[#fde68a] border-4 border-[#c8963e] shadow-lg flex items-center justify-center text-4xl font-extrabold">🎲</div>
+        <div id="dice-box" class="w-20 h-20 rounded-2xl bg-[#6e2753] text-[#fde68a] border-4 border-[#c8963e] shadow-lg flex items-center justify-center p-2">
+          <img src="${DADO_SPRITE_IMAGE}" alt="Dado de Mercado" class="w-full h-full sprite-icon" />
+        </div>
       </div>
       <div class="text-[11px] text-[#5a4225] bg-white/75 rounded-xl p-2 border border-[#d5c19c]">
         <strong>1:</strong> Porto abastecido (–1 ${unid}/unid) · <strong>2–5:</strong> Procura normal · <strong>6:</strong> Grande escassez (+1 ${unid}/unid)
@@ -999,7 +1040,7 @@ function renderDadoBody() {
 
     <div class="bg-white/90 border border-[#d5c19c] rounded-xl p-3 text-left text-xs space-y-1.5">
       <div class="font-bold text-[#132c42] border-b border-[#e6d7ba] pb-1">Detalhamento da Balança</div>
-      ${r.linhas.map(l => `<div class="flex justify-between"><span>${l.emoji} ${l.q}x ${l.nome} (${fmtMoeda(l.unit)}/unid)</span><strong>+${fmtMoeda(l.sub)}</strong></div>`).join('')}
+      ${r.linhas.map(l => `<div class="flex items-center justify-between gap-2"><span class="inline-flex items-center gap-1.5">${getProductIconHTML(l.k, l.emoji, 'w-5 h-5')}<span>${l.q}x ${l.nome} (${fmtMoeda(l.unit)}/unid)</span></span><strong>+${fmtMoeda(l.sub)}</strong></div>`).join('')}
       ${r.bonusVel > 0 ? `<div class="flex justify-between text-emerald-800"><span>★ Bônus de Velocidade</span><strong>+${fmtMoeda(2)}</strong></div>` : ''}
       ${r.ajDiario > 0 ? `<div class="flex justify-between text-emerald-800"><span>📖 Diário completo de Gadir (já incluído)</span><strong>+1 ${unid}/unid</strong></div>` : ''}
       ${r.ajOutono > 0 ? `<div class="flex justify-between text-amber-800"><span>🍂 Alta procura de Outono (já incluído)</span><strong>+1 ${unid}/unid</strong></div>` : ''}
@@ -2283,7 +2324,10 @@ function render() {
     });
 
     if (state.screen === 'title') {
-      visual.innerHTML = mapMarkup();
+      visual.innerHTML = `<div class="relative w-full h-full overflow-hidden">
+        <img src="${CAPA_IMAGE}" alt="Rota Fenícia: Eras do Mediterrâneo" class="w-full h-full object-cover block" loading="eager" decoding="async" />
+        <div class="title-backdrop-scrim pointer-events-none absolute inset-0"></div>
+      </div>`;
       floating.classList.add('hidden');
       panel.classList.add('hidden');
       overlay.classList.remove('hidden');
@@ -2331,7 +2375,7 @@ function render() {
                 <div class="text-xs font-bold text-[#6e2753] uppercase">Saga Encerrada · 830 a.C. – 15 d.C.</div>
                 <h2 class="text-lg sm:text-xl font-extrabold text-[#132c42]">Crônica Completa da Casa Zakar</h2>
               </div>
-              <div class="sinete w-12 h-12 rounded-full flex items-center justify-center text-[#fde68a] text-xl font-bold shrink-0">★</div>
+              <div class="sinete w-12 h-12 rounded-full overflow-hidden border-2 border-[#c8963e] shrink-0"><img src="${SINETE_IMAGE}" alt="Sinete de Cornalina" class="w-full h-full object-cover" /></div>
             </div>
 
             <p class="text-xs sm:text-sm italic text-[#4a3b2c] bg-white/75 p-3 rounded-xl border border-[#d5c19c]">
@@ -2371,7 +2415,7 @@ function render() {
                 <div class="text-xs font-bold text-[#6e2753] uppercase">146 a.C. · Rolo das Rotas (Cap. 4)</div>
                 <h2 class="text-xl font-extrabold text-[#132c42]">Legado de Mago Zakar</h2>
               </div>
-              <div class="sinete w-12 h-12 rounded-full flex items-center justify-center text-[#fde68a] text-xl font-bold">★</div>
+              <div class="sinete w-12 h-12 rounded-full overflow-hidden border-2 border-[#c8963e] shrink-0"><img src="${SINETE_IMAGE}" alt="Sinete de Cornalina" class="w-full h-full object-cover" /></div>
             </div>
             <p class="text-xs sm:text-sm italic text-[#4a3b2c] bg-white/75 p-3 rounded-xl border border-[#d5c19c]">
               "Cartago arde atrás de nós, mas as rotas e o sangue da Casa Zakar sobrevivem ao cerco. Que Aurelia encontre um novo amanhecer no Mar Romano." — Mago Zakar
@@ -2399,7 +2443,7 @@ function render() {
                 <div class="text-xs font-bold text-[#6e2753] uppercase">265 a.C. · Rolo das Rotas (Cap. 3)</div>
                 <h2 class="text-xl font-extrabold text-[#132c42]">Legado de Arishat Zakar</h2>
               </div>
-              <div class="sinete w-12 h-12 rounded-full flex items-center justify-center text-[#fde68a] text-xl font-bold">★</div>
+              <div class="sinete w-12 h-12 rounded-full overflow-hidden border-2 border-[#c8963e] shrink-0"><img src="${SINETE_IMAGE}" alt="Sinete de Cornalina" class="w-full h-full object-cover" /></div>
             </div>
             <p class="text-xs sm:text-sm italic text-[#4a3b2c] bg-white/75 p-3 rounded-xl border border-[#d5c19c]">
               "De Cartago a Alexandria, de Óstia a Atenas, vi o auge do nosso mar e a tempestade que Roma traz. Mago, use o que preparei para atravessar a guerra." — Arishat Zakar
@@ -2427,7 +2471,7 @@ function render() {
                 <div class="text-xs font-bold text-[#6e2753] uppercase">540 a.C. · Rolo das Rotas (Cap. 2)</div>
                 <h2 class="text-xl font-extrabold text-[#132c42]">Legado de Hanon Zakar</h2>
               </div>
-              <div class="sinete w-12 h-12 rounded-full flex items-center justify-center text-[#fde68a] text-xl font-bold">★</div>
+              <div class="sinete w-12 h-12 rounded-full overflow-hidden border-2 border-[#c8963e] shrink-0"><img src="${SINETE_IMAGE}" alt="Sinete de Cornalina" class="w-full h-full object-cover" /></div>
             </div>
             <p class="text-xs sm:text-sm italic text-[#4a3b2c] bg-white/75 p-3 rounded-xl border border-[#d5c19c]">
               "Das minas de Gadir aos cais de Cartago e Siracusa, a Casa Zakar cruzou todo o mar ocidental. Guarde este Rolo, Arishat: o próximo capítulo pertence a você." — Hanon Zakar
@@ -2455,7 +2499,7 @@ function render() {
                 <div class="text-xs font-bold text-[#6e2753] uppercase">814 a.C. · Rolo das Rotas</div>
                 <h2 class="text-xl font-extrabold text-[#132c42]">Legado da Casa Zakar</h2>
               </div>
-              <div class="sinete w-12 h-12 rounded-full flex items-center justify-center text-[#fde68a] text-xl font-bold">★</div>
+              <div class="sinete w-12 h-12 rounded-full overflow-hidden border-2 border-[#c8963e] shrink-0"><img src="${SINETE_IMAGE}" alt="Sinete de Cornalina" class="w-full h-full object-cover" /></div>
             </div>
             <p class="text-xs sm:text-sm italic text-[#4a3b2c] bg-white/75 p-3 rounded-xl border border-[#d5c19c]">
               "Deixo Tiro sob a Estrela Fenícia rumo a Qart-Hadasht (Cartago). Que meus descendentes guardem estas rotas e nunca esqueçam os povos que este mar uniu." — Batnoam
@@ -2650,12 +2694,17 @@ function renderPortPanel(panel) {
           ${p.compra.map(pid => {
             const pr = CAP.products[pid];
             const preco = pr.compra[state.port];
-            return `<div class="bg-white/92 border border-[#d5c19c] rounded-xl p-2.5 flex items-center justify-between">
-              <div>
-                <div class="font-bold text-xs sm:text-sm">${pr.emoji} ${pr.nome}</div>
-                <div class="text-[11px] text-[#6b5740]">Compra: <strong>${fmtMoeda(preco)}</strong></div>
+            return `<div class="bg-white/92 border border-[#d5c19c] rounded-xl p-2.5 flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <div class="w-9 h-9 rounded-lg bg-[#f6ecd9] border border-[#d5c19c] flex items-center justify-center shrink-0">
+                  ${getProductIconHTML(pid, pr.emoji, 'w-7 h-7')}
+                </div>
+                <div class="min-w-0">
+                  <div class="font-bold text-xs sm:text-sm truncate">${pr.nome}</div>
+                  <div class="text-[11px] text-[#6b5740]">Compra: <strong>${fmtMoeda(preco)}</strong></div>
+                </div>
               </div>
-              <div class="flex items-center gap-1.5">
+              <div class="flex items-center gap-1.5 shrink-0">
                 <button data-action="comprar-produto" data-pid="${pid}" data-delta="-1" class="w-7 h-7 rounded-lg bg-[#e6d7ba] font-bold">−</button>
                 <span class="w-5 text-center font-bold text-sm">${state.cargo[pid] || 0}</span>
                 <button data-action="comprar-produto" data-pid="${pid}" data-delta="1" class="w-7 h-7 rounded-lg bg-[#132c42] text-white font-bold">+</button>
@@ -2751,7 +2800,7 @@ function renderSeaPanel(panel) {
       ]
     },
     delta: {
-      char: 'neferet',
+      char: 'pratico',
       titulo: 'Bancos de Areia · Delta do Nilo',
       texto: 'Um prático egípcio oferece guiar o casco pela lama do Nilo até Tânis por 3 siclos ou 1 madeira de cedro.',
       ops: [

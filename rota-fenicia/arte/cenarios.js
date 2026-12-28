@@ -1,4 +1,54 @@
-// Cenários SVG dos portos e mapas náuticos (Oriental, Ocidental, Completo, Guerras Púnicas e Mare Nostrum — viewBox 1000x560)
+// Cenários ilustrados (Onda 1 — Cap. 1) e mapas náuticos com fallback em SVG para Caps. 2 a 5
+
+export const PORT_IMAGES = {
+  tiro:   './assets/portos/tiro.webp',
+  biblos: './assets/portos/biblos.webp',
+  tanis:  './assets/portos/tanis.webp',
+  citio:  './assets/portos/citio.webp',
+  rodes:  './assets/portos/rodes.webp'
+};
+
+export const MAP_CAP1_IMAGE = './assets/mapas/cap1.webp';
+export const SHIP_SPRITE_IMAGE = './assets/sprites/navio.webp';
+
+// Coordenadas calibradas dos 5 portos do Cap. 1 sobre assets/mapas/cap1.webp (viewBox 1000x560)
+const CAP1_PORT_COORDS = {
+  rodes:  { x: 188, y: 128 },
+  citio:  { x: 615, y: 228 },
+  biblos: { x: 795, y: 292 },
+  tiro:   { x: 768, y: 342 },
+  tanis:  { x: 505, y: 472 }
+};
+
+const CAP1_ROUTE_PTS = {
+  'tiro-biblos':  [[768, 342], [786, 318], [795, 292]],
+  'tiro-tanis':   [[768, 342], [712, 415], [618, 462], [505, 472]],
+  'biblos-tanis': [[795, 292], [748, 385], [638, 452], [505, 472]],
+  'tiro-citio':   [[768, 342], [692, 286], [615, 228]],
+  'biblos-citio': [[795, 292], [705, 260], [615, 228]],
+  'tanis-citio':  [[505, 472], [552, 355], [615, 228]],
+  'citio-rodes':  [[615, 228], [410, 178], [188, 128]],
+  'tiro-rodes':   [[768, 342], [535, 268], [355, 190], [188, 128]],
+  'tanis-rodes':  [[505, 472], [358, 312], [188, 128]],
+  'biblos-rodes': [[795, 292], [565, 232], [365, 175], [188, 128]]
+};
+
+export function getEffectivePortPos(portId, fallbackPort, mapRegion = 'oriental') {
+  if (mapRegion === 'oriental' && CAP1_PORT_COORDS[portId]) {
+    return CAP1_PORT_COORDS[portId];
+  }
+  return { x: fallbackPort.x, y: fallbackPort.y };
+}
+
+export function getEffectiveRoutePts(a, b, fallbackPts, mapRegion = 'oriental') {
+  if (mapRegion === 'oriental') {
+    const k1 = `${a}-${b}`;
+    const k2 = `${b}-${a}`;
+    if (CAP1_ROUTE_PTS[k1]) return CAP1_ROUTE_PTS[k1];
+    if (CAP1_ROUTE_PTS[k2]) return [...CAP1_ROUTE_PTS[k2]].reverse();
+  }
+  return fallbackPts;
+}
 
 const PORT_THEMES = {
   // Capítulo 1
@@ -29,6 +79,15 @@ export function getPortSVG(id) {
     accent: '#6e2753',
     label: 'Mediterrâneo Antigo'
   };
+
+  if (PORT_IMAGES[id]) {
+    return `<div class="port-scene-wrap relative w-full h-full overflow-hidden">
+      <img src="${PORT_IMAGES[id]}" alt="${themes.label}" class="w-full h-full object-cover block" loading="eager" decoding="async" />
+      <div class="port-scene-vignette pointer-events-none absolute inset-x-0 bottom-0 h-20 flex items-end justify-center pb-2.5 px-4">
+        <span class="font-serif-title text-[#f6ecd9] text-xs sm:text-base font-bold tracking-wide drop-shadow">${themes.label}</span>
+      </div>
+    </div>`;
+  }
 
   let extra = '';
   if (id === 'tanis') {
@@ -72,31 +131,6 @@ export function getPortSVG(id) {
     </g>
     <text x="500" y="395" text-anchor="middle" fill="#f6ecd9" font-family="Cinzel, serif" font-size="18" font-weight="700" opacity="0.9">${themes.label}</text>
   </svg>`;
-}
-
-function getLandmassesOriental() {
-  return `
-    <path d="M0,0 L760,0 L740,70 L560,95 L320,85 L150,115 L0,105 Z" fill="#c9b28a" stroke="#8c734c" stroke-width="2"/>
-    <text x="350" y="45" fill="#4a3721" font-family="Cinzel, serif" font-size="16" font-weight="700">ANATÓLIA</text>
-    <path d="M180,130 L225,125 L230,160 L190,170 Z" fill="#d3bd96" stroke="#8c734c" stroke-width="2"/>
-    <path d="M475,185 L555,175 L595,165 L580,205 L525,220 L470,210 Z" fill="#d3bd96" stroke="#8c734c" stroke-width="2"/>
-    <text x="530" y="238" text-anchor="middle" fill="#f6ecd9" font-size="12" font-weight="700" opacity="0.88">CHIPRE</text>
-    <path d="M760,0 L1000,0 L1000,560 L795,560 L785,430 L805,280 L820,165 L750,80 Z" fill="#d8c198" stroke="#8c734c" stroke-width="2"/>
-    <text x="895" y="235" text-anchor="middle" fill="#6e2753" font-family="Cinzel, serif" font-size="15" font-weight="700">FENÍCIA</text>
-    <text x="915" y="115" text-anchor="middle" fill="#7c2d12" font-family="Cinzel, serif" font-size="14" font-weight="700">IMPÉRIO</text>
-    <text x="915" y="135" text-anchor="middle" fill="#7c2d12" font-family="Cinzel, serif" font-size="14" font-weight="700">ASSÍRIO</text>
-    <path d="M230,560 L260,475 L460,455 L540,435 L645,455 L795,470 L795,560 Z" fill="#dcc59c" stroke="#8c734c" stroke-width="2"/>
-    <path d="M540,445 L515,560 M540,445 L545,560 M540,445 L575,560" stroke="#2c7a7b" stroke-width="4" opacity="0.72"/>
-    <text x="545" y="535" text-anchor="middle" fill="#4a3721" font-family="Cinzel, serif" font-size="18" font-weight="700">EGITO · DELTA DO NILO</text>
-    <g transform="translate(30, 340)">
-      <rect width="235" height="34" rx="10" fill="#132c42" opacity="0.85" stroke="#c8963e"/>
-      <text x="117" y="22" text-anchor="middle" fill="#fde68a" font-size="12" font-weight="700">← Rumo ao Oeste (futura Cartago)</text>
-    </g>
-    <g transform="translate(88, 475)">
-      <circle r="30" fill="#132c42" opacity="0.72" stroke="#c8963e" stroke-width="1.5"/>
-      <polygon points="0,-24 5,-5 24,0 5,5 0,24 -5,5 -24,0 -5,-5" fill="#fde68a" opacity="0.92"/>
-      <text y="-34" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="700">N</text>
-    </g>`;
 }
 
 function getLandmassesOcidental() {
@@ -184,39 +218,25 @@ function getLandmassesPunicas() {
 
 function getLandmassesMareNostrum() {
   return `
-    <!-- Hispânia Romana -->
     <path d="M0,0 L235,0 L215,125 L165,245 L115,305 L55,315 L0,295 Z" fill="#d3bd96" stroke="#8c734c" stroke-width="2"/>
     <text x="105" y="125" text-anchor="middle" fill="#4a3721" font-family="Cinzel, serif" font-size="14" font-weight="700">HISPÂNIA</text>
-
-    <!-- Gália e Itália / Roma -->
     <path d="M235,0 L565,0 L545,65 L470,125 L505,195 L465,245 L415,180 L380,105 L295,85 L220,75 Z" fill="#d8c198" stroke="#8c734c" stroke-width="2"/>
     <text x="415" y="65" text-anchor="middle" fill="#991b1b" font-family="Cinzel, serif" font-size="15" font-weight="700">ROMA · ITÁLIA</text>
-
-    <!-- Sardenha e Sicília -->
     <path d="M312,165 L340,168 L336,232 L308,224 Z" fill="#d3bd96" stroke="#8c734c" stroke-width="2"/>
     <path d="M430,262 L512,258 L502,304 L442,290 Z" fill="#d8c198" stroke="#8c734c" stroke-width="2"/>
-
-    <!-- Grécia, Anatólia e Levante / Fenícia Romana -->
     <path d="M565,0 L1000,0 L1000,560 L908,560 L912,415 L922,325 L905,220 L780,210 L715,145 L665,205 L615,215 L585,125 Z" fill="#d3bd96" stroke="#8c734c" stroke-width="2"/>
     <text x="640" y="88" text-anchor="middle" fill="#4a3721" font-family="Cinzel, serif" font-size="13" font-weight="700">GRÉCIA</text>
     <text x="820" y="110" text-anchor="middle" fill="#4a3721" font-family="Cinzel, serif" font-size="14" font-weight="700">ANATÓLIA</text>
     <text x="955" y="275" text-anchor="middle" fill="#6e2753" font-family="Cinzel, serif" font-size="12" font-weight="700">FENÍCIA</text>
-
-    <!-- Creta -->
     <path d="M645,295 L745,300 L740,320 L648,315 Z" fill="#d8c198" stroke="#8c734c" stroke-width="2"/>
-
-    <!-- Norte da África: Nova Cartago até Egito Romano -->
     <path d="M0,382 L145,380 L285,392 L365,365 L445,425 L625,455 L780,455 L845,442 L912,462 L912,560 L0,560 Z" fill="#dcc59c" stroke="#8c734c" stroke-width="2"/>
     <path d="M820,455 L800,560 M820,455 L830,560 M820,455 L858,560" stroke="#2c7a7b" stroke-width="3.5" opacity="0.72"/>
     <text x="360" y="518" text-anchor="middle" fill="#92400e" font-family="Cinzel, serif" font-size="15" font-weight="700">ÁFRICA ROMANA · NOVA CARTAGO</text>
     <text x="805" y="532" text-anchor="middle" fill="#0f766e" font-family="Cinzel, serif" font-size="13" font-weight="700">EGITO ROMANO</text>
-
-    <!-- Faixa Mare Nostrum -->
     <g transform="translate(525, 228)">
       <rect width="215" height="26" rx="10" fill="#132c42" opacity="0.82" stroke="#c8963e"/>
       <text x="107" y="17" text-anchor="middle" fill="#fde68a" font-family="Cinzel, serif" font-size="11" font-weight="700">MARE NOSTRUM · PAX ROMANA</text>
     </g>
-
     <g transform="translate(65, 488)">
       <circle r="28" fill="#132c42" opacity="0.72" stroke="#c8963e" stroke-width="1.5"/>
       <polygon points="0,-22 5,-5 22,0 5,5 0,22 -5,5 -22,0 -5,-5" fill="#fde68a" opacity="0.92"/>
@@ -227,56 +247,63 @@ function getLandmassesMareNostrum() {
 export function getMapSVG({ state, ports, routes, portosAto1, mapRegion = 'oriental', isModal = false }) {
   const unlocked = state.ato >= 2 ? Object.keys(ports) : portosAto1;
   const currentPort = ports[state.port] || Object.values(ports)[0];
-  const sx = state.screen === 'sea' ? state.shipPos.x : currentPort.x;
-  const sy = state.screen === 'sea' ? state.shipPos.y : currentPort.y;
+  const curPos = getEffectivePortPos(currentPort.id, currentPort, mapRegion);
+  const sx = state.screen === 'sea' ? state.shipPos.x : curPos.x;
+  const sy = state.screen === 'sea' ? state.shipPos.y : curPos.y;
 
   const routeLines = Object.entries(routes).map(([k, r]) => {
     const [a, b] = k.split('-');
     if (!unlocked.includes(a) || !unlocked.includes(b)) return '';
-    const d = r.pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${p[0]},${p[1]}`).join(' ');
+    const pts = getEffectiveRoutePts(a, b, r.pts, mapRegion);
+    const d = pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${p[0]},${p[1]}`).join(' ');
     const active = state.screen === 'sea' && (
       (state.sailFrom === a && state.sailTo === b) ||
       (state.sailFrom === b && state.sailTo === a)
     );
     const strokeColor = active ? '#fde68a' : (r.bloqueada ? '#fca5a5' : '#f6ecd9');
-    return `<path d="${d}" fill="none" stroke="${strokeColor}" stroke-width="${active ? 3.5 : 1.6}" stroke-dasharray="6,6" opacity="${active ? 0.95 : 0.5}"/>`;
+    return `<path d="${d}" fill="none" stroke="${strokeColor}" stroke-width="${active ? 3.8 : 2}" stroke-dasharray="7,6" opacity="${active ? 0.96 : 0.62}"/>`;
   }).join('');
 
   const portNodes = Object.values(ports).map(p => {
+    const pos = getEffectivePortPos(p.id, p, mapRegion);
     const open = unlocked.includes(p.id);
     const cur = state.port === p.id && state.screen !== 'sea';
     const clickAttr = (isModal && open && !cur)
       ? `data-action="zarpar-mapa" data-port="${p.id}" style="cursor:pointer"`
       : '';
     const labelW = Math.max(82, p.nome.length * 9 + 18);
-    return `<g ${clickAttr} opacity="${open ? 1 : 0.35}">
-      <circle cx="${p.x}" cy="${p.y}" r="${cur ? 11 : 8}" fill="${cur ? '#fde68a' : '#b85636'}" stroke="#f6ecd9" stroke-width="2.5"/>
-      <rect x="${p.x - labelW / 2}" y="${p.y - 30}" width="${labelW}" height="18" rx="6" fill="#132c42" opacity="0.9"/>
-      <text x="${p.x}" y="${p.y - 17}" text-anchor="middle" fill="#f6ecd9" font-size="11" font-weight="700">${p.nome}</text>
+    return `<g ${clickAttr} opacity="${open ? 1 : 0.42}">
+      <circle cx="${pos.x}" cy="${pos.y}" r="${cur ? 11 : 8}" fill="${cur ? '#fde68a' : '#b85636'}" stroke="#f6ecd9" stroke-width="2.5"/>
+      <rect x="${pos.x - labelW / 2}" y="${pos.y - 31}" width="${labelW}" height="19" rx="6" fill="#132c42" opacity="0.92" stroke="#c8963e" stroke-width="0.9"/>
+      <text x="${pos.x}" y="${pos.y - 18}" text-anchor="middle" fill="#f6ecd9" font-size="11.5" font-weight="700">${p.nome}</text>
     </g>`;
   }).join('');
 
-  const landmasses = mapRegion === 'mare_nostrum'
-    ? getLandmassesMareNostrum()
-    : mapRegion === 'punicas'
-    ? getLandmassesPunicas()
-    : mapRegion === 'completo'
-    ? getLandmassesCompleto()
-    : mapRegion === 'ocidental'
-    ? getLandmassesOcidental()
-    : getLandmassesOriental();
+  const baseLayer = mapRegion === 'oriental'
+    ? `<image href="${MAP_CAP1_IMAGE}" x="0" y="0" width="1000" height="560" preserveAspectRatio="xMidYMid slice"/>`
+    : `<rect width="1000" height="560" fill="url(#seaGrad)"/>${
+        mapRegion === 'mare_nostrum'
+          ? getLandmassesMareNostrum()
+          : mapRegion === 'punicas'
+          ? getLandmassesPunicas()
+          : mapRegion === 'completo'
+          ? getLandmassesCompleto()
+          : getLandmassesOcidental()
+      }`;
 
   return `<svg viewBox="0 0 1000 560" preserveAspectRatio="xMidYMid meet" class="w-full h-full">
-    <defs><radialGradient id="seaGrad" cx="50%" cy="50%" r="65%"><stop offset="0%" stop-color="#1e5684"/><stop offset="100%" stop-color="#0f2c4a"/></radialGradient></defs>
-    <rect width="1000" height="560" fill="url(#seaGrad)"/>
-    ${landmasses}
+    <defs>
+      <radialGradient id="seaGrad" cx="50%" cy="50%" r="65%"><stop offset="0%" stop-color="#1e5684"/><stop offset="100%" stop-color="#0f2c4a"/></radialGradient>
+      <filter id="shipShadow" x="-30%" y="-30%" width="160%" height="160%">
+        <feDropShadow dx="0" dy="3" stdDeviation="2.5" flood-color="#06121f" flood-opacity="0.65"/>
+      </filter>
+    </defs>
+    ${baseLayer}
     ${routeLines}
     ${portNodes}
     <g id="map-ship-group" transform="translate(${sx}, ${sy})">
-      <g class="ship-bob">
-        <path d="M-16,4 Q0,16 16,4 L12,11 Q0,18 -12,11 Z" fill="#6b3e26" stroke="#fde68a" stroke-width="1.5"/>
-        <line x1="0" y1="4" x2="0" y2="-18" stroke="#f6ecd9" stroke-width="2"/>
-        <path d="M-13,-14 Q0,-18 13,-14 L11,-2 Q0,-5 -11,-2 Z" fill="#f6ecd9" stroke="#6e2753" stroke-width="1.5"/>
+      <g class="ship-bob" filter="url(#shipShadow)">
+        <image href="${SHIP_SPRITE_IMAGE}" x="-26" y="-30" width="52" height="52" preserveAspectRatio="xMidYMid meet"/>
       </g>
     </g>
   </svg>`;

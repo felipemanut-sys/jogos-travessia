@@ -1,4 +1,13 @@
-// Retratos SVG dos personagens de Rota Fenícia (Cap. 1 a Cap. 5)
+// Retratos ilustrados (Onda 1 — Cap. 1) com fallback automático em SVG para Caps. 2 a 5
+
+export const PORTRAIT_IMAGES = {
+  batnoam: './assets/retratos/batnoam.webp',
+  adon:    './assets/retratos/adon.webp',
+  milki:   './assets/retratos/milki.webp',
+  pratico: './assets/retratos/pratico.webp',
+  neferet: './assets/retratos/neferet.webp',
+  sinete:  './assets/retratos/sinete.webp'
+};
 
 const PALETAS = {
   // Capítulo 1
@@ -76,6 +85,10 @@ const CABELO_GRISALHO = new Set([
 ]);
 
 export function getPortraitSVG(id) {
+  if (PORTRAIT_IMAGES[id]) {
+    return `<img src="${PORTRAIT_IMAGES[id]}" alt="${id}" class="w-full h-full object-cover rounded-xl border-2 border-[#c8963e] shadow-sm bg-[#132c42]" loading="eager" decoding="async" />`;
+  }
+
   const bg = PALETAS[id] || '#132c42';
   const skin = PELE[id] || '#e2b48d';
   const hair = CABELO_GRISALHO.has(id) ? '#cbd5e1' : '#291d14';

@@ -125,7 +125,10 @@
   <div id="modal-dado" class="fixed inset-0 z-50 hidden bg-black/75 flex items-center justify-center p-3">
     <div class="pergaminho-modal rounded-2xl max-w-lg w-full max-h-[90dvh] overflow-hidden flex flex-col">
       <div class="bg-[#6e2753] text-[#f6ecd9] px-4 py-3 flex items-center justify-between shrink-0">
-        <h2 id="dado-titulo" class="text-sm sm:text-base font-bold">🎲 Dado de Mercado</h2>
+        <div class="flex items-center gap-2">
+          <img src="./assets/sprites/dado.webp" alt="" class="w-6 h-6 sprite-icon shrink-0" />
+          <h2 id="dado-titulo" class="text-sm sm:text-base font-bold">Dado de Mercado</h2>
+        </div>
         <button data-action="close-modal" data-modal="modal-dado" class="text-white/80 hover:text-white font-bold px-2">✕</button>
       </div>
       <div id="dado-body" class="p-4 sm:p-5 overflow-y-auto thin-scroll space-y-3.5 text-center"></div>
