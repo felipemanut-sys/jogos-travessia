@@ -358,7 +358,7 @@ document.addEventListener('click', e => {
       const res = loanOutPlayer(App.save, Number(el.dataset.idx));
       if (!res.ok) { showToast(res.msg); return; }
       CloudSync.save(App.save); closeModal(); renderHub();
-      showToast(`${res.player.short} emprestado ao ${res.destClub.abbr} por 1 temporada!`);
+      showToast(`${res.player.short} emprestado ao ${res.destClub.name} por 1 temporada!`);
       break;
     }
     case 'buy-loaned-p': {
@@ -508,7 +508,7 @@ document.addEventListener('click', e => {
       if (idx >= 0) {
         const [p] = sq.splice(idx, 1);
         App.save.squads[o.buyerId].push(p);
-        addLedger(`Venda de ${p.short} para ${getClub(o.buyerId).abbr}`, o.offer);
+        addLedger(`Venda de ${p.short} para ${getClub(o.buyerId).name}`, o.offer);
         if (o.offer > App.save.career.biggestSale.val) App.save.career.biggestSale = { val: o.offer, txt: `${p.short} (${fmtMoney(o.offer)})` };
         CloudSync.save(App.save); showToast(`Venda concluída: ${fmtMoney(o.offer)}!`);
       }

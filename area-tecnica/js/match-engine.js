@@ -179,8 +179,8 @@ const MatchEngine = (() => {
 
     document.getElementById('sbHomeBadge').innerHTML = getClubBadgeSVG(hClub, 44);
     document.getElementById('sbAwayBadge').innerHTML = getClubBadgeSVG(aClub, 44);
-    document.getElementById('sbHomeAbbr').textContent = hClub.abbr;
-    document.getElementById('sbAwayAbbr').textContent = aClub.abbr;
+    document.getElementById('sbHomeAbbr').textContent = hClub.name;
+    document.getElementById('sbAwayAbbr').textContent = aClub.name;
     const hBar = document.getElementById('sbHomeBar');
     const aBar = document.getElementById('sbAwayBar');
     if (hBar) hBar.style.background = hClub.c1;
@@ -321,7 +321,7 @@ const MatchEngine = (() => {
         if (aiIsHome) st.hPost = 'pressao'; else st.aPost = 'pressao';
         if (st.aiPostureLog !== 'pressao') {
           st.aiPostureLog = 'pressao';
-          addFeed(st.min, '📋', `${aiClub.abbr} adianta o time e vai para a pressão!`);
+          addFeed(st.min, '📋', `${aiClub.name} adianta o time e vai para a pressão!`);
         }
       }
       if (st.min >= 72) {
@@ -334,7 +334,7 @@ const MatchEngine = (() => {
         else { st.aPost = 'retranca'; st.aStyle = 'contra'; }
         if (st.aiPostureLog !== 'retranca') {
           st.aiPostureLog = 'retranca';
-          addFeed(st.min, '📋', `${aiClub.abbr} fecha a defesa para segurar a vitória!`);
+          addFeed(st.min, '📋', `${aiClub.name} fecha a defesa para segurar a vitória!`);
         }
       }
     }
@@ -379,8 +379,8 @@ const MatchEngine = (() => {
     st.aiSubs++;
     st.aiLastSubMin = st.min;
     if (aiNodes[outIdx]) aiNodes[outIdx].num = inP.num;
-    addFeed(st.min, '🔄', `${aiClub.abbr}: Entra ${inP.short}, sai ${outP.short}.`, 'sub');
-    addTimelineEvent(st.min, 'sub', '🔄', `${aiClub.abbr}: Entra ${inP.short}, sai ${outP.short}`);
+    addFeed(st.min, '🔄', `${aiClub.name}: Entra ${inP.short}, sai ${outP.short}.`, 'sub');
+    addTimelineEvent(st.min, 'sub', '🔄', `${aiClub.name}: Entra ${inP.short}, sai ${outP.short}`);
   }
 
   function simMinute() {
@@ -504,9 +504,9 @@ const MatchEngine = (() => {
         const tTag = tInfo ? ` (${tInfo.icon} ${tInfo.name})` : '';
         const extraTxt = isPen ? 'de pênalti!' : isSetPiece ? 'em cobrança ensaiada!' : 'com categoria!';
         const hypeTxt = (st.imp && (st.imp.isClassic || st.imp.isDecisive)) ? ' EXPLODE A TORCIDA!' : '';
-        addFeed(st.min, '⚽', `GOL DO ${attC.abbr}! ${shooter.short}${tTag} marca ${extraTxt}${hypeTxt}`, 'goal');
-        addTimelineEvent(st.min, 'goal', '⚽', `Gol do ${attC.abbr}: ${shooter.short}${isPen ? ' (P)' : ''}`);
-        showEventSeal('gol', `${attC.abbr} • ${shooter.short} (${Math.floor(st.min)}')`, 2.1);
+        addFeed(st.min, '⚽', `GOL DO ${attC.name}! ${shooter.short}${tTag} marca ${extraTxt}${hypeTxt}`, 'goal');
+        addTimelineEvent(st.min, 'goal', '⚽', `Gol do ${attC.name}: ${shooter.short}${isPen ? ' (P)' : ''}`);
+        showEventSeal('gol', `${attC.name} • ${shooter.short} (${Math.floor(st.min)}')`, 2.1);
         AudioFX.goal();
       } else if (r2 < gProb + 0.09) {
         if (homeBall) st.shotsOnH++; else st.shotsOnA++;
@@ -521,7 +521,7 @@ const MatchEngine = (() => {
           delay: 0.16
         };
         spawnImpact(postX, postY, 32, 'rgba(255,255,255,0.95)');
-        addFeed(st.min, '💥', `NA TRAVE! ${shooter.short} (${attC.abbr}) solta a bomba e carimba o poste!`, 'save');
+        addFeed(st.min, '💥', `NA TRAVE! ${shooter.short} (${attC.name}) solta a bomba e carimba o poste!`, 'save');
         AudioFX.post();
       } else if (r2 < gProb + 0.36) {
         if (homeBall) st.shotsOnH++; else st.shotsOnA++;
@@ -530,15 +530,15 @@ const MatchEngine = (() => {
         }
         spawnImpact(homeBall ? 0.93 : 0.07, st.ball.ty, 22, 'rgba(56,189,248,0.88)');
         const kTag = keeperActive && keeperActive.trait === 'paredao' ? ' (🧤 Paredão)' : '';
-        addFeed(st.min, '🧤', `${keeperActive ? keeperActive.short : 'Goleiro'}${kTag} (${defC.abbr}) faz grande defesa no chute de ${shooter.short}!`, 'save');
+        addFeed(st.min, '🧤', `${keeperActive ? keeperActive.short : 'Goleiro'}${kTag} (${defC.name}) faz grande defesa no chute de ${shooter.short}!`, 'save');
       } else if (isSetPiece) {
         if (homeBall) st.cornersH++; else st.cornersA++;
-        addFeed(st.min, '🚩', `Cobrança perigosa de ${shooter.short} (${attC.abbr}), mas a zaga afasta.`);
+        addFeed(st.min, '🚩', `Cobrança perigosa de ${shooter.short} (${attC.name}), mas a zaga afasta.`);
       } else {
         if (Math.random() < 0.25) {
           if (homeBall) st.cornersH++; else st.cornersA++;
         }
-        addFeed(st.min, '🎯', `${shooter.short} (${attC.abbr}) finaliza forte, mas a bola sai por cima.`);
+        addFeed(st.min, '🎯', `${shooter.short} (${attC.name}) finaliza forte, mas a bola sai por cima.`);
       }
     } else if (roll < cardThresh) {
       // Cartões (amarelo / 2º amarelo / vermelho direto)
@@ -556,17 +556,17 @@ const MatchEngine = (() => {
           p.red = true; p.susp = 1;
           if (isH) { st.redsH++; st.homeEvents.push({ type: 'red', name: p.short, min: Math.floor(st.min) }); }
           else { st.redsA++; st.awayEvents.push({ type: 'red', name: p.short, min: Math.floor(st.min) }); }
-          addFeed(st.min, '🟥', `EXPULSO! ${p.short} (${cl.abbr}) recebe cartão vermelho e deixa o time com um a menos!`, 'card-r');
-          addTimelineEvent(st.min, 'red', '🟥', `Expulsão (${cl.abbr}): ${p.short}`);
-          showEventSeal('expulsao', `${cl.abbr} • ${p.short} (${Math.floor(st.min)}')`, 2.1);
+          addFeed(st.min, '🟥', `EXPULSO! ${p.short} (${cl.name}) recebe cartão vermelho e deixa o time com um a menos!`, 'card-r');
+          addTimelineEvent(st.min, 'red', '🟥', `Expulsão (${cl.name}): ${p.short}`);
+          showEventSeal('expulsao', `${cl.name} • ${p.short} (${Math.floor(st.min)}')`, 2.1);
           AudioFX.whistle(true);
           if (isUserTeam) {
             triggerCrisisPause({ type: 'red', playerIdx: pIdx, playerName: p.short, isGK: pIdx === 0 });
           }
         } else {
           p.yCard = true;
-          addFeed(st.min, '🟨', `Cartão amarelo para ${p.short} (${cl.abbr}) por falta tática.`, 'card-y');
-          addTimelineEvent(st.min, 'yellow', '🟨', `Amarelo (${cl.abbr}): ${p.short}`);
+          addFeed(st.min, '🟨', `Cartão amarelo para ${p.short} (${cl.name}) por falta tática.`, 'card-y');
+          addTimelineEvent(st.min, 'yellow', '🟨', `Amarelo (${cl.name}): ${p.short}`);
         }
       }
     } else if (roll < 0.253) {
@@ -582,9 +582,9 @@ const MatchEngine = (() => {
         p.injury = 4 + Math.floor(Math.random() * 15);
         p.energy = Math.max(12, p.energy - 35);
         p.injuredInMatch = true;
-        addFeed(st.min, '🚑', `${p.short} (${cl.abbr}) sente lesão muscular e não pode continuar (~${p.injury} dias fora).`, 'card-r');
-        addTimelineEvent(st.min, 'injury', '🚑', `Lesão (${cl.abbr}): ${p.short}`);
-        showEventSeal('lesao', `${cl.abbr} • ${p.short} (${Math.floor(st.min)}')`, 2.1);
+        addFeed(st.min, '🚑', `${p.short} (${cl.name}) sente lesão muscular e não pode continuar (~${p.injury} dias fora).`, 'card-r');
+        addTimelineEvent(st.min, 'injury', '🚑', `Lesão (${cl.name}): ${p.short}`);
+        showEventSeal('lesao', `${cl.name} • ${p.short} (${Math.floor(st.min)}')`, 2.1);
         if (isUserTeam) {
           AudioFX.whistle(true);
           triggerCrisisPause({ type: 'injury', playerIdx: pIdx, playerName: p.short });
@@ -648,9 +648,9 @@ const MatchEngine = (() => {
           st._htPrevSpd = st.speed > 0 ? st.speed : (st._prevSpd || CloudSync.getSpeed() || 1);
           AudioFX.whistle(true);
           addFeed(45, '⏸', 'Fim do 1º tempo!');
-          showEventSeal('intervalo', `${st.hClub.abbr} ${st.hg} × ${st.ag} ${st.aClub.abbr}`, 1.9);
+          showEventSeal('intervalo', `${st.hClub.name} ${st.hg} × ${st.ag} ${st.aClub.name}`, 1.9);
           const htLbl = document.getElementById('htScoreLbl');
-          if (htLbl) htLbl.textContent = `${st.hClub.abbr} ${st.hg} × ${st.ag} ${st.aClub.abbr}`;
+          if (htLbl) htLbl.textContent = `${st.hClub.name} ${st.hg} × ${st.ag} ${st.aClub.name}`;
           const htBar = document.getElementById('halftimeBar');
           if (htBar) htBar.classList.remove('hidden');
           break;
@@ -861,18 +861,18 @@ const MatchEngine = (() => {
       const ga = Math.random() < (i === 1 && !st.userIsHome ? takerProb : 0.76);
       if (gh) ph++; if (ga) pa++;
       const tag = (i === 1 && penTaker) ? ` (${penTaker.short})` : '';
-      log.push(`Cobrança ${i}${tag}: ${st.hClub.abbr} ${gh ? '⚽' : '❌'} × ${ga ? '⚽' : '❌'} ${st.aClub.abbr}`);
+      log.push(`Cobrança ${i}${tag}: ${st.hClub.name} ${gh ? '⚽' : '❌'} × ${ga ? '⚽' : '❌'} ${st.aClub.name}`);
     }
     let alt = 6;
     while (ph === pa && alt < 12) {
       const gh = Math.random() < 0.74, ga = Math.random() < 0.74;
       if (gh) ph++; if (ga) pa++;
-      log.push(`Alternada ${alt++}: ${st.hClub.abbr} ${gh ? '⚽' : '❌'} × ${ga ? '⚽' : '❌'} ${st.aClub.abbr}`);
+      log.push(`Alternada ${alt++}: ${st.hClub.name} ${gh ? '⚽' : '❌'} × ${ga ? '⚽' : '❌'} ${st.aClub.name}`);
     }
     if (ph === pa) ph++;
     openModal(`
       <span class="kicker">⚡ Disputa de Pênaltis • Copa do Brasil</span>
-      <h3 style="text-align:center;font-size:1.5rem;margin:8px 0;">${st.hClub.abbr} ${ph} × ${pa} ${st.aClub.abbr}</h3>
+      <h3 style="text-align:center;font-size:1.5rem;margin:8px 0;">${st.hClub.name} ${ph} × ${pa} ${st.aClub.name}</h3>
       <div class="card" style="background:var(--bg-2);font-size:0.8rem;display:flex;flex-direction:column;gap:4px;margin-bottom:14px;">
         ${log.map(l => `<div>${l}</div>`).join('')}
       </div>
@@ -920,7 +920,7 @@ const MatchEngine = (() => {
       s.fansSupport = Math.min(100, s.fansSupport + (isBig ? 5 : 3));
       const mGain = (gestaoLvl >= 2 ? 2 : 1) + (isBig ? 2 : 0);
       mySqMain.forEach(p => { p.moral = Math.min(100, (p.moral || 75) + mGain); });
-      if (myG - oppG > s.career.biggestWin.diff) s.career.biggestWin = { diff: myG - oppG, txt: `${st.hClub.abbr} ${st.hg}×${st.ag} ${st.aClub.abbr}` };
+      if (myG - oppG > s.career.biggestWin.diff) s.career.biggestWin = { diff: myG - oppG, txt: `${st.hClub.name} ${st.hg}×${st.ag} ${st.aClub.name}` };
 
       xpGain = 25 + (imp.xpBonus || 0);
       if (!st.userIsHome) xpGain += 10;
@@ -972,9 +972,9 @@ const MatchEngine = (() => {
       <div style="text-align:center;">
         <span class="kicker">Fim de Jogo • ${st.ctx.label}</span>
         <div style="display:flex;align-items:center;justify-content:center;gap:16px;margin:12px 0;">
-          <div>${getClubBadgeSVG(st.hClub, 48)}<div style="font-weight:800;font-size:0.8rem;">${st.hClub.abbr}</div></div>
+          <div>${getClubBadgeSVG(st.hClub, 48)}<div style="font-weight:800;font-size:0.8rem;">${st.hClub.name}</div></div>
           <div class="tabular" style="font-size:2.1rem;font-weight:900;">${st.hg} × ${st.ag}</div>
-          <div>${getClubBadgeSVG(st.aClub, 48)}<div style="font-weight:800;font-size:0.8rem;">${st.aClub.abbr}</div></div>
+          <div>${getClubBadgeSVG(st.aClub, 48)}<div style="font-weight:800;font-size:0.8rem;">${st.aClub.name}</div></div>
         </div>
         ${penH !== null ? `<div style="font-size:0.82rem;color:var(--gold);font-weight:800;margin-bottom:8px;">Pênaltis: ${penH} × ${penA}</div>` : ''}
       </div>
@@ -1210,7 +1210,7 @@ const MatchEngine = (() => {
       if (!st) return;
       const sq = st.userIsHome ? st.hSq : st.aSq;
       const nodes = st.userIsHome ? st.hNodes : st.aNodes;
-      const myAbbr = (st.userIsHome ? st.hClub : st.aClub).abbr;
+      const myAbbr = (st.userIsHome ? st.hClub : st.aClub).name;
 
       if (st.crisis && st.crisis.type === 'red' && st.crisis.isGK && !st.gkFixed) {
         showToast('Coloque um goleiro reserva ou improvise um titular no gol antes de voltar.');
@@ -1263,7 +1263,7 @@ const MatchEngine = (() => {
         p.offPitch = true;
         p.injuredInMatch = false;
       }
-      const myAbbr = (st.userIsHome ? st.hClub : st.aClub).abbr;
+      const myAbbr = (st.userIsHome ? st.hClub : st.aClub).name;
       addFeed(st.min, '⚠️', `${myAbbr} sem substituições disponíveis: segue com 10 jogadores em campo!`, 'card-r');
       resumeAfterSubs();
     },

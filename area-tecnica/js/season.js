@@ -535,8 +535,8 @@ function simulateAiTransfers(save) {
     if (save.leagueTransfers.length > 18) save.leagueTransfers.length = 18;
     const inMyDiv = myDivIds.includes(record.toId) || myDivIds.includes(record.fromId);
     if (inMyDiv && (record.ovr >= 76 || record.fee >= 6000000)) {
-      const fromLbl = record.fromId === 'FA' ? 'Livre' : getClub(record.fromId).abbr;
-      const toLbl = getClub(record.toId).abbr;
+      const fromLbl = record.fromId === 'FA' ? 'Livre' : getClub(record.fromId).name;
+      const toLbl = getClub(record.toId).name;
       const feeLbl = record.fee > 0 ? fmtMoney(record.fee) : 'Grátis';
       pushNews(save, `🔁 Mercado: ${record.name} (${record.ovr}) • ${fromLbl} → ${toLbl} (${feeLbl}).`);
     }
@@ -791,7 +791,7 @@ function getOpponentReport(save, oppId) {
   return {
     clubId: oppId,
     clubName: club.name,
-    abbr: club.abbr,
+    abbr: club.name,
     div,
     formation: prof.formation,
     posture: prof.posture,
@@ -915,7 +915,7 @@ function loanOutPlayer(save, idx) {
   if (!Array.isArray(save.loansOut)) save.loansOut = [];
   save.loansOut.push(p);
   ensureValidRoles(save);
-  pushNews(save, `🤝 ${p.short} emprestado ao ${dest.abbr} por 1 temporada.`);
+  pushNews(save, `🤝 ${p.short} emprestado ao ${dest.name} por 1 temporada.`);
   return { ok: true, player: p, destClub: dest };
 }
 
@@ -945,7 +945,7 @@ function loanInPlayer(save, pid, cid, fee) {
   if (!Array.isArray(save.leagueTransfers)) save.leagueTransfers = [];
   save.leagueTransfers.unshift({ date: save.season.date, name: p.short, pos: p.pos, ovr: p.ovr, fromId: cid, toId: save.myClubId, fee: safeFee });
   if (save.leagueTransfers.length > 18) save.leagueTransfers.length = 18;
-  pushNews(save, `🤝 ${p.short} chegou por empréstimo (${getClub(cid).abbr}).`);
+  pushNews(save, `🤝 ${p.short} chegou por empréstimo (${getClub(cid).name}).`);
   return { ok: true, player: p };
 }
 
@@ -1002,8 +1002,8 @@ function updateCareerRecordsAfterMatch(save, info) {
   const rec = c.records;
   const { myClub, oppClub, myG = 0, oppG = 0, win, isHome, fans = 0, rev = 0, matchScorers = [], year } = info;
   const yr = year || (save.season && save.season.year) || 2026;
-  const myAbbr = (myClub && myClub.abbr) || '—';
-  const oppAbbr = (oppClub && oppClub.abbr) || '—';
+  const myAbbr = (myClub && myClub.name) || '—';
+  const oppAbbr = (oppClub && oppClub.name) || '—';
 
   // 1. Maior Goleada
   if (win) {
@@ -1573,7 +1573,7 @@ function advanceCalendarAfterMyMatch(playedCtx, result) {
     const myG = isH ? result.hg : result.ag;
     const opG = isH ? result.ag : result.hg;
     const resWord = myG > opG ? 'Vitória' : myG < opG ? 'Derrota' : 'Empate';
-    pushNews(s, `⚽ ${resWord} (${result.hg}×${result.ag}) vs ${opp.abbr} — ${playedCtx.label}`);
+    pushNews(s, `⚽ ${resWord} (${result.hg}×${result.ag}) vs ${opp.name} — ${playedCtx.label}`);
   }
 
   // 2. Processa Copa do Brasil se for dia de Copa
@@ -1583,7 +1583,7 @@ function advanceCalendarAfterMyMatch(playedCtx, result) {
         const r = quickSim(m.h, m.a, false);
         m.hg = r.hg; m.ag = r.ag; m.penH = r.penH; m.penA = r.penA;
         m.winner = (m.hg > m.ag || (m.hg === m.ag && m.penH > m.penA)) ? m.h : m.a;
-        if (otherResults.length < 4) otherResults.push(`${getClub(m.h).abbr} ${m.hg}×${m.ag} ${getClub(m.a).abbr}`);
+        if (otherResults.length < 4) otherResults.push(`${getClub(m.h).name} ${m.hg}×${m.ag} ${getClub(m.a).name}`);
       }
     });
     const winners = sea.copa.matches.map(m => m.winner);
@@ -1621,7 +1621,7 @@ function advanceCalendarAfterMyMatch(playedCtx, result) {
             if (m.hg === null) {
               const r = quickSim(m.h, m.a, true);
               m.hg = r.hg; m.ag = r.ag;
-              if (div === s.myDiv && otherResults.length < 4) otherResults.push(`${getClub(m.h).abbr} ${m.hg}×${m.ag} ${getClub(m.a).abbr}`);
+              if (div === s.myDiv && otherResults.length < 4) otherResults.push(`${getClub(m.h).name} ${m.hg}×${m.ag} ${getClub(m.a).name}`);
             }
             applyTableResult(lg.table, m);
           });
@@ -1933,7 +1933,7 @@ function openEndOfSeasonModal() {
 
   let topScorer = { name: '—', goals: 0, club: '' };
   Object.entries(s.squads).forEach(([cid, sq]) => sq.forEach(p => {
-    if (p.goals > topScorer.goals) topScorer = { name: p.short, goals: p.goals, club: getClub(cid).abbr };
+    if (p.goals > topScorer.goals) topScorer = { name: p.short, goals: p.goals, club: getClub(cid).name };
   }));
 
   if ([cA, cB, cC].includes(s.myClubId)) {

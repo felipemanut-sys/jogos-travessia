@@ -50,7 +50,7 @@ function getClubBadgeSVG(c, size = 44) {
   else if (c.pat === 'tricolor') pat += `<rect y="20" width="64" height="10" fill="${c.c2}"/><rect y="34" width="64" height="10" fill="#ffffff"/>`;
   else if (c.pat === 'bipartido') pat += `<rect x="32" y="0" width="32" height="64" fill="${c.c2}"/>`;
   else pat += `<polygon points="32,12 36,22 47,22 38,29 41,39 32,33 23,39 26,29 17,22 28,22" fill="${c.c2}"/>`;
-  return `<svg width="${size}" height="${size}" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><defs><clipPath id="${uid}"><path d="${path}"/></clipPath></defs><g clip-path="url(#${uid})">${pat}<rect x="13" y="24" width="38" height="16" rx="4" fill="rgba(7,26,18,0.84)"/><text x="32" y="36" text-anchor="middle" fill="#fff" font-family="system-ui,sans-serif" font-weight="900" font-size="11">${c.abbr}</text></g><path d="${path}" fill="none" stroke="#e5b94c" stroke-width="2.5"/></svg>`;
+  return `<svg width="${size}" height="${size}" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-label="${c.name}"><defs><clipPath id="${uid}"><path d="${path}"/></clipPath></defs><g clip-path="url(#${uid})">${pat}<path d="${path}" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="5"/></g><path d="${path}" fill="none" stroke="#e5b94c" stroke-width="2.5"/></svg>`;
 }
 
 function getTrophySVG(color = '#e5b94c') {

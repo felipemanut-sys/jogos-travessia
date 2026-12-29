@@ -1420,7 +1420,7 @@ body.has-sidebar #appHeader { display: none; }
 
 .tactics-main-grid {
   display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.95fr);
-  gap: 14px; align-items: start;
+  gap: 14px; align-items: stretch;
 }
 .tac-top-bar {
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
@@ -1436,16 +1436,24 @@ body.has-sidebar #appHeader { display: none; }
   font-size: 0.72rem; color: var(--muted); text-align: center; margin-top: 8px;
 }
 
+.tac-col-bench {
+  position: relative; min-height: 0; padding: 0; overflow: hidden;
+}
+.tac-bench-inner {
+  position: absolute; inset: 0; padding: 14px 16px;
+  display: flex; flex-direction: column; min-height: 0;
+}
 .tac-bench-head {
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-  gap: 6px; margin-bottom: 8px;
+  gap: 6px; margin-bottom: 8px; flex-shrink: 0;
 }
 .tac-bench-hint {
   font-size: 0.72rem; color: var(--muted);
+  display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px;
 }
 .tac-bench-list {
   display: flex; flex-direction: column; gap: 5px;
-  max-height: calc(100dvh - 190px); min-height: 360px; overflow-y: auto; padding-right: 2px;
+  flex: 1 1 0; min-height: 0; overflow-y: auto; padding-right: 4px;
 }
 .bench-section-hdr {
   display: flex; align-items: center; justify-content: space-between;
@@ -1511,37 +1519,46 @@ body.has-sidebar #appHeader { display: none; }
 .node-status.ns-dm  { background: #dc2626; }
 .node-status.ns-red { background: #991b1b; }
 
-/* Grade extra abaixo da mesa: Raio-X por setor, Atalhos, Relatório, Funções */
+/* Grade extra equilibrada em 2 colunas empilhadas (zero espaço em branco) */
 .tactics-extra-grid {
   display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 14px; margin-top: 14px; align-items: start;
 }
-.xray-head {
-  display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px;
+.tac-extra-col {
+  display: flex; flex-direction: column; gap: 12px; min-width: 0;
 }
-.sector-xray-list { display: flex; flex-direction: column; gap: 10px; }
-.sx-row { display: flex; flex-direction: column; gap: 4px; }
+.tac-card-compact { padding: 12px 14px; }
+.tac-card-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+}
+
+.xray-head {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 8px;
+}
+.sector-xray-list { display: flex; flex-direction: column; gap: 8px; }
+.sx-row { display: flex; flex-direction: column; gap: 3px; }
 .sx-top {
   display: flex; justify-content: space-between; align-items: center;
-  font-size: 0.78rem;
+  font-size: 0.76rem;
 }
-.sx-top span { font-size: 0.72rem; color: var(--muted); font-weight: 700; }
+.sx-top span { font-size: 0.7rem; color: var(--muted); font-weight: 700; }
 .sx-top em { font-style: normal; font-weight: 800; }
 .sx-track {
-  display: flex; height: 7px; border-radius: 999px; overflow: hidden;
+  display: flex; height: 6px; border-radius: 999px; overflow: hidden;
   background: rgba(255,255,255,0.08);
 }
 .sx-me  { height: 100%; background: var(--emerald); transition: width 0.25s ease; }
 .sx-opp { height: 100%; background: var(--gold); transition: width 0.25s ease; }
 
+/* Atalhos Táticos & Instruções — compactos em grade 2x2 */
 .tac-presets-grid {
   display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 6px; margin-top: 8px;
 }
 .tac-preset-btn {
-  min-height: 36px; padding: 6px 10px; border-radius: 9px;
+  min-height: 32px; padding: 5px 9px; border-radius: 8px;
   border: 1px solid var(--border); background: var(--bg-2); color: var(--text);
-  font-size: 0.75rem; font-weight: 800; cursor: pointer; text-align: left;
+  font-size: 0.73rem; font-weight: 800; cursor: pointer; text-align: left;
   transition: border-color 0.14s, background 0.14s;
 }
 .tac-preset-btn:hover { border-color: rgba(255,255,255,0.28); }
@@ -1549,22 +1566,49 @@ body.has-sidebar #appHeader { display: none; }
   background: rgba(16, 185, 129, 0.2); border-color: var(--emerald); color: #d1fae5;
 }
 .tac-coherence-alert {
-  margin-top: 8px; padding: 6px 10px; border-radius: 8px;
+  margin-top: 7px; padding: 5px 9px; border-radius: 7px;
   background: rgba(245, 158, 11, 0.14); border: 1px solid rgba(245, 158, 11, 0.5);
-  color: #fde68a; font-size: 0.72rem; font-weight: 700; line-height: 1.3;
+  color: #fde68a; font-size: 0.7rem; font-weight: 700; line-height: 1.25;
 }
 .tac-manual-row {
-  display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px;
-  align-items: center; justify-content: space-between;
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px; margin-top: 8px;
 }
+.tac-manual-row .seg-group { width: 100%; display: flex; }
+.tac-manual-row .seg-btn { flex: 1; padding: 5px 6px; font-size: 0.7rem; text-align: center; }
+
+.tac-inst-compact {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px 10px; margin-top: 8px;
+}
+.tac-inst-compact .tactic-inst-row { margin: 0; }
+.tac-inst-compact .tactic-inst-lbl { font-size: 0.68rem; margin-bottom: 3px; }
+.tac-inst-compact .seg-btn { padding: 4px 5px; font-size: 0.68rem; flex: 1; }
+
+.tac-impact-compact {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 12px; margin-top: 9px; padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+.tac-impact-compact .ti-row { gap: 6px; }
+.tac-impact-compact .ti-lbl { font-size: 0.68rem; min-width: 72px; }
+
+/* Nomes completos dos clubes sem corte lateral */
+.sb-abbr { font-size: clamp(0.84rem, 1.4vw, 1.05rem); line-height: 1.15; word-break: break-word; }
+.wd-tag { white-space: normal; text-align: center; line-height: 1.15; font-size: 0.62rem; }
+.cal-chip { white-space: normal; line-height: 1.15; font-size: 0.6rem; }
+.mini-table .mt-club { max-width: 145px; white-space: normal; line-height: 1.18; }
 
 @media (max-width: 900px) {
   .tactics-mobile-tabs { display: flex; }
   .tactics-main-grid { grid-template-columns: 1fr; }
   .tactics-main-grid.show-pitch .tac-col-bench { display: none; }
   .tactics-main-grid.show-bench .tac-col-pitch { display: none; }
-  .tac-bench-list { max-height: 62dvh; min-height: 0; }
+  .tac-col-bench { position: static; padding: 14px; overflow: visible; }
+  .tac-bench-inner { position: static; padding: 0; }
+  .tac-bench-list { max-height: 62dvh; min-height: 0; flex: initial; }
   .tactics-extra-grid { grid-template-columns: 1fr; }
+  .tac-manual-row, .tac-inst-compact { grid-template-columns: 1fr; }
 }
 
 /* =====================================================================

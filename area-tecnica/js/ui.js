@@ -269,7 +269,7 @@ function renderCentral() {
     if (isMatch) {
       const opp = getClub(ev.oppId);
       const loc = ev.isHome ? 'C' : 'F';
-      tag = `<span class="wd-tag ${isCopa ? 'copa' : 'league'}">${isCopa ? '🏆' : loc} ${opp.abbr}</span>`;
+      tag = `<span class="wd-tag ${isCopa ? 'copa' : 'league'}">${isCopa ? '🏆' : loc} ${opp.name}</span>`;
     } else if (ev && ev.kind === 'window') {
       tag = `<span class="wd-tag win">${ev.type === 'open' ? 'Abre Jan.' : 'Fecha Jan.'}</span>`;
     }
@@ -320,11 +320,11 @@ function renderCentral() {
       <div style="display:flex;align-items:center;justify-content:space-between;background:var(--bg-2);padding:10px 12px;border-radius:10px;gap:8px;">
         <div style="display:flex;align-items:center;gap:8px;min-width:0;">
           ${getClubBadgeSVG(myClub, 36)}
-          <div><div style="font-weight:900;font-size:0.86rem;">${myClub.abbr}</div><div class="tabular" style="font-size:0.72rem;color:#6ee7b7;">OVR ${myPow.ovr}</div></div>
+          <div><div style="font-weight:900;font-size:0.86rem;">${myClub.name}</div><div class="tabular" style="font-size:0.72rem;color:#6ee7b7;">OVR ${myPow.ovr}</div></div>
         </div>
         <span style="font-weight:900;color:var(--muted);">×</span>
         <div style="display:flex;align-items:center;gap:8px;text-align:right;min-width:0;">
-          <div><div style="font-weight:900;font-size:0.86rem;">${opp.abbr}</div><div class="tabular" style="font-size:0.72rem;color:#fde68a;">OVR ${oppPow.ovr}</div></div>
+          <div><div style="font-weight:900;font-size:0.86rem;">${opp.name}</div><div class="tabular" style="font-size:0.72rem;color:#fde68a;">OVR ${oppPow.ovr}</div></div>
           ${getClubBadgeSVG(opp, 36)}
         </div>
       </div>
@@ -378,7 +378,7 @@ function renderCentral() {
     const isMe = r.id === s.myClubId;
     return `<tr class="${isMe ? 'me-row' : ''}">
       <td class="tabular">${pos}º</td>
-      <td class="mt-club">${cl ? cl.abbr : r.id}</td>
+      <td class="mt-club">${cl ? cl.name : r.id}</td>
       <td class="tabular">${r.j || 0}</td>
       <td class="tabular">${sg > 0 ? `+${sg}` : sg}</td>
       <td class="tabular"><strong>${r.pts || 0}</strong></td>
@@ -518,9 +518,9 @@ function renderCalendar() {
       const loc = ev.isHome ? 'C' : 'F';
       if (ev.status === 'played') {
         const resLbl = ev.result === 'W' ? 'V' : ev.result === 'D' ? 'E' : 'D';
-        inner += `<span class="cal-chip res-${ev.result}">${resLbl} ${ev.hg}×${ev.ag} ${opp.abbr}</span>`;
+        inner += `<span class="cal-chip res-${ev.result}">${resLbl} ${ev.hg}×${ev.ag} ${opp.name}</span>`;
       } else {
-        inner += `<span class="cal-chip ${ev.isCopa ? 'copa' : 'league'}">${ev.isCopa ? '🏆' : loc} ${opp.abbr}</span>`;
+        inner += `<span class="cal-chip ${ev.isCopa ? 'copa' : 'league'}">${ev.isCopa ? '🏆' : loc} ${opp.name}</span>`;
       }
       if (ev.windowNote) inner += `<span class="cal-win-dot">● Janela</span>`;
     } else if (ev && ev.kind === 'window') {
@@ -634,9 +634,9 @@ function renderCalendarDayDetail(iso, eventsMap = null) {
     ${impPill}
     <div style="font-size:0.74rem;color:var(--muted);margin-top:2px;">${formatShortDate(iso)} • 🏟 ${h.stadium}</div>
     <div style="display:flex;align-items:center;justify-content:space-between;margin:10px 0;background:var(--bg-2);padding:10px;border-radius:10px;">
-      <div style="text-align:center;flex:1;">${getClubBadgeSVG(h, 36)}<div style="font-weight:800;font-size:0.76rem;margin-top:3px;">${h.abbr}</div></div>
+      <div style="text-align:center;flex:1;">${getClubBadgeSVG(h, 36)}<div style="font-weight:800;font-size:0.76rem;margin-top:3px;">${h.name}</div></div>
       <div class="tabular" style="font-weight:900;font-size:1.2rem;padding:0 8px;">${isPlayed ? `${ev.hg} × ${ev.ag}` : '×'}</div>
-      <div style="text-align:center;flex:1;">${getClubBadgeSVG(a, 36)}<div style="font-weight:800;font-size:0.76rem;margin-top:3px;">${a.abbr}</div></div>
+      <div style="text-align:center;flex:1;">${getClubBadgeSVG(a, 36)}<div style="font-weight:800;font-size:0.76rem;margin-top:3px;">${a.name}</div></div>
     </div>
     ${isPlayed && ev.penH !== null ? `<div style="text-align:center;font-size:0.74rem;color:var(--gold);font-weight:800;">Pênaltis: ${ev.penH} × ${ev.penA}</div>` : ''}
     ${!isPlayed && iso === App.save.season.date && isTodayMatchDay()
@@ -757,8 +757,8 @@ function renderTacticsBoard() {
       ];
       xrayEl.innerHTML = `
         <div class="xray-head">
-          <span class="kicker">📊 Raio-X por Setor vs ${oppClub.abbr}</span>
-          <span class="tabular" style="font-size:0.7rem;color:var(--muted);">${c.abbr} ${pow.ovr} × ${oppPow.ovr} ${oppClub.abbr}</span>
+          <span class="kicker">📊 Raio-X por Setor vs ${oppClub.name}</span>
+          <span class="tabular" style="font-size:0.7rem;color:var(--muted);">${c.name} ${pow.ovr} × ${oppPow.ovr} ${oppClub.name}</span>
         </div>
         <div class="sector-xray-list tabular">
           ${sectors.map(sc => {
@@ -1082,7 +1082,7 @@ function renderSquadFull() {
             <span class="pos-b pos-${lp.pos}">${lp.pos}</span>
             <strong>${lp.short}</strong>
             <span style="color:var(--gold);font-weight:800;">${lp.ovr}</span>${fmtOvrDelta(lp.ovrDelta)}
-            <span class="loan-badge out">→ ${lp.loan && lp.loan.toId ? getClub(lp.loan.toId).abbr : '—'}</span>
+            <span class="loan-badge out">→ ${lp.loan && lp.loan.toId ? getClub(lp.loan.toId).name : '—'}</span>
           </div>
           <span style="font-size:0.72rem;color:var(--muted);">Retorno em ${lp.loan ? lp.loan.returnYear : s.season.year + 1}</span>
         </div>
@@ -1250,7 +1250,7 @@ function openPlayerModal(idx) {
   const isLoanedIn = Boolean(p.loan && p.loan.dir === 'in');
   const isLoanedOut = Boolean(p.loan && p.loan.dir === 'out');
   const statusTag = isLoanedIn
-    ? `<span class="loan-badge in">Emprestado (${getClub(p.loan.fromId).abbr})</span>`
+    ? `<span class="loan-badge in">Emprestado (${getClub(p.loan.fromId).name})</span>`
     : isLoanedOut
       ? `<span class="loan-badge out">Emprestado fora</span>`
       : `<span class="pf-own-badge">Próprio</span>`;
@@ -1373,9 +1373,9 @@ function renderComps() {
     lbl.textContent = sea.copa.active ? sea.copa.names[sea.copa.round] : `Campeão: ${getClub(sea.copa.champion).name}`;
     box.innerHTML = `<div class="clubs-grid" style="margin-top:0;">${sea.copa.matches.map(m => `
       <div class="card" style="background:var(--bg-2);padding:10px;display:flex;align-items:center;justify-content:space-between;font-size:0.82rem;">
-        <span><strong>${getClub(m.h).abbr}</strong></span>
+        <span><strong>${getClub(m.h).name}</strong></span>
         <span class="tabular" style="color:var(--gold);font-weight:900;">${m.hg !== null ? `${m.hg} × ${m.ag}` : 'vs'}${m.penH !== null ? ` (${m.penH}×${m.penA})` : ''}</span>
-        <span><strong>${getClub(m.a).abbr}</strong></span>
+        <span><strong>${getClub(m.a).name}</strong></span>
       </div>`).join('')}</div>`;
   } else {
     lbl.textContent = `Destaques da Temporada ${sea.year}`;
@@ -1385,8 +1385,8 @@ function renderComps() {
     const topA = [...all].sort((a, b) => b.p.assists - a.p.assists).slice(0, 12);
     box.innerHTML = `
       <div class="hub-grid">
-        <div><span class="kicker">⚽ Artilharia</span><table><thead><tr><th>Jogador</th><th>Clube</th><th>Gols</th></tr></thead><tbody>${topG.map(x => `<tr><td>${x.p.short}</td><td>${x.c.abbr}</td><td class="tabular"><strong>${x.p.goals}</strong></td></tr>`).join('') || '<tr><td colspan="3">Sem gols ainda</td></tr>'}</tbody></table></div>
-        <div><span class="kicker">🎯 Garçons (Assistências)</span><table><thead><tr><th>Jogador</th><th>Clube</th><th>Ass.</th></tr></thead><tbody>${topA.map(x => `<tr><td>${x.p.short}</td><td>${x.c.abbr}</td><td class="tabular"><strong>${x.p.assists}</strong></td></tr>`).join('') || '<tr><td colspan="3">Sem assistências ainda</td></tr>'}</tbody></table></div>
+        <div><span class="kicker">⚽ Artilharia</span><table><thead><tr><th>Jogador</th><th>Clube</th><th>Gols</th></tr></thead><tbody>${topG.map(x => `<tr><td>${x.p.short}</td><td>${x.c.name}</td><td class="tabular"><strong>${x.p.goals}</strong></td></tr>`).join('') || '<tr><td colspan="3">Sem gols ainda</td></tr>'}</tbody></table></div>
+        <div><span class="kicker">🎯 Garçons (Assistências)</span><table><thead><tr><th>Jogador</th><th>Clube</th><th>Ass.</th></tr></thead><tbody>${topA.map(x => `<tr><td>${x.p.short}</td><td>${x.c.name}</td><td class="tabular"><strong>${x.p.assists}</strong></td></tr>`).join('') || '<tr><td colspan="3">Sem assistências ainda</td></tr>'}</tbody></table></div>
       </div>`;
   }
 }
@@ -1451,7 +1451,7 @@ function renderMarket() {
     if (p.value > maxP) return false;
     if (q) {
       const club = cid === 'FA' ? null : getClub(cid);
-      const hay = `${p.name} ${p.short} ${club ? `${club.name} ${club.abbr}` : 'agente livre'}`.toLowerCase();
+      const hay = `${p.name} ${p.short} ${club ? `${club.name} ${club.name}` : 'agente livre'}`.toLowerCase();
       if (!hay.includes(q)) return false;
     }
     return true;
@@ -1476,7 +1476,7 @@ function renderMarket() {
       <tr>
         <td><span class="pos-b pos-${x.p.pos}">${x.p.pos}</span></td>
         <td><strong>${x.p.short}</strong> ${x.p.trait ? TRAITS[x.p.trait].icon : ''}${saleTag}</td>
-        <td>${x.cid === 'FA' ? '<span style="color:#6ee7b7;">Livre</span>' : getClub(x.cid).abbr}</td>
+        <td>${x.cid === 'FA' ? '<span style="color:#6ee7b7;">Livre</span>' : getClub(x.cid).name}</td>
         <td>${x.p.age}</td><td><strong style="color:var(--gold);">${x.p.ovr}</strong></td>
         <td>${x.p.value === 0 ? 'Grátis' : fmtMoney(x.p.value)}</td>
         <td><button class="btn ${locked ? 'btn-secondary' : 'btn-primary'} btn-sm" data-action="open-nego" data-pid="${x.p.id}" data-cid="${x.cid}" ${locked ? 'disabled' : ''}>${locked ? '🔒 Fechada' : 'Negociar'}</button></td>
@@ -1494,8 +1494,8 @@ function renderMarket() {
       </div>
       <div class="lt-list">
         ${moves.length ? moves.map(mv => {
-          const fromLbl = mv.fromId === 'FA' ? 'Livre' : getClub(mv.fromId).abbr;
-          const toLbl = getClub(mv.toId).abbr;
+          const fromLbl = mv.fromId === 'FA' ? 'Livre' : getClub(mv.fromId).name;
+          const toLbl = getClub(mv.toId).name;
           const feeTxt = mv.fee > 0 ? fmtMoney(mv.fee) : 'Livre';
           return `<div class="lt-row tabular">
             <span style="font-size:0.68rem;color:var(--muted);min-width:44px;">${mv.date ? formatDayMonth(mv.date) : ''}</span>

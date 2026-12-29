@@ -291,53 +291,59 @@
             </p>
           </div>
 
-          <!-- Coluna Direita: SOMENTE Reservas (11 Relacionados + Não Relacionados) -->
+          <!-- Coluna Direita: SOMENTE Reservas (mesma altura da mesa tática) -->
           <div class="card tac-col-bench">
-            <div class="tac-bench-head">
-              <span class="kicker">🪑 Banco &amp; Reservas</span>
-              <span id="benchCompareHint" class="tac-bench-hint">Toque para trocar</span>
+            <div class="tac-bench-inner">
+              <div class="tac-bench-head">
+                <span class="kicker">🪑 Banco &amp; Reservas</span>
+                <span id="benchCompareHint" class="tac-bench-hint">Toque para trocar</span>
+              </div>
+              <div id="benchList" class="tac-bench-list"></div>
             </div>
-            <div id="benchList" class="tac-bench-list"></div>
           </div>
         </div>
 
         <div class="tactics-extra-grid">
-          <div class="card" id="tacticsSectorXray"></div>
-
-          <div class="card">
-            <span class="kicker">⚡ Atalhos Táticos</span>
-            <div class="tac-presets-grid" id="tacticPresetsBox">
-              <button type="button" class="tac-preset-btn" data-action="apply-tactic-preset" data-val="pressao-casa">🔥 Pressão em Casa</button>
-              <button type="button" class="tac-preset-btn" data-action="apply-tactic-preset" data-val="contra-ataque">⚡ Contra-Ataque</button>
-              <button type="button" class="tac-preset-btn" data-action="apply-tactic-preset" data-val="posse">🎯 Posse Controlada</button>
-              <button type="button" class="tac-preset-btn" data-action="apply-tactic-preset" data-val="fechar">🛡️ Fechar a Casinha</button>
-            </div>
-            <div id="tacticCoherenceAlert" class="tac-coherence-alert hidden"></div>
-            <div class="tac-manual-row">
-              <div class="seg-group" id="postureGroup">
-                <button type="button" class="seg-btn" data-action="set-posture" data-val="retranca">Retranca</button>
-                <button type="button" class="seg-btn" data-action="set-posture" data-val="equilibrado">Equilibrado</button>
-                <button type="button" class="seg-btn" data-action="set-posture" data-val="pressao">Pressão Alta</button>
+          <div class="tac-extra-col">
+            <div class="card tac-card-compact">
+              <div class="tac-card-head">
+                <span class="kicker">⚡ Atalhos Táticos &amp; Instruções</span>
               </div>
-              <div class="seg-group" id="styleGroup">
-                <button type="button" class="seg-btn" data-action="set-style" data-val="toque">Toque Curto</button>
-                <button type="button" class="seg-btn" data-action="set-style" data-val="contra">Contra-Ataque</button>
-                <button type="button" class="seg-btn" data-action="set-style" data-val="aerea">Bola Aérea</button>
+              <div class="tac-presets-grid" id="tacticPresetsBox">
+                <button type="button" class="tac-preset-btn" data-action="apply-tactic-preset" data-val="pressao-casa">🔥 Pressão em Casa</button>
+                <button type="button" class="tac-preset-btn" data-action="apply-tactic-preset" data-val="contra-ataque">⚡ Contra-Ataque</button>
+                <button type="button" class="tac-preset-btn" data-action="apply-tactic-preset" data-val="posse">🎯 Posse Controlada</button>
+                <button type="button" class="tac-preset-btn" data-action="apply-tactic-preset" data-val="fechar">🛡️ Fechar a Casinha</button>
               </div>
+              <div id="tacticCoherenceAlert" class="tac-coherence-alert hidden"></div>
+              <div class="tac-manual-row">
+                <div class="seg-group" id="postureGroup">
+                  <button type="button" class="seg-btn" data-action="set-posture" data-val="retranca">Retranca</button>
+                  <button type="button" class="seg-btn" data-action="set-posture" data-val="equilibrado">Equilibrado</button>
+                  <button type="button" class="seg-btn" data-action="set-posture" data-val="pressao">Pressão Alta</button>
+                </div>
+                <div class="seg-group" id="styleGroup">
+                  <button type="button" class="seg-btn" data-action="set-style" data-val="toque">Toque Curto</button>
+                  <button type="button" class="seg-btn" data-action="set-style" data-val="contra">Contra-Ataque</button>
+                  <button type="button" class="seg-btn" data-action="set-style" data-val="aerea">Bola Aérea</button>
+                </div>
+              </div>
+              <div id="tacticInstructionsBox" class="tactic-inst-grid tac-inst-compact"></div>
+              <div id="tacticImpactSummary" class="tactic-impact-bars tac-impact-compact tabular"></div>
             </div>
-            <div id="tacticInstructionsBox" class="tactic-inst-grid"></div>
-            <div id="tacticImpactSummary" class="tactic-impact-bars tabular"></div>
           </div>
 
-          <details class="card rival-report-details" id="tacticsRivalReport"></details>
-
-          <div class="card" id="squadRolesCard">
-            <span class="kicker">🏅 Funções do Elenco</span>
-            <div class="roles-grid">
-              <label class="role-field"><span>©️ Capitão</span><select id="roleCaptainSelect"></select></label>
-              <label class="role-field"><span>⚽ Batedor de Pênaltis</span><select id="rolePenaltySelect"></select></label>
-              <label class="role-field"><span>🎯 Batedor de Faltas</span><select id="roleFreeKickSelect"></select></label>
+          <div class="tac-extra-col">
+            <div class="card tac-card-compact" id="tacticsSectorXray"></div>
+            <div class="card tac-card-compact" id="squadRolesCard">
+              <span class="kicker">🏅 Funções do Elenco</span>
+              <div class="roles-grid">
+                <label class="role-field"><span>©️ Capitão</span><select id="roleCaptainSelect"></select></label>
+                <label class="role-field"><span>⚽ Batedor de Pênaltis</span><select id="rolePenaltySelect"></select></label>
+                <label class="role-field"><span>🎯 Batedor de Faltas</span><select id="roleFreeKickSelect"></select></label>
+              </div>
             </div>
+            <details class="card tac-card-compact rival-report-details" id="tacticsRivalReport"></details>
           </div>
         </div>
       </div>
@@ -546,7 +552,7 @@
         <div class="sb-side sb-home">
           <div id="sbHomeBadge" style="width:44px;height:44px;flex-shrink:0;"></div>
           <div style="min-width:0;">
-            <div id="sbHomeAbbr" class="sb-abbr">CAS</div>
+            <div id="sbHomeAbbr" class="sb-abbr">Mandante</div>
             <div id="sbHomeEvents" class="sb-events"></div>
           </div>
         </div>
@@ -556,7 +562,7 @@
         </div>
         <div class="sb-side sb-away">
           <div style="min-width:0;">
-            <div id="sbAwayAbbr" class="sb-abbr">VIS</div>
+            <div id="sbAwayAbbr" class="sb-abbr">Visitante</div>
             <div id="sbAwayEvents" class="sb-events sb-events-right"></div>
           </div>
           <div id="sbAwayBadge" style="width:44px;height:44px;flex-shrink:0;"></div>
@@ -616,7 +622,7 @@
           <div class="ht-talk-head">
             <div>
               <span class="kicker">⏸ Intervalo • Conversa no Vestiário</span>
-              <div id="htScoreLbl" class="tabular" style="font-weight:900;font-size:0.98rem;margin-top:2px;">CAS 0 × 0 VIS</div>
+              <div id="htScoreLbl" class="tabular" style="font-weight:900;font-size:0.98rem;margin-top:2px;">Mandante 0 × 0 Visitante</div>
             </div>
             <button type="button" class="btn btn-secondary btn-sm" data-action="ht-talk" data-val="skip">Pular conversa →</button>
           </div>
