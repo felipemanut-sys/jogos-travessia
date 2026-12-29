@@ -2702,7 +2702,7 @@ function render() {
     panel.classList.remove('hidden');
 
     if (state.screen === 'port') {
-      visual.innerHTML = getPortSVG(state.port);
+      visual.innerHTML = getPortSVG(state.port, CAP.id);
       btnMapa.classList.remove('hidden');
       document.getElementById('stage-pill').textContent = `${CAP.ports[state.port].nome} · ${CAP.ports[state.port].regiao} — Ato ${state.ato} · ${fmtAno(state.ano)}`;
       if (state.dialog) renderDialogPanel(panel);

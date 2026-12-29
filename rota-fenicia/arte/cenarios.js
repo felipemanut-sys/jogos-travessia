@@ -1,51 +1,154 @@
-// Cenários ilustrados (Onda 1 — Cap. 1) e mapas náuticos com fallback em SVG para Caps. 2 a 5
+// Cenários ilustrados (Ondas 1 e 2 — Caps. 1 a 5) e mapas náuticos em Full HD com fallback em SVG
 
 export const PORT_IMAGES = {
-  tiro:   './assets/portos/tiro.webp',
-  biblos: './assets/portos/biblos.webp',
-  tanis:  './assets/portos/tanis.webp',
-  citio:  './assets/portos/citio.webp',
-  rodes:  './assets/portos/rodes.webp'
+  // Onda 1 (Cap. 1 e reaproveitados nos Caps. 2–5)
+  tiro:         './assets/portos/tiro.webp',
+  biblos:       './assets/portos/biblos.webp',
+  tanis:        './assets/portos/tanis.webp',
+  citio:        './assets/portos/citio.webp',
+  rodes:        './assets/portos/rodes.webp',
+
+  // Onda 2 (Caps. 2 a 5)
+  cartago:      './assets/portos/cartago.webp',
+  utica:        './assets/portos/utica.webp',
+  caere:        './assets/portos/caere.webp',
+  siracusa:     './assets/portos/siracusa.webp',
+  gadir:        './assets/portos/gadir.webp',
+  ostia:        './assets/portos/ostia.webp',
+  atenas:       './assets/portos/atenas.webp',
+  alexandria:   './assets/portos/alexandria.webp',
+  nova_cartago: './assets/portos/nova-cartago.webp'
 };
+
+export const CARTAGO_SITIADA_IMAGE = './assets/portos/cartago-sitiada.webp';
 
 export const MAP_CAP1_IMAGE = './assets/mapas/cap1.webp';
+export const MAP_IMAGES = {
+  oriental:     './assets/mapas/cap1.webp',
+  ocidental:    './assets/mapas/cap2.webp',
+  completo:     './assets/mapas/cap3.webp',
+  punicas:      './assets/mapas/cap4.webp',
+  mare_nostrum: './assets/mapas/cap5.webp'
+};
 export const SHIP_SPRITE_IMAGE = './assets/sprites/navio.webp';
 
-// Coordenadas calibradas dos 5 portos do Cap. 1 sobre assets/mapas/cap1.webp (viewBox 1000x560)
-const CAP1_PORT_COORDS = {
-  rodes:  { x: 188, y: 128 },
-  citio:  { x: 615, y: 228 },
-  biblos: { x: 795, y: 292 },
-  tiro:   { x: 768, y: 342 },
-  tanis:  { x: 505, y: 472 }
+// Coordenadas calibradas sobre os 5 mapas ilustrados (viewBox 1000x560)
+const MAP_PORT_COORDS = {
+  oriental: {
+    rodes:  { x: 188, y: 128 },
+    citio:  { x: 615, y: 228 },
+    biblos: { x: 795, y: 292 },
+    tiro:   { x: 768, y: 342 },
+    tanis:  { x: 505, y: 472 }
+  },
+  ocidental: {
+    cartago:  { x: 678, y: 382 },
+    utica:    { x: 640, y: 355 },
+    caere:    { x: 748, y: 175 },
+    siracusa: { x: 844, y: 372 },
+    gadir:    { x: 132, y: 372 }
+  },
+  completo: {
+    cartago:    { x: 416, y: 354 },
+    siracusa:   { x: 512, y: 336 },
+    ostia:      { x: 475, y: 226 },
+    atenas:     { x: 675, y: 298 },
+    alexandria: { x: 816, y: 444 }
+  },
+  punicas: {
+    cartago:    { x: 532, y: 354 },
+    utica:      { x: 492, y: 336 },
+    siracusa:   { x: 644, y: 342 },
+    gadir:      { x: 114, y: 354 },
+    alexandria: { x: 942, y: 488 }
+  },
+  mare_nostrum: {
+    gadir:        { x: 92,  y: 336 },
+    nova_cartago: { x: 416, y: 354 },
+    ostia:        { x: 475, y: 224 },
+    alexandria:   { x: 814, y: 444 },
+    tiro:         { x: 914, y: 365 }
+  }
 };
 
-const CAP1_ROUTE_PTS = {
-  'tiro-biblos':  [[768, 342], [786, 318], [795, 292]],
-  'tiro-tanis':   [[768, 342], [712, 415], [618, 462], [505, 472]],
-  'biblos-tanis': [[795, 292], [748, 385], [638, 452], [505, 472]],
-  'tiro-citio':   [[768, 342], [692, 286], [615, 228]],
-  'biblos-citio': [[795, 292], [705, 260], [615, 228]],
-  'tanis-citio':  [[505, 472], [552, 355], [615, 228]],
-  'citio-rodes':  [[615, 228], [410, 178], [188, 128]],
-  'tiro-rodes':   [[768, 342], [535, 268], [355, 190], [188, 128]],
-  'tanis-rodes':  [[505, 472], [358, 312], [188, 128]],
-  'biblos-rodes': [[795, 292], [565, 232], [365, 175], [188, 128]]
+const MAP_ROUTE_PTS = {
+  oriental: {
+    'tiro-biblos':  [[768, 342], [786, 318], [795, 292]],
+    'tiro-tanis':   [[768, 342], [712, 415], [618, 462], [505, 472]],
+    'biblos-tanis': [[795, 292], [748, 385], [638, 452], [505, 472]],
+    'tiro-citio':   [[768, 342], [692, 286], [615, 228]],
+    'biblos-citio': [[795, 292], [705, 260], [615, 228]],
+    'tanis-citio':  [[505, 472], [552, 355], [615, 228]],
+    'citio-rodes':  [[615, 228], [410, 178], [188, 128]],
+    'tiro-rodes':   [[768, 342], [535, 268], [355, 190], [188, 128]],
+    'tanis-rodes':  [[505, 472], [358, 312], [188, 128]],
+    'biblos-rodes': [[795, 292], [565, 232], [365, 175], [188, 128]]
+  },
+  ocidental: {
+    'cartago-utica':    [[678, 382], [666, 358], [640, 355]],
+    'cartago-caere':    [[678, 382], [706, 296], [712, 228], [748, 175]],
+    'utica-caere':      [[640, 355], [680, 275], [705, 215], [748, 175]],
+    'cartago-siracusa': [[678, 382], [755, 392], [844, 372]],
+    'utica-siracusa':   [[640, 355], [728, 368], [844, 372]],
+    'caere-siracusa':   [[748, 175], [775, 268], [860, 330], [844, 372]],
+    'cartago-gadir':    [[678, 382], [595, 340], [420, 355], [245, 392], [132, 372]],
+    'utica-gadir':      [[640, 355], [490, 338], [320, 375], [132, 372]],
+    'caere-gadir':      [[748, 175], [645, 190], [520, 255], [365, 350], [235, 392], [132, 372]],
+    'siracusa-gadir':   [[844, 372], [740, 398], [585, 342], [375, 365], [235, 392], [132, 372]]
+  },
+  completo: {
+    'cartago-siracusa':   [[416, 354], [468, 365], [512, 336]],
+    'cartago-ostia':      [[416, 354], [435, 295], [450, 250], [475, 226]],
+    'siracusa-ostia':     [[512, 336], [492, 282], [475, 226]],
+    'cartago-atenas':     [[416, 354], [528, 380], [615, 355], [675, 298]],
+    'siracusa-atenas':    [[512, 336], [598, 345], [675, 298]],
+    'ostia-atenas':       [[475, 226], [488, 295], [560, 352], [635, 342], [675, 298]],
+    'cartago-alexandria': [[416, 354], [540, 405], [685, 425], [816, 444]],
+    'siracusa-alexandria':[[512, 336], [625, 395], [735, 420], [816, 444]],
+    'ostia-alexandria':   [[475, 226], [495, 305], [605, 388], [728, 420], [816, 444]],
+    'atenas-alexandria':  [[675, 298], [732, 362], [778, 405], [816, 444]]
+  },
+  punicas: {
+    'cartago-utica':       [[532, 354], [518, 335], [492, 336]],
+    'cartago-siracusa':    [[532, 354], [592, 362], [644, 342]],
+    'utica-siracusa':      [[492, 336], [568, 325], [644, 342]],
+    'cartago-gadir':       [[532, 354], [462, 320], [330, 342], [202, 372], [114, 354]],
+    'utica-gadir':         [[492, 336], [375, 326], [242, 365], [114, 354]],
+    'siracusa-gadir':      [[644, 342], [562, 320], [412, 322], [250, 368], [114, 354]],
+    'cartago-alexandria':  [[532, 354], [655, 412], [805, 445], [942, 488]],
+    'utica-alexandria':    [[492, 336], [605, 385], [775, 435], [942, 488]],
+    'siracusa-alexandria': [[644, 342], [755, 402], [860, 448], [942, 488]],
+    'gadir-alexandria':    [[114, 354], [255, 365], [462, 325], [665, 405], [825, 448], [942, 488]]
+  },
+  mare_nostrum: {
+    'gadir-nova_cartago':      [[92, 336], [198, 350], [320, 330], [416, 354]],
+    'gadir-ostia':             [[92, 336], [218, 322], [350, 278], [435, 245], [475, 224]],
+    'nova_cartago-ostia':      [[416, 354], [436, 292], [475, 224]],
+    'gadir-alexandria':        [[92, 336], [225, 348], [428, 368], [625, 415], [814, 444]],
+    'nova_cartago-alexandria': [[416, 354], [548, 405], [692, 422], [814, 444]],
+    'ostia-alexandria':        [[475, 224], [492, 305], [615, 392], [735, 422], [814, 444]],
+    'gadir-tiro':              [[92, 336], [240, 346], [442, 368], [660, 395], [835, 385], [914, 365]],
+    'nova_cartago-tiro':       [[416, 354], [570, 388], [762, 388], [914, 365]],
+    'ostia-tiro':              [[475, 224], [498, 305], [635, 378], [805, 382], [914, 365]],
+    'alexandria-tiro':         [[814, 444], [868, 412], [914, 365]]
+  }
 };
 
 export function getEffectivePortPos(portId, fallbackPort, mapRegion = 'oriental') {
-  if (mapRegion === 'oriental' && CAP1_PORT_COORDS[portId]) {
-    return CAP1_PORT_COORDS[portId];
+  const regionMap = MAP_PORT_COORDS[mapRegion];
+  if (regionMap && regionMap[portId]) {
+    return regionMap[portId];
   }
   return { x: fallbackPort.x, y: fallbackPort.y };
 }
 
 export function getEffectiveRoutePts(a, b, fallbackPts, mapRegion = 'oriental') {
-  if (mapRegion === 'oriental') {
+  const regionRoutes = MAP_ROUTE_PTS[mapRegion];
+  if (regionRoutes) {
     const k1 = `${a}-${b}`;
     const k2 = `${b}-${a}`;
-    if (CAP1_ROUTE_PTS[k1]) return CAP1_ROUTE_PTS[k1];
-    if (CAP1_ROUTE_PTS[k2]) return [...CAP1_ROUTE_PTS[k2]].reverse();
+    if (regionRoutes[k1]) return regionRoutes[k1];
+    if (regionRoutes[k2]) return [...regionRoutes[k2]].reverse();
   }
   return fallbackPts;
 }
@@ -72,7 +175,16 @@ const PORT_THEMES = {
   nova_cartago: { sky: '#f4c587', sea: '#164568', accent: '#92400e', label: 'Novo Cais de Nova Cartago · Reconstrução' }
 };
 
-export function getPortSVG(id) {
+export function getPortImageSrc(id, capId = 'cap1') {
+  if (id === 'cartago') {
+    if (capId === 'cap4') return CARTAGO_SITIADA_IMAGE;
+    if (capId === 'cap5') return PORT_IMAGES.nova_cartago;
+    return PORT_IMAGES.cartago;
+  }
+  return PORT_IMAGES[id] || null;
+}
+
+export function getPortSVG(id, capId = 'cap1') {
   const themes = PORT_THEMES[id] || {
     sky: '#f2b880',
     sea: '#164268',
@@ -80,9 +192,10 @@ export function getPortSVG(id) {
     label: 'Mediterrâneo Antigo'
   };
 
-  if (PORT_IMAGES[id]) {
+  const imgSrc = getPortImageSrc(id, capId);
+  if (imgSrc) {
     return `<div class="port-scene-wrap relative w-full h-full overflow-hidden">
-      <img src="${PORT_IMAGES[id]}" alt="${themes.label}" class="w-full h-full object-cover object-center block" loading="eager" decoding="async" />
+      <img src="${imgSrc}" alt="${themes.label}" class="w-full h-full object-cover object-center block" loading="eager" decoding="async" />
     </div>`;
   }
 
@@ -242,21 +355,48 @@ function getLandmassesMareNostrum() {
 }
 
 function getDockedShipOffset(portId, mapRegion = 'oriental') {
-  if (mapRegion === 'oriental') {
-    const offsets = {
+  const byRegion = {
+    oriental: {
       tiro:   { dx: -44, dy: 8 },
       biblos: { dx: -44, dy: 4 },
       tanis:  { dx: -48, dy: 0 },
       citio:  { dx: -42, dy: 18 },
       rodes:  { dx: 42, dy: 20 }
-    };
-    return offsets[portId] || { dx: -42, dy: 10 };
-  }
-  const genericOffsets = {
-    gadir: { dx: 42, dy: 12 },
-    tiro:  { dx: -44, dy: 8 }
+    },
+    ocidental: {
+      cartago:  { dx: 42, dy: -6 },
+      utica:    { dx: -44, dy: -12 },
+      caere:    { dx: -42, dy: 16 },
+      siracusa: { dx: 42, dy: 12 },
+      gadir:    { dx: 44, dy: 14 }
+    },
+    completo: {
+      cartago:    { dx: 40, dy: -4 },
+      siracusa:   { dx: 42, dy: 12 },
+      ostia:      { dx: -42, dy: 14 },
+      atenas:     { dx: 40, dy: 14 },
+      alexandria: { dx: -42, dy: -16 }
+    },
+    punicas: {
+      cartago:    { dx: 42, dy: -6 },
+      utica:      { dx: -42, dy: -14 },
+      siracusa:   { dx: 42, dy: 12 },
+      gadir:      { dx: 44, dy: 14 },
+      alexandria: { dx: -46, dy: -16 }
+    },
+    mare_nostrum: {
+      gadir:        { dx: 44, dy: 12 },
+      nova_cartago: { dx: 42, dy: -4 },
+      ostia:        { dx: -42, dy: 14 },
+      alexandria:   { dx: -44, dy: -16 },
+      tiro:         { dx: -44, dy: 8 }
+    }
   };
-  return genericOffsets[portId] || { dx: -42, dy: 10 };
+  const regionOffsets = byRegion[mapRegion];
+  if (regionOffsets && regionOffsets[portId]) {
+    return regionOffsets[portId];
+  }
+  return { dx: -42, dy: 10 };
 }
 
 export function getMapSVG({ state, ports, routes, portosAto1, mapRegion = 'oriental', isModal = false }) {
@@ -288,15 +428,18 @@ export function getMapSVG({ state, ports, routes, portosAto1, mapRegion = 'orien
       ? `data-action="zarpar-mapa" data-port="${p.id}" style="cursor:pointer"`
       : '';
     const labelW = Math.max(82, p.nome.length * 9 + 18);
+    const labelX = Math.max(8, Math.min(1000 - labelW - 8, pos.x - labelW / 2));
+    const labelCenterX = labelX + labelW / 2;
     return `<g ${clickAttr} opacity="${open ? 1 : 0.42}">
       <circle cx="${pos.x}" cy="${pos.y}" r="${cur ? 11 : 8}" fill="${cur ? '#fde68a' : '#b85636'}" stroke="#f6ecd9" stroke-width="2.5"/>
-      <rect x="${pos.x - labelW / 2}" y="${pos.y - 31}" width="${labelW}" height="19" rx="6" fill="#132c42" opacity="0.92" stroke="#c8963e" stroke-width="0.9"/>
-      <text x="${pos.x}" y="${pos.y - 18}" text-anchor="middle" fill="#f6ecd9" font-size="11.5" font-weight="700">${p.nome}</text>
+      <rect x="${labelX}" y="${pos.y - 31}" width="${labelW}" height="19" rx="6" fill="#132c42" opacity="0.92" stroke="#c8963e" stroke-width="0.9"/>
+      <text x="${labelCenterX}" y="${pos.y - 18}" text-anchor="middle" fill="#f6ecd9" font-size="11.5" font-weight="700">${p.nome}</text>
     </g>`;
   }).join('');
 
-  const baseLayer = mapRegion === 'oriental'
-    ? `<image href="${MAP_CAP1_IMAGE}" x="0" y="0" width="1000" height="560" preserveAspectRatio="xMidYMid slice"/>`
+  const mapImg = MAP_IMAGES[mapRegion];
+  const baseLayer = mapImg
+    ? `<image href="${mapImg}" x="0" y="0" width="1000" height="560" preserveAspectRatio="xMidYMid slice"/>`
     : `<rect width="1000" height="560" fill="url(#seaGrad)"/>${
         mapRegion === 'mare_nostrum'
           ? getLandmassesMareNostrum()
