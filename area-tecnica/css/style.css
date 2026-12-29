@@ -1732,3 +1732,90 @@ body.has-sidebar #appHeader { display: none; }
 .tr-row-left { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
 .tr-row-right { display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0; }
 .tr-mini-bar { width: 58px; height: 6px; }
+
+/* Custom Role Picker (substitui select nativo bugado) */
+.role-picker { position: relative; }
+.role-field-lbl { display: block; font-size: 0.72rem; font-weight: 700; color: var(--muted); }
+.role-picker-btn {
+  width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  padding: 8px 10px; border-radius: 10px; min-height: 36px;
+  background: var(--bg-2); border: 1px solid var(--border); color: var(--text);
+  font-size: 0.76rem; font-weight: 700; text-align: left; cursor: pointer;
+}
+.role-picker-btn:hover, .role-picker.open .role-picker-btn { border-color: var(--emerald); }
+.rp-cur { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rp-chev { flex-shrink: 0; font-size: 0.74rem; color: var(--muted); transition: transform 0.15s; }
+.role-picker.open .rp-chev { transform: rotate(180deg); color: var(--emerald); }
+.role-picker-menu {
+  position: absolute; top: calc(100% + 4px); left: 0; right: 0; z-index: 60;
+  max-height: 220px; overflow-y: auto;
+  background: #0a2419; border: 1px solid var(--emerald); border-radius: 10px;
+  padding: 4px; display: flex; flex-direction: column; gap: 2px;
+  box-shadow: 0 14px 32px rgba(0,0,0,0.65);
+}
+.role-picker-opt {
+  width: 100%; display: flex; align-items: center; gap: 6px;
+  padding: 6px 8px; border-radius: 7px; background: transparent; border: none;
+  color: var(--text); font-size: 0.75rem; font-weight: 700; text-align: left; cursor: pointer;
+}
+.role-picker-opt:hover { background: rgba(255,255,255,0.08); }
+.role-picker-opt.active { background: rgba(16, 185, 129, 0.24); color: #ecfdf5; }
+.rp-opt-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rp-opt-ovr { color: var(--gold); font-size: 0.74rem; }
+
+/* Chaveamento da Copa do Brasil (até a Final + Campeão) */
+.copa-bracket-wrap {
+  width: 100%; overflow-x: auto; padding-bottom: 10px;
+}
+.copa-bracket {
+  display: flex; align-items: stretch; gap: 18px;
+  min-width: 1120px; padding: 6px 2px;
+}
+.cb-round {
+  display: flex; flex-direction: column; min-width: 195px; flex: 1;
+}
+.cb-round-hdr {
+  text-align: center; padding: 6px 8px; margin-bottom: 10px;
+  border-radius: 8px; background: var(--bg-2); border: 1px solid var(--border);
+  font-size: 0.7rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em;
+  color: var(--muted);
+}
+.cb-round.is-cur .cb-round-hdr {
+  border-color: var(--gold); color: var(--gold); background: rgba(229, 185, 76, 0.12);
+}
+.cb-round-list {
+  flex: 1; display: flex; flex-direction: column; justify-content: space-around; gap: 8px;
+}
+.cb-match {
+  position: relative; background: var(--bg-2); border: 1px solid var(--border);
+  border-radius: 9px; overflow: hidden;
+}
+.cb-match.has-me { border-color: var(--emerald); box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.35); }
+.cb-round:not(.cb-champ-col) .cb-match::after {
+  content: ''; position: absolute; top: 50%; right: -10px; width: 10px; height: 1px;
+  background: rgba(255,255,255,0.18);
+}
+.cb-team {
+  display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  padding: 5px 8px; font-size: 0.72rem;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+}
+.cb-team:last-child { border-bottom: none; }
+.cb-team.tbd { color: var(--muted); font-style: italic; opacity: 0.7; }
+.cb-team.is-me { background: rgba(16, 185, 129, 0.16); color: #ecfdf5; font-weight: 800; }
+.cb-team.is-win { color: #d1fae5; font-weight: 800; }
+.cb-team.is-lose { opacity: 0.52; }
+.cb-tname { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cb-sc { font-weight: 900; color: var(--gold); flex-shrink: 0; }
+.cb-sc small { font-size: 0.62rem; color: var(--muted); font-weight: 700; }
+.cb-champ-col { min-width: 170px; flex: 0.85; }
+.cb-champ-card {
+  background: linear-gradient(160deg, rgba(229, 185, 76, 0.18), rgba(16, 185, 129, 0.1));
+  border: 1.5px solid rgba(229, 185, 76, 0.55);
+  border-radius: 14px; padding: 18px 12px;
+  display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px;
+}
+.cb-champ-card.is-me { border-color: #34d399; }
+.cb-trophy { font-size: 2rem; line-height: 1; }
+.cb-champ-card strong { font-size: 0.84rem; color: var(--gold); }
+.cb-champ-card span { font-size: 0.68rem; color: var(--muted); }

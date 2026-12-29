@@ -69,6 +69,12 @@ CloudSync.setOnOfflineFallback(() => {
    13. DELEGAÇÃO ÚNICA DE EVENTOS (SEM SOM DE CLIQUE NA INTERFACE)
    ===================================================================== */
 document.addEventListener('click', e => {
+  if (App.openRolePicker && !e.target.closest('.role-picker')) {
+    App.openRolePicker = null;
+    if (App.save && App.activeTab === 'tactics' && (App.tacticsSubTab || 'tatica') === 'tatica') {
+      renderTacticsBoard();
+    }
+  }
   const el = e.target.closest('[data-action]');
   if (!el || el.disabled) return;
   const act = el.dataset.action;
@@ -293,6 +299,27 @@ document.addEventListener('click', e => {
       showToast(`${p.short} definido como ${rLbl}!`);
       if (App.activeTab === 'tactics' && (App.tacticsSubTab || 'tatica') === 'tatica') renderTacticsBoard();
       openPlayerModal(idx);
+      break;
+    }
+    case 'toggle-role-picker': {
+      const rKey = el.dataset.role;
+      App.openRolePicker = App.openRolePicker === rKey ? null : rKey;
+      renderTacticsBoard();
+      break;
+    }
+    case 'pick-role-opt': {
+      if (!App.save) break;
+      const roleKey = el.dataset.role;
+      const pid = el.dataset.pid;
+      const p = App.save.squads[App.save.myClubId].find(x => x.id === pid);
+      if (!p || !['captainId', 'penaltyId', 'freeKickId'].includes(roleKey)) break;
+      if (!App.save.roles) App.save.roles = {};
+      App.save.roles[roleKey] = pid;
+      App.openRolePicker = null;
+      CloudSync.save(App.save);
+      const rLbl = roleKey === 'captainId' ? 'Capitão' : roleKey === 'penaltyId' ? 'Batedor de Pênaltis' : 'Batedor de Faltas';
+      showToast(`${p.name} definido como ${rLbl}!`);
+      renderTacticsBoard();
       break;
     }
 

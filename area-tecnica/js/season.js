@@ -238,8 +238,15 @@ function createSeasonData(divMap, squads, year) {
   const copaIds = [...divMap.A, ...divMap.B.slice(0, 12)].sort(() => Math.random() - 0.5);
   const copaPairs = [];
   for (let i = 0; i < copaIds.length; i += 2) copaPairs.push({ h: copaIds[i], a: copaIds[i + 1], hg: null, ag: null, penH: null, penA: null, winner: null });
+  const copaBracket = [
+    copaPairs.map(m => ({ ...m })),
+    Array.from({ length: 8 }, () => ({ h: null, a: null, hg: null, ag: null, penH: null, penA: null, winner: null })),
+    Array.from({ length: 4 }, () => ({ h: null, a: null, hg: null, ag: null, penH: null, penA: null, winner: null })),
+    Array.from({ length: 2 }, () => ({ h: null, a: null, hg: null, ag: null, penH: null, penA: null, winner: null })),
+    [{ h: null, a: null, hg: null, ag: null, penH: null, penA: null, winner: null }]
+  ];
 
-  // Zera gols/assistências da temporada
+  // Zera jogos/gols/assistências da temporada
   Object.values(squads).forEach(sq => sq.forEach(p => { p.games = 0; p.goals = 0; p.assists = 0; p.yellows = 0; p.susp = 0; p.injury = 0; }));
 
   return {
@@ -249,7 +256,14 @@ function createSeasonData(divMap, squads, year) {
     myLog: [],
     step: 0,
     leagues: { A: makeLeague('A', true), B: makeLeague('B', true), C: makeLeague('C', false) },
-    copa: { round: 0, names: ['16-avas de Final', 'Oitavas de Final', 'Quartas de Final', 'Semifinal', 'Final'], matches: copaPairs, champion: null, active: true },
+    copa: {
+      round: 0,
+      names: ['16-avas de Final', 'Oitavas de Final', 'Quartas de Final', 'Semifinal', 'Final'],
+      matches: copaPairs,
+      bracket: copaBracket,
+      champion: null,
+      active: true
+    },
     copaSteps: [...COPA_STEPS],
     seasonEnded: false
   };
@@ -1177,6 +1191,17 @@ function migrateSave(save) {
   } else {
     save.guideDismissed = Boolean(save.guideDismissed);
   }
+  if (save.season && save.season.copa) {
+    const copa = save.season.copa;
+    if (!Array.isArray(copa.bracket) || copa.bracket.length !== 5) {
+      copa.bracket = [16, 8, 4, 2, 1].map(len =>
+        Array.from({ length: len }, () => ({ h: null, a: null, hg: null, ag: null, penH: null, penA: null, winner: null }))
+      );
+      if (Array.isArray(copa.matches) && copa.round >= 0 && copa.round < 5) {
+        copa.bracket[copa.round] = copa.matches.map(m => ({ ...m }));
+      }
+    }
+  }
   ensureCareerRecords(save);
   ensureValidRoles(save);
   seedAiForSale(save);
@@ -1589,6 +1614,10 @@ function advanceCalendarAfterMyMatch(playedCtx, result) {
       }
     });
     const winners = sea.copa.matches.map(m => m.winner);
+    if (!Array.isArray(sea.copa.bracket) || sea.copa.bracket.length !== 5) {
+      sea.copa.bracket = [16, 8, 4, 2, 1].map(len => Array.from({ length: len }, () => ({ h: null, a: null, hg: null, ag: null, penH: null, penA: null, winner: null })));
+    }
+    sea.copa.bracket[sea.copa.round] = sea.copa.matches.map(m => ({ ...m }));
     if (winners.length === 1) {
       sea.copa.champion = winners[0];
       sea.copa.active = false;
@@ -1612,6 +1641,7 @@ function advanceCalendarAfterMyMatch(playedCtx, result) {
       const next = [];
       for (let i = 0; i < winners.length; i += 2) next.push({ h: winners[i], a: winners[i + 1], hg: null, ag: null, penH: null, penA: null, winner: null });
       sea.copa.matches = next;
+      sea.copa.bracket[sea.copa.round] = next.map(m => ({ ...m }));
     }
   } else {
     // 3. Processa rodadas das Ligas A, B e C

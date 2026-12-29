@@ -572,22 +572,6 @@ function renderCalendar() {
     }).join('') : `<p style="font-size:0.8rem;color:var(--muted);">Nenhum jogo agendado neste mês.</p>`;
   }
 
-  // Renderiza Foco de Treino (1 clique)
-  const activeFocus = s.trainingFocus || 'equilibrado';
-  const tb = s.trainingBonus;
-  const bonusBadge = document.getElementById('trainingBonusBadge');
-  if (bonusBadge) {
-    bonusBadge.textContent = tb && tb.val > 0
-      ? (tb.type === 'ofensivo' ? `+${tb.val} ATQ temp.` : `+${tb.val} DEF temp.`)
-      : '';
-  }
-  document.getElementById('trainingFocusBox').innerHTML = Object.values(TRAINING_FOCUSES).map(f => `
-    <button type="button" class="focus-card ${activeFocus === f.key ? 'active' : ''}" data-action="set-training" data-val="${f.key}">
-      <div class="focus-card-title">${f.icon} ${f.lbl}</div>
-      <div class="focus-card-desc">${f.desc}</div>
-    </button>
-  `).join('');
-
   renderCalendarDayDetail(App.calSelectedDate || sea.date, events);
 }
 
@@ -851,16 +835,39 @@ function renderTacticsBoard() {
     }
   }
 
-  // Seletores de Capitão, Pênalti e Falta
-  const fillRoleSelect = (elId, selectedId, filterOutfield = false) => {
-    const sel = document.getElementById(elId);
-    if (!sel) return;
-    const pool = sq.filter(p => !filterOutfield || p.pos !== 'GOL');
-    sel.innerHTML = pool.map(p => `<option value="${p.id}" ${p.id === selectedId ? 'selected' : ''}>${p.pos} • ${p.name} (${p.ovr})</option>`).join('');
-  };
-  fillRoleSelect('roleCaptainSelect', roles.captainId, false);
-  fillRoleSelect('rolePenaltySelect', roles.penaltyId, true);
-  fillRoleSelect('roleFreeKickSelect', roles.freeKickId, true);
+  // Seletores customizados de Capitão, Pênalti e Falta (sem bug de select nativo)
+  const rolesBox = document.getElementById('squadRolesBox');
+  if (rolesBox) {
+    const defs = [
+      { key: 'captainId', lbl: '©️ Capitão', outfield: false },
+      { key: 'penaltyId', lbl: '⚽ Batedor de Pênaltis', outfield: true },
+      { key: 'freeKickId', lbl: '🎯 Batedor de Faltas', outfield: true }
+    ];
+    rolesBox.innerHTML = defs.map(d => {
+      const pool = sq.filter(p => !d.outfield || p.pos !== 'GOL');
+      const cur = pool.find(p => p.id === roles[d.key]) || pool[0];
+      const isOpen = App.openRolePicker === d.key;
+      return `
+        <div class="role-field role-picker ${isOpen ? 'open' : ''}">
+          <span class="role-field-lbl">${d.lbl}</span>
+          <button type="button" class="role-picker-btn" data-action="toggle-role-picker" data-role="${d.key}" aria-expanded="${isOpen ? 'true' : 'false'}">
+            <span class="rp-cur">${cur ? `${cur.pos} • ${cur.name} (${cur.ovr})` : 'Selecionar'}</span>
+            <span class="rp-chev">▾</span>
+          </button>
+          ${isOpen ? `
+            <div class="role-picker-menu" role="listbox">
+              ${pool.map(p => `
+                <button type="button" class="role-picker-opt ${p.id === roles[d.key] ? 'active' : ''}" data-action="pick-role-opt" data-role="${d.key}" data-pid="${p.id}">
+                  <span class="pos-b pos-${p.pos}">${p.pos}</span>
+                  <span class="rp-opt-name">${p.name}</span>
+                  <strong class="tabular rp-opt-ovr">${p.ovr}</strong>
+                </button>
+              `).join('')}
+            </div>
+          ` : ''}
+        </div>`;
+    }).join('');
+  }
 
   // Mesa Tática: 11 titulares com selos diretos (C, P, F, Suspensão, DM)
   const pitch = document.getElementById('tacticalPitch');
@@ -1402,13 +1409,61 @@ function renderComps() {
     html += `<div class="table-wrap">${buildTableHTML(sortTable(lg.table), s.myClubId, App.compView === 'C' ? 8 : 4, 17)}</div>`;
     box.innerHTML = html;
   } else if (App.compView === 'COPA') {
-    lbl.textContent = sea.copa.active ? sea.copa.names[sea.copa.round] : `Campeão: ${getClub(sea.copa.champion).name}`;
-    box.innerHTML = `<div class="clubs-grid" style="margin-top:0;">${sea.copa.matches.map(m => `
-      <div class="card" style="background:var(--bg-2);padding:10px;display:flex;align-items:center;justify-content:space-between;font-size:0.82rem;">
-        <span><strong>${getClub(m.h).name}</strong></span>
-        <span class="tabular" style="color:var(--gold);font-weight:900;">${m.hg !== null ? `${m.hg} × ${m.ag}` : 'vs'}${m.penH !== null ? ` (${m.penH}×${m.penA})` : ''}</span>
-        <span><strong>${getClub(m.a).name}</strong></span>
-      </div>`).join('')}</div>`;
+    const copa = sea.copa;
+    const bracket = Array.isArray(copa.bracket) && copa.bracket.length === 5
+      ? copa.bracket
+      : [16, 8, 4, 2, 1].map((len, ri) =>
+          ri === copa.round && Array.isArray(copa.matches)
+            ? copa.matches
+            : Array.from({ length: len }, () => ({ h: null, a: null, hg: null, ag: null, penH: null, penA: null, winner: null }))
+        );
+    lbl.textContent = copa.active
+      ? `${copa.names[copa.round]} • Mata-mata até a Final`
+      : `Campeão: ${getClub(copa.champion).name}`;
+
+    const renderTeamLine = (cid, score, pen, isWinner, isPlayed) => {
+      if (!cid) return `<div class="cb-team tbd"><span>A definir</span><span class="cb-sc">—</span></div>`;
+      const cl = getClub(cid);
+      const isMe = cid === s.myClubId;
+      const cls = ['cb-team', isMe ? 'is-me' : '', isPlayed && isWinner ? 'is-win' : '', isPlayed && !isWinner ? 'is-lose' : ''].filter(Boolean).join(' ');
+      return `<div class="${cls}">
+        <span class="cb-tname">${cl ? cl.name : cid}</span>
+        <span class="cb-sc tabular">${score !== null && score !== undefined ? score : '—'}${pen !== null && pen !== undefined ? ` <small>(${pen})</small>` : ''}</span>
+      </div>`;
+    };
+
+    const colsHtml = bracket.map((roundMatches, rIdx) => {
+      const rName = copa.names[rIdx] || `Fase ${rIdx + 1}`;
+      const isCur = copa.active && rIdx === copa.round;
+      const matchesHtml = roundMatches.map(m => {
+        const played = m && m.hg !== null && m.hg !== undefined;
+        const hWin = played && m.winner === m.h;
+        const aWin = played && m.winner === m.a;
+        const hasMe = m && (m.h === s.myClubId || m.a === s.myClubId);
+        return `<div class="cb-match ${hasMe ? 'has-me' : ''} ${played ? 'played' : ''}">
+          ${renderTeamLine(m ? m.h : null, m ? m.hg : null, m ? m.penH : null, hWin, played)}
+          ${renderTeamLine(m ? m.a : null, m ? m.ag : null, m ? m.penA : null, aWin, played)}
+        </div>`;
+      }).join('');
+      return `<div class="cb-round cb-r${rIdx} ${isCur ? 'is-cur' : ''}">
+        <div class="cb-round-hdr">${rName}${isCur ? ' • Atual' : ''}</div>
+        <div class="cb-round-list">${matchesHtml}</div>
+      </div>`;
+    }).join('');
+
+    const champClub = copa.champion ? getClub(copa.champion) : null;
+    const champHtml = `<div class="cb-round cb-champ-col">
+      <div class="cb-round-hdr">🏆 Campeão</div>
+      <div class="cb-round-list">
+        <div class="cb-champ-card ${champClub && champClub.id === s.myClubId ? 'is-me' : ''}">
+          <div class="cb-trophy">🏆</div>
+          <strong>${champClub ? champClub.name : 'A definir'}</strong>
+          <span>${champClub ? `Temporada ${sea.year}` : 'Copa do Brasil'}</span>
+        </div>
+      </div>
+    </div>`;
+
+    box.innerHTML = `<div class="copa-bracket-wrap"><div class="copa-bracket">${colsHtml}${champHtml}</div></div>`;
   } else {
     lbl.textContent = `Destaques da Temporada ${sea.year}`;
     const all = [];
