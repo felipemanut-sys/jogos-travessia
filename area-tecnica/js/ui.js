@@ -902,9 +902,9 @@ function renderTacticsBoard() {
   const hintEl = document.getElementById('benchCompareHint');
   if (hintEl) {
     if (comparingStarter) {
-      hintEl.innerHTML = `Trocando <strong style="color:var(--gold);">${comparingStarter.short}</strong> (${compareSlot} ${comparingStarter.ovr})`;
+      hintEl.innerHTML = `Trocando <strong style="color:var(--gold);">${comparingStarter.short}</strong> (${compareSlot} ${comparingStarter.ovr}) <button type="button" class="btn btn-secondary btn-xs" data-action="open-player" data-idx="${selIdx}">ℹ️ Ver Ficha</button>`;
     } else if (selIdx !== null && selIdx >= 11 && sq[selIdx]) {
-      hintEl.innerHTML = `Selecionado: <strong style="color:var(--gold);">${sq[selIdx].short}</strong>`;
+      hintEl.innerHTML = `<strong style="color:var(--gold);">${sq[selIdx].short}</strong> <button type="button" class="btn btn-secondary btn-xs" data-action="open-player" data-idx="${selIdx}">ℹ️ Ver Ficha</button>`;
     } else {
       hintEl.textContent = 'Toque em 2 jogadores para trocar';
     }
@@ -972,31 +972,51 @@ function getSquadStatusInfo(p, origIdx) {
 function renderSquadFull() {
   const s = App.save, sq = s.squads[s.myClubId];
   const sector = App.squadSector || 'ALL';
+  const groupFilter = App.squadFilter || 'all';
   const sortBy = App.squadSort || 'pos';
 
   document.querySelectorAll('#squadSectorGroup .seg-btn').forEach(b => {
     b.classList.toggle('active', b.dataset.val === sector);
+  });
+  document.querySelectorAll('#squadFilterGroup .sf-pill').forEach(b => {
+    b.classList.toggle('active', b.dataset.val === groupFilter);
   });
   const sortSel = document.getElementById('squadSortSelect');
   if (sortSel && sortSel.value !== sortBy) sortSel.value = sortBy;
 
   const list = sq
     .map((p, origIdx) => ({ p, origIdx }))
-    .filter(({ p }) => sector === 'ALL' || (SQUAD_SECTOR_MAP[sector] && SQUAD_SECTOR_MAP[sector].includes(p.pos)));
+    .filter(({ p, origIdx }) => {
+      if (sector !== 'ALL' && !(SQUAD_SECTOR_MAP[sector] && SQUAD_SECTOR_MAP[sector].includes(p.pos))) return false;
+      if (groupFilter === 'starters') return origIdx < 11;
+      if (groupFilter === 'bench') return origIdx >= 11 && origIdx < 22;
+      if (groupFilter === 'unrelated') return origIdx >= 22;
+      if (groupFilter === 'tired_dm') return p.energy < 65 || p.injury > 0 || p.susp > 0;
+      if (groupFilter === 'loaned') return Boolean(p.loan && p.loan.dir === 'in');
+      return true;
+    });
 
   list.sort((a, b) => {
     if (sortBy === 'ovr') return b.p.ovr - a.p.ovr || a.origIdx - b.origIdx;
     if (sortBy === 'age') return a.p.age - b.p.age || b.p.ovr - a.p.ovr;
     if (sortBy === 'energy') return b.p.energy - a.p.energy || b.p.ovr - a.p.ovr;
+    if (sortBy === 'salary') return (b.p.salary || 0) - (a.p.salary || 0) || b.p.ovr - a.p.ovr;
     if (sortBy === 'moral') return b.p.moral - a.p.moral || b.p.ovr - a.p.ovr;
     return (POS_ORDER[a.p.pos] ?? 9) - (POS_ORDER[b.p.pos] ?? 9) || b.p.ovr - a.p.ovr;
   });
 
+  const loansOut = Array.isArray(s.loansOut) ? s.loansOut : [];
   const badge = document.getElementById('squadCountBadge');
-  if (badge) badge.textContent = `${list.length} atleta${list.length === 1 ? '' : 's'}`;
+  if (badge) {
+    const totalShown = list.length + (groupFilter === 'loaned' ? loansOut.length : 0);
+    badge.textContent = `${totalShown} atleta${totalShown === 1 ? '' : 's'}`;
+  }
 
   const container = document.getElementById('fullSquadContainer');
   if (!container) return;
+
+  const sortArrow = key => sortBy === key ? ' ▼' : '';
+  const thSort = (key, lbl) => `<th class="sq-th-sort ${sortBy === key ? 'active' : ''}" data-action="sort-squad" data-val="${key}">${lbl}${sortArrow(key)}</th>`;
 
   const desktopRows = list.map(({ p, origIdx }) => {
     const st = getSquadStatusInfo(p, origIdx);
@@ -1052,8 +1072,8 @@ function renderSquadFull() {
     </button>`;
   }).join('');
 
-  const loansOut = Array.isArray(s.loansOut) ? s.loansOut : [];
-  const loansOutHtml = loansOut.length ? `
+  const showLoansOut = (groupFilter === 'all' || groupFilter === 'loaned') && loansOut.length > 0;
+  const loansOutHtml = showLoansOut ? `
     <div class="loans-out-box">
       <span class="kicker">🤝 Emprestados a Outros Clubes (${loansOut.length})</span>
       ${loansOut.map(lp => `
@@ -1074,13 +1094,13 @@ function renderSquadFull() {
     <div class="table-wrap squad-desktop-wrap">
       <table class="tabular">
         <thead>
-          <tr><th>Pos</th><th>Jogador</th><th>Ida</th><th>Pé</th><th>OVR</th><th>Energia</th><th>Moral</th><th>Traço</th><th>Status</th><th>Salário</th><th>Cont.</th></tr>
+          <tr>${thSort('pos', 'Pos')}<th>Jogador</th>${thSort('age', 'Ida')}<th>Pé</th>${thSort('ovr', 'OVR')}${thSort('energy', 'Energia')}<th>Moral</th><th>Traço</th><th>Status</th>${thSort('salary', 'Salário')}<th>Cont.</th></tr>
         </thead>
         <tbody>${desktopRows}</tbody>
       </table>
     </div>
     <div class="squad-mobile-cards">${mobileCards}</div>
-  ` : `<p style="font-size:0.84rem;color:var(--muted);padding:12px 0;">Nenhum atleta encontrado neste setor.</p>`) + loansOutHtml;
+  ` : (showLoansOut ? '' : `<p style="font-size:0.84rem;color:var(--muted);padding:12px 0;">Nenhum atleta encontrado para este filtro.</p>`)) + loansOutHtml;
 }
 
 function renderTrainingSubTab() {
@@ -1193,54 +1213,135 @@ function renderTrainingSubTab() {
   }
 }
 
+function getCompatiblePositions(mainPos) {
+  const all = ['GOL', 'ZAG', 'LAT', 'VOL', 'MEI', 'PON', 'ATA'];
+  return all.filter(pos => pos !== mainPos && posCompat(mainPos, pos) >= 0.85);
+}
+
+function getDerivedAttributes(p) {
+  const clampAttr = v => Math.max(25, Math.min(99, Math.round(Number(v) || 50)));
+  if (p.pos === 'GOL') {
+    const gk = clampAttr(p.def || p.ovr);
+    return [
+      { k: 'Defesa / Goleiro', v: gk, col: '#10b981' },
+      { k: 'Reflexos', v: clampAttr(gk * 0.65 + (p.fis || p.ovr) * 0.35), col: '#38bdf8' },
+      { k: 'Reposição', v: clampAttr((p.mei || p.ovr) * 0.55 + gk * 0.45), col: '#f59e0b' },
+      { k: 'Físico / Energia', v: clampAttr((p.fis || p.ovr) * 0.5 + (p.energy || 80) * 0.5), col: p.energy < 45 ? '#ef4444' : '#34d399' }
+    ];
+  }
+  return [
+    { k: 'Ataque', v: clampAttr(p.atq || p.ovr), col: '#f59e0b' },
+    { k: 'Criação / Passe', v: clampAttr(p.mei || p.ovr), col: '#38bdf8' },
+    { k: 'Defesa', v: clampAttr(p.def || p.ovr), col: '#10b981' },
+    { k: 'Físico / Energia', v: clampAttr((p.fis || p.ovr) * 0.5 + (p.energy || 80) * 0.5), col: p.energy < 45 ? '#ef4444' : '#34d399' }
+  ];
+}
+
 function openPlayerModal(idx) {
   const s = App.save, sq = s.squads[s.myClubId], p = sq[idx];
   if (!p) return;
+  ensureValidRoles(s);
+  const roles = s.roles || {};
   const win = getTransferWindowStatus(s.season.date);
   const tr = p.trait ? `${TRAITS[p.trait].icon} <strong>${TRAITS[p.trait].name}</strong> — ${TRAITS[p.trait].desc}` : 'Sem traço especial';
   const negLvl = (s.manager && s.manager.skills && s.manager.skills.negociacao) || 1;
   const quickSale = Math.round(p.value * 0.85 * (1 + (negLvl - 1) * 0.04));
-  const isLoanedIn = p.loan && p.loan.dir === 'in';
+
+  const isLoanedIn = Boolean(p.loan && p.loan.dir === 'in');
+  const isLoanedOut = Boolean(p.loan && p.loan.dir === 'out');
+  const statusTag = isLoanedIn
+    ? `<span class="loan-badge in">Emprestado (${getClub(p.loan.fromId).abbr})</span>`
+    : isLoanedOut
+      ? `<span class="loan-badge out">Emprestado fora</span>`
+      : `<span class="pf-own-badge">Próprio</span>`;
   const loanInfoHtml = isLoanedIn
-    ? `<div style="margin-top:4px;color:#7dd3fc;">🤝 Emprestado pelo <strong>${getClub(p.loan.fromId).name}</strong> (retorno em ${p.loan.returnYear}) • Opção de compra: <strong>${fmtMoney(p.loan.buyOption || Math.round(p.value * 0.92))}</strong></div>`
+    ? `<div class="pf-note info">🤝 Emprestado pelo <strong>${getClub(p.loan.fromId).name}</strong> (retorno em ${p.loan.returnYear}) • Opção de compra: <strong>${fmtMoney(p.loan.buyOption || Math.round(p.value * 0.92))}</strong></div>`
     : '';
+
+  const compatPos = getCompatiblePositions(p.pos);
+  const attrs = getDerivedAttributes(p);
+  const ene = Math.max(0, Math.min(100, Math.round(p.energy || 0)));
+  const eneCol = ene >= 65 ? '#10b981' : ene >= 40 ? '#f59e0b' : '#ef4444';
+  const yellows = Number(p.yellows) || 0;
+  const isPendurado = p.susp === 0 && yellows > 0 && yellows % 3 === 2;
+
+  const isCap = roles.captainId === p.id;
+  const isPen = roles.penaltyId === p.id;
+  const isFk = roles.freeKickId === p.id;
+
   openModal(`
-    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;">
-      <div>
-        <span class="pos-b pos-${p.pos}">${p.pos}</span>${isLoanedIn ? ` <span class="loan-badge in">Emprestado</span>` : ''}
-        <h3 style="margin-top:4px;font-size:1.15rem;">#${p.num} ${p.name}</h3>
-        <div style="font-size:0.78rem;color:var(--muted);">${p.age} anos • Pé ${p.foot} • Potencial ${p.pot} • Contrato: ${p.contract} ano(s)</div>
+    <div class="pf-head">
+      <div style="min-width:0;">
+        <div class="pf-badges">
+          <span class="pos-b pos-${p.pos}">${p.pos}</span>
+          ${statusTag}
+          ${p.forSale ? `<span class="sale-badge">À venda</span>` : ''}
+        </div>
+        <h3 class="pf-name">#${p.num} ${p.name}</h3>
+        <div class="pf-meta">${p.age} anos • Pé ${p.foot} • Potencial ${p.pot} • Contrato: ${p.contract} ano(s)</div>
+        ${compatPos.length ? `<div class="pf-compat">Improvisado: ${compatPos.map(cp => `<span class="pos-b pos-${cp} pf-compat-chip">${cp}</span>`).join(' ')}</div>` : ''}
       </div>
-      <div style="text-align:right;"><span class="kicker">OVR</span><div class="tabular" style="font-size:1.6rem;font-weight:900;color:var(--gold);">${p.ovr}${fmtOvrDelta(p.ovrDelta)}</div></div>
+      <div class="pf-ovr-box">
+        <span class="kicker">OVR</span>
+        <div class="tabular pf-ovr">${p.ovr}${fmtOvrDelta(p.ovrDelta)}</div>
+      </div>
     </div>
-    <div class="kpi-grid tabular" style="grid-template-columns:repeat(4,1fr);margin-bottom:12px;">
-      ${[['ATQ', p.atq], ['MEI', p.mei], ['DEF', p.def], ['FIS', p.fis]].map(([k, v]) => `
-        <div class="card" style="padding:8px;text-align:center;background:var(--bg-2);">
-          <span class="kicker">${k}</span><div style="font-weight:900;">${v}</div>
-          <div class="attr-track"><div class="attr-fill" style="width:${v}%;"></div></div>
+
+    <div class="pf-fin-line tabular">
+      <span>Salário: <strong>${fmtMoney(p.salary)}/mês</strong></span>
+      <span>Valor: <strong style="color:var(--gold);">${fmtMoney(p.value)}</strong></span>
+      <span>Moral: <strong>${p.moral}%</strong></span>
+    </div>
+
+    <div class="pf-attrs tabular">
+      ${attrs.map(a => `
+        <div class="pf-attr-row">
+          <span class="pf-attr-lbl">${a.k}</span>
+          <div class="attr-track"><div class="attr-fill" style="width:${a.v}%;background:${a.col};"></div></div>
+          <strong class="pf-attr-val">${a.v}</strong>
         </div>
       `).join('')}
     </div>
-    <div class="card" style="background:var(--bg-2);padding:10px;font-size:0.8rem;margin-bottom:12px;">
-      <div>${tr}</div>
-      <div style="margin-top:6px;color:var(--muted);">Gols: <strong style="color:#fff;">${p.goals}</strong> • Assistências: <strong style="color:#fff;">${p.assists}</strong> • Moral: <strong style="color:#fff;">${p.moral}%</strong> • Energia: <strong style="color:#fff;">${p.energy}%</strong></div>
-      ${p.injury > 0 ? `<div style="margin-top:4px;color:#fcd34d;">🚑 Lesionado: ~${p.injury} dia(s) para retorno</div>` : ''}
-      ${p.susp > 0 ? `<div style="margin-top:4px;color:#fca5a5;">🟥 Suspenso: ${p.susp} partida(s)</div>` : ''}
+
+    <div class="pf-status-section tabular">
+      <div class="pf-ene-row">
+        <span>Energia atual</span>
+        <div class="sq-energy-bar" style="flex:1;"><div style="width:${ene}%;background:${eneCol};"></div></div>
+        <strong style="color:${eneCol};">${ene}%</strong>
+      </div>
+      ${isPendurado ? `<div class="pf-note warn">⚠️ <strong>Pendurado:</strong> a 1 cartão amarelo de suspensão (${yellows} no acumulado).</div>` : yellows > 0 ? `<div class="pf-note muted">🟨 Cartões amarelos na temporada: <strong>${yellows}</strong></div>` : ''}
+      ${p.susp > 0 ? `<div class="pf-note danger">🟥 Suspenso: <strong>${p.susp} partida(s)</strong> restante(s).</div>` : ''}
+      ${p.injury > 0 ? `<div class="pf-note warn">🚑 Departamento Médico: <strong>~${p.injury} dia(s)</strong> para retorno.</div>` : ''}
       ${loanInfoHtml}
-      <div style="margin-top:4px;color:var(--muted);">Valor: <strong style="color:var(--gold);">${fmtMoney(p.value)}</strong> • Salário: <strong style="color:#fff;">${fmtMoney(p.salary)}/mês</strong></div>
+      <div class="pf-note muted">${tr}</div>
     </div>
-    <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;">
+
+    <div class="pf-stats-row tabular">
+      <div><span>Jogos</span><strong>${Number(p.games) || 0}</strong></div>
+      <div><span>Gols</span><strong>${Number(p.goals) || 0}</strong></div>
+      <div><span>Assistências</span><strong>${Number(p.assists) || 0}</strong></div>
+    </div>
+
+    <div class="pf-roles-bar">
+      <button type="button" class="btn btn-sm ${isCap ? 'btn-gold' : 'btn-secondary'}" data-action="set-player-role" data-role="captainId" data-idx="${idx}">${isCap ? '✓ ©️ Capitão' : '©️ Definir Capitão'}</button>
+      ${p.pos !== 'GOL' ? `
+        <button type="button" class="btn btn-sm ${isPen ? 'btn-gold' : 'btn-secondary'}" data-action="set-player-role" data-role="penaltyId" data-idx="${idx}">${isPen ? '✓ ⚽ Pênaltis' : '⚽ Batedor Pênalti'}</button>
+        <button type="button" class="btn btn-sm ${isFk ? 'btn-gold' : 'btn-secondary'}" data-action="set-player-role" data-role="freeKickId" data-idx="${idx}">${isFk ? '✓ 🎯 Faltas' : '🎯 Batedor Faltas'}</button>
+      ` : ''}
+    </div>
+
+    <div class="pf-actions">
       ${isLoanedIn ? `
         <button class="btn btn-gold btn-sm" data-action="buy-loaned-p" data-idx="${idx}" ${s.cash < (p.loan.buyOption || Math.round(p.value * 0.92)) ? 'disabled' : ''}>💸 Comprar em Definitivo (${fmtMoney(p.loan.buyOption || Math.round(p.value * 0.92))})</button>
       ` : `
-        <button class="btn btn-secondary btn-sm" data-action="renew-p" data-idx="${idx}" data-yrs="1">Renovar +1 ano</button>
-        <button class="btn btn-secondary btn-sm" data-action="renew-p" data-idx="${idx}" data-yrs="2">+2 anos</button>
-        <button class="btn btn-secondary btn-sm" data-action="renew-p" data-idx="${idx}" data-yrs="3">+3 anos</button>
+        <button class="btn btn-secondary btn-sm" data-action="renew-p" data-idx="${idx}" data-yrs="1">Renovar +1a</button>
+        <button class="btn btn-secondary btn-sm" data-action="renew-p" data-idx="${idx}" data-yrs="2">+2a</button>
+        <button class="btn btn-secondary btn-sm" data-action="renew-p" data-idx="${idx}" data-yrs="3">+3a</button>
         <button class="btn btn-gold btn-sm" data-action="toggle-sale" data-idx="${idx}">${p.forSale ? 'Retirar da Venda' : '🏷️ Listar à Venda'}</button>
         <button class="btn btn-secondary btn-sm" data-action="loan-out-p" data-idx="${idx}" ${sq.length <= 15 || !win.open ? 'disabled' : ''}>${win.open ? '🤝 Emprestar (1 temp.)' : '🔒 Empréstimo (Janela fechada)'}</button>
       `}
     </div>
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;">
       ${isLoanedIn
         ? `<span style="font-size:0.74rem;color:var(--muted);">Retorno automático na virada do ano.</span>`
         : `<button class="btn btn-danger btn-sm" data-action="sell-p" data-idx="${idx}" ${sq.length <= 15 || !win.open ? 'disabled' : ''}>${win.open ? `💸 Vender (${fmtMoney(quickSale)})` : `🔒 ${win.shortLabel}`}</button>`}

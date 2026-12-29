@@ -240,7 +240,7 @@ function createSeasonData(divMap, squads, year) {
   for (let i = 0; i < copaIds.length; i += 2) copaPairs.push({ h: copaIds[i], a: copaIds[i + 1], hg: null, ag: null, penH: null, penA: null, winner: null });
 
   // Zera gols/assistências da temporada
-  Object.values(squads).forEach(sq => sq.forEach(p => { p.goals = 0; p.assists = 0; p.yellows = 0; p.susp = 0; p.injury = 0; }));
+  Object.values(squads).forEach(sq => sq.forEach(p => { p.games = 0; p.goals = 0; p.assists = 0; p.yellows = 0; p.susp = 0; p.injury = 0; }));
 
   return {
     year,
@@ -1155,8 +1155,19 @@ function migrateSave(save) {
     Object.values(save.squads).forEach(sq => {
       if (!Array.isArray(sq)) return;
       sq.forEach(p => {
-        if (p && p.ovrDelta === undefined) p.ovrDelta = 0;
+        if (!p) return;
+        if (p.ovrDelta === undefined) p.ovrDelta = 0;
+        if (p.games === undefined) p.games = 0;
+        if (p.yellows === undefined) p.yellows = 0;
       });
+    });
+  }
+  if (Array.isArray(save.loansOut)) {
+    save.loansOut.forEach(p => {
+      if (!p) return;
+      if (p.ovrDelta === undefined) p.ovrDelta = 0;
+      if (p.games === undefined) p.games = 0;
+      if (p.yellows === undefined) p.yellows = 0;
     });
   }
   if (save.guideDismissed === undefined) {

@@ -1566,3 +1566,88 @@ body.has-sidebar #appHeader { display: none; }
   .tac-bench-list { max-height: 62dvh; min-height: 0; }
   .tactics-extra-grid { grid-template-columns: 1fr; }
 }
+
+/* =====================================================================
+   RODADA 6B: FICHA COMPLETA DO JOGADOR & FILTROS DO ELENCO
+   ===================================================================== */
+.pf-head {
+  display: flex; align-items: flex-start; justify-content: space-between;
+  gap: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--border);
+}
+.pf-badges { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+.pf-own-badge {
+  padding: 2px 7px; border-radius: 999px; font-size: 0.64rem; font-weight: 800;
+  background: rgba(255,255,255,0.08); color: var(--muted);
+}
+.pf-name { margin-top: 5px; font-size: 1.15rem; font-weight: 900; line-height: 1.15; }
+.pf-meta { font-size: 0.76rem; color: var(--muted); margin-top: 3px; }
+.pf-compat {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 4px;
+  font-size: 0.72rem; color: var(--muted); margin-top: 6px;
+}
+.pf-compat-chip { font-size: 0.62rem; padding: 1px 5px; min-width: 0; }
+.pf-ovr-box { text-align: right; flex-shrink: 0; }
+.pf-ovr { font-size: 1.7rem; font-weight: 900; color: var(--gold); line-height: 1; }
+
+.pf-fin-line {
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px;
+  padding: 9px 0; font-size: 0.78rem; color: var(--muted);
+  border-bottom: 1px solid var(--border);
+}
+.pf-fin-line strong { color: var(--text); }
+
+.pf-attrs {
+  display: flex; flex-direction: column; gap: 7px;
+  padding: 11px 0; border-bottom: 1px solid var(--border);
+}
+.pf-attr-row {
+  display: grid; grid-template-columns: 112px 1fr 28px;
+  align-items: center; gap: 8px; font-size: 0.78rem;
+}
+.pf-attr-lbl { color: var(--muted); font-weight: 700; }
+.pf-attr-row .attr-track { margin-top: 0; height: 7px; }
+.pf-attr-val { text-align: right; font-weight: 900; }
+
+.pf-status-section {
+  display: flex; flex-direction: column; gap: 6px;
+  padding: 10px 0; border-bottom: 1px solid var(--border);
+  font-size: 0.78rem;
+}
+.pf-ene-row {
+  display: flex; align-items: center; gap: 8px; color: var(--muted); font-weight: 700;
+}
+.pf-note { font-size: 0.76rem; line-height: 1.3; }
+.pf-note.muted { color: var(--muted); }
+.pf-note.warn { color: #fde68a; }
+.pf-note.danger { color: #fca5a5; }
+.pf-note.info { color: #7dd3fc; }
+
+.pf-stats-row {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  gap: 8px; text-align: center;
+  padding: 10px 0; border-bottom: 1px solid var(--border);
+}
+.pf-stats-row span { display: block; font-size: 0.68rem; color: var(--muted); text-transform: uppercase; font-weight: 700; }
+.pf-stats-row strong { font-size: 1.15rem; font-weight: 900; color: var(--text); }
+
+.pf-roles-bar, .pf-actions {
+  display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px;
+}
+
+/* Filtros 1 toque & ordenação por cabeçalho na aba Elenco */
+.squad-filter-pills {
+  display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px;
+}
+.sf-pill {
+  padding: 6px 11px; border-radius: 999px;
+  border: 1px solid var(--border); background: var(--bg-2); color: var(--muted);
+  font-size: 0.74rem; font-weight: 800; cursor: pointer;
+  transition: background 0.14s, color 0.14s, border-color 0.14s;
+}
+.sf-pill:hover { color: var(--text); border-color: rgba(255,255,255,0.28); }
+.sf-pill.active {
+  background: rgba(16, 185, 129, 0.22); border-color: var(--emerald); color: #ecfdf5;
+}
+.sq-th-sort { cursor: pointer; user-select: none; white-space: nowrap; }
+.sq-th-sort:hover { color: var(--text); }
+.sq-th-sort.active { color: var(--gold); }

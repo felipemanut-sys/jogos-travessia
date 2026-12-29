@@ -883,10 +883,14 @@ const MatchEngine = (() => {
   function finalizePostMatch(penH, penA) {
     const s = App.save;
     const syncBack = (cid, playedSq) => {
-      const map = new Map(playedSq.map(p => [p.id, p]));
+      const idxMap = new Map(playedSq.map((p, idx) => [p.id, { x: p, idx }]));
       s.squads[cid].forEach(p => {
-        const x = map.get(p.id);
-        if (!x) return;
+        const entry = idxMap.get(p.id);
+        if (!entry) return;
+        const { x, idx } = entry;
+        if (idx < 11 || x.subbedOut) p.games = (Number(p.games) || 0) + 1;
+        if (x.yCard && !x.red) p.yellows = (Number(p.yellows) || 0) + 1;
+        if (x.red) p.yellows = 0;
         p.goals = x.goals; p.assists = x.assists; p.energy = Math.round(x.energy);
         if (x.susp) p.susp = Math.max(p.susp, x.susp);
         if (x.injury) p.injury = Math.max(p.injury, x.injury);

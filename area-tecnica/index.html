@@ -345,6 +345,14 @@
       <!-- SUB-ABA 2: ELENCO COMPLETO -->
       <div id="subTacticsElenco" class="hidden">
         <div class="card">
+          <div class="squad-filter-pills" id="squadFilterGroup" role="group" aria-label="Filtros do elenco">
+            <button type="button" class="sf-pill active" data-action="set-squad-filter" data-val="all">Todos</button>
+            <button type="button" class="sf-pill" data-action="set-squad-filter" data-val="starters">Titulares</button>
+            <button type="button" class="sf-pill" data-action="set-squad-filter" data-val="bench">Relacionados (Banco)</button>
+            <button type="button" class="sf-pill" data-action="set-squad-filter" data-val="unrelated">Não Relacionados</button>
+            <button type="button" class="sf-pill" data-action="set-squad-filter" data-val="tired_dm">Cansados / DM</button>
+            <button type="button" class="sf-pill" data-action="set-squad-filter" data-val="loaned">Emprestados</button>
+          </div>
           <div class="squad-toolbar">
             <div class="seg-group" id="squadSectorGroup">
               <button type="button" class="seg-btn active" data-action="set-squad-sector" data-val="ALL">Todos</button>
@@ -358,8 +366,9 @@
                 <select id="squadSortSelect" style="margin-left:4px;">
                   <option value="pos">Posição</option>
                   <option value="ovr">Força (OVR)</option>
-                  <option value="age">Idade</option>
                   <option value="energy">Energia</option>
+                  <option value="age">Idade</option>
+                  <option value="salary">Salário</option>
                   <option value="moral">Moral</option>
                 </select>
               </label>

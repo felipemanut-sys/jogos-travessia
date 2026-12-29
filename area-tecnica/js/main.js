@@ -272,6 +272,29 @@ document.addEventListener('click', e => {
       App.squadSector = el.dataset.val;
       renderSquadFull();
       break;
+    case 'set-squad-filter':
+      App.squadFilter = el.dataset.val;
+      renderSquadFull();
+      break;
+    case 'sort-squad':
+      App.squadSort = el.dataset.val;
+      renderSquadFull();
+      break;
+    case 'set-player-role': {
+      if (!App.save) break;
+      const idx = Number(el.dataset.idx);
+      const roleKey = el.dataset.role;
+      const p = App.save.squads[App.save.myClubId][idx];
+      if (!p || !['captainId', 'penaltyId', 'freeKickId'].includes(roleKey)) break;
+      if (!App.save.roles) App.save.roles = {};
+      App.save.roles[roleKey] = p.id;
+      CloudSync.save(App.save);
+      const rLbl = roleKey === 'captainId' ? 'Capitão' : roleKey === 'penaltyId' ? 'Batedor de Pênaltis' : 'Batedor de Faltas';
+      showToast(`${p.short} definido como ${rLbl}!`);
+      if (App.activeTab === 'tactics' && (App.tacticsSubTab || 'tatica') === 'tatica') renderTacticsBoard();
+      openPlayerModal(idx);
+      break;
+    }
 
     case 'set-form': App.save.formation = el.dataset.val; CloudSync.save(App.save); renderTacticsBoard(); break;
     case 'set-posture': App.save.posture = el.dataset.val; CloudSync.save(App.save); renderTacticsBoard(); break;
