@@ -5,7 +5,7 @@ import { loadRecords, loadSavedSession } from './storage/persistence.js';
 import { Fighter } from './engine/fighter.js';
 import { updateMatch, registerMatchUICallbacks } from './engine/match.js';
 import { drawStage, drawComicFrame } from './render/stage.js';
-import { drawFighter, drawProjectiles, drawEffects } from './render/fighters.js';
+import { drawFighter, drawProjectiles, drawEffects, drawArenaItem } from './render/fighters.js';
 import { drawHUD } from './render/hud.js';
 import {
   showOverlay,
@@ -35,6 +35,7 @@ function render() {
     ctx.translate(-W / 2, -H * 0.6);
   }
   drawStage(ctx, game.currentStage);
+  drawArenaItem(ctx);
   game.fighters.forEach((f) => drawFighter(ctx, f));
   drawProjectiles(ctx);
   drawEffects(ctx);

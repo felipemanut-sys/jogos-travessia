@@ -1,5 +1,6 @@
 import { RECORDS_KEY, SESSION_KEY } from '../constants.js';
 import { game } from '../state.js';
+import { getMedalById } from '../data/medals.js';
 
 const DEFAULT_RECORDS = () => ({
   top: [],
@@ -7,7 +8,8 @@ const DEFAULT_RECORDS = () => ({
   maxCombo: 0,
   bossesDefeated: 0,
   bossesUnlocked: false,
-  bestSurvival: { streak: 0, hero: '' }
+  bestSurvival: { streak: 0, hero: '' },
+  medals: []
 });
 
 let recordsData = DEFAULT_RECORDS();
@@ -34,7 +36,8 @@ export function loadRecords() {
         ...d,
         bestSurvival: d.bestSurvival && typeof d.bestSurvival.streak === 'number'
           ? { streak: d.bestSurvival.streak, hero: d.bestSurvival.hero || '' }
-          : { streak: 0, hero: '' }
+          : { streak: 0, hero: '' },
+        medals: Array.isArray(d.medals) ? [...new Set(d.medals)] : []
       };
     }
   } catch {
@@ -47,6 +50,27 @@ export function clearRecords() {
   recordsData = DEFAULT_RECORDS();
   recordsData.bossesUnlocked = unlocked;
   saveRecords();
+}
+
+export function hasMedal(medalId) {
+  return Array.isArray(recordsData.medals) && recordsData.medals.includes(medalId);
+}
+
+export function unlockMedal(medalId) {
+  if (!medalId || hasMedal(medalId)) return false;
+  if (!Array.isArray(recordsData.medals)) recordsData.medals = [];
+  recordsData.medals.push(medalId);
+  saveRecords();
+  const medal = getMedalById(medalId);
+  if (medal) {
+    game.medalToast = {
+      icon: medal.icon,
+      name: medal.name,
+      timer: 3.1,
+      maxTimer: 3.1
+    };
+  }
+  return true;
 }
 
 export function areBossesUnlocked() {

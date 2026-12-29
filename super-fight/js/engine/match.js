@@ -1,4 +1,4 @@
-import { W, ROUND_TIME, clamp } from '../constants.js';
+import { W, GROUND_Y, MAX_SUPER, ROUND_TIME, clamp } from '../constants.js';
 import { game, focusGameCanvas } from '../state.js';
 import { HERO_ORDER, HERO_SPECS, AI_PROFILES, STAGES, getVictoryQuote } from '../data/roster.js';
 import { getRivalIntroDialogue } from '../data/comic-callouts.js';
@@ -9,9 +9,10 @@ import {
   saveSession,
   registerArcadeRecord,
   registerSurvivalRecord,
-  unlockBosses
+  unlockBosses,
+  unlockMedal
 } from '../storage/persistence.js';
-import { updateProjectiles } from './combat.js';
+import { updateProjectiles, spawnComicImpact, spawnSparks } from './combat.js';
 import { Fighter, registerFighterCallbacks } from './fighter.js';
 
 let uiCallbacks = {
@@ -161,6 +162,9 @@ export function startRound(showDialogue = false, preserveP1Hp = false) {
   game.shake = 0;
   game.koFlash = 0;
   game.slowMo = 0;
+  game.arenaItem = null;
+  game.arenaItemSpawned = false;
+  game.arenaItemTimer = 10 + Math.random() * 4;
   game.timer = ROUND_TIME;
   game.phase = 'intro';
   game.phaseTimer = showDialogue ? 2.8 : 1.5;
@@ -177,10 +181,19 @@ export function handleKO(winner) {
   game.phaseTimer = 2.0;
   game.slowMo = 0.9;
   game.koFlash = 0.5;
+  game.arenaItem = null;
   winner.wins++;
   winner.state = 'win';
   const isPerfect = winner.hp === winner.maxHp;
-  if (isPerfect && game.arcade.active && winner.slot === 0) game.arcade.perfects++;
+  if (winner.slot === 0) {
+    if (isPerfect) {
+      if (game.arcade.active) game.arcade.perfects++;
+      unlockMedal('untouchable');
+    }
+    if (winner.hp > 0 && winner.hp / winner.maxHp < 0.2) {
+      unlockMedal('comeback');
+    }
+  }
   game.bannerText = isPerfect ? 'PERFECT K.O.!' : 'K.O.!';
   game.bannerSub = `${winner.spec.name} VENCE O ROUND!`;
   game.victoryBubble = { fighter: winner, text: getVictoryQuote(winner.spec.id) };
@@ -193,6 +206,8 @@ export function finishMatch(winner, loser) {
   game.hitstop = 0;
   game.superFlash = null;
   game.introBubbles = null;
+  game.arenaItem = null;
+  game.arenaItemSpawned = false;
   SFX.win();
 
   const p1Won = winner.slot === 0;
@@ -200,6 +215,8 @@ export function finishMatch(winner, loser) {
     const recordsData = getRecords();
     recordsData.totalWins++;
     if (loser.spec.isBoss) recordsData.bossesDefeated++;
+    if (winner.spec.isAlt) unlockMedal('altStyle');
+    if (winner.spec.isBoss) unlockMedal('cosmicForce');
     saveRecords();
   }
 
@@ -237,6 +254,7 @@ export function finishMatch(winner, loser) {
       victoryInfo.showNextArcade = true;
     } else if (p1Won && isFinal) {
       const newlyUnlocked = unlockBosses();
+      unlockMedal('arcadeChamp');
       victoryInfo.tag = 'CAMPEÃO DO MULTIVERSO!';
       if (newlyUnlocked) {
         victoryInfo.scoreHtml += `<div class="score-row"><span>🏆 DESBLOQUEIO ESPECIAL</span><span>THANOS &amp; DARKSEID LIBERADOS!</span></div>`;
@@ -288,7 +306,76 @@ function tickEffects(rawDt) {
   }
 }
 
+function updateArenaItem(dt, f1, f2) {
+  if (!f1 || !f2 || f1.hp <= 0 || f2.hp <= 0) return;
+
+  if (!game.arenaItemSpawned) {
+    game.arenaItemTimer -= dt;
+    if (game.arenaItemTimer <= 0) {
+      const types = ['heal', 'super', 'shield'];
+      const type = types[Math.floor(Math.random() * types.length)];
+      game.arenaItemSpawned = true;
+      game.arenaItem = {
+        type,
+        x: W * 0.5 + (Math.random() - 0.5) * 200,
+        y: 112,
+        groundY: GROUND_Y - 26,
+        landed: false,
+        age: 0,
+        life: 14
+      };
+    }
+    return;
+  }
+
+  const item = game.arenaItem;
+  if (!item) return;
+
+  item.age += dt;
+  item.life -= dt;
+  if (!item.landed) {
+    item.y += 185 * dt;
+    item.x += Math.sin(item.age * 4) * 22 * dt;
+    if (item.y >= item.groundY) {
+      item.y = item.groundY;
+      item.landed = true;
+    }
+  }
+
+  for (const f of [f1, f2]) {
+    if (f.hp <= 0) continue;
+    if (Math.abs(f.x - item.x) < 58 && Math.abs((f.y - 84) - item.y) < 96) {
+      if (item.type === 'heal') {
+        const heal = Math.round(f.maxHp * 0.18);
+        f.hp = clamp(f.hp + heal, 1, f.maxHp);
+        f.displayHp = Math.max(f.displayHp, f.hp);
+        spawnComicImpact(f.x, f.y - 165, '+VIDA!', '#4ade80');
+        spawnSparks(f.x, f.y - 95, '#4ade80', 8, 85);
+      } else if (item.type === 'super') {
+        f.superMeter = clamp(f.superMeter + Math.round(MAX_SUPER * 0.4), 0, MAX_SUPER);
+        spawnComicImpact(f.x, f.y - 165, '+SUPER!', '#38bdf8');
+        spawnSparks(f.x, f.y - 95, '#38bdf8', 8, 85);
+      } else {
+        f.itemShield = true;
+        spawnComicImpact(f.x, f.y - 165, 'ESCUDO!', '#facc15');
+        spawnSparks(f.x, f.y - 95, '#facc15', 8, 85);
+      }
+      SFX.combo(3);
+      game.arenaItem = null;
+      return;
+    }
+  }
+
+  if (item.life <= 0) {
+    game.arenaItem = null;
+  }
+}
+
 export function updateMatch(rawDt) {
+  if (game.medalToast) {
+    game.medalToast.timer -= rawDt;
+    if (game.medalToast.timer <= 0) game.medalToast = null;
+  }
   if (game.superFlash) {
     game.superFlash.timer -= rawDt;
     if (game.superFlash.timer <= 0) game.superFlash = null;
@@ -317,6 +404,7 @@ export function updateMatch(rawDt) {
     }
   } else if (game.phase === 'fight') {
     game.timer = Math.max(0, game.timer - dt);
+    updateArenaItem(dt, f1, f2);
     if (game.timer <= 0) {
       const w = f1.hp >= f2.hp ? f1 : f2;
       const l = w === f1 ? f2 : f1;
@@ -338,6 +426,9 @@ export function updateMatch(rawDt) {
           const recordsData = getRecords();
           recordsData.totalWins++;
           if (f2.spec.isBoss) recordsData.bossesDefeated++;
+          if (f1.spec.isAlt) unlockMedal('altStyle');
+          if (f1.spec.isBoss) unlockMedal('cosmicForce');
+          if (game.survival.streak >= 5) unlockMedal('survivor5');
           registerSurvivalRecord(f1.spec.name, game.survival.streak);
           saveRecords();
           launchNextSurvivalFight(false);

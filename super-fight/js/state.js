@@ -42,7 +42,11 @@ export const game = {
     streak: 0,
     lastEnemyId: null,
     baseDifficulty: 'medium'
-  }
+  },
+  medalToast: null,
+  arenaItem: null,
+  arenaItemSpawned: false,
+  arenaItemTimer: 0
 };
 
 export let canvas = null;

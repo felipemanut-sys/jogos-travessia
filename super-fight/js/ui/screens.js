@@ -2,8 +2,10 @@ import { $ } from '../constants.js';
 import { game, focusGameCanvas } from '../state.js';
 import { HERO_ORDER, HERO_SPECS, AI_PROFILES } from '../data/roster.js';
 import { BOSS_ORDER, ALT_COSTUMES } from '../data/alt-costumes.js';
+import { MEDALS } from '../data/medals.js';
+import { getSpecialCallout } from '../data/comic-callouts.js';
 import { SFX, isSoundEnabled, toggleSound, isMusicEnabled, toggleMusic, unlockAudio } from '../audio/sfx.js';
-import { getRecords, clearRecords, getSavedSession, areBossesUnlocked } from '../storage/persistence.js';
+import { getRecords, clearRecords, getSavedSession, areBossesUnlocked, hasMedal } from '../storage/persistence.js';
 import {
   KEY_PRESETS,
   ACTION_LABELS,
@@ -45,6 +47,9 @@ export function showOverlay(name) {
     game.hitstop = 0;
     game.superFlash = null;
     game.introBubbles = null;
+    game.arenaItem = null;
+    game.arenaItemSpawned = false;
+    game.medalToast = null;
   }
   if (name === 'home') updateHomeButtons();
 }
@@ -128,6 +133,27 @@ export function updatePauseMoves() {
     game.fighters.length === 2
       ? game.fighters.map((f) => f.spec)
       : [HERO_SPECS[game.p1Id], HERO_SPECS[game.p2Id]];
+
+  const quick = $('pauseQuickCard');
+  if (quick) {
+    const k = getP1Keys();
+    const p1 = list[0];
+    const spCallout = getSpecialCallout(p1.id);
+    quick.innerHTML = `
+      <div class="quick-row">
+        <span class="quick-badge">⌨️ TECLADO</span>
+        <span><strong>${prettyKey(k.left)}/${prettyKey(k.right)}</strong> Mover (Trás defende) • <strong>${prettyKey(k.up)}</strong> Pular • <strong>${prettyKey(k.punch)}</strong> Soco • <strong>${prettyKey(k.kick)}</strong> Chute • <strong>${prettyKey(k.special)}</strong> Especial • <strong>${prettyKey(k.super)}</strong> Super</span>
+      </div>
+      <div class="quick-row">
+        <span class="quick-badge">📱 TOQUE</span>
+        <span><strong>D-Pad</strong> Mover/Pular/Defender • <strong>SOCO / CHUTE / ESP. / SUPER / AGARRAR</strong> na direita</span>
+      </div>
+      <div class="quick-row special-row">
+        <span class="quick-badge hot">💥 ESPECIAL (${p1.name})</span>
+        <span><strong>${spCallout.name}</strong> — Barra de Super em 100%</span>
+      </div>`;
+  }
+
   $('pauseMovesGrid').innerHTML = list
     .map(
       (sp, i) => `
@@ -183,6 +209,25 @@ export function renderRecordsModal() {
         )
         .join('')
     : '<tr><td colspan="5">Nenhum torneio registrado ainda. Jogue o Modo Torneio Fliperama!</td></tr>';
+
+  const medalsGrid = $('medalsGrid');
+  const medalsCount = $('medalsCount');
+  if (medalsGrid) {
+    let unlockedTotal = 0;
+    medalsGrid.innerHTML = MEDALS.map((m) => {
+      const done = hasMedal(m.id);
+      if (done) unlockedTotal++;
+      return `
+        <div class="medal-item ${done ? 'unlocked' : 'locked'}">
+          <span class="medal-icon">${done ? m.icon : '🔒'}</span>
+          <div class="medal-info">
+            <strong>${m.name}</strong>
+            <span>${m.desc}</span>
+          </div>
+        </div>`;
+    }).join('');
+    if (medalsCount) medalsCount.textContent = `${unlockedTotal}/${MEDALS.length}`;
+  }
 }
 
 export function renderVictoryModal(info) {

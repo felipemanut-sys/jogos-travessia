@@ -342,6 +342,18 @@ export function drawFighter(ctx, f) {
     ctx.strokeRect(-44, -166 + crouchOff, 88, 162 - crouchOff);
     ctx.setLineDash([]);
   }
+  if (f.itemShield) {
+    const sp = 0.22 + Math.sin(f.animT * 9) * 0.08;
+    ctx.save();
+    ctx.fillStyle = `rgba(250, 204, 21, ${sp.toFixed(3)})`;
+    ctx.strokeStyle = '#facc15';
+    ctx.lineWidth = 3.5;
+    ctx.beginPath();
+    ctx.ellipse(0, -90 + crouchOff * 0.35, 58, 96 - crouchOff * 0.25, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  }
 
   const hipY = -72 + crouchOff * 0.65 + bob;
   const torsoTopY = hipY - bp.torsoH;
@@ -878,5 +890,83 @@ export function drawSpeechBubble(ctx, x, y, text) {
   ctx.fillStyle = '#0b0c12';
   ctx.textAlign = 'center';
   ctx.fillText(text, bx + w / 2, by + 30, w - 22);
+  ctx.restore();
+}
+
+export function drawArenaItem(ctx) {
+  const item = game.arenaItem;
+  if (!item) return;
+
+  const bob = item.landed ? Math.sin(item.age * 6) * 5 : 0;
+  const x = item.x;
+  const y = item.y + bob;
+  const blink = item.life < 3 && Math.floor(item.age * 10) % 2 === 0;
+  if (blink) return;
+
+  const theme =
+    item.type === 'heal'
+      ? { body: '#22c55e', glow: 'rgba(34,197,94,0.28)', label: '+', tag: 'VIDA' }
+      : item.type === 'super'
+        ? { body: '#38bdf8', glow: 'rgba(56,189,248,0.28)', label: '⚡', tag: 'SUPER' }
+        : { body: '#facc15', glow: 'rgba(250,204,21,0.28)', label: '🛡️', tag: 'ESCUDO' };
+
+  ctx.save();
+  // Sombra no chão
+  const hFactor = clamp((GROUND_Y - y) / 480, 0, 1);
+  ctx.fillStyle = `rgba(6,8,15,${(0.32 * (1 - hFactor * 0.65)).toFixed(3)})`;
+  ctx.beginPath();
+  ctx.ellipse(x, GROUND_Y + 4, 24 * (1 - hFactor * 0.4), 7, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Paraquedas leve enquanto desce
+  if (!item.landed) {
+    ctx.strokeStyle = '#0b0c12';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(x - 18, y - 42);
+    ctx.lineTo(x - 8, y - 16);
+    ctx.moveTo(x + 18, y - 42);
+    ctx.lineTo(x + 8, y - 16);
+    ctx.stroke();
+
+    ctx.fillStyle = '#fffdf5';
+    ctx.beginPath();
+    ctx.arc(x, y - 42, 22, Math.PI, 0);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+  }
+
+  // Halo leve por camada translúcida
+  ctx.fillStyle = theme.glow;
+  ctx.beginPath();
+  ctx.arc(x, y, 30 + Math.sin(item.age * 7) * 3, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Cápsula tática HQ
+  ctx.fillStyle = theme.body;
+  ctx.strokeStyle = '#0b0c12';
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.roundRect(x - 20, y - 22, 40, 44, 14);
+  ctx.fill();
+  ctx.stroke();
+
+  // Faixa de brilho
+  ctx.fillStyle = 'rgba(255,255,255,0.34)';
+  ctx.fillRect(x - 13, y - 16, 8, 30);
+
+  // Ícone + etiqueta curta
+  ctx.fillStyle = '#0b0c12';
+  ctx.font = 'bold 22px "Chakra Petch", sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText(theme.label, x, y + 8);
+
+  ctx.font = 'bold 14px Bangers, Impact, sans-serif';
+  ctx.lineWidth = 4;
+  ctx.strokeStyle = '#0b0c12';
+  ctx.strokeText(theme.tag, x, y - 28);
+  ctx.fillStyle = '#ffffff';
+  ctx.fillText(theme.tag, x, y - 28);
   ctx.restore();
 }

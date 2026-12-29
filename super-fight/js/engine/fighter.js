@@ -3,7 +3,7 @@ import { game } from '../state.js';
 import { HERO_SPECS, AI_PROFILES } from '../data/roster.js';
 import { getFighterSpec } from '../data/alt-costumes.js';
 import { SFX } from '../audio/sfx.js';
-import { getRecords, saveRecords } from '../storage/persistence.js';
+import { getRecords, saveRecords, unlockMedal } from '../storage/persistence.js';
 import { getP1Keys, keysDown, keysJust, touchDown, touchJust, doubleTap } from '../input/controls.js';
 import { spawnComicImpact, spawnDust, spawnSparks, spawnArc, spawnBlockShield, spawnCrack, spawnThemeFx } from './combat.js';
 import { updateFighterAI } from './ai.js';
@@ -42,6 +42,7 @@ export class Fighter {
     this.stun = 0;
     this.stunTimer = 0;
     this.slowTimer = 0;
+    this.itemShield = false;
     this.state = 'idle'; // idle|walk|crouch|jump|dash|attack|block|hitstun|knockdown|dizzy|win
     this.stateTimer = 0;
     this.attack = null;
@@ -373,6 +374,19 @@ export class Fighter {
       return;
     }
 
+    // Escudo rápido (cápsula tática): absorve/reduz fortemente o próximo golpe sofrido
+    if (this.itemShield) {
+      this.itemShield = false;
+      const reduced = Math.max(1, Math.round(atk.dmg * 0.25));
+      this.hp = Math.max(1, this.hp - reduced);
+      this.vx = -this.facing * (atk.kb * 0.45);
+      SFX.block();
+      spawnBlockShield(this.x + this.facing * 26, this.y - 105, this.facing);
+      spawnComicImpact(this.x, this.y - 145, 'ESCUDO!', '#facc15');
+      spawnSparks(this.x, this.y - 105, '#facc15', 8, 85);
+      return;
+    }
+
     // Acerto limpo
     const counter = (this.state === 'attack' && !!this.attack && atk.level !== 'throw') || false;
     const dmg = Math.max(1, Math.round(atk.dmg * (counter ? 1.15 : 1)));
@@ -391,6 +405,7 @@ export class Fighter {
         recordsData.maxCombo = attacker.comboCount;
         saveRecords();
       }
+      if (attacker.comboCount >= 4) unlockMedal('comboMaster');
       if (game.arcade.active && attacker.comboCount > game.arcade.maxCombo) {
         game.arcade.maxCombo = attacker.comboCount;
       }
@@ -435,6 +450,7 @@ export class Fighter {
     }
 
     if (this.hp <= 0) {
+      if (attacker.slot === 0 && atk.isSuper) unlockMedal('maxPower');
       this.state = 'knockdown';
       this.stateTimer = 2.5;
       this.vx = -this.facing * 360;

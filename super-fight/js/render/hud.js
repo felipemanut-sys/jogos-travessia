@@ -295,4 +295,33 @@ export function drawHUD(ctx) {
     }
     ctx.restore();
   }
+
+  // Aviso discreto no topo ao destravar uma nova medalha
+  if (game.medalToast) {
+    const mt = game.medalToast;
+    const p = clamp(1 - mt.timer / (mt.maxTimer || 3.1), 0, 1);
+    const slide = p < 0.12 ? p / 0.12 : p > 0.85 ? 1 - (p - 0.85) / 0.15 : 1;
+    const w = 370;
+    const h = 44;
+    const bx = W / 2 - w / 2;
+    const by = 112 - (1 - slide) * 28;
+    ctx.save();
+    ctx.globalAlpha = clamp(slide, 0, 1);
+    ctx.fillStyle = '#0b0c12';
+    ctx.beginPath();
+    ctx.roundRect(bx + 4, by + 4, w, h, 10);
+    ctx.fill();
+    ctx.fillStyle = '#fef08a';
+    ctx.strokeStyle = '#0b0c12';
+    ctx.lineWidth = 3.5;
+    ctx.beginPath();
+    ctx.roundRect(bx, by, w, h, 10);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#0b0c12';
+    ctx.font = 'bold 16px "Chakra Petch", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(`${mt.icon} MEDALHA: ${mt.name.toUpperCase()}!`, W / 2, by + 28, w - 20);
+    ctx.restore();
+  }
 }

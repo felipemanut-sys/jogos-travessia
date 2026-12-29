@@ -176,12 +176,10 @@
 
       <!-- Pausa -->
       <section id="pauseOverlay" class="overlay hidden">
-        <div class="comic-panel" style="max-width:740px;">
+        <div class="comic-panel pause-panel" style="max-width:740px;">
           <div class="issue-tag">COMBATE PAUSADO</div>
-          <h2 class="victory-title" style="font-size:2.2rem;">LISTA DE GOLPES</h2>
-          <p style="font-size:0.84rem; font-weight:700; margin:0 0 6px;">
-            Dica: <strong>Trás</strong> defende • <strong>Baixo+Chute</strong> dá rasteira • <strong>Soco+Chute</strong> perto agarra • Emende <strong>Soco → Chute → Especial</strong> para Combos!
-          </p>
+          <h2 class="victory-title" style="font-size:2rem;">COMANDOS E GOLPES</h2>
+          <div id="pauseQuickCard" class="pause-quick-card"></div>
           <div id="pauseMovesGrid" class="moves-grid"></div>
           <div class="victory-actions">
             <button id="btnResume" class="comic-btn primary" type="button">Continuar (P)</button>
@@ -245,14 +243,18 @@
 
       <!-- Recordes -->
       <section id="recordsOverlay" class="overlay hidden">
-        <div class="comic-panel" style="max-width:640px;">
+        <div class="comic-panel records-panel" style="max-width:720px;">
           <div class="issue-tag">HALL DA FAMA • SUPER FIGHT!</div>
-          <h2 class="victory-title" style="font-size:2.1rem;">PLACAR DE RECORDES</h2>
+          <h2 class="victory-title" style="font-size:2rem;">PLACAR DE RECORDES</h2>
           <div id="careerStatsStrip" class="stats-strip"></div>
           <table class="records-table">
             <thead><tr><th>#</th><th>Herói</th><th>Pontos</th><th>Nível</th><th>Resultado</th></tr></thead>
             <tbody id="recordsTableBody"></tbody>
           </table>
+          <div class="medals-section">
+            <h3 class="medals-heading">QUADRO DE MEDALHAS (<span id="medalsCount">0/8</span>)</h3>
+            <div id="medalsGrid" class="medals-grid"></div>
+          </div>
           <div class="victory-actions">
             <button id="btnClearRecords" class="comic-btn danger" type="button">Zerar Recordes</button>
             <button id="btnCloseRecords" class="comic-btn primary" type="button">Fechar</button>
