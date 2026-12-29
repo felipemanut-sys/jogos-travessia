@@ -1,12 +1,45 @@
-// Retratos ilustrados (Onda 1 — Cap. 1) com fallback automático em SVG para Caps. 2 a 5
+// Retratos ilustrados (Ondas 1 e 3 — Caps. 1 a 5) com fallback automático em SVG
 
 export const PORTRAIT_IMAGES = {
-  batnoam: './assets/retratos/batnoam.webp',
-  adon:    './assets/retratos/adon.webp',
-  milki:   './assets/retratos/milki.webp',
-  pratico: './assets/retratos/pratico.webp',
-  neferet: './assets/retratos/neferet.webp',
-  sinete:  './assets/retratos/sinete.webp'
+  // Onda 1 (Cap. 1)
+  batnoam:        './assets/retratos/batnoam.webp',
+  adon:           './assets/retratos/adon.webp',
+  milki:          './assets/retratos/milki.webp',
+  pratico:        './assets/retratos/pratico.webp',
+  neferet:        './assets/retratos/neferet.webp',
+  sinete:         './assets/retratos/sinete.webp',
+
+  // Onda 3 (Cap. 2 + Elissa)
+  hanon:          './assets/retratos/hanon.webp',
+  bomilcar:       './assets/retratos/bomilcar.webp',
+  mago_gadir:     './assets/retratos/mago_gadir.webp',
+  aruns:          './assets/retratos/aruns.webp',
+  kallisto:       './assets/retratos/kallisto.webp',
+  elissa:         './assets/retratos/elissa.webp',
+
+  // Onda 3 (Cap. 3 + Biblos)
+  arishat:        './assets/retratos/arishat.webp',
+  hasdrubal:      './assets/retratos/hasdrubal.webp',
+  demetrio:       './assets/retratos/demetrio.webp',
+  nicias:         './assets/retratos/nicias.webp',
+  quinto_fabio:   './assets/retratos/quinto_fabio.webp',
+  biblos_mestre:  './assets/retratos/biblos_mestre.webp',
+
+  // Onda 3 (Cap. 4 + Cítio)
+  mago_zakar:     './assets/retratos/mago_zakar.webp',
+  sofonisba:      './assets/retratos/sofonisba.webp',
+  cipiao:         './assets/retratos/cipiao.webp',
+  hamilcar:       './assets/retratos/hamilcar.webp',
+  berenice:       './assets/retratos/berenice.webp',
+  citio_merc:     './assets/retratos/citio_merc.webp',
+
+  // Onda 3 (Cap. 5 + Rodes)
+  aurelia:        './assets/retratos/aurelia.webp',
+  marco_lucio:    './assets/retratos/marco_lucio.webp',
+  hiempsal:       './assets/retratos/hiempsal.webp',
+  claudia_helena: './assets/retratos/claudia_helena.webp',
+  abdalonimo:     './assets/retratos/abdalonimo.webp',
+  nikias:         './assets/retratos/nikias.webp'
 };
 
 const PALETAS = {

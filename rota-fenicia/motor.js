@@ -28,13 +28,31 @@ const DADO_SPRITE_IMAGE = './assets/sprites/dado.webp';
 const SINETE_IMAGE = './assets/retratos/sinete.webp';
 
 const PRODUCT_SPRITES = {
+  // Onda 1
   purpura:        './assets/sprites/purpura.webp',
   cedro:          './assets/sprites/cedro.webp',
   papiro:         './assets/sprites/papiro.webp',
   cobre:          './assets/sprites/cobre.webp',
   vinho:          './assets/sprites/vinho.webp',
   vidro:          './assets/sprites/vidro.webp',
-  vidro_refinado: './assets/sprites/vidro.webp'
+
+  // Onda 3 (Caps. 1 a 5)
+  trigo:          './assets/sprites/trigo.webp',
+  azeite:         './assets/sprites/azeite.webp',
+  sal:            './assets/sprites/sal.webp',
+  ervas:          './assets/sprites/ervas.webp',
+  bronze:         './assets/sprites/bronze.webp',
+  ferro:          './assets/sprites/ferro.webp',
+  prata_bruta:    './assets/sprites/prata_bruta.webp',
+  prata:          './assets/sprites/prata.webp',
+  estanho:        './assets/sprites/estanho.webp',
+  marmore:        './assets/sprites/marmore.webp',
+  linho:          './assets/sprites/linho.webp',
+  ceramica:       './assets/sprites/ceramica.webp',
+  azeite_fino:    './assets/sprites/azeite_fino.webp',
+  vidro_refinado: './assets/sprites/vidro_refinado.webp',
+  artesanato:     './assets/sprites/artesanato.webp',
+  garum:          './assets/sprites/garum.webp'
 };
 
 function getProductIconHTML(pid, fallbackEmoji = '', sizeClass = 'w-7 h-7') {
