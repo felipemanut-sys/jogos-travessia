@@ -6,6 +6,7 @@ import {
   isRivalry,
   POSTURES,
   STYLES,
+  FORMATIONS,
   DEFAULT_TACTICS,
   TRAINING_INTENSITIES,
   MANAGER_ORIGINS,
@@ -13,6 +14,7 @@ import {
   makePlayer,
   generateSquad,
   autoLineupSquad,
+  posCompat,
   calcTeamPower,
   fmtMoney
 } from './clubs.js';
@@ -2096,7 +2098,79 @@ function getWeekEvents(startIso) {
   return days;
 }
 
+/* =====================================================================
+   RODADA 6A: ATALHOS TÁTICOS & POUPAR CANSADOS
+   ===================================================================== */
+const TACTIC_PRESETS = {
+  'pressao-casa': {
+    lbl: 'Pressão em Casa',
+    posture: 'pressao',
+    style: 'toque',
+    tactics: { lineHeight: 'alta', passing: 'curto', tempo: 'intenso', pressing: 'alta' }
+  },
+  'contra-ataque': {
+    lbl: 'Contra-Ataque',
+    posture: 'retranca',
+    style: 'contra',
+    tactics: { lineHeight: 'baixa', passing: 'direto', tempo: 'intenso', pressing: 'bola' }
+  },
+  posse: {
+    lbl: 'Posse Controlada',
+    posture: 'equilibrado',
+    style: 'toque',
+    tactics: { lineHeight: 'media', passing: 'curto', tempo: 'cadenciado', pressing: 'bola' }
+  },
+  fechar: {
+    lbl: 'Fechar a Casinha',
+    posture: 'retranca',
+    style: 'contra',
+    tactics: { lineHeight: 'baixa', passing: 'direto', tempo: 'cadenciado', pressing: 'zonal' }
+  }
+};
+
+function restTiredSquad(squad, formKey = '4-3-3', threshold = 65) {
+  if (!Array.isArray(squad) || squad.length <= 11) return { squad, count: 0 };
+  const next = [...squad];
+  const slots = FORMATIONS[formKey] || FORMATIONS['4-3-3'];
+  const usedBench = new Set();
+  let count = 0;
+
+  for (let i = 0; i < 11; i++) {
+    const starter = next[i];
+    if (!starter || starter.energy >= threshold) continue;
+    const slotPos = slots[i] ? slots[i].r : starter.pos;
+
+    let bestJ = -1;
+    let bestScore = -1;
+    for (let j = 11; j < next.length; j++) {
+      if (usedBench.has(j)) continue;
+      const cand = next[j];
+      if (!cand || cand.susp > 0 || cand.injury > 0) continue;
+      if (cand.energy < threshold && cand.energy <= starter.energy + 10) continue;
+      const compat = posCompat(cand.pos, slotPos);
+      if (compat < 0.72) continue;
+      const energyBonus = cand.energy >= threshold ? 1.08 : 0.85;
+      const score = cand.ovr * compat * (0.65 + cand.energy / 280) * energyBonus;
+      if (score > bestScore) {
+        bestScore = score;
+        bestJ = j;
+      }
+    }
+
+    if (bestJ >= 11) {
+      usedBench.add(bestJ);
+      const tmp = next[i];
+      next[i] = next[bestJ];
+      next[bestJ] = tmp;
+      count++;
+    }
+  }
+  return { squad: next, count };
+}
+
 export {
+  TACTIC_PRESETS,
+  restTiredSquad,
   makeISO,
   parseISO,
   addDays,

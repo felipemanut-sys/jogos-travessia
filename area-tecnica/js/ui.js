@@ -30,6 +30,8 @@ import {
   getFinanceForecast,
   xpForNextLevel,
   getOpponentReport,
+  getClubTacticalProfile,
+  TACTIC_PRESETS,
   ensureValidRoles,
   getMatchImportance,
   migrateSave,
@@ -672,10 +674,34 @@ function renderTacticsBoard() {
   const s = App.save, c = getClub(s.myClubId), sq = s.squads[s.myClubId];
   const tactics = { ...DEFAULT_TACTICS, ...(s.tactics || {}) };
   s.tactics = tactics;
+  const slots = FORMATIONS[s.formation] || FORMATIONS['4-3-3'];
+
+  // Abas mobile (Titulares / Reservas)
+  const mobTab = App.tacticsMobileTab === 'bench' ? 'bench' : 'pitch';
+  const mainGrid = document.getElementById('tacticsMainGrid');
+  if (mainGrid) {
+    mainGrid.classList.toggle('show-pitch', mobTab === 'pitch');
+    mainGrid.classList.toggle('show-bench', mobTab === 'bench');
+  }
+  document.querySelectorAll('.tac-mtab').forEach(b => {
+    b.classList.toggle('active', b.dataset.val === mobTab);
+  });
+  const benchTabCount = document.getElementById('tacBenchTabCount');
+  if (benchTabCount) benchTabCount.textContent = String(Math.max(0, sq.length - 11));
 
   document.querySelectorAll('#formGroup .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.val === s.formation));
   document.querySelectorAll('#postureGroup .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.val === s.posture));
   document.querySelectorAll('#styleGroup .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.val === s.style));
+
+  // Destaque de atalho tático ativo
+  document.querySelectorAll('#tacticPresetsBox .tac-preset-btn').forEach(b => {
+    const pr = TACTIC_PRESETS[b.dataset.val];
+    const match = pr
+      && s.posture === pr.posture
+      && s.style === pr.style
+      && Object.keys(pr.tactics).every(k => tactics[k] === pr.tactics[k]);
+    b.classList.toggle('active', Boolean(match));
+  });
 
   const tacLvl = (s.manager && s.manager.skills && s.manager.skills.tatica) || 1;
   const pow = calcTeamPower(sq.slice(0, 11), s.formation, s.posture, s.style, true, s.trainingBonus, tactics, tacLvl);
@@ -686,7 +712,85 @@ function renderTacticsBoard() {
     <span>OVR <strong style="color:var(--gold);">${pow.ovr}</strong></span>
   `;
 
-  // 4 novas instruções táticas
+  // Alerta discreto de coerência em 1 linha
+  const cohEl = document.getElementById('tacticCoherenceAlert');
+  if (cohEl) {
+    const starters = sq.slice(0, 11);
+    const tiredCount = starters.filter(p => p && p.energy < 65).length;
+    const unavailCount = starters.filter(p => p && (p.injury > 0 || p.susp > 0)).length;
+    let alertMsg = '';
+    if (unavailCount > 0) {
+      alertMsg = `⚠️ ${unavailCount} titular(es) indisponível(is) (lesão/suspensão) — clique em "Melhor 11" ou troque na mesa.`;
+    } else if ((s.posture === 'pressao' || tactics.pressing === 'alta' || tactics.tempo === 'intenso') && tiredCount >= 3) {
+      alertMsg = `⚠️ Tática exigente com ${tiredCount} titulares abaixo de 65% de energia — considere poupar ou reduzir o ritmo.`;
+    } else if (s.posture === 'retranca' && tactics.lineHeight === 'alta') {
+      alertMsg = `⚠️ Retranca com linha alta abre espaço nas costas — ajuste a linha defensiva para Baixa ou Média.`;
+    }
+    if (alertMsg) {
+      cohEl.textContent = alertMsg;
+      cohEl.classList.remove('hidden');
+    } else {
+      cohEl.classList.add('hidden');
+    }
+  }
+
+  // Raio-X por Setor vs Próximo Rival
+  const nxt = getMyNextMatch();
+  const xrayEl = document.getElementById('tacticsSectorXray');
+  if (xrayEl) {
+    if (nxt && nxt.match) {
+      const isHome = nxt.match.h === s.myClubId;
+      const oppId = isHome ? nxt.match.a : nxt.match.h;
+      const oppClub = getClub(oppId);
+      const oppProf = getClubTacticalProfile(oppClub);
+      const oppPow = calcTeamPower(
+        s.squads[oppId].slice(0, 11),
+        oppProf.formation,
+        oppProf.posture,
+        oppProf.style,
+        !isHome
+      );
+      const sectors = [
+        { lbl: 'Ataque', me: pow.atq, opp: oppPow.atq },
+        { lbl: 'Meio-Campo', me: pow.mei, opp: oppPow.mei },
+        { lbl: 'Defesa', me: pow.def, opp: oppPow.def }
+      ];
+      xrayEl.innerHTML = `
+        <div class="xray-head">
+          <span class="kicker">📊 Raio-X por Setor vs ${oppClub.abbr}</span>
+          <span class="tabular" style="font-size:0.7rem;color:var(--muted);">${c.abbr} ${pow.ovr} × ${oppPow.ovr} ${oppClub.abbr}</span>
+        </div>
+        <div class="sector-xray-list tabular">
+          ${sectors.map(sc => {
+            const total = Math.max(1, sc.me + sc.opp);
+            const mePct = Math.round((sc.me / total) * 100);
+            const diff = sc.me - sc.opp;
+            const dCol = diff > 0 ? '#6ee7b7' : diff < 0 ? '#fca5a5' : 'var(--muted)';
+            const dTxt = diff > 0 ? `+${diff}` : String(diff);
+            return `
+              <div class="sx-row">
+                <div class="sx-top">
+                  <strong>${sc.me}</strong>
+                  <span>${sc.lbl} <em style="color:${dCol};">(${dTxt})</em></span>
+                  <strong>${sc.opp}</strong>
+                </div>
+                <div class="sx-track">
+                  <div class="sx-me" style="width:${mePct}%;"></div>
+                  <div class="sx-opp" style="width:${100 - mePct}%;"></div>
+                </div>
+              </div>`;
+          }).join('')}
+        </div>
+      `;
+    } else {
+      xrayEl.innerHTML = `
+        <span class="kicker">📊 Raio-X por Setor</span>
+        <p style="font-size:0.78rem;color:var(--muted);margin-top:8px;">Sem próximo adversário agendado no momento.</p>
+      `;
+    }
+  }
+
+  // 4 instruções táticas
   const instBox = document.getElementById('tacticInstructionsBox');
   if (instBox) {
     instBox.innerHTML = Object.entries(TACTIC_INSTRUCTIONS).map(([key, cfg]) => `
@@ -725,7 +829,6 @@ function renderTacticsBoard() {
   const roles = s.roles || {};
   const rrEl = document.getElementById('tacticsRivalReport');
   if (rrEl) {
-    const nxt = getMyNextMatch();
     if (nxt && nxt.match) {
       const oppId = nxt.match.h === s.myClubId ? nxt.match.a : nxt.match.h;
       const rep = getOpponentReport(s, oppId);
@@ -760,21 +863,31 @@ function renderTacticsBoard() {
   fillRoleSelect('rolePenaltySelect', roles.penaltyId, true);
   fillRoleSelect('roleFreeKickSelect', roles.freeKickId, true);
 
+  // Mesa Tática: 11 titulares com selos diretos (C, P, F, Suspensão, DM)
   const pitch = document.getElementById('tacticalPitch');
   pitch.querySelectorAll('.pitch-node').forEach(n => n.remove());
-  const slots = FORMATIONS[s.formation];
   sq.slice(0, 11).forEach((p, i) => {
     const sl = slots[i];
     const comp = posCompat(p.pos, sl.r);
     const dotCol = (p.susp > 0 || p.injury > 0) ? '#ef4444' : comp === 1 ? '#10b981' : comp >= 0.85 ? '#f59e0b' : '#ef4444';
-    const isCap = p.id === roles.captainId;
+    const roleMarks = [];
+    if (p.id === roles.captainId) roleMarks.push('<span class="role-chip rc-c" title="Capitão">C</span>');
+    if (p.id === roles.penaltyId) roleMarks.push('<span class="role-chip rc-p" title="Batedor de Pênaltis">P</span>');
+    if (p.id === roles.freeKickId) roleMarks.push('<span class="role-chip rc-f" title="Batedor de Faltas">F</span>');
+    const statusChip = p.injury > 0
+      ? `<span class="node-status ns-dm" title="Lesionado (${p.injury}d)">DM</span>`
+      : p.susp > 0
+        ? `<span class="node-status ns-red" title="Suspenso (${p.susp}j)">🟥</span>`
+        : '';
+
     const div = document.createElement('div');
     div.className = `pitch-node ${App.selectedSquadIdx === i ? 'selected' : ''}`;
     div.style.left = `${sl.x}%`; div.style.top = `${sl.y}%`;
     div.dataset.action = 'click-player'; div.dataset.idx = i;
     div.innerHTML = `
       <div class="jersey tabular" style="background:${sl.r === 'GOL' ? '#d97706' : c.c1};">
-        ${p.num}<span class="compat-dot" style="background:${dotCol};"></span>${isCap ? `<span class="cap-badge" title="Capitão">C</span>` : ''}
+        ${p.num}<span class="compat-dot" style="background:${dotCol};"></span>${statusChip}
+        ${roleMarks.length ? `<div class="role-chips-row">${roleMarks.join('')}</div>` : ''}
       </div>
       <div class="node-lbl">${p.short} <span style="color:var(--gold);">${p.ovr}</span></div>
       <div class="e-bar"><div style="width:${p.energy}%;background:${p.energy > 65 ? '#10b981' : p.energy > 38 ? '#f59e0b' : '#ef4444'};"></div></div>
@@ -782,19 +895,71 @@ function renderTacticsBoard() {
     pitch.appendChild(div);
   });
 
-  document.getElementById('benchList').innerHTML = sq.map((p, i) => `
-    <div class="squad-row ${App.selectedSquadIdx === i ? 'selected' : ''}" data-action="click-player" data-idx="${i}">
-      <span class="pos-b pos-${p.pos}">${p.pos}</span>
-      <div style="flex:1;min-width:0;">
-        <div style="font-size:0.82rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
-          ${i < 11 ? '★ ' : ''}${p.short}${p.id === roles.captainId ? `<span class="cap-pill" title="Capitão">C</span>` : ''} ${p.trait ? TRAITS[p.trait].icon : ''} ${p.susp ? `<span style="color:#fca5a5;font-size:0.68rem;">🟥${p.susp}j</span>` : ''} ${p.injury ? `<span style="color:#fcd34d;font-size:0.68rem;">🚑${p.injury}d</span>` : ''}
+  // Painel Lateral: SOMENTE reservas (índice 11+)
+  const selIdx = App.selectedSquadIdx;
+  const comparingStarter = selIdx !== null && selIdx >= 0 && selIdx < 11 && sq[selIdx] ? sq[selIdx] : null;
+  const compareSlot = comparingStarter && slots[selIdx] ? slots[selIdx].r : null;
+  const hintEl = document.getElementById('benchCompareHint');
+  if (hintEl) {
+    if (comparingStarter) {
+      hintEl.innerHTML = `Trocando <strong style="color:var(--gold);">${comparingStarter.short}</strong> (${compareSlot} ${comparingStarter.ovr})`;
+    } else if (selIdx !== null && selIdx >= 11 && sq[selIdx]) {
+      hintEl.innerHTML = `Selecionado: <strong style="color:var(--gold);">${sq[selIdx].short}</strong>`;
+    } else {
+      hintEl.textContent = 'Toque em 2 jogadores para trocar';
+    }
+  }
+
+  const renderReserveRow = (p, i, subNum = null) => {
+    const ene = Math.round(p.energy);
+    const eneCol = ene >= 65 ? '#10b981' : ene >= 40 ? '#f59e0b' : '#ef4444';
+    let compareHtml = '';
+    if (comparingStarter && compareSlot) {
+      const fit = getFitBadge(p.pos, compareSlot);
+      const diff = p.ovr - comparingStarter.ovr;
+      const dCls = diff > 0 ? 'up' : diff < 0 ? 'down' : 'eq';
+      const dTxt = diff > 0 ? `+${diff}` : diff === 0 ? '=' : String(diff);
+      compareHtml = `<div class="res-compare">
+        <span class="sub-fit-pill ${fit.cls}">${fit.label}</span>
+        <span class="ovr-delta-pill ${dCls}">${dTxt}</span>
+      </div>`;
+    }
+    const roleTags = [
+      p.id === roles.captainId ? '<span class="cap-pill" title="Capitão">C</span>' : '',
+      p.id === roles.penaltyId ? '<span class="cap-pill" title="Pênalti">P</span>' : '',
+      p.id === roles.freeKickId ? '<span class="cap-pill" title="Falta">F</span>' : ''
+    ].filter(Boolean).join('');
+
+    return `
+      <div class="squad-row res-row ${App.selectedSquadIdx === i ? 'selected' : ''}" data-action="click-player" data-idx="${i}">
+        ${subNum !== null ? `<span class="res-num tabular">${subNum}</span>` : ''}
+        <span class="pos-b pos-${p.pos}">${p.pos}</span>
+        <div class="res-main">
+          <div class="res-name">
+            ${p.short}${roleTags} ${p.trait ? TRAITS[p.trait].icon : ''}
+            ${p.susp ? `<span style="color:#fca5a5;font-size:0.66rem;">🟥${p.susp}j</span>` : ''}
+            ${p.injury ? `<span style="color:#fcd34d;font-size:0.66rem;">DM ${p.injury}d</span>` : ''}
+          </div>
+          ${compareHtml}
         </div>
-      </div>
-      <span class="tabular" style="font-weight:800;font-size:0.82rem;color:var(--gold);">${p.ovr}</span>
-      <span class="tabular" style="font-size:0.74rem;color:var(--muted);min-width:34px;text-align:right;">${p.energy}%</span>
-      <button class="icon-pill" style="width:28px;height:28px;font-size:0.76rem;" data-action="open-player" data-idx="${i}" title="Ficha">ℹ️</button>
-    </div>
-  `).join('');
+        <span class="tabular" style="font-weight:800;font-size:0.82rem;color:var(--gold);">${p.ovr}</span>
+        <span class="tabular" style="font-size:0.72rem;color:${eneCol};font-weight:700;min-width:32px;text-align:right;">${ene}%</span>
+        <button type="button" class="icon-pill" style="width:26px;height:26px;font-size:0.72rem;" data-action="open-player" data-idx="${i}" title="Ficha">ℹ️</button>
+      </div>`;
+  };
+
+  const related = sq.slice(11, 22);
+  const unrelated = sq.slice(22);
+  const benchHtml = [
+    `<div class="bench-section-hdr"><span>Relacionados para o Jogo (${related.length})</span><span class="bench-sec-tag">Banco</span></div>`,
+    related.length
+      ? related.map((p, k) => renderReserveRow(p, 11 + k, k + 1)).join('')
+      : `<div class="bench-empty">Nenhum reserva relacionado.</div>`,
+    unrelated.length ? `<div class="bench-section-hdr bench-sec-div"><span>Não Relacionados (${unrelated.length})</span><span class="bench-sec-tag muted">Fora</span></div>` : '',
+    unrelated.map((p, k) => renderReserveRow(p, 22 + k, null)).join('')
+  ].join('');
+
+  document.getElementById('benchList').innerHTML = benchHtml;
 }
 
 function getSquadStatusInfo(p, origIdx) {
@@ -1640,7 +1805,7 @@ function renderSubModalHTML(opts) {
   const slots = FORMATIONS[form] || FORMATIONS['4-3-3'];
   const totalQueued = subsUsed + pendingSubs.length;
   const subsLeft = Math.max(0, maxSubs - totalQueued);
-  const bench = sq.slice(11, 18).map((p, i) => ({ p, idx: 11 + i })).filter(x => x.p && !x.p.subbedOut && !x.p.red);
+  const bench = sq.slice(11, 22).map((p, i) => ({ p, idx: 11 + i })).filter(x => x.p && !x.p.subbedOut && !x.p.red);
 
   const pendingByOut = new Map(pendingSubs.map((s, k) => [s.outIdx, { ...s, k }]));
   const pendingByIn = new Map(pendingSubs.map((s, k) => [s.inIdx, { ...s, k }]));

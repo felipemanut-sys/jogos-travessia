@@ -258,64 +258,85 @@
 
       <!-- SUB-ABA 1: TÁTICA -->
       <div id="subTacticsTatica">
-        <div class="hub-grid">
-          <div class="card">
-            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
+        <div class="tactics-mobile-tabs" role="tablist">
+          <button type="button" class="tac-mtab active" data-action="set-tactics-mobile-tab" data-val="pitch">🧭 Titulares (11)</button>
+          <button type="button" class="tac-mtab" data-action="set-tactics-mobile-tab" data-val="bench">🪑 Reservas (<span id="tacBenchTabCount">0</span>)</button>
+        </div>
+
+        <div class="tactics-main-grid show-pitch" id="tacticsMainGrid">
+          <!-- Coluna Esquerda: Mesa Tática -->
+          <div class="card tac-col-pitch">
+            <div class="tac-top-bar">
               <div class="seg-group" id="formGroup">
-                <button class="seg-btn" data-action="set-form" data-val="4-3-3">4-3-3</button>
-                <button class="seg-btn" data-action="set-form" data-val="4-4-2">4-4-2</button>
-                <button class="seg-btn" data-action="set-form" data-val="3-5-2">3-5-2</button>
-                <button class="seg-btn" data-action="set-form" data-val="4-2-3-1">4-2-3-1</button>
-                <button class="seg-btn" data-action="set-form" data-val="4-1-4-1">4-1-4-1</button>
+                <button type="button" class="seg-btn" data-action="set-form" data-val="4-3-3">4-3-3</button>
+                <button type="button" class="seg-btn" data-action="set-form" data-val="4-4-2">4-4-2</button>
+                <button type="button" class="seg-btn" data-action="set-form" data-val="3-5-2">3-5-2</button>
+                <button type="button" class="seg-btn" data-action="set-form" data-val="4-2-3-1">4-2-3-1</button>
+                <button type="button" class="seg-btn" data-action="set-form" data-val="4-1-4-1">4-1-4-1</button>
               </div>
-              <button class="btn btn-gold btn-sm" data-action="auto-lineup">✨ Auto-Escalar</button>
-            </div>
-            <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center;justify-content:space-between;">
-              <div class="seg-group" id="postureGroup">
-                <button class="seg-btn" data-action="set-posture" data-val="retranca">Retranca</button>
-                <button class="seg-btn" data-action="set-posture" data-val="equilibrado">Equilibrado</button>
-                <button class="seg-btn" data-action="set-posture" data-val="pressao">Pressão Alta</button>
-              </div>
-              <div class="seg-group" id="styleGroup">
-                <button class="seg-btn" data-action="set-style" data-val="toque">Toque Curto</button>
-                <button class="seg-btn" data-action="set-style" data-val="contra">Contra-Ataque</button>
-                <button class="seg-btn" data-action="set-style" data-val="aerea">Bola Aérea</button>
+              <div class="tac-agility-btns">
+                <button type="button" class="btn btn-gold btn-sm" data-action="auto-lineup">✨ Melhor 11</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-action="rest-tired">🔋 Poupar Cansados</button>
               </div>
             </div>
-            <div id="teamRatingsBar" class="tabular" style="display:flex;flex-wrap:wrap;gap:10px;margin-top:10px;font-size:0.78rem;color:var(--muted);"></div>
+
+            <div id="teamRatingsBar" class="tabular tac-ratings-bar"></div>
 
             <div class="pitch-2d" id="tacticalPitch">
               <div class="p-line"></div><div class="p-circ"></div><div class="p-box-t"></div><div class="p-box-b"></div>
             </div>
-            <p style="font-size:0.74rem;color:var(--muted);text-align:center;margin-top:8px;">
-              Toque em dois jogadores para trocar. Clique em ℹ️ para abrir a ficha completa.
+
+            <p class="tac-hint">
+              Toque em 2 jogadores para trocar. Selos na peça: <strong>C</strong> Capitão • <strong>P</strong> Pênalti • <strong>F</strong> Falta • <strong>DM</strong> Lesão.
             </p>
           </div>
 
-          <div style="display:flex;flex-direction:column;gap:14px;">
-            <details class="card rival-report-details" id="tacticsRivalReport"></details>
-
-            <div class="card">
-              <span class="kicker">🎛 Instruções Táticas</span>
-              <div id="tacticInstructionsBox" class="tactic-inst-grid"></div>
-              <div id="tacticImpactSummary" class="tactic-impact-bars tabular"></div>
+          <!-- Coluna Direita: SOMENTE Reservas (11 Relacionados + Não Relacionados) -->
+          <div class="card tac-col-bench">
+            <div class="tac-bench-head">
+              <span class="kicker">🪑 Banco &amp; Reservas</span>
+              <span id="benchCompareHint" class="tac-bench-hint">Toque para trocar</span>
             </div>
+            <div id="benchList" class="tac-bench-list"></div>
+          </div>
+        </div>
 
-            <div class="card" id="squadRolesCard">
-              <span class="kicker">🏅 Funções do Elenco</span>
-              <div class="roles-grid">
-                <label class="role-field"><span>©️ Capitão</span><select id="roleCaptainSelect"></select></label>
-                <label class="role-field"><span>⚽ Batedor de Pênaltis</span><select id="rolePenaltySelect"></select></label>
-                <label class="role-field"><span>🎯 Batedor de Faltas</span><select id="roleFreeKickSelect"></select></label>
+        <div class="tactics-extra-grid">
+          <div class="card" id="tacticsSectorXray"></div>
+
+          <div class="card">
+            <span class="kicker">⚡ Atalhos Táticos</span>
+            <div class="tac-presets-grid" id="tacticPresetsBox">
+              <button type="button" class="tac-preset-btn" data-action="apply-tactic-preset" data-val="pressao-casa">🔥 Pressão em Casa</button>
+              <button type="button" class="tac-preset-btn" data-action="apply-tactic-preset" data-val="contra-ataque">⚡ Contra-Ataque</button>
+              <button type="button" class="tac-preset-btn" data-action="apply-tactic-preset" data-val="posse">🎯 Posse Controlada</button>
+              <button type="button" class="tac-preset-btn" data-action="apply-tactic-preset" data-val="fechar">🛡️ Fechar a Casinha</button>
+            </div>
+            <div id="tacticCoherenceAlert" class="tac-coherence-alert hidden"></div>
+            <div class="tac-manual-row">
+              <div class="seg-group" id="postureGroup">
+                <button type="button" class="seg-btn" data-action="set-posture" data-val="retranca">Retranca</button>
+                <button type="button" class="seg-btn" data-action="set-posture" data-val="equilibrado">Equilibrado</button>
+                <button type="button" class="seg-btn" data-action="set-posture" data-val="pressao">Pressão Alta</button>
+              </div>
+              <div class="seg-group" id="styleGroup">
+                <button type="button" class="seg-btn" data-action="set-style" data-val="toque">Toque Curto</button>
+                <button type="button" class="seg-btn" data-action="set-style" data-val="contra">Contra-Ataque</button>
+                <button type="button" class="seg-btn" data-action="set-style" data-val="aerea">Bola Aérea</button>
               </div>
             </div>
+            <div id="tacticInstructionsBox" class="tactic-inst-grid"></div>
+            <div id="tacticImpactSummary" class="tactic-impact-bars tabular"></div>
+          </div>
 
-            <div class="card">
-              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-                <span class="kicker">Banco &amp; Reservas</span>
-                <span style="font-size:0.72rem;color:var(--muted);">Pos • Nome • OVR • Energia</span>
-              </div>
-              <div id="benchList" style="display:flex;flex-direction:column;gap:6px;max-height:360px;overflow-y:auto;"></div>
+          <details class="card rival-report-details" id="tacticsRivalReport"></details>
+
+          <div class="card" id="squadRolesCard">
+            <span class="kicker">🏅 Funções do Elenco</span>
+            <div class="roles-grid">
+              <label class="role-field"><span>©️ Capitão</span><select id="roleCaptainSelect"></select></label>
+              <label class="role-field"><span>⚽ Batedor de Pênaltis</span><select id="rolePenaltySelect"></select></label>
+              <label class="role-field"><span>🎯 Batedor de Faltas</span><select id="roleFreeKickSelect"></select></label>
             </div>
           </div>
         </div>

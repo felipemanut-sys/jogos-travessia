@@ -24,6 +24,8 @@ import {
   loanOutPlayer,
   loanInPlayer,
   buyLoanedPlayer,
+  TACTIC_PRESETS,
+  restTiredSquad,
   registerSeasonHooks
 } from './season.js';
 import { MatchEngine, registerMatchHooks } from './match-engine.js';
@@ -242,6 +244,22 @@ document.addEventListener('click', e => {
       App.tacticsSubTab = el.dataset.val;
       renderTactics();
       break;
+    case 'set-tactics-mobile-tab':
+      App.tacticsMobileTab = el.dataset.val === 'bench' ? 'bench' : 'pitch';
+      renderTacticsBoard();
+      break;
+    case 'apply-tactic-preset': {
+      if (!App.save) break;
+      const pr = TACTIC_PRESETS[el.dataset.val];
+      if (!pr) break;
+      App.save.posture = pr.posture;
+      App.save.style = pr.style;
+      App.save.tactics = { ...DEFAULT_TACTICS, ...pr.tactics };
+      CloudSync.save(App.save);
+      renderTacticsBoard();
+      showToast(`Atalho aplicado: ${pr.lbl}`);
+      break;
+    }
     case 'set-tactic-inst': {
       if (!App.save) break;
       App.save.tactics = { ...DEFAULT_TACTICS, ...(App.save.tactics || {}) };
@@ -260,8 +278,21 @@ document.addEventListener('click', e => {
     case 'set-style': App.save.style = el.dataset.val; CloudSync.save(App.save); renderTacticsBoard(); break;
     case 'auto-lineup':
       App.save.squads[App.save.myClubId] = autoLineupSquad(App.save.squads[App.save.myClubId], App.save.formation);
-      App.selectedSquadIdx = null; CloudSync.save(App.save); renderTacticsBoard(); showToast('Escalação otimizada!');
+      App.selectedSquadIdx = null;
+      CloudSync.save(App.save);
+      renderTacticsBoard();
+      showToast('Melhor 11 escalado para a formação!');
       break;
+    case 'rest-tired': {
+      if (!App.save) break;
+      const res = restTiredSquad(App.save.squads[App.save.myClubId], App.save.formation, 65);
+      App.save.squads[App.save.myClubId] = res.squad;
+      App.selectedSquadIdx = null;
+      CloudSync.save(App.save);
+      renderTacticsBoard();
+      showToast(res.count > 0 ? `${res.count} titular(es) cansado(s) poupado(s)!` : 'Nenhum titular abaixo de 65% com reserva apto.');
+      break;
+    }
     case 'click-player': {
       const idx = Number(el.dataset.idx);
       if (App.selectedSquadIdx === null) { App.selectedSquadIdx = idx; renderTacticsBoard(); }
