@@ -47,6 +47,8 @@ export function showOverlay(name) {
   if (name === 'home' || name === 'setup' || name === 'challenge') {
     game.hitstop = 0;
     game.superFlash = null;
+    game.finisher = null;
+    game.koContrastFlash = 0;
     game.introBubbles = null;
     game.arenaItem = null;
     game.arenaItemSpawned = false;
@@ -237,10 +239,63 @@ export function renderRecordsModal() {
 }
 
 export function renderVictoryModal(info) {
+  const overlay = $('victoryOverlay');
+  const panel = overlay ? overlay.querySelector('.comic-panel') : null;
+  if (panel) panel.classList.add('victory-cover-panel');
+
   $('victoryTag').textContent = info.tag;
   $('victoryWinner').textContent = `${info.winnerName} VENCE!`;
   $('victorySub').textContent = info.scoreLine;
   $('victoryQuote').textContent = info.quote;
+
+  if (panel) {
+    let coverRow = $('victoryCoverRow');
+    if (!coverRow) {
+      coverRow = document.createElement('div');
+      coverRow.id = 'victoryCoverRow';
+      coverRow.className = 'victory-cover-row';
+      const tagEl = $('victoryTag');
+      if (tagEl && tagEl.nextSibling) {
+        panel.insertBefore(coverRow, tagEl.nextSibling);
+      } else {
+        panel.prepend(coverRow);
+      }
+    }
+    const rank = (info.rank || 'B').toUpperCase();
+    const rankClass = `rank-${rank.toLowerCase()}`;
+    const wid = info.winnerId || 'vulto';
+    coverRow.innerHTML = `
+      <div class="victory-portrait-frame" style="--winner-accent:${info.winnerAccent || '#ffd21f'}">
+        <img class="victory-portrait-img" src="assets/portraits/${wid}.webp" alt="${info.winnerName}" decoding="async" />
+        ${info.winnerAlt ? '<span class="victory-alt-chip">TRAJE ALT</span>' : ''}
+      </div>
+      <div class="victory-cover-stats">
+        <div class="victory-rank-wrap">
+          <div class="victory-rank-badge ${rankClass}" aria-label="Nota ${rank}">${rank}</div>
+          <div class="victory-rank-meta">
+            <span class="victory-rank-title">NOTA DA PARTIDA</span>
+            <strong>${info.rankLabel || 'COMBATE!'}</strong>
+          </div>
+        </div>
+        <div class="victory-meta-pills">
+          <span>❤️ Vida: <strong>${info.hpPct ?? 100}%</strong></span>
+          <span>💥 Maior Combo: <strong>${info.maxCombo ?? 0} hits</strong></span>
+          ${info.usedFinisher ? '<span class="pill-finisher">⚡ FINALIZADOR HQ!</span>' : ''}
+        </div>
+      </div>`;
+
+    const imgEl = coverRow.querySelector('img');
+    if (imgEl) {
+      imgEl.addEventListener('error', () => {
+        const fb = document.createElement('canvas');
+        fb.width = 96;
+        fb.height = 96;
+        fb.className = 'victory-portrait-img';
+        drawPortrait(fb.getContext('2d'), wid, 0, 0, 96, !!info.winnerAlt);
+        imgEl.replaceWith(fb);
+      });
+    }
+  }
 
   const scoreBox = $('victoryScoreBox');
   const nextBtn = $('btnNextArcade');
@@ -664,15 +719,33 @@ export function bindUI() {
   });
 
   $('btnNextArcade').addEventListener('click', () => {
-    if (!game.arcade.active) return;
-    const [f1] = game.fighters;
-    if (f1.wins >= 2) game.arcade.stageIdx++;
-    else {
-      game.arcade.continues++;
-      game.arcade.score = Math.round(game.arcade.score * 0.75);
+    if (game.arcade.active) {
+      const [f1] = game.fighters;
+      if (f1.wins >= 2) game.arcade.stageIdx++;
+      else {
+        game.arcade.continues++;
+        game.arcade.score = Math.round(game.arcade.score * 0.75);
+      }
+      launchCurrentArcadeFight();
+      return;
     }
-    launchCurrentArcadeFight();
+    if (game.mode === '1p') {
+      const pool = HERO_ORDER.filter((id) => id !== game.p2Id && id !== game.p1Id);
+      game.p2Id = pool[Math.floor(Math.random() * pool.length)] || HERO_ORDER[0];
+      game.p2Alt = Math.random() < 0.25;
+      startMatch();
+    }
   });
+
+  // Toque ou clique direto na arena pula a entrada do Round 1 imediatamente
+  const canvasEl = $('gameCanvas');
+  if (canvasEl) {
+    canvasEl.addEventListener('pointerdown', () => {
+      if (game.screen === 'playing' && game.phase === 'intro' && (game.introElapsed || 0) > 0.14) {
+        game.skipIntroRequested = true;
+      }
+    });
+  }
 
   // Controles de toque multi-touch (Pointer Events)
   initTouchControls({ onFirstTouch: unlockAudio });

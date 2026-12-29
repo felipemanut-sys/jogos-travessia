@@ -2,16 +2,18 @@ import { W, GROUND_Y, rand } from '../constants.js';
 import { game } from '../state.js';
 import { SFX } from '../audio/sfx.js';
 
-export function spawnComicImpact(x, y, text, color = '#ffd21f') {
+export function spawnComicImpact(x, y, text, color = '#ffd21f', opts = {}) {
+  const life = opts.life || (opts.giant ? 1.05 : 0.55);
   game.effects.push({
     kind: 'comic',
     x,
     y,
     text,
     color,
-    life: 0.55,
-    maxLife: 0.55,
-    rot: rand(-0.2, 0.2)
+    life,
+    maxLife: life,
+    rot: opts.rot ?? rand(-0.2, 0.2),
+    giant: !!opts.giant
   });
 }
 

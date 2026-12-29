@@ -260,7 +260,12 @@ export function drawPortrait(pctx, heroId, x, y, size, alt = false) {
   pctx.restore();
 }
 
+function isIntroWalking() {
+  return game.round === 1 && game.phase === 'intro' && (game.introWalkDur || 0) > 0 && (game.introElapsed || 0) < game.introWalkDur;
+}
+
 function resolveSpritePose(f) {
+  if (isIntroWalking()) return 1;
   if (f.state === 'block' || f.state === 'crouch' || f.state === 'hitstun' || f.state === 'knockdown') return 5;
   if (f.state === 'jump') return 3;
   if (f.state === 'walk' || f.state === 'dash') return 1;
@@ -290,11 +295,17 @@ function drawDizzyStars(ctx, f) {
 export function drawFighter(ctx, f) {
   const s = f.spec;
   const bp = getBodyProfile(s.id);
-  const scale = s.isBoss ? 1.15 : s.isHeavy ? 1.1 : (bp.scale || 1.0);
+  const introWalking = isIntroWalking();
+  let introZoom = 1;
+  if (game.round === 1 && game.phase === 'intro' && game.introBubbles) {
+    const zEnv = clamp((game.phaseTimer - 0.45) / 0.5, 0, 1);
+    introZoom = 1 + 0.055 * zEnv;
+  }
+  const scale = (s.isBoss ? 1.15 : s.isHeavy ? 1.1 : (bp.scale || 1.0)) * introZoom;
   const crouchOff = f.state === 'crouch' ? 40 : 0;
-  const idleBob = f.state === 'idle' ? Math.sin(f.animT * 6.5) * 3 : 0;
-  const walkCycle = f.state === 'walk' ? Math.sin(f.animT * 13) : 0;
-  const bob = f.state === 'walk' ? Math.abs(walkCycle) * 5 : idleBob;
+  const idleBob = f.state === 'idle' && !introWalking ? Math.sin(f.animT * 6.5) * 3 : 0;
+  const walkCycle = f.state === 'walk' || introWalking ? Math.sin(f.animT * 14) : 0;
+  const bob = f.state === 'walk' || introWalking ? Math.abs(walkCycle) * 5 : idleBob;
   const floatY =
     f.state === 'win' && (['helios', 'forja', 'nebula', 'prisma', 'valkiria'].includes(s.id) || s.isBoss)
       ? -24 - Math.sin(f.animT * 5) * 8
@@ -321,13 +332,14 @@ export function drawFighter(ctx, f) {
     }
   }
 
-  // Entrada dinâmica no Round 1 (apenas visual)
+  // Entrada correndo/andando das laterais no Round 1
   let entryX = 0;
   let entryY = 0;
-  if (game.round === 1 && game.phase === 'intro' && f.animT < 0.7) {
-    const e = 1 - Math.pow(1 - f.animT / 0.7, 3);
-    entryX = (1 - e) * (f.slot === 0 ? -520 : 520);
-    entryY = -(1 - e) * 90;
+  if (introWalking) {
+    const p = clamp((game.introElapsed || 0) / game.introWalkDur, 0, 1);
+    const e = 1 - Math.pow(1 - p, 2.2);
+    entryX = (1 - e) * (f.slot === 0 ? -420 : 420);
+    entryY = -Math.abs(Math.sin(p * Math.PI * 5)) * 7;
   }
 
   // Sombra translúcida suave centralizada em GROUND_Y (encolhe e clareia no pulo)
@@ -868,13 +880,19 @@ export function drawEffects(ctx) {
     } else {
       // Onomatopeias de gibi estilizadas (pulso rápido de ~18 frames / 0.32s)
       const rawTag = String(e.text || 'POW!').toUpperCase();
+      const isGiant = !!e.giant;
       let label = rawTag;
       let outerFill = '#e52521';
       let innerFill = '#facc15';
       let textFill = e.color || '#ffd21f';
-      let isMajor = false;
+      let isMajor = isGiant;
 
-      if (['TROVÃO!', 'KRA-KOOM!', 'WHOOM!', 'VONTADE!', 'CONSTRUTO!', 'ESCUDO!', 'ZZZT!', 'ZAP!', 'PEW!', 'TEMPESTADE!'].includes(rawTag)) {
+      if (isGiant) {
+        label = rawTag;
+        outerFill = '#dc2626';
+        innerFill = '#facc15';
+        textFill = '#ffffff';
+      } else if (['TROVÃO!', 'KRA-KOOM!', 'WHOOM!', 'VONTADE!', 'CONSTRUTO!', 'ESCUDO!', 'ZZZT!', 'ZAP!', 'PEW!', 'TEMPESTADE!'].includes(rawTag)) {
         label = 'ZZZAP!';
         outerFill = e.color === '#4ade80' ? '#16a34a' : '#0284c7';
         innerFill = e.color === '#4ade80' ? '#86efac' : '#7dd3fc';
@@ -906,15 +924,15 @@ export function drawEffects(ctx) {
         outerFill = '#0284c7';
         innerFill = '#38bdf8';
         textFill = '#ffffff';
-      } else if (rawTag === 'COUNTER!') {
+      } else if (rawTag === 'COUNTER!' || rawTag === 'QUEBRA DE GUARDA!') {
         outerFill = '#b91c1c';
         innerFill = '#fb923c';
         textFill = '#fef08a';
         isMajor = true;
       }
 
-      // Animação rápida de 15–20 frames (0.32s para impactos, 0.45s para especiais/callouts)
-      const animDur = isMajor ? 0.36 : 0.30;
+      // Animação rápida de 15–20 frames (0.32s para impactos, 0.45s para especiais/callouts, 0.95s para Finalizador gigante)
+      const animDur = isGiant ? 0.95 : isMajor ? 0.36 : 0.30;
       const elapsed = e.maxLife - e.life;
       if (elapsed >= animDur) {
         ctx.restore();
@@ -936,13 +954,14 @@ export function drawEffects(ctx) {
         fxAlpha = 1 - k;
       }
 
+      const sizeMult = isGiant ? 1.65 : isMajor ? 1.12 : 1.0;
       ctx.globalAlpha = fxAlpha;
-      ctx.translate(e.x, e.y - p * 22);
+      ctx.translate(e.x, e.y - p * (isGiant ? 34 : 22));
       ctx.rotate(e.rot || -0.09);
-      ctx.scale(popScale * (isMajor ? 1.12 : 1.0), popScale * (isMajor ? 1.12 : 1.0));
+      ctx.scale(popScale * sizeMult, popScale * sizeMult);
 
       // Balão de impacto em dupla camada (estrela externa + miolo vibrante)
-      const spikes = isMajor ? 12 : 9;
+      const spikes = isGiant ? 16 : isMajor ? 12 : 9;
       drawStarburst(ctx, 0, -10, isMajor ? 74 : 62, isMajor ? 40 : 34, spikes, outerFill, '#0b0c12');
       drawStarburst(ctx, 0, -10, isMajor ? 52 : 44, isMajor ? 28 : 24, spikes, innerFill, '#0b0c12');
 
@@ -952,7 +971,7 @@ export function drawEffects(ctx) {
       // Sombra dura de nanquim deslocada + borda preta grossa
       ctx.fillStyle = '#0b0c12';
       ctx.fillText(label, 4, 9);
-      ctx.lineWidth = 8.5;
+      ctx.lineWidth = isGiant ? 10 : 8.5;
       ctx.strokeStyle = '#0b0c12';
       ctx.strokeText(label, 0, 5);
       ctx.fillStyle = textFill;

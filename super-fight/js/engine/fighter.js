@@ -26,6 +26,7 @@ export class Fighter {
     this.isAI = isAI;
     this.alt = !!alt;
     this.wins = 0;
+    this.matchMaxCombo = 0;
     this.resetForRound();
   }
 
@@ -439,6 +440,21 @@ export class Fighter {
       return;
     }
 
+    // Golpe comum durante a janela FINALIZE!: encerra a luta com K.O. normal
+    if (game.phase === 'finishWindow') {
+      if (game.finisher && game.finisher.loser === this) {
+        this.hp = 0;
+        this.state = 'knockdown';
+        this.stateTimer = 2.5;
+        this.vx = -this.facing * 360;
+        this.vy = -480;
+        spawnComicImpact(this.x, this.y - 110, atk.tag || 'POW!', '#ffd21f');
+        spawnSparks(this.x, this.y - 105, '#fde047', 10, 95);
+        onKORequested(attacker, this, { forceKO: true, isSuper: !!atk.isSuper });
+      }
+      return;
+    }
+
     // Acerto limpo
     const counter = (this.state === 'attack' && !!this.attack && atk.level !== 'throw') || false;
     const comboScale = attacker.comboCount < COMBO_SCALING.length
@@ -452,6 +468,7 @@ export class Fighter {
 
     // Combo
     attacker.comboCount++;
+    attacker.matchMaxCombo = Math.max(attacker.matchMaxCombo || 0, attacker.comboCount);
     attacker.comboDamage += dmg;
     attacker.comboTimer = 1.6;
     if (attacker.comboCount >= 3) SFX.combo(attacker.comboCount);
@@ -507,11 +524,20 @@ export class Fighter {
 
     if (this.hp <= 0) {
       if (attacker.slot === 0 && atk.isSuper) unlockMedal('maxPower');
+      const koMode = onKORequested(attacker, this, { isSuper: !!atk.isSuper });
+      if (koMode === 'finishWindow') {
+        this.y = GROUND_Y;
+        this.vx = 0;
+        this.vy = 0;
+        this.state = 'dizzy';
+        this.stateTimer = 3.5;
+        this.attack = null;
+        return;
+      }
       this.state = 'knockdown';
       this.stateTimer = 2.5;
       this.vx = -this.facing * 360;
       this.vy = -480;
-      onKORequested(attacker, this);
       return;
     }
 
@@ -600,6 +626,12 @@ export class Fighter {
 
     // Timers de estados bloqueados
     if (['block', 'hitstun', 'knockdown', 'dizzy', 'dash'].includes(this.state)) {
+      if (this.state === 'dizzy' && game.phase === 'finishWindow' && game.finisher && game.finisher.loser === this) {
+        this.vx = 0;
+        this.vy = 0;
+        this.y = GROUND_Y;
+        return;
+      }
       this.stateTimer -= dt;
       if (this.state === 'dizzy' && !this.isAI) {
         const inp = this.readInput();

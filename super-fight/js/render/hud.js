@@ -171,27 +171,134 @@ export function drawHUD(ctx) {
     ctx.fillText(`SOBREVIVÊNCIA • VITÓRIAS: ${game.survival.streak} • LUTA #${game.survival.streak + 1}`, W / 2, 102);
   }
 
-  // Balões de fala HQ (alternando em duelos clássicos no pré-Round 1; some ao liberar "LUTEM!")
-  if (game.introBubbles) {
-    const lines = Array.isArray(game.introBubbles) ? game.introBubbles : game.introBubbles.lines;
-    const isClassic = !Array.isArray(game.introBubbles) && !!game.introBubbles.isClassic;
-    if (lines && lines.length >= 2) {
-      if (isClassic) {
-        if (game.phaseTimer > 1.75) {
+  // Barras cinematográficas finas e balões de fala HQ na entrada do Round 1 (ambos os lutadores)
+  if (game.phase === 'intro' && game.round === 1) {
+    const walkDur = game.introWalkDur || 0;
+    const elapsed = game.introElapsed || 0;
+    const barEnv = clamp((game.phaseTimer - 0.35) / 0.35, 0, 1);
+    if (barEnv > 0.01 && (walkDur > 0 || game.introBubbles)) {
+      const barH = Math.round(20 * barEnv);
+      ctx.save();
+      ctx.fillStyle = '#0b0c12';
+      ctx.fillRect(0, 0, W, barH);
+      ctx.fillRect(0, H - barH, W, barH);
+      ctx.restore();
+    }
+    if (game.introBubbles && elapsed >= walkDur * 0.85) {
+      const lines = Array.isArray(game.introBubbles) ? game.introBubbles : game.introBubbles.lines;
+      if (lines && lines.length >= 2) {
+        if (game.phaseTimer > 1.55) {
           drawSpeechBubble(ctx, f1.x, f1.y, lines[0]);
-        } else {
+        } else if (game.phaseTimer > 0.5) {
           drawSpeechBubble(ctx, f2.x, f2.y, lines[1]);
         }
-      } else {
-        drawSpeechBubble(ctx, f1.x, f1.y, lines[0]);
       }
+    }
+    if (game.phaseTimer > 0.52 && (walkDur > 0 || game.introBubbles)) {
+      ctx.save();
+      ctx.font = 'bold 15px "Chakra Petch", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = '#0b0c12';
+      const hint = 'Pressione qualquer tecla ou toque para pular';
+      ctx.strokeText(hint, W / 2, H - 28);
+      ctx.fillStyle = 'rgba(255,255,255,0.88)';
+      ctx.fillText(hint, W / 2, H - 28);
+      ctx.restore();
     }
   }
   if (game.victoryBubble) {
     drawSpeechBubble(ctx, game.victoryBubble.fighter.x, game.victoryBubble.fighter.y, game.victoryBubble.text);
   }
 
-  // Speed lines no instante de K.O.
+  // Escurecimento HQ da arena durante execução do Finalizador
+  if (game.phase === 'finisher' && game.finisher) {
+    ctx.save();
+    ctx.fillStyle = 'rgba(6, 8, 15, 0.48)';
+    ctx.fillRect(0, 0, W, H);
+    drawSpeedLines(ctx, '#ffd21f', 32, 0.28);
+    ctx.restore();
+  }
+
+  // Aviso dramático "FINALIZE!" (3 segundos no round decisivo)
+  if (game.phase === 'finishWindow' && game.finisher) {
+    const fin = game.finisher;
+    const pulse = 0.5 + 0.5 * Math.sin(performance.now() * 0.018);
+    const pct = clamp(fin.timer / (fin.maxTimer || 3), 0, 1);
+    ctx.save();
+    ctx.fillStyle = 'rgba(11, 12, 18, 0.26)';
+    ctx.fillRect(0, 0, W, H);
+    drawSpeedLines(ctx, '#ef4444', 24, 0.16 + pulse * 0.14);
+
+    // Faixa central "FINALIZE!"
+    const cy = 225;
+    ctx.save();
+    ctx.translate(W / 2, cy);
+    ctx.scale(1 + pulse * 0.06, 1 + pulse * 0.06);
+    ctx.rotate(-0.03);
+    ctx.font = 'italic 900 104px Bangers, Impact, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.lineJoin = 'round';
+    ctx.fillStyle = '#0b0c12';
+    ctx.fillText('FINALIZE!', 7, 8);
+    ctx.lineWidth = 12;
+    ctx.strokeStyle = '#0b0c12';
+    ctx.strokeText('FINALIZE!', 0, 0);
+    ctx.fillStyle = pulse > 0.5 ? '#ffd21f' : '#f97316';
+    ctx.fillText('FINALIZE!', 0, 0);
+    ctx.restore();
+
+    // Barra de contagem de 3s
+    const bw = 340;
+    const bh = 16;
+    const bx = W / 2 - bw / 2;
+    const by = cy + 22;
+    ctx.fillStyle = '#0b0c12';
+    ctx.fillRect(bx - 4, by - 4, bw + 8, bh + 8);
+    ctx.fillStyle = '#1e293b';
+    ctx.fillRect(bx, by, bw, bh);
+    ctx.fillStyle = pct > 0.35 ? '#ffd21f' : '#ef4444';
+    ctx.fillRect(bx, by, bw * pct, bh);
+
+    // Dica clara de 1 toque (botão Super / tecla I ou Espaço)
+    ctx.fillStyle = '#0b0c12';
+    ctx.beginPath();
+    ctx.roundRect(W / 2 - 260, by + 26, 520, 40, 10);
+    ctx.fill();
+    ctx.strokeStyle = '#ffd21f';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+    ctx.font = 'bold 20px "Chakra Petch", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#fef08a';
+    ctx.fillText('1 TOQUE: BOTÃO SUPER  •  TECLA I  •  ESPAÇO', W / 2, by + 53);
+    ctx.restore();
+  }
+
+  // Flash curto de impacto em alto contraste + Speed lines no K.O.
+  if (game.koContrastFlash > 0) {
+    const p = clamp(game.koContrastFlash / 0.24, 0, 1);
+    ctx.save();
+    ctx.fillStyle = p > 0.55 ? `rgba(255, 255, 255, ${(p * 0.78).toFixed(3)})` : `rgba(253, 224, 71, ${(p * 0.55).toFixed(3)})`;
+    ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = `rgba(11, 12, 18, ${(p * 0.45).toFixed(3)})`;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(W, 0);
+    ctx.lineTo(W, 74 * p);
+    ctx.lineTo(0, 118 * p);
+    ctx.closePath();
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(0, H);
+    ctx.lineTo(W, H);
+    ctx.lineTo(W, H - 118 * p);
+    ctx.lineTo(0, H - 74 * p);
+    ctx.closePath();
+    ctx.fill();
+    drawSpeedLines(ctx, '#0b0c12', 28, p * 0.55);
+    ctx.restore();
+  }
   if (game.koFlash > 0) {
     drawSpeedLines(ctx, '#ffd21f', 26, Math.min(0.55, game.koFlash * 1.1));
   }
@@ -199,6 +306,7 @@ export function drawHUD(ctx) {
   // Corte/Faixa diagonal de gibi no Golpe Especial (~0.68s, cor tema e texto proporcional)
   if (game.superFlash) {
     const sf = game.superFlash.fighter;
+    const isFin = !!game.superFlash.isFinisher;
     const maxT = game.superFlash.maxTimer || 0.68;
     const p = clamp(1 - game.superFlash.timer / maxT, 0, 1);
     const enter = p < 0.16 ? p / 0.16 : 1;
@@ -208,7 +316,7 @@ export function drawHUD(ctx) {
     const callout = getSpecialCallout(sf.spec.id);
 
     ctx.save();
-    ctx.globalAlpha = 0.66 * anim;
+    ctx.globalAlpha = (isFin ? 0.78 : 0.66) * anim;
     ctx.fillStyle = '#0b0c12';
     ctx.fillRect(0, 0, W, H);
     ctx.globalAlpha = anim;
@@ -261,9 +369,10 @@ export function drawHUD(ctx) {
     ctx.font = 'bold 24px "Chakra Petch", sans-serif';
     ctx.lineWidth = 5;
     ctx.strokeStyle = '#0b0c12';
-    ctx.strokeText(`${sf.spec.name} • GOLPE ESPECIAL`, textCenterX, 292, maxTextW);
-    ctx.fillStyle = '#ffffff';
-    ctx.fillText(`${sf.spec.name} • GOLPE ESPECIAL`, textCenterX, 292, maxTextW);
+    const subTxt = isFin ? `${sf.spec.name} • FINALIZADOR HQ!` : `${sf.spec.name} • GOLPE ESPECIAL`;
+    ctx.strokeText(subTxt, textCenterX, 292, maxTextW);
+    ctx.fillStyle = isFin ? '#ffd21f' : '#ffffff';
+    ctx.fillText(subTxt, textCenterX, 292, maxTextW);
 
     let titleSize = 70;
     ctx.font = `italic 900 ${titleSize}px Bangers, Impact, sans-serif`;

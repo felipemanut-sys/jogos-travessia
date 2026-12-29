@@ -12,7 +12,8 @@ import {
   unlockBosses,
   unlockMedal
 } from '../storage/persistence.js';
-import { updateProjectiles, spawnComicImpact, spawnSparks } from './combat.js';
+import { keysJust, touchJust, getP1Keys } from '../input/controls.js';
+import { updateProjectiles, spawnComicImpact, spawnSparks, spawnArc, spawnCrack } from './combat.js';
 import { Fighter, registerFighterCallbacks } from './fighter.js';
 
 let uiCallbacks = {
@@ -162,15 +163,22 @@ export function startRound(showDialogue = false, preserveP1Hp = false) {
   game.effects = [];
   game.hitstop = 0;
   game.superFlash = null;
+  game.finisher = null;
   game.shake = 0;
   game.koFlash = 0;
+  game.koContrastFlash = 0;
   game.slowMo = 0;
+  game.skipIntroRequested = false;
+  if (game.round === 1) game.usedFinisher = false;
   game.arenaItem = null;
   game.arenaItemSpawned = false;
   game.arenaItemTimer = 10 + Math.random() * 4;
   game.timer = ROUND_TIME;
   game.phase = 'intro';
-  game.phaseTimer = showDialogue ? 2.8 : 1.5;
+  game.introWalkDur = showDialogue ? 0.78 : 0;
+  game.introElapsed = 0;
+  game.phaseTimer = showDialogue ? 3.35 : 1.4;
+  game.introTotal = game.phaseTimer;
   game.victoryBubble = null;
   game.bannerText = game.arcade.active && game.arcade.stageIdx === 3 && game.round === 1 ? 'CHEFÃO FINAL!' : `ROUND ${game.round}`;
   game.bannerSub = 'PREPARE-SE!';
@@ -178,12 +186,18 @@ export function startRound(showDialogue = false, preserveP1Hp = false) {
   SFX.bell();
 }
 
-export function handleKO(winner) {
-  if (game.phase !== 'fight') return;
+function isDecisiveMatchRound(winner) {
+  if (game.survival.active) return true;
+  return winner.wins >= 1;
+}
+
+function completeKO(winner, loser, opts = {}) {
   game.phase = 'ko';
-  game.phaseTimer = 2.0;
-  game.slowMo = 0.9;
-  game.koFlash = 0.5;
+  game.phaseTimer = opts.fromFinisher ? 1.85 : 1.95;
+  game.slowMo = 0.55;
+  game.koFlash = 0.52;
+  game.koContrastFlash = opts.fromFinisher ? 0.28 : 0.22;
+  game.finisher = null;
   game.arenaItem = null;
   winner.wins++;
   winner.state = 'win';
@@ -197,10 +211,93 @@ export function handleKO(winner) {
       unlockMedal('comeback');
     }
   }
-  game.bannerText = isPerfect ? 'PERFECT K.O.!' : 'K.O.!';
+  game.bannerText = opts.fromTimeout
+    ? 'TEMPO ESGOTADO!'
+    : opts.fromFinisher
+      ? 'FINALIZADOR K.O.!'
+      : isPerfect
+        ? 'PERFECT K.O.!'
+        : 'K.O.!';
   game.bannerSub = `${winner.spec.name} VENCE O ROUND!`;
   game.victoryBubble = { fighter: winner, text: getVictoryQuote(winner.spec.id) };
-  SFX.ko();
+  if (!opts.fromFinisher) SFX.ko();
+  return 'ko';
+}
+
+export function handleKO(winner, loser, opts = {}) {
+  if (opts.forceKO && game.phase === 'finishWindow') {
+    return completeKO(winner, loser, { fromFinisher: false });
+  }
+  if (game.phase !== 'fight') return 'ignored';
+
+  if (!opts.fromTimeout && !winner.isAI && isDecisiveMatchRound(winner)) {
+    game.phase = 'finishWindow';
+    game.phaseTimer = 3.0;
+    game.projectiles = [];
+    game.arenaItem = null;
+    game.bannerText = '';
+    game.bannerSub = '';
+    game.finisher = {
+      winner,
+      loser,
+      stage: 'prompt',
+      timer: 3.0,
+      maxTimer: 3.0,
+      execTimer: 0,
+      duration: 1.35,
+      struck: false
+    };
+    SFX.stun();
+    return 'finishWindow';
+  }
+
+  return completeKO(winner, loser, opts);
+}
+
+function triggerHQFinisher(fin) {
+  const { winner, loser } = fin;
+  fin.stage = 'cinematic';
+  fin.execTimer = 0;
+  fin.struck = false;
+  game.phase = 'finisher';
+  game.usedFinisher = true;
+  winner.state = 'attack';
+  winner.attack = {
+    name: 'superAtk',
+    dur: fin.duration,
+    active0: 0.55,
+    active1: 1.05,
+    elapsed: 0,
+    reach: 0,
+    isSuper: true
+  };
+  winner.attackHit = true;
+  winner.vx = 0;
+  winner.vy = 0;
+  winner.y = GROUND_Y;
+  winner.facing = loser.x >= winner.x ? 1 : -1;
+  game.superFlash = { fighter: winner, timer: 0.65, maxTimer: 0.65, isFinisher: true };
+  if (winner.slot === 0) unlockMedal('maxPower');
+  SFX.superFlash();
+}
+
+function computeMatchRank(winner) {
+  const hpPct = Math.round(clamp(winner.hp / winner.maxHp, 0, 1) * 100);
+  const maxCombo = winner.matchMaxCombo || 0;
+  const score = Math.round((hpPct / 100) * 70) + Math.min(30, maxCombo * 6) + (game.usedFinisher ? 8 : 0);
+  let grade = 'C';
+  let label = 'SOBREVIVEU!';
+  if (score >= 82) {
+    grade = 'S';
+    label = 'LENDÁRIO!';
+  } else if (score >= 62) {
+    grade = 'A';
+    label = 'HEROICO!';
+  } else if (score >= 42) {
+    grade = 'B';
+    label = 'BOM COMBATE!';
+  }
+  return { grade, label, hpPct, maxCombo };
 }
 
 export function finishMatch(winner, loser) {
@@ -208,6 +305,8 @@ export function finishMatch(winner, loser) {
   game.screen = 'victory';
   game.hitstop = 0;
   game.superFlash = null;
+  game.finisher = null;
+  game.koContrastFlash = 0;
   game.introBubbles = null;
   game.arenaItem = null;
   game.arenaItemSpawned = false;
@@ -223,15 +322,26 @@ export function finishMatch(winner, loser) {
     saveRecords();
   }
 
+  const rankInfo = computeMatchRank(winner);
+
   let victoryInfo = {
+    winnerId: winner.spec.id,
+    winnerAlt: !!winner.spec.isAlt,
     winnerName: winner.spec.name,
+    winnerColor: winner.spec.primary,
+    winnerAccent: winner.spec.accent,
+    rank: rankInfo.grade,
+    rankLabel: rankInfo.label,
+    hpPct: rankInfo.hpPct,
+    maxCombo: rankInfo.maxCombo,
+    usedFinisher: !!game.usedFinisher,
     scoreLine: `Placar final: ${game.fighters[0].wins} x ${game.fighters[1].wins}`,
     quote: `"${getVictoryQuote(winner.spec.id)}"`,
-    tag: 'FIM DE COMBATE!',
+    tag: 'EDIÇÃO ESPECIAL • FIM DE COMBATE!',
     showScoreBox: false,
     scoreHtml: '',
-    showNextArcade: false,
-    nextArcadeText: ''
+    showNextArcade: game.mode === '1p' && !game.arcade.active && !game.survival.active,
+    nextArcadeText: game.mode === '1p' ? 'Próximo Rival →' : ''
   };
 
   if (game.arcade.active) {
@@ -253,7 +363,7 @@ export function finishMatch(winner, loser) {
       victoryInfo.nextArcadeText =
         game.arcade.stageIdx === 2
           ? 'ENFRENTAR CHEFÃO FINAL!'
-          : `Próxima Luta (${game.arcade.stageIdx + 2}/4)`;
+          : `Próximo Rival (${game.arcade.stageIdx + 2}/4)`;
       victoryInfo.showNextArcade = true;
     } else if (p1Won && isFinal) {
       const newlyUnlocked = unlockBosses();
@@ -374,6 +484,15 @@ function updateArenaItem(dt, f1, f2) {
   }
 }
 
+function isFinisherTriggered(winner) {
+  if (touchJust.has('super') || keysJust.has('KeyI') || keysJust.has('Space')) return true;
+  if (winner.slot === 0) {
+    const k = getP1Keys();
+    return keysJust.has(k.super);
+  }
+  return keysJust.has('Numpad5');
+}
+
 export function updateMatch(rawDt) {
   if (game.medalToast) {
     game.medalToast.timer -= rawDt;
@@ -384,6 +503,7 @@ export function updateMatch(rawDt) {
     if (game.superFlash.timer <= 0) game.superFlash = null;
   }
   if (game.koFlash > 0) game.koFlash = Math.max(0, game.koFlash - rawDt);
+  if (game.koContrastFlash > 0) game.koContrastFlash = Math.max(0, game.koContrastFlash - rawDt);
   if (game.shake > 0) game.shake = Math.max(0, game.shake - rawDt * 45);
   if (game.hitstop > 0) {
     game.hitstop = Math.max(0, game.hitstop - rawDt);
@@ -391,17 +511,27 @@ export function updateMatch(rawDt) {
     return;
   }
 
-  const dt = game.slowMo > 0 ? ((game.slowMo -= rawDt), rawDt * 0.32) : rawDt;
+  const dt = game.slowMo > 0 ? ((game.slowMo = Math.max(0, game.slowMo - rawDt)), rawDt * 0.26) : rawDt;
   const [f1, f2] = game.fighters;
 
   if (game.phase === 'intro') {
+    game.introElapsed = (game.introElapsed || 0) + rawDt;
     game.phaseTimer -= rawDt;
-    if (game.phaseTimer < 0.7) {
-      game.bannerText = 'LUTEM!';
+    const anyInput = game.introElapsed > 0.14 && (keysJust.size > 0 || touchJust.size > 0 || game.skipIntroRequested);
+    if (anyInput) {
+      game.skipIntroRequested = false;
+      game.introWalkDur = 0;
+      game.introBubbles = null;
+      game.phase = 'fight';
+      game.phaseTimer = 0;
+      game.bannerText = '';
+      game.bannerSub = '';
+    } else if (game.phaseTimer <= 0.5) {
+      game.bannerText = 'LUTAR!';
       game.bannerSub = '';
       game.introBubbles = null;
     }
-    if (game.phaseTimer <= 0) {
+    if (game.phase === 'intro' && game.phaseTimer <= 0) {
       game.phase = 'fight';
       game.bannerText = '';
     }
@@ -411,8 +541,47 @@ export function updateMatch(rawDt) {
     if (game.timer <= 0) {
       const w = f1.hp >= f2.hp ? f1 : f2;
       const l = w === f1 ? f2 : f1;
-      handleKO(w, l);
-      game.bannerText = 'TEMPO ESGOTADO!';
+      handleKO(w, l, { fromTimeout: true });
+    }
+  } else if (game.phase === 'finishWindow' && game.finisher) {
+    const fin = game.finisher;
+    fin.timer = Math.max(0, fin.timer - rawDt);
+    if (isFinisherTriggered(fin.winner)) {
+      triggerHQFinisher(fin);
+    } else if (fin.timer <= 0) {
+      fin.loser.state = 'knockdown';
+      fin.loser.stateTimer = 2.5;
+      fin.loser.vx = -fin.loser.facing * 320;
+      fin.loser.vy = -420;
+      completeKO(fin.winner, fin.loser, { fromFinisher: false });
+    }
+  } else if (game.phase === 'finisher' && game.finisher) {
+    const fin = game.finisher;
+    const { winner, loser } = fin;
+    fin.execTimer += rawDt;
+    if (fin.execTimer < 0.56) {
+      const targetX = clamp(loser.x - winner.facing * 92, 90, W - 90);
+      winner.x += (targetX - winner.x) * Math.min(1, rawDt * 12);
+    }
+    if (fin.execTimer >= 0.58 && !fin.struck) {
+      fin.struck = true;
+      game.shake = 26;
+      game.koContrastFlash = 0.28;
+      game.hitstop = 0.11;
+      SFX.hitHeavy();
+      SFX.ko();
+      spawnComicImpact(loser.x, loser.y - 125, 'KRA-KOOM!', '#ffd21f', { giant: true, life: 1.05, rot: -0.06 });
+      spawnSparks(loser.x, loser.y - 105, '#ffd21f', 16, 150, 0.55);
+      spawnSparks(loser.x, loser.y - 105, '#c084fc', 12, 130, 0.5);
+      spawnArc(loser.x, loser.y - 105, '#fde047', 110);
+      spawnCrack(loser.x);
+      loser.state = 'knockdown';
+      loser.stateTimer = 2.6;
+      loser.vx = -loser.facing * 520;
+      loser.vy = -560;
+    }
+    if (fin.execTimer >= fin.duration) {
+      completeKO(winner, loser, { fromFinisher: true });
     }
   } else if (game.phase === 'ko') {
     game.phaseTimer -= rawDt;
@@ -447,9 +616,10 @@ export function updateMatch(rawDt) {
     }
   }
 
-  const canControl = game.phase === 'fight';
-  f1.update(dt, f2, canControl);
-  f2.update(dt, f1, canControl);
+  const canF1 = game.phase === 'fight' || (game.phase === 'finishWindow' && game.finisher && game.finisher.winner === f1);
+  const canF2 = game.phase === 'fight' || (game.phase === 'finishWindow' && game.finisher && game.finisher.winner === f2);
+  f1.update(dt, f2, canF1);
+  f2.update(dt, f1, canF2);
 
   // Empurrão suave para não sobrepor lutadores
   const overlap = 82 - Math.abs(f1.x - f2.x);
