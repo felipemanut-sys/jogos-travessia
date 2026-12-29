@@ -316,7 +316,97 @@ h3,
 }
 
 .title-backdrop-scrim {
-  background: radial-gradient(circle at 50% 45%, rgba(9, 20, 31, 0.32) 0%, rgba(9, 20, 31, 0.78) 100%);
+  background:
+    linear-gradient(90deg, rgba(7, 16, 25, 0.92) 0%, rgba(9, 20, 31, 0.72) 34%, rgba(9, 20, 31, 0.24) 62%, rgba(9, 20, 31, 0.08) 100%),
+    linear-gradient(180deg, rgba(7, 16, 25, 0.45) 0%, rgba(7, 16, 25, 0) 24%, rgba(7, 16, 25, 0.55) 100%);
+}
+
+@media (max-width: 768px) {
+  .title-backdrop-scrim {
+    background:
+      linear-gradient(0deg, rgba(7, 16, 25, 0.94) 0%, rgba(9, 20, 31, 0.78) 46%, rgba(9, 20, 31, 0.34) 76%, rgba(9, 20, 31, 0.48) 100%);
+  }
+}
+
+.capa-emblema {
+  width: 68px;
+  height: 68px;
+  border-radius: 9999px;
+  padding: 3px;
+  background: linear-gradient(145deg, #f3d28e 0%, #c9a25e 48%, #6d4b1d 100%);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55), 0 0 22px rgba(201, 162, 94, 0.28);
+}
+
+.capa-titulo {
+  text-shadow: 0 4px 20px rgba(0, 0, 0, 0.72);
+  background: linear-gradient(180deg, #fff1c9 0%, #e5bf74 58%, #b98a3b 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.capa-btn-primario {
+  background: linear-gradient(135deg, #e5be70 0%, #bd8d36 100%);
+  border: 1px solid #fde68a;
+  color: #140d05;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+  transition: transform 0.14s ease, filter 0.14s ease;
+}
+
+.capa-btn-primario:hover {
+  filter: brightness(1.07);
+  transform: translateY(-1px);
+}
+
+.capa-btn-secundario {
+  background: rgba(11, 24, 36, 0.76);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(201, 162, 94, 0.58);
+  color: #f6ecd9;
+  transition: background-color 0.14s ease, border-color 0.14s ease, transform 0.14s ease;
+}
+
+.capa-btn-secundario:hover {
+  background: rgba(20, 42, 62, 0.9);
+  border-color: #fde68a;
+  transform: translateY(-1px);
+}
+
+.capa-btn-terciario {
+  background: rgba(11, 24, 36, 0.48);
+  border: 1px solid rgba(201, 162, 94, 0.28);
+  color: #d9ccb3;
+  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+.capa-btn-terciario:hover {
+  background: rgba(20, 42, 62, 0.72);
+  border-color: rgba(201, 162, 94, 0.6);
+  color: #fde68a;
+}
+
+.eras-backdrop {
+  background:
+    radial-gradient(ellipse 80% 45% at 50% 0%, rgba(30, 58, 84, 0.52) 0%, rgba(11, 24, 36, 0) 70%),
+    linear-gradient(180deg, #0b1824 0%, #09131d 100%);
+}
+
+.era-card {
+  background: linear-gradient(160deg, rgba(22, 44, 65, 0.88) 0%, rgba(13, 27, 40, 0.92) 100%);
+  border: 1px solid rgba(201, 162, 94, 0.34);
+  box-shadow: 0 10px 26px rgba(2, 7, 13, 0.45), inset 0 1px 0 rgba(253, 230, 138, 0.08);
+  transition: transform 0.15s ease, border-color 0.15s ease;
+}
+
+.era-card:hover:not(.era-card-locked) {
+  transform: translateY(-2px);
+  border-color: rgba(253, 230, 138, 0.72);
+}
+
+.era-card-locked {
+  opacity: 0.62;
+  filter: grayscale(0.28);
 }
 
 .sprite-icon {
