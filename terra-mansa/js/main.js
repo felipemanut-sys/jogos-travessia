@@ -1,13 +1,16 @@
 /* ============================================================================
-   TERRA MANSA — Loop Principal, Controles de Câmera, Construção e HUD
+   TERRA MANSA v2 — Loop Principal, Controles, Políticas, Encomendas,
+   Upgrades Nível 2, Minimapa, Modo Foto e HUD
    ============================================================================ */
 
 import {
+  GRID_SIZE,
   MAP_PRESETS,
   CATEGORIES,
   BUILDINGS,
   RESOURCE_META,
   FOOD_KEYS,
+  POLICIES,
   MILESTONES
 } from './data.js';
 import { TerraMansaSimulation, SAVE_STORAGE_KEY } from './simulation.js';
@@ -15,6 +18,7 @@ import { IsometricRenderer } from './renderer.js';
 import { SoundEngine } from './audio.js';
 
 const canvas = document.getElementById('gameCanvas');
+const minimapCanvas = document.getElementById('minimapCanvas');
 const sim = new TerraMansaSimulation();
 const renderer = new IsometricRenderer(canvas, sim);
 const sound = new SoundEngine();
@@ -22,12 +26,12 @@ const sound = new SoundEngine();
 let selectedPreset = MAP_PRESETS[0];
 let activeCategory = 'caminhos';
 let started = false;
+let photoMode = false;
 let lastFrameTime = performance.now();
 let hudAccum = 0;
 let autoSaveAccum = 0;
 let lastMilestoneCount = sim.achievedMilestones.length;
 
-// Estado de câmera e input
 const keys = new Set();
 let isPanning = false;
 let isPainting = false;
@@ -49,7 +53,8 @@ function renderPresets() {
     btn.addEventListener('click', () => {
       sound.playClick();
       selectedPreset = MAP_PRESETS.find((x) => x.id === btn.dataset.preset) || MAP_PRESETS[0];
-      sim.reset(selectedPreset.id, selectedPreset.seed, 'Terra Mansa');
+      const nameVal = (document.getElementById('villageNameInput').value || 'Terra Mansa').trim();
+      sim.reset(selectedPreset.id, selectedPreset.seed, nameVal);
       renderer.centerOnTile(sim.startX, sim.startY);
       renderPresets();
     });
@@ -73,23 +78,23 @@ async function checkExistingSave() {
   }
 
   const btnContinue = document.getElementById('btnContinue');
-  if (hasSave) {
-    btnContinue.classList.remove('hidden');
-  }
+  if (hasSave) btnContinue.classList.remove('hidden');
 }
 
 document.getElementById('btnContinue').addEventListener('click', async () => {
   sound.playClick();
   const ok = await sim.loadCloudOrLocal();
   if (!ok) {
-    sim.reset(selectedPreset.id, selectedPreset.seed, 'Terra Mansa');
+    const nameVal = (document.getElementById('villageNameInput').value || 'Terra Mansa').trim();
+    sim.reset(selectedPreset.id, selectedPreset.seed, nameVal);
   }
   startGame();
 });
 
 document.getElementById('btnNewGame').addEventListener('click', () => {
   sound.playClick();
-  sim.reset(selectedPreset.id, selectedPreset.seed, 'Terra Mansa');
+  const nameVal = (document.getElementById('villageNameInput').value || 'Terra Mansa').trim();
+  sim.reset(selectedPreset.id, selectedPreset.seed, nameVal);
   startGame();
 });
 
@@ -103,7 +108,18 @@ function startGame() {
   renderer.resize();
   renderer.centerOnTile(sim.startX, sim.startY);
   renderer.render(0);
+  renderer.renderMinimap(minimapCanvas);
 }
+
+function togglePhotoMode(force) {
+  if (!started) return;
+  photoMode = typeof force === 'boolean' ? force : !photoMode;
+  document.getElementById('hud').classList.toggle('hidden', photoMode);
+  document.getElementById('btnExitPhoto').classList.toggle('hidden', !photoMode);
+}
+
+document.getElementById('btnPhoto').addEventListener('click', () => { sound.playClick(); togglePhotoMode(true); });
+document.getElementById('btnExitPhoto').addEventListener('click', () => { sound.playClick(); togglePhotoMode(false); });
 
 // ==================== DOCK DE CONSTRUÇÃO ====================
 function setTool(toolId) {
@@ -157,7 +173,8 @@ function renderDock() {
   const list = Object.values(BUILDINGS).filter((b) => b.category === activeCategory);
   itemsEl.innerHTML = list.map((b) => {
     const active = renderer.activeTool === b.id;
-    const cantAfford = sim.money < b.cost;
+    const cost = sim.getBuildingCost(b.id);
+    const cantAfford = sim.money < cost;
     let meta = '';
     if (b.housing) meta = `👥 +${b.housing} moradores`;
     else if (b.waterSupply) meta = `💧 +${b.waterSupply} água`;
@@ -175,7 +192,7 @@ function renderDock() {
       <button type="button" class="build-card ${active ? 'active' : ''} ${cantAfford ? 'cant-afford' : ''}" data-build="${b.id}" title="${b.desc}">
         <div class="build-card-top">
           <span class="build-card-icon">${b.icon}</span>
-          <span class="build-card-cost">${b.cost} 🪙</span>
+          <span class="build-card-cost">${cost} 🪙</span>
         </div>
         <div class="build-card-name">${b.name}</div>
         <div class="build-card-meta">${meta}</div>
@@ -192,7 +209,7 @@ function renderDock() {
   });
 }
 
-// ==================== INSPEÇÃO DE TILE ====================
+// ==================== INSPEÇÃO DE TILE & UPGRADE NÍVEL 2 ====================
 function showInspector(tile) {
   renderer.selectedTile = tile;
   const el = document.getElementById('inspector');
@@ -204,14 +221,15 @@ function showInspector(tile) {
     agua: 'Rio da Serra',
     fertil: 'Várzea Fértil (+35% colheita)',
     prado: 'Prado Verde',
-    encosta: 'Encosta Serrana (+40% café/eólica)',
+    encosta: 'Encosta Serrana (+40% café/vinhedo/eólica)',
     rocha: 'Topo Rochoso'
   };
 
   if (tile.building) {
     const def = BUILDINGS[tile.building.type];
-    titleEl.textContent = `${def.icon} ${def.name}`;
-    const tags = [];
+    const lv = tile.building.level || 1;
+    titleEl.textContent = `${def.icon} ${def.name} ${lv >= 2 ? '⭐' : ''}`;
+    const tags = [`<span class="tag">Nível ${lv}</span>`];
     if (def.needsRoad) tags.push(`<span class="tag ${tile.hasRoad ? 'ok' : 'bad'}">${tile.hasRoad ? '✓ Estrada' : '✕ Sem estrada'}</span>`);
     if (def.waterUse || def.housing) tags.push(`<span class="tag ${tile.hasWater ? 'ok' : 'bad'}">${tile.hasWater ? '💧 Água OK' : '💧 Sem água'}</span>`);
     if (def.energyUse || def.housing) tags.push(`<span class="tag ${tile.hasEnergy ? 'ok' : 'bad'}">${tile.hasEnergy ? '⚡ Energia OK' : '⚡ Sem energia'}</span>`);
@@ -226,11 +244,17 @@ function showInspector(tile) {
         <div class="thought-box">“${sim.getTileThought(tile)}”</div>
       `;
     } else if (def.produces) {
+      const mult = lv >= 2 ? 1.35 : 1;
       const prodStr = Object.entries(def.produces)
-        .map(([k, v]) => `${RESOURCE_META[k]?.icon || ''} ${RESOURCE_META[k]?.name || k} (${v}/d)`)
+        .map(([k, v]) => `${RESOURCE_META[k]?.icon || ''} ${RESOURCE_META[k]?.name || k} (${(v * mult).toFixed(1)}/d)`)
         .join(' · ');
       extra += `<div style="margin-top:8px;font-size:12px;color:var(--cream-soft);">Produz: <strong style="color:var(--cream)">${prodStr}</strong></div>`;
     }
+
+    const upCost = sim.getUpgradeCost(tile);
+    const upBtn = upCost > 0
+      ? `<button id="inspUpgradeBtn" type="button" class="btn-primary" style="width:100%;margin-top:10px;padding:9px;font-size:12.5px;">⭐ Aprimorar Nível 2 (${upCost} 🪙)</button>`
+      : '';
 
     bodyEl.innerHTML = `
       <p style="font-size:12.5px;color:var(--cream-soft);line-height:1.45;">${def.desc}</p>
@@ -239,10 +263,27 @@ function showInspector(tile) {
         Terreno: ${terrainNames[tile.terrain]} · Beleza: ${tile.beauty}/100
       </div>
       ${extra}
-      <button id="inspDemolishBtn" type="button" class="btn-secondary" style="width:100%;margin-top:12px;padding:8px;font-size:12px;border-color:rgba(248,113,113,0.45);color:#fecaca;">
+      ${upBtn}
+      <button id="inspDemolishBtn" type="button" class="btn-secondary" style="width:100%;margin-top:8px;padding:8px;font-size:12px;border-color:rgba(248,113,113,0.45);color:#fecaca;">
         🪓 Remover (+${Math.round(def.cost * 0.45)} 🪙)
       </button>
     `;
+
+    const upEl = document.getElementById('inspUpgradeBtn');
+    if (upEl) {
+      upEl.addEventListener('click', () => {
+        const res = sim.upgradeBuilding(tile.x, tile.y);
+        if (res.ok) {
+          sound.playMilestone();
+          showInspector(tile);
+          updateHud();
+          renderDock();
+        } else {
+          sound.playError();
+          showToast(`⚠️ ${res.reason}`, 'warn');
+        }
+      });
+    }
 
     document.getElementById('inspDemolishBtn').addEventListener('click', () => {
       const res = sim.demolish(tile.x, tile.y);
@@ -252,6 +293,7 @@ function showInspector(tile) {
         el.classList.add('hidden');
         renderer.selectedTile = null;
         updateHud();
+        renderer.renderMinimap(minimapCanvas);
       }
     });
   } else {
@@ -268,7 +310,7 @@ function showInspector(tile) {
           : tile.terrain === 'fertil'
             ? 'Solo escuro de várzea! Excelente para hortas e campos de milho/trigo.'
             : tile.terrain === 'encosta'
-              ? 'Encosta ventilada! Dá bônus de +40% para Cafezal, Pomar, Aprisco e Catavento.'
+              ? 'Encosta ventilada! Dá bônus de +40% para Cafezal, Vinhedo, Pomar, Aprisco, Capril e Catavento.'
               : 'Terreno disponível para moradias, pastos ou espaços comunitários.'}
       </p>
     `;
@@ -309,23 +351,32 @@ function updateHud() {
   document.getElementById('chipEnergy').classList.toggle('warn', sim.energyProduced < sim.energyNeeded);
 
   const s = sim.getSeason();
-  document.getElementById('hudSeason').textContent = `${s.icon} ${s.name} · Dia ${sim.day} · Ano ${sim.year}`;
+  const w = sim.getWeather();
+  const nw = sim.getNextWeather();
+  const seasonEl = document.getElementById('hudSeason');
+  seasonEl.textContent = `${s.icon} ${s.name} · ${w.icon} · Dia ${sim.day} · Ano ${sim.year}`;
+  seasonEl.title = `Hoje: ${w.name} (${w.desc}) | Amanhã: ${nw.icon} ${nw.name}`;
 
-  // Verificar se um novo marco foi conquistado
+  document.getElementById('advisorBar').textContent = sim.getAdvisorTip();
+
+  // Destacar botão de Encomenda quando pronta para entregar!
+  const ord = sim.activeOrder;
+  const orderReady = ord && Math.floor(sim.inventory[ord.resource] || 0) >= ord.qty;
+  document.getElementById('btnOrders').classList.toggle('has-badge', !!orderReady);
+
   if (sim.achievedMilestones.length > lastMilestoneCount) {
     lastMilestoneCount = sim.achievedMilestones.length;
     sound.playMilestone();
   }
 
-  // Verificar evento comunitário pendente
   if (sim.activeEvent && document.getElementById('modalEvent').classList.contains('hidden')) {
     openEventModal(sim.activeEvent);
   }
 
   renderToasts();
+  renderer.renderMinimap(minimapCanvas);
 }
 
-let shownNotifIds = new Set();
 function showToast(text, tone = 'info') {
   sim.pushNotification(text, tone);
   renderToasts();
@@ -336,11 +387,29 @@ function renderToasts() {
   const now = performance.now();
   const recent = sim.notifications.filter((n) => now - n.createdAt < 5200).slice(0, 3);
   stack.innerHTML = recent.map((n) => `<div class="toast ${n.tone}">${n.text}</div>`).join('');
-  recent.forEach((n) => shownNotifIds.add(n.id));
 }
 
 // ==================== MODAIS ====================
+function renderSparklineSvg(values) {
+  const pts = values.length >= 2 ? values : [values[0] || 70, values[0] || 70];
+  const w = 560;
+  const h = 54;
+  const step = w / Math.max(1, pts.length - 1);
+  const coords = pts.map((v, i) => `${(i * step).toFixed(1)},${(h - (v / 100) * (h - 10) - 5).toFixed(1)}`).join(' ');
+  return `
+    <div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--cream-soft);margin-bottom:4px;">
+      <span>Evolução da Qualidade de Vida (IQV)</span>
+      <strong style="color:var(--leaf)">Atual: ${sim.qol}/100</strong>
+    </div>
+    <svg viewBox="0 0 ${w} ${h}" style="width:100%;height:54px;display:block;">
+      <polyline fill="none" stroke="#4ade80" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="${coords}" />
+    </svg>
+  `;
+}
+
 function openQolModal() {
+  document.getElementById('qolSparkline').innerHTML = renderSparklineSvg(sim.qolHistory);
+
   const names = {
     moradia: '🏡 Moradia & Aconchego',
     alimentacao: '🧺 Alimentação Variada',
@@ -350,8 +419,7 @@ function openQolModal() {
     trabalho: '🌾 Trabalho Digno',
     sustentabilidade: '☀️ Sustentabilidade'
   };
-  const pc = document.getElementById('pillarsContainer');
-  pc.innerHTML = Object.entries(sim.pillars).map(([k, v]) => {
+  document.getElementById('pillarsContainer').innerHTML = Object.entries(sim.pillars).map(([k, v]) => {
     const col = v >= 78 ? '#4ade80' : v >= 56 ? '#facc15' : '#f87171';
     return `
       <div class="pillar-row">
@@ -362,15 +430,103 @@ function openQolModal() {
     `;
   }).join('');
 
-  const pantry = document.getElementById('pantryContainer');
-  pantry.innerHTML = Object.entries(RESOURCE_META).map(([k, meta]) => `
+  const b = sim.budgetBreakdown;
+  document.getElementById('budgetContainer').innerHTML = `
+    <div class="budget-card"><span>🏡 Famílias</span><strong style="color:#86efac">+${b.families} 🪙</strong></div>
+    <div class="budget-card"><span>🧺 Feira/Exced.</span><strong style="color:#86efac">+${b.exports} 🪙</strong></div>
+    <div class="budget-card"><span>🏔️ Turismo</span><strong style="color:#86efac">+${b.tourism} 🪙</strong></div>
+    <div class="budget-card"><span>🔧 Manutenção</span><strong style="color:#fca5a5">-${b.upkeep} 🪙</strong></div>
+    <div class="budget-card"><span>📜 Políticas</span><strong style="color:#fca5a5">-${b.policies} 🪙</strong></div>
+  `;
+
+  document.getElementById('pantryContainer').innerHTML = Object.entries(RESOURCE_META).map(([k, meta]) => `
     <div class="pantry-item">
       <span>${meta.icon} ${meta.name}</span>
       <span>${Math.floor(sim.inventory[k] || 0)}</span>
     </div>
   `).join('');
 
+  document.getElementById('chronicleContainer').innerHTML = sim.chronicle.length > 0
+    ? sim.chronicle.map((line) => `<div>• ${line}</div>`).join('')
+    : '<div>• A história do vale está apenas começando.</div>';
+
   document.getElementById('modalQol').classList.remove('hidden');
+}
+
+function openPoliciesModal() {
+  const cont = document.getElementById('policiesContainer');
+  cont.innerHTML = POLICIES.map((p) => {
+    const active = sim.hasPolicy(p.id);
+    return `
+      <div class="policy-card ${active ? 'active' : ''}">
+        <div>
+          <strong>${p.icon} ${p.name}</strong>
+          <div style="font-size:12px;color:var(--cream-soft);margin-top:3px;">${p.desc}</div>
+          <div style="font-size:11px;color:var(--gold);margin-top:3px;">${p.upkeep > 0 ? `Custo: ${p.upkeep} 🪙/dia` : 'Sem custo diário'}</div>
+        </div>
+        <button type="button" class="policy-toggle" data-policy="${p.id}">
+          ${active ? '✓ Ativa' : 'Ativar'}
+        </button>
+      </div>
+    `;
+  }).join('');
+
+  cont.querySelectorAll('[data-policy]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      sound.playClick();
+      sim.togglePolicy(btn.dataset.policy);
+      openPoliciesModal();
+      updateHud();
+      renderDock();
+    });
+  });
+
+  document.getElementById('modalPolicies').classList.remove('hidden');
+}
+
+function openOrdersModal() {
+  const ord = sim.activeOrder;
+  const cont = document.getElementById('orderContainer');
+  if (!ord) {
+    cont.innerHTML = '<p>Nenhuma encomenda ativa no momento.</p>';
+  } else {
+    const meta = RESOURCE_META[ord.resource];
+    const have = Math.floor(sim.inventory[ord.resource] || 0);
+    const pct = Math.min(100, Math.round((have / ord.qty) * 100));
+    const ready = have >= ord.qty;
+    cont.innerHTML = `
+      <div class="order-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+          <strong style="font-size:16px;">${ord.icon} ${ord.title}</strong>
+          <span style="color:var(--gold);font-weight:800;">+${ord.reward} 🪙 · +${ord.morale} Bem-Estar</span>
+        </div>
+        <div style="margin-top:10px;font-size:13px;color:var(--cream-soft);">
+          Entregar <strong>${ord.qty}× ${meta?.icon || ''} ${meta?.name || ord.resource}</strong> (em estoque: <strong>${have}</strong>)
+        </div>
+        <div class="pillar-bar" style="margin-top:10px;height:12px;">
+          <div class="pillar-fill" style="width:${pct}%;background:${ready ? '#4ade80' : '#e8b04b'}"></div>
+        </div>
+        <div style="margin-top:14px;display:flex;justify-content:space-between;align-items:center;">
+          <span style="font-size:12px;color:var(--cream-soft);">Encomendas concluídas: <strong>${sim.ordersCompleted}</strong></span>
+          <button id="btnFulfillOrder" type="button" class="btn-primary" style="padding:10px 18px;font-size:13.5px;${ready ? '' : 'opacity:0.5;'}">
+            ${ready ? '📦 Entregar Encomenda!' : 'Produzindo...'}
+          </button>
+        </div>
+      </div>
+    `;
+    document.getElementById('btnFulfillOrder').addEventListener('click', () => {
+      const res = sim.fulfillOrder();
+      if (res.ok) {
+        sound.playMilestone();
+        openOrdersModal();
+        updateHud();
+      } else {
+        sound.playError();
+        showToast(`⚠️ ${res.reason}`, 'warn');
+      }
+    });
+  }
+  document.getElementById('modalOrders').classList.remove('hidden');
 }
 
 function openMilestonesModal() {
@@ -417,6 +573,8 @@ function openEventModal(ev) {
 
 // Bind botões da HUD
 document.getElementById('btnOpenQol').addEventListener('click', () => { sound.playClick(); openQolModal(); });
+document.getElementById('btnPolicies').addEventListener('click', () => { sound.playClick(); openPoliciesModal(); });
+document.getElementById('btnOrders').addEventListener('click', () => { sound.playClick(); openOrdersModal(); });
 document.getElementById('btnMilestones').addEventListener('click', () => { sound.playClick(); openMilestonesModal(); });
 document.getElementById('btnHelp').addEventListener('click', () => { sound.playClick(); document.getElementById('modalHelp').classList.remove('hidden'); });
 document.getElementById('btnSave').addEventListener('click', async () => {
@@ -457,6 +615,15 @@ document.getElementById('camZoomOut').addEventListener('click', () => { renderer
 document.getElementById('camRotL').addEventListener('click', () => { renderer.rotation = (renderer.rotation + 3) & 3; });
 document.getElementById('camRotR').addEventListener('click', () => { renderer.rotation = (renderer.rotation + 1) & 3; });
 document.getElementById('camCenter').addEventListener('click', () => { renderer.centerOnTile(sim.startX, sim.startY); });
+
+// Clique no minimapa para centralizar câmera
+minimapCanvas.addEventListener('click', (e) => {
+  const rect = minimapCanvas.getBoundingClientRect();
+  const tx = Math.max(0, Math.min(GRID_SIZE - 1, Math.floor(((e.clientX - rect.left) / rect.width) * GRID_SIZE)));
+  const ty = Math.max(0, Math.min(GRID_SIZE - 1, Math.floor(((e.clientY - rect.top) / rect.height) * GRID_SIZE)));
+  sound.playClick();
+  renderer.centerOnTile(tx, ty);
+});
 
 // ==================== INTERAÇÃO NO CANVAS ====================
 function applyToolAt(tile) {
@@ -534,9 +701,7 @@ canvas.addEventListener('pointermove', (e) => {
   if (!started) return;
   const tile = renderer.pickTile(sx, sy);
   renderer.hoverTile = tile;
-  if (isPainting && tile) {
-    applyToolAt(tile);
-  }
+  if (isPainting && tile) applyToolAt(tile);
 });
 
 window.addEventListener('pointerup', () => {
@@ -554,9 +719,14 @@ canvas.addEventListener('wheel', (e) => {
 
 window.addEventListener('keydown', (e) => {
   if (!started) return;
+  if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
   const k = e.key.toLowerCase();
   keys.add(k);
-  if (k === 'escape') setTool(null);
+  if (k === 'escape') {
+    if (photoMode) togglePhotoMode(false);
+    else setTool(null);
+  }
+  if (k === 'h') togglePhotoMode();
   if (k === 'x') setTool('demolir');
   if (k === 'q') renderer.rotation = (renderer.rotation + 3) & 3;
   if (k === 'e') renderer.rotation = (renderer.rotation + 1) & 3;
@@ -568,10 +738,7 @@ window.addEventListener('keydown', (e) => {
   }
 });
 
-window.addEventListener('keyup', (e) => {
-  keys.delete(e.key.toLowerCase());
-});
-
+window.addEventListener('keyup', (e) => keys.delete(e.key.toLowerCase()));
 window.addEventListener('resize', () => renderer.resize());
 
 // ==================== LOOP PRINCIPAL ====================
@@ -580,7 +747,6 @@ function loop(now) {
     const dt = Math.min(0.05, Math.max(0, (now - lastFrameTime) / 1000));
     lastFrameTime = now;
 
-    // Movimento suave de câmera por teclado
     if (started) {
       const panSpeed = 360 / renderer.zoom;
       if (keys.has('w') || keys.has('arrowup')) renderer.camY -= panSpeed * dt;
@@ -602,7 +768,6 @@ function loop(now) {
         sim.saveCloud(payload);
       }
     } else {
-      // Na tela inicial, girar lentamente o céu/nuvens para dar vida ao fundo
       sim.timeOfDay = 0.34 + Math.sin(now * 0.00015) * 0.04;
     }
 

@@ -1,14 +1,18 @@
 /* ============================================================================
-   TERRA MANSA — Motor de Simulação Rural, Agropecuária e Qualidade de Vida
+   TERRA MANSA v2 — Motor de Simulação Rural, Clima, Políticas, Encomendas,
+   Upgrades Nível 2, Carroças e 7 Pilares da Qualidade de Vida
    ============================================================================ */
 
 import {
   GRID_SIZE,
   DAYS_PER_SEASON,
   SEASONS,
+  WEATHERS,
   BUILDINGS,
   RESOURCE_META,
   FOOD_KEYS,
+  POLICIES,
+  REGIONAL_ORDERS,
   MILESTONES,
   COMMUNITY_EVENTS,
   FAMILY_NAMES,
@@ -39,18 +43,22 @@ export class TerraMansaSimulation {
     this.startX = generated.startX;
     this.startY = generated.startY;
 
-    this.money = 980;
+    this.money = 1050;
     this.day = 1;
-    this.seasonIndex = 0; // 0 primavera, 1 verao, 2 outono, 3 inverno
+    this.seasonIndex = 0;
     this.year = 1;
-    this.timeOfDay = 0.32; // 0..1 (0.25 amanhecer, 0.5 meio-dia, 0.78 por do sol)
-    this.speed = 1; // 0 pausado, 1 normal, 2 rapido, 3 muito rapido
+    this.timeOfDay = 0.32;
+    this.speed = 1;
     this.dayAccum = 0;
+
+    this.weather = 'ensolarado';
+    this.nextWeather = 'nublado';
 
     this.inventory = {
       graos: 18,
       hortalicas: 22,
       frutas: 8,
+      uvas: 0,
       ovos: 6,
       leite: 4,
       mel: 0,
@@ -58,7 +66,9 @@ export class TerraMansaSimulation {
       pao: 6,
       queijo: 0,
       cafe: 0,
+      cafe_torr: 0,
       la: 0,
+      mantas: 0,
       adubo: 10
     };
 
@@ -77,6 +87,17 @@ export class TerraMansaSimulation {
     this.lastDailyIncome = 0;
     this.lastDailyUpkeep = 0;
     this.lastDailyFoodNet = 0;
+    this.budgetBreakdown = {
+      families: 0,
+      exports: 0,
+      tourism: 0,
+      upkeep: 0,
+      policies: 0
+    };
+
+    this.activePolicies = [];
+    this.activeOrder = this.createOrder(0);
+    this.ordersCompleted = 0;
 
     this.moraleEventBoost = 0;
     this.ecoEventBonus = 0;
@@ -97,10 +118,11 @@ export class TerraMansaSimulation {
     this.milestoneLevel = 1;
     this.achievedMilestones = [1];
     this.activeEvent = null;
-    this.nextEventDay = 9;
+    this.nextEventDay = 8;
     this.usedEvents = [];
 
     this.notifications = [];
+    this.chronicle = [];
     this.citizens = [];
     this.animals = [];
     this.carts = [];
@@ -109,10 +131,67 @@ export class TerraMansaSimulation {
     this.recomputeWorld();
     this.rebuildAgents();
     this.pushNotification('🌄 Bem-vindo a Terra Mansa! Cuide do bem-estar, das lavouras e da natureza.', 'good');
+    this.addChronicle(`Fundação de ${this.villageName} no coração da serra.`);
   }
 
   getSeason() {
     return SEASONS[this.seasonIndex];
+  }
+
+  getWeather() {
+    return WEATHERS[this.weather] || WEATHERS.ensolarado;
+  }
+
+  getNextWeather() {
+    return WEATHERS[this.nextWeather] || WEATHERS.nublado;
+  }
+
+  hasPolicy(id) {
+    return this.activePolicies.includes(id);
+  }
+
+  togglePolicy(id) {
+    const def = POLICIES.find((p) => p.id === id);
+    if (!def) return false;
+    if (this.hasPolicy(id)) {
+      this.activePolicies = this.activePolicies.filter((p) => p !== id);
+      this.pushNotification(`📜 Política encerrada: ${def.name}.`, 'info');
+    } else {
+      this.activePolicies.push(id);
+      this.pushNotification(`📜 Política ativada: ${def.name}!`, 'good');
+      this.addChronicle(`Assembleia aprovou: ${def.name}.`);
+    }
+    this.recomputeWorld();
+    return true;
+  }
+
+  createOrder(idx) {
+    const tpl = REGIONAL_ORDERS[idx % REGIONAL_ORDERS.length];
+    return { ...tpl, createdYear: this.year };
+  }
+
+  fulfillOrder() {
+    const ord = this.activeOrder;
+    if (!ord) return { ok: false, reason: 'Nenhuma encomenda ativa.' };
+    const have = Math.floor(this.inventory[ord.resource] || 0);
+    if (have < ord.qty) {
+      return { ok: false, reason: `Faltam ${ord.qty - have} de ${RESOURCE_META[ord.resource]?.name || ord.resource}.` };
+    }
+    this.inventory[ord.resource] -= ord.qty;
+    this.money += ord.reward;
+    this.moraleEventBoost += ord.morale;
+    this.ordersCompleted++;
+    this.pushNotification(`📦 Encomenda entregue: ${ord.title}! (+${ord.reward} 🪙)`, 'good');
+    this.addChronicle(`Entregue "${ord.title}" para a feira regional (+${ord.reward} 🪙).`);
+    this.activeOrder = this.createOrder(this.ordersCompleted + Math.floor(Math.random() * 3));
+    this.recomputeWorld();
+    return { ok: true };
+  }
+
+  addChronicle(text) {
+    const s = this.getSeason();
+    this.chronicle.unshift(`Ano ${this.year} · ${s.name} (Dia ${this.day}) — ${text}`);
+    if (this.chronicle.length > 24) this.chronicle.length = 24;
   }
 
   pushNotification(text, tone = 'info') {
@@ -167,14 +246,24 @@ export class TerraMansaSimulation {
     return false;
   }
 
+  getBuildingCost(typeId) {
+    const def = BUILDINGS[typeId];
+    if (!def) return 0;
+    if (def.isForestPlant && this.hasPolicy('mata_protegida')) {
+      return Math.round(def.cost * 0.5);
+    }
+    return def.cost;
+  }
+
   canBuild(x, y, typeId) {
     if (!this.inBounds(x, y)) return { ok: false, reason: 'Fora do vale.' };
     const tile = this.tiles[y][x];
     const def = BUILDINGS[typeId];
     if (!def) return { ok: false, reason: 'Construção desconhecida.' };
 
-    if (this.money < def.cost) {
-      return { ok: false, reason: `Faltam ${def.cost - Math.floor(this.money)} 🪙 no fundo comunitário.` };
+    const cost = this.getBuildingCost(typeId);
+    if (this.money < cost) {
+      return { ok: false, reason: `Faltam ${cost - Math.floor(this.money)} 🪙 no fundo comunitário.` };
     }
 
     if (def.isForestPlant) {
@@ -196,12 +285,11 @@ export class TerraMansaSimulation {
       return { ok: false, reason: 'Não é possível construir sobre a água (use Ponte de Madeira).' };
     }
 
-    if (tile.terrain === 'rocha' && !def.isRoad && typeId !== 'mirante' && typeId !== 'eolica') {
+    if (tile.terrain === 'rocha' && !def.isRoad && typeId !== 'mirante' && typeId !== 'eolica' && typeId !== 'poste_solar') {
       return { ok: false, reason: 'Terreno muito rochoso. Ideal para Mirante ou Catavento!' };
     }
 
     if (tile.building) {
-      // Permitir upgrade de estrada de terra -> pedra
       if (tile.building.type === 'estrada_terra' && typeId === 'estrada_pedra') {
         return { ok: true, upgrade: true };
       }
@@ -221,7 +309,7 @@ export class TerraMansaSimulation {
 
     const tile = this.tiles[y][x];
     const def = BUILDINGS[typeId];
-    this.money -= def.cost;
+    this.money -= this.getBuildingCost(typeId);
 
     if (def.isForestPlant) {
       tile.tree = Math.random() < 0.65 ? 1 : 2;
@@ -234,6 +322,7 @@ export class TerraMansaSimulation {
     tile.rock = false;
     tile.building = {
       type: typeId,
+      level: 1,
       builtDay: this.day + (this.year - 1) * 48,
       progress: def.isFarm ? 0.1 : 0,
       familyName: def.housing ? FAMILY_NAMES[Math.floor(Math.random() * FAMILY_NAMES.length)] : null
@@ -242,6 +331,31 @@ export class TerraMansaSimulation {
     this.recomputeWorld();
     this.rebuildAgents();
     return { ok: true };
+  }
+
+  getUpgradeCost(tile) {
+    if (!tile?.building) return 0;
+    const def = BUILDINGS[tile.building.type];
+    if (!def || !def.upgradable || (tile.building.level || 1) >= 2) return 0;
+    return Math.round(def.cost * 0.85);
+  }
+
+  upgradeBuilding(x, y) {
+    if (!this.inBounds(x, y)) return { ok: false, reason: 'Fora do vale.' };
+    const tile = this.tiles[y][x];
+    if (!tile.building) return { ok: false, reason: 'Nenhuma construção aqui.' };
+    const def = BUILDINGS[tile.building.type];
+    if (!def?.upgradable) return { ok: false, reason: 'Esta estrutura já está em sua forma ideal.' };
+    if ((tile.building.level || 1) >= 2) return { ok: false, reason: 'Já está no Nível 2 (Artesanal).' };
+    const cost = this.getUpgradeCost(tile);
+    if (this.money < cost) return { ok: false, reason: `Faltam ${cost - Math.floor(this.money)} 🪙.` };
+
+    this.money -= cost;
+    tile.building.level = 2;
+    this.recomputeWorld();
+    this.rebuildAgents();
+    this.pushNotification(`⭐ ${def.name} aprimorado para Nível 2!`, 'good');
+    return { ok: true, label: def.name };
   }
 
   demolish(x, y) {
@@ -265,7 +379,6 @@ export class TerraMansaSimulation {
   }
 
   recomputeWorld() {
-    // 1. Limpar campos derivados
     let totalWaterSup = 0;
     let totalWaterUse = 0;
     let totalEnergySup = 0;
@@ -277,6 +390,7 @@ export class TerraMansaSimulation {
     let treeCount = 0;
     let buildCount = 0;
     let civicCount = 0;
+    let hasSchool = false;
 
     const waterSources = [];
     const energySources = [];
@@ -286,6 +400,7 @@ export class TerraMansaSimulation {
     const pollinators = [];
 
     const season = this.getSeason();
+    const weather = this.getWeather();
 
     for (let y = 0; y < GRID_SIZE; y++) {
       for (let x = 0; x < GRID_SIZE; x++) {
@@ -302,32 +417,36 @@ export class TerraMansaSimulation {
         if (t.building) {
           const def = BUILDINGS[t.building.type];
           if (!def) continue;
+          const lv = t.building.level || 1;
+          const lvMod = lv >= 2 ? 1.35 : 1.0;
           buildCount++;
 
-          if (def.housing) housingCap += def.housing;
+          if (def.id === 'escola') hasSchool = true;
+          if (def.housing) housingCap += Math.round(def.housing * (lv >= 2 ? 1.25 : 1));
           if (def.jobs) jobsTotal += def.jobs;
-          if (def.storageBonus) storageBonus += def.storageBonus;
+          if (def.storageBonus) storageBonus += Math.round(def.storageBonus * lvMod);
           if (def.waterUse) totalWaterUse += def.waterUse;
           if (def.energyUse) totalEnergyUse += def.energyUse;
           if (def.education || def.health) civicCount++;
 
           if (def.waterSupply) {
-            totalWaterSup += def.waterSupply;
-            waterSources.push({ x, y, r: def.radius || 5 });
+            totalWaterSup += Math.round(def.waterSupply * lvMod);
+            waterSources.push({ x, y, r: (def.radius || 5) + (lv >= 2 ? 1 : 0) });
           }
           if (def.energySupply) {
-            let e = def.energySupply;
-            if (def.highlandBonus && t.elev >= 3) e = Math.round(e * 1.4);
-            if (def.id === 'solar') e = Math.round(e * (season.id === 'verao' ? 1.25 : season.id === 'inverno' ? 0.8 : 1));
+            let e = def.energySupply * lvMod;
+            if (def.highlandBonus && t.elev >= 3) e *= 1.4;
+            if (def.id === 'solar') e *= (season.id === 'verao' ? 1.2 : season.id === 'inverno' ? 0.8 : 1) * weather.solarMod;
+            e = Math.round(e);
             totalEnergySup += e;
             if (def.cleanEnergy) cleanEnergySup += e;
-            energySources.push({ x, y, r: def.radius || 6 });
+            energySources.push({ x, y, r: (def.radius || 6) + (lv >= 2 ? 1 : 0) });
           }
           if (def.beauty) {
-            beautySources.push({ x, y, val: def.beauty, r: def.radius || 3 });
+            beautySources.push({ x, y, val: def.beauty * (lv >= 2 ? 1.25 : 1), r: def.radius || 3 });
           }
           if (def.community || def.health || def.education || def.sanitation || def.isMarket) {
-            serviceSources.push({ x, y, def, r: def.radius || 6 });
+            serviceSources.push({ x, y, def, lv, r: (def.radius || 6) + (lv >= 2 ? 1 : 0) });
           }
           if (def.odor) {
             odorSources.push({ x, y, val: def.odor, r: 3 });
@@ -339,7 +458,6 @@ export class TerraMansaSimulation {
       }
     }
 
-    // 2. Conectividade de estradas a partir da entrada oeste (ou qualquer estrada)
     for (let y = 0; y < GRID_SIZE; y++) {
       for (let x = 0; x < GRID_SIZE; x++) {
         const t = this.tiles[y][x];
@@ -351,7 +469,6 @@ export class TerraMansaSimulation {
       }
     }
 
-    // 3. Propagar raios de água, energia, beleza, polinização e odores
     for (let y = 0; y < GRID_SIZE; y++) {
       for (let x = 0; x < GRID_SIZE; x++) {
         const t = this.tiles[y][x];
@@ -362,7 +479,6 @@ export class TerraMansaSimulation {
             break;
           }
         }
-        // Perto do rio também tem acesso natural para lavouras
         if (!t.hasWater && t.terrain !== 'agua' && this.isNearWater(x, y)) {
           t.hasWater = true;
         }
@@ -384,11 +500,8 @@ export class TerraMansaSimulation {
         let bSum = t.beauty;
         for (const s of beautySources) {
           const d = Math.hypot(x - s.x, y - s.y);
-          if (d <= s.r) {
-            bSum += s.val * (1 - d / (s.r + 1));
-          }
+          if (d <= s.r) bSum += s.val * (1 - d / (s.r + 1));
         }
-        // Bônus de árvores vizinhas (paisagem verde)
         for (const [dx, dy] of DIRS) {
           const nt = this.tiles[y + dy]?.[x + dx];
           if (nt) {
@@ -407,7 +520,6 @@ export class TerraMansaSimulation {
       }
     }
 
-    // 4. Calcular qualidade local de cada moradia e os 7 pilares da comunidade
     let houseScoreSum = 0;
     let houseCount = 0;
     let healthCov = 0;
@@ -431,7 +543,8 @@ export class TerraMansaSimulation {
         }
 
         houseCount++;
-        let hScore = def.comfort * 0.45;
+        const lvBonus = (b.level || 1) >= 2 ? 7 : 0;
+        let hScore = def.comfort * 0.45 + lvBonus;
         if (t.hasRoad) hScore += 14; else hScore -= 18;
         if (t.hasWater) hScore += 16; else hScore -= 16;
         if (t.hasEnergy) hScore += 12; else hScore -= 10;
@@ -472,49 +585,44 @@ export class TerraMansaSimulation {
     this.jobsFilled = Math.min(jobsTotal, Math.round(this.population * 0.72));
     this.storageCap = 240 + storageBonus;
     this.waterProduced = totalWaterSup;
-    this.waterNeeded = Math.max(1, Math.round(totalWaterUse * season.waterMod));
+    this.waterNeeded = Math.max(1, Math.round(totalWaterUse * season.waterMod * weather.waterMod));
     this.energyProduced = totalEnergySup;
     this.energyNeeded = Math.max(1, Math.round(totalEnergyUse * season.energyMod));
     this.cleanEnergyRatio = totalEnergySup > 0 ? cleanEnergySup / totalEnergySup : 1;
+    this.hasSchool = hasSchool;
 
-    // 5. Os 7 Pilares da Qualidade de Vida (0..100)
     const clamp = (v) => Math.max(5, Math.min(100, Math.round(v)));
 
-    // Pilar 1: Moradia & Aconchego
-    const moradia = houseCount > 0 ? houseScoreSum / houseCount : 55;
+    const moradia = (houseCount > 0 ? houseScoreSum / houseCount : 55) + (this.hasPolicy('jornada_justa') ? 6 : 0);
 
-    // Pilar 2: Alimentação Fresca & Variada
     const availableFoods = FOOD_KEYS.filter((k) => (this.inventory[k] || 0) >= 2).length;
     const totalFood = FOOD_KEYS.reduce((acc, k) => acc + (this.inventory[k] || 0), 0);
     const foodDays = this.population > 0 ? totalFood / Math.max(1, this.population * 0.35) : 10;
-    const varietyScore = Math.min(62, availableFoods * 9.5);
+    const varietyScore = Math.min(62, availableFoods * 9.2);
     const stockScore = Math.min(30, foodDays * 3.2);
     const marketBonus = houseCount > 0 ? (marketCov / houseCount) * 12 : 0;
-    const alimentacao = varietyScore + stockScore + marketBonus;
+    const alimentacao = varietyScore + stockScore + marketBonus + (this.hasPolicy('feira_solidaria') ? 12 : 0);
 
-    // Pilar 3: Saúde & Saneamento
     const waterRatio = Math.min(1, this.waterProduced / this.waterNeeded);
     const healthRatio = houseCount > 0 ? healthCov / houseCount : 0;
     const sanitRatio = houseCount > 0 ? sanitCov / houseCount : 0;
-    const saude = 26 + waterRatio * 28 + healthRatio * 28 + sanitRatio * 18;
+    const saude = 26 + waterRatio * 28 + healthRatio * 28 + sanitRatio * 18 + (this.hasPolicy('agroecologia') ? 8 : 0);
 
-    // Pilar 4: Comunidade & Cultura
     const commRatio = houseCount > 0 ? commCov / houseCount : 0;
     const eduRatio = houseCount > 0 ? eduCov / houseCount : 0;
-    const comunidade = 24 + commRatio * 36 + eduRatio * 28 + Math.min(12, civicCount * 4) + this.moraleEventBoost * 0.5;
+    const comunidade = 24 + commRatio * 36 + eduRatio * 28 + Math.min(12, civicCount * 4) +
+      this.moraleEventBoost * 0.5 + (this.hasPolicy('feira_solidaria') ? 10 : 0);
 
-    // Pilar 5: Natureza & Paisagem (penaliza excesso de concreto/desmatamento!)
     const treeRatio = Math.min(1, treeCount / 115);
-    const sprawlPenalty = Math.max(0, (buildCount - 75) * 0.45);
-    const natureza = 32 + treeRatio * 58 + this.ecoEventBonus - sprawlPenalty;
+    const sprawlPenalty = Math.max(0, (buildCount - 78) * 0.45);
+    const natureza = 32 + treeRatio * 58 + this.ecoEventBonus - sprawlPenalty +
+      (this.hasPolicy('agroecologia') ? 10 : 0) + (this.hasPolicy('mata_protegida') ? 12 : 0);
 
-    // Pilar 6: Trabalho Digno & Equilíbrio
     const workforce = Math.max(1, Math.round(this.population * 0.72));
     const empRatio = Math.min(1, this.jobsTotal / workforce);
     const overworkPenalty = this.jobsTotal > workforce * 1.65 ? Math.min(18, (this.jobsTotal - workforce * 1.65) * 1.4) : 0;
-    const trabalho = 35 + empRatio * 55 + eduRatio * 10 - overworkPenalty;
+    const trabalho = 35 + empRatio * 55 + eduRatio * 10 - overworkPenalty + (this.hasPolicy('jornada_justa') ? 12 : 0);
 
-    // Pilar 7: Sustentabilidade & Autonomia
     const energyRatio = Math.min(1, this.energyProduced / this.energyNeeded);
     const financeHealth = this.money >= 200 ? 15 : this.money >= 0 ? 8 : -15;
     const sustentabilidade = 22 + energyRatio * 34 + this.cleanEnergyRatio * 20 + sanitRatio * 14 + financeHealth;
@@ -544,8 +652,32 @@ export class TerraMansaSimulation {
     this.treeCount = treeCount;
   }
 
+  getAdvisorTip() {
+    if (this.energyProduced < this.energyNeeded) {
+      return '⚡ Sua comunidade precisa de energia limpa! Construa uma Roda d\'Água no rio, Painel Solar ou Catavento.';
+    }
+    if (this.waterProduced < this.waterNeeded) {
+      return '💧 O abastecimento de água está apertado. Instale outro Poço & Caixa d\'Água ou aprimore o existente.';
+    }
+    if (this.pillars.comunidade < 55) {
+      return '⛲ Construa uma Praça com Coreto, Feira ou Escola Rural para aproximar os vizinhos.';
+    }
+    if (this.pillars.saude < 62) {
+      return '🏥 Um Posto de Saúde ou Biodigestor elevará muito a Saúde e o Saneamento do vale.';
+    }
+    if (this.availableFoodTypes < 5) {
+      return '🧺 Diversifique a mesa! Combine Horta, Pomar, Galinheiro, Pasto de Vacas, Moinho e Queijaria.';
+    }
+    if (this.seasonIndex === 2 && this.day >= 7) {
+      return '❄️ O inverno está chegando! Garanta um Paiol Comunitário e uma Estufa de Inverno.';
+    }
+    if (this.pillars.natureza < 75) {
+      return '🌲 Plante Bosques Nativos nas encostas para preservar o rio e elevar a beleza do vale.';
+    }
+    return '🌿 Excelente equilíbrio! Aprimore construções para Nível 2 e cumpra Encomendas da Feira Regional.';
+  }
+
   rebuildAgents() {
-    // Reconstruir lista de animais nos cercados e moradores nas estradas
     const roadTiles = [];
     const houseTiles = [];
     const animalList = [];
@@ -559,7 +691,7 @@ export class TerraMansaSimulation {
         if (def.isRoad) roadTiles.push({ x, y });
         if (def.housing) houseTiles.push({ x, y, familyName: b.familyName || 'Oliveira' });
         if (def.animalType) {
-          const count = def.animalType === 'chicken' ? 4 : 3;
+          const count = def.animalType === 'chicken' ? 4 : def.animalType === 'horse' ? 2 : 3;
           for (let i = 0; i < count; i++) {
             animalList.push({
               tx: x,
@@ -577,7 +709,7 @@ export class TerraMansaSimulation {
     }
     this.animals = animalList;
 
-    const desiredCitizens = Math.min(28, Math.max(4, Math.round(this.population * 0.5)));
+    const desiredCitizens = Math.min(30, Math.max(4, Math.round(this.population * 0.5)));
     while (this.citizens.length < desiredCitizens && roadTiles.length > 0) {
       const start = roadTiles[Math.floor(Math.random() * roadTiles.length)];
       const house = houseTiles[Math.floor(Math.random() * Math.max(1, houseTiles.length))];
@@ -595,22 +727,38 @@ export class TerraMansaSimulation {
         phase: Math.random() * Math.PI * 2
       });
     }
-    if (this.citizens.length > desiredCitizens) {
-      this.citizens.length = desiredCitizens;
+    if (this.citizens.length > desiredCitizens) this.citizens.length = desiredCitizens;
+
+    // Carroças rurais circulando nas estradas
+    const desiredCarts = Math.min(5, Math.floor(roadTiles.length / 8));
+    while (this.carts.length < desiredCarts && roadTiles.length > 2) {
+      const start = roadTiles[Math.floor(Math.random() * roadTiles.length)];
+      this.carts.push({
+        x: start.x + 0.5,
+        y: start.y + 0.5,
+        tx: start.x,
+        ty: start.y,
+        targetX: start.x,
+        targetY: start.y,
+        prevX: start.x,
+        prevY: start.y,
+        speed: 1.55,
+        cargoColor: ['#eab308', '#22c55e', '#f97316', '#f8fafc'][Math.floor(Math.random() * 4)]
+      });
     }
+    if (this.carts.length > desiredCarts) this.carts.length = desiredCarts;
   }
 
   step(dt) {
     if (this.speed === 0 || this.activeEvent) return;
 
     const scaledDt = dt * this.speed;
-    // 1 dia dura ~9 segundos na velocidade 1x
     const dayFraction = scaledDt / 9.0;
     this.timeOfDay += dayFraction;
     this.dayAccum += dayFraction;
 
-    // Atualizar animação dos moradores caminhando pelas estradas
-    this.updateCitizens(scaledDt);
+    this.updateRoadWalkers(this.citizens, scaledDt, false);
+    this.updateRoadWalkers(this.carts, scaledDt, true);
     this.updateAnimals(scaledDt);
 
     if (this.timeOfDay >= 1) {
@@ -619,17 +767,18 @@ export class TerraMansaSimulation {
     }
   }
 
-  updateCitizens(dt) {
-    for (const c of this.citizens) {
-      c.phase += dt * 7;
+  updateRoadWalkers(list, dt, avoidBacktrack) {
+    for (const c of list) {
+      if (c.phase !== undefined) c.phase += dt * 7;
       const dx = c.targetX + 0.5 - c.x;
       const dy = c.targetY + 0.5 - c.y;
       const dist = Math.hypot(dx, dy);
 
       if (dist < 0.08) {
+        const oldX = c.tx;
+        const oldY = c.ty;
         c.tx = c.targetX;
         c.ty = c.targetY;
-        // Escolher próximo tile de estrada vizinho
         const neighbors = [];
         for (const [ox, oy] of DIRS) {
           const nx = c.tx + ox;
@@ -642,7 +791,14 @@ export class TerraMansaSimulation {
           }
         }
         if (neighbors.length > 0) {
-          const pick = neighbors[Math.floor(Math.random() * neighbors.length)];
+          let pool = neighbors;
+          if (avoidBacktrack && neighbors.length > 1) {
+            const forward = neighbors.filter((n) => !(n.x === c.prevX && n.y === c.prevY));
+            if (forward.length > 0) pool = forward;
+          }
+          c.prevX = oldX;
+          c.prevY = oldY;
+          const pick = pool[Math.floor(Math.random() * pool.length)];
           c.targetX = pick.x;
           c.targetY = pick.y;
         }
@@ -668,6 +824,14 @@ export class TerraMansaSimulation {
     }
   }
 
+  rollNextWeather(seasonIdx) {
+    const r = Math.random();
+    if (seasonIdx === 0) return r < 0.45 ? 'ensolarado' : r < 0.72 ? 'chuva' : 'nublado';
+    if (seasonIdx === 1) return r < 0.62 ? 'ensolarado' : r < 0.85 ? 'nublado' : 'chuva';
+    if (seasonIdx === 2) return r < 0.38 ? 'ensolarado' : r < 0.65 ? 'nublado' : r < 0.85 ? 'neblina' : 'chuva';
+    return r < 0.3 ? 'ensolarado' : r < 0.6 ? 'neblina' : r < 0.82 ? 'nublado' : 'chuva';
+  }
+
   advanceDay() {
     this.day++;
     if (this.day > DAYS_PER_SEASON) {
@@ -676,22 +840,30 @@ export class TerraMansaSimulation {
       if (this.seasonIndex === 0) this.year++;
       const s = this.getSeason();
       this.pushNotification(`${s.icon} Chegou a estação: ${s.name} (Ano ${this.year})!`, 'info');
+      this.addChronicle(`Início da estação ${s.name}.`);
     }
+
+    // Atualizar clima
+    this.weather = this.nextWeather;
+    this.nextWeather = this.rollNextWeather(this.seasonIndex);
 
     if (this.cropBuffDays > 0) this.cropBuffDays--;
     if (this.moraleEventBoost > 0) this.moraleEventBoost = Math.max(0, this.moraleEventBoost - 0.4);
     if (this.moraleEventBoost < 0) this.moraleEventBoost = Math.min(0, this.moraleEventBoost + 0.5);
 
     const season = this.getSeason();
+    const weather = this.getWeather();
     const eduMod = 1 + (this.pillars.comunidade / 100) * 0.15;
-    const laborMod = this.jobsTotal > 0 ? Math.min(1, Math.max(0.45, this.jobsFilled / this.jobsTotal)) : 1;
+    const laborMod = (this.jobsTotal > 0 ? Math.min(1, Math.max(0.45, this.jobsFilled / this.jobsTotal)) : 1) *
+      (this.hasPolicy('jornada_justa') ? 0.92 : 1.0);
 
     let dailyUpkeep = 0;
-    let dailyIncome = 0;
+    let familyIncome = 0;
+    let tourismIncome = 0;
+    let exportIncome = 0;
     let foodProducedToday = 0;
     let hasMarket = false;
 
-    // 1. Produção diária de lavouras, animais e oficinas
     for (let y = 0; y < GRID_SIZE; y++) {
       for (let x = 0; x < GRID_SIZE; x++) {
         const t = this.tiles[y][x];
@@ -699,33 +871,35 @@ export class TerraMansaSimulation {
         if (!b) continue;
         const def = BUILDINGS[b.type];
         if (!def) continue;
+        const lv = b.level || 1;
+        const lvMod = lv >= 2 ? 1.35 : 1.0;
 
         dailyUpkeep += def.upkeep || 0;
         if (def.isMarket) hasMarket = true;
 
-        // Pousada gera renda proporcional à beleza e qualidade de vida
-        if (def.tourism && t.hasRoad && t.hasWater) {
-          dailyIncome += Math.round((this.qol * 0.42 + t.beauty * 0.25) * (season.id === 'inverno' ? 1.2 : 1.0));
+        if (def.tourism && t.hasRoad) {
+          const tourPol = this.hasPolicy('turismo_suave') && this.qol >= 75 ? 1.35 : 1.0;
+          const mistBonus = weather.id === 'neblina' ? 1.15 : 1.0;
+          tourismIncome += Math.round((this.qol * 0.42 + t.beauty * 0.25) * lvMod * tourPol * mistBonus);
         }
 
-        // Contribuição comunitária das moradias (pequena taxa cooperativa proporcional ao bem-estar)
         if (def.housing && t.hasRoad) {
-          dailyIncome += Math.round(def.housing * (1.5 + this.qol / 85));
+          familyIncome += Math.round(def.housing * (1.5 + this.qol / 85) * (lv >= 2 ? 1.2 : 1));
         }
 
-        // Produção agropecuária / artesanal
         if (def.produces) {
           const needsRoadOk = !def.needsRoad || t.hasRoad;
-          const waterOk = !def.waterUse || t.hasWater;
+          const waterOk = !def.waterUse || t.hasWater || weather.id === 'chuva';
           const energyOk = !def.energyUse || t.hasEnergy;
           if (!needsRoadOk) continue;
 
-          let mult = laborMod * eduMod;
+          let mult = laborMod * eduMod * lvMod;
           if (!waterOk) mult *= 0.45;
           if (!energyOk) mult *= 0.55;
+          if (def.isCraft && this.hasPolicy('escola_oficios') && this.hasSchool) mult *= 1.25;
 
           if (def.isFarm) {
-            const sMod = def.allSeason ? 1.0 : season.cropMod;
+            const sMod = def.allSeason ? 1.0 : season.cropMod * weather.cropMod;
             const fertMod = 0.72 + (t.fertility / 100) * 0.55;
             const highMod = def.highlandBonus && t.elev >= 3 ? 1.4 : 1.0;
             const pollMod = t.pollinated ? 1.25 : 1.0;
@@ -739,7 +913,6 @@ export class TerraMansaSimulation {
             mult *= 1.3;
           }
 
-          // Verificar insumos (ex: moinho consome grãos, queijaria consome leite)
           let canProcess = true;
           if (def.consumes) {
             for (const [res, amt] of Object.entries(def.consumes)) {
@@ -766,7 +939,7 @@ export class TerraMansaSimulation {
       }
     }
 
-    // 2. Consumo de alimentos pela população (priorizando diversidade!)
+    // Consumo de alimentos pela população
     let foodNeeded = this.population * 0.34;
     const available = FOOD_KEYS.filter((k) => (this.inventory[k] || 0) > 0.2);
     if (available.length > 0) {
@@ -776,7 +949,6 @@ export class TerraMansaSimulation {
         this.inventory[k] -= take;
         foodNeeded -= take;
       }
-      // Se ainda faltar, completar com o que sobrar
       if (foodNeeded > 0.05) {
         for (const k of FOOD_KEYS) {
           if (foodNeeded <= 0) break;
@@ -787,39 +959,51 @@ export class TerraMansaSimulation {
       }
     }
 
-    // 3. Venda automática de excedentes (café, lã e alimentos acima do estoque seguro)
-    const exportBonus = hasMarket ? 1.25 : 0.85;
+    // Venda de excedentes
+    const exportBonus = (hasMarket ? 1.25 : 0.85) * (this.hasPolicy('agroecologia') ? 1.15 : 1.0);
     for (const [key, meta] of Object.entries(RESOURCE_META)) {
       const qty = this.inventory[key] || 0;
-      if (!meta.food && key !== 'adubo' && qty >= 2) {
-        const sell = Math.floor(qty);
+      const reserveForOrder = this.activeOrder && this.activeOrder.resource === key ? this.activeOrder.qty : 0;
+      if (!meta.food && key !== 'adubo' && qty > reserveForOrder + 2) {
+        const sell = Math.floor(qty - reserveForOrder);
         this.inventory[key] -= sell;
-        dailyIncome += Math.round(sell * meta.price * exportBonus);
+        exportIncome += Math.round(sell * meta.price * exportBonus);
       } else if (meta.food) {
-        const safeReserve = Math.max(14, Math.round(this.population * 0.65));
+        const safeReserve = Math.max(14, Math.round(this.population * 0.65), reserveForOrder);
         if (qty > safeReserve + 8) {
           const excess = Math.floor((qty - safeReserve) * 0.45);
           this.inventory[key] -= excess;
-          dailyIncome += Math.round(excess * meta.price * 0.75 * exportBonus);
+          exportIncome += Math.round(excess * meta.price * 0.75 * exportBonus);
         }
       }
     }
 
-    // Limitar estoque total ao paiol
     const totalStored = Object.values(this.inventory).reduce((a, b) => a + b, 0);
     if (totalStored > this.storageCap) {
       const factor = this.storageCap / totalStored;
-      for (const k of Object.keys(this.inventory)) {
-        this.inventory[k] *= factor;
-      }
+      for (const k of Object.keys(this.inventory)) this.inventory[k] *= factor;
     }
 
-    this.lastDailyIncome = dailyIncome;
-    this.lastDailyUpkeep = dailyUpkeep;
-    this.lastDailyFoodNet = Math.round((foodProducedToday - this.population * 0.34) * 10) / 10;
-    this.money = Math.max(-200, this.money + dailyIncome - dailyUpkeep);
+    const policyUpkeep = this.activePolicies.reduce((acc, id) => {
+      const p = POLICIES.find((x) => x.id === id);
+      return acc + (p?.upkeep || 0);
+    }, 0);
 
-    // 4. Crescimento natural e equilibrado da população (atraída pela qualidade de vida!)
+    const dailyIncome = familyIncome + tourismIncome + exportIncome;
+    const totalOut = dailyUpkeep + policyUpkeep;
+
+    this.budgetBreakdown = {
+      families: familyIncome,
+      exports: exportIncome,
+      tourism: tourismIncome,
+      upkeep: dailyUpkeep,
+      policies: policyUpkeep
+    };
+    this.lastDailyIncome = dailyIncome;
+    this.lastDailyUpkeep = totalOut;
+    this.lastDailyFoodNet = Math.round((foodProducedToday - this.population * 0.34) * 10) / 10;
+    this.money = Math.max(-200, this.money + dailyIncome - totalOut);
+
     if (this.population < this.housingCap && this.qol >= 52) {
       const arrival = this.qol >= 78 ? 2 : 1;
       this.population = Math.min(this.housingCap, this.population + arrival);
@@ -833,15 +1017,12 @@ export class TerraMansaSimulation {
       this.rebuildAgents();
     }
 
-    // 5. Recalcular IQV e histórico
     this.recomputeWorld();
     this.qolHistory.push(this.qol);
-    if (this.qolHistory.length > 30) this.qolHistory.shift();
+    if (this.qolHistory.length > 36) this.qolHistory.shift();
 
-    // 6. Verificar Marcos do Bem Viver
     this.checkMilestones();
 
-    // 7. Disparar evento comunitário periódico
     const totalDays = (this.year - 1) * 48 + this.seasonIndex * DAYS_PER_SEASON + this.day;
     if (totalDays >= this.nextEventDay && !this.activeEvent) {
       this.triggerRandomEvent();
@@ -867,6 +1048,7 @@ export class TerraMansaSimulation {
         this.milestoneLevel = Math.max(this.milestoneLevel, m.level);
         if (m.reward) this.money += m.reward;
         this.pushNotification(`🏆 Marco alcançado: ${m.title}! (+${m.reward || 0} 🪙)`, 'good');
+        this.addChronicle(`Reconhecimento conquistado: ${m.title}!`);
       }
     }
   }
@@ -892,6 +1074,7 @@ export class TerraMansaSimulation {
     if (ef.moraleBoost) this.moraleEventBoost += ef.moraleBoost;
     if (ef.ecoBonus) this.ecoEventBonus += ef.ecoBonus;
     if (ef.cropBuffDays) this.cropBuffDays += ef.cropBuffDays;
+    if (ef.moneyBonus) this.money += ef.moneyBonus;
     if (ef.addFood) {
       for (const [k, v] of Object.entries(ef.addFood)) {
         this.inventory[k] = (this.inventory[k] || 0) + v;
@@ -910,10 +1093,12 @@ export class TerraMansaSimulation {
       }
     }
 
+    const evTitle = this.activeEvent.title;
     const msg = choice.msg;
     this.activeEvent = null;
     this.recomputeWorld();
     this.pushNotification(msg, 'good');
+    this.addChronicle(`${evTitle}: ${choice.label}`);
     return { ok: true, msg };
   }
 
@@ -928,7 +1113,6 @@ export class TerraMansaSimulation {
   }
 
   serialize() {
-    // Salvar de forma compacta para caber facilmente no limite de 150KB da nuvem
     const compactTiles = [];
     for (let y = 0; y < GRID_SIZE; y++) {
       for (let x = 0; x < GRID_SIZE; x++) {
@@ -940,13 +1124,15 @@ export class TerraMansaSimulation {
           t.tree,
           t.rock ? 1 : 0,
           t.flowers ? 1 : 0,
-          t.building ? [t.building.type, t.building.builtDay || 1, Math.round((t.building.progress || 0) * 100), t.building.familyName || ''] : null
+          t.building
+            ? [t.building.type, t.building.builtDay || 1, Math.round((t.building.progress || 0) * 100), t.building.familyName || '', t.building.level || 1]
+            : null
         ]);
       }
     }
 
     return {
-      v: 1,
+      v: 2,
       updatedAt: Date.now(),
       presetId: this.presetId,
       seed: this.seed,
@@ -956,10 +1142,16 @@ export class TerraMansaSimulation {
       seasonIndex: this.seasonIndex,
       year: this.year,
       timeOfDay: Number(this.timeOfDay.toFixed(3)),
+      weather: this.weather,
+      nextWeather: this.nextWeather,
       population: this.population,
       qol: this.qol,
       milestoneLevel: this.milestoneLevel,
       achievedMilestones: this.achievedMilestones,
+      activePolicies: this.activePolicies,
+      activeOrder: this.activeOrder,
+      ordersCompleted: this.ordersCompleted,
+      chronicle: this.chronicle.slice(0, 15),
       inventory: this.inventory,
       qolHistory: this.qolHistory,
       moraleEventBoost: this.moraleEventBoost,
@@ -977,14 +1169,20 @@ export class TerraMansaSimulation {
     this.presetId = data.presetId || 'araucarias';
     this.seed = data.seed || 104729;
     this.villageName = data.villageName || 'Terra Mansa';
-    this.money = Number(data.money ?? 980);
+    this.money = Number(data.money ?? 1050);
     this.day = Number(data.day ?? 1);
     this.seasonIndex = Number(data.seasonIndex ?? 0);
     this.year = Number(data.year ?? 1);
     this.timeOfDay = Number(data.timeOfDay ?? 0.32);
+    this.weather = data.weather || 'ensolarado';
+    this.nextWeather = data.nextWeather || 'nublado';
     this.population = Number(data.population ?? 8);
     this.milestoneLevel = Number(data.milestoneLevel ?? 1);
     this.achievedMilestones = Array.isArray(data.achievedMilestones) ? data.achievedMilestones : [1];
+    this.activePolicies = Array.isArray(data.activePolicies) ? data.activePolicies : [];
+    this.activeOrder = data.activeOrder || this.createOrder(0);
+    this.ordersCompleted = Number(data.ordersCompleted ?? 0);
+    this.chronicle = Array.isArray(data.chronicle) ? data.chronicle : [];
     this.inventory = { ...this.inventory, ...(data.inventory || {}) };
     this.qolHistory = Array.isArray(data.qolHistory) ? data.qolHistory : [72];
     this.moraleEventBoost = Number(data.moraleEventBoost ?? 0);
@@ -1009,7 +1207,15 @@ export class TerraMansaSimulation {
           tree: c[3],
           rock: !!c[4],
           flowers: !!c[5],
-          building: bRaw ? { type: bRaw[0], builtDay: bRaw[1], progress: (bRaw[2] || 0) / 100, familyName: bRaw[3] || null } : null,
+          building: bRaw
+            ? {
+                type: bRaw[0],
+                builtDay: bRaw[1],
+                progress: (bRaw[2] || 0) / 100,
+                familyName: bRaw[3] || null,
+                level: bRaw[4] || 1
+              }
+            : null,
           hasRoad: false,
           hasWater: false,
           hasEnergy: false,
@@ -1030,9 +1236,7 @@ export class TerraMansaSimulation {
     const payload = this.serialize();
     try {
       localStorage.setItem(SAVE_STORAGE_KEY, JSON.stringify(payload));
-    } catch {
-      // ignorar se quota excedida
-    }
+    } catch { /* noop */ }
     return payload;
   }
 
@@ -1049,9 +1253,7 @@ export class TerraMansaSimulation {
           data
         })
       });
-    } catch {
-      // modo offline/visitante silencioso
-    }
+    } catch { /* noop */ }
   }
 
   async loadCloudOrLocal() {
@@ -1081,9 +1283,7 @@ export class TerraMansaSimulation {
         ? remote
         : local;
 
-    if (best && this.loadFromData(best)) {
-      return true;
-    }
+    if (best && this.loadFromData(best)) return true;
     return false;
   }
 }

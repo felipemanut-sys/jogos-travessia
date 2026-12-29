@@ -1,9 +1,10 @@
 /* ============================================================================
-   TERRA MANSA — Renderizador 2.5D Isométrico em Canvas HD
-   Paisagem panorâmica de montanhas, ciclo dia/noite, estações e 32+ sprites
+   TERRA MANSA v2 — Renderizador 2.5D Isométrico em Canvas HD
+   Montanhas panorâmicas, chuva/neblina, pássaros, carroças, luzes noturnas,
+   40 sprites procedurais e minimapa interativo
    ============================================================================ */
 
-import { GRID_SIZE, BUILDINGS, SEASONS } from './data.js';
+import { GRID_SIZE, BUILDINGS } from './data.js';
 
 const TILE_W = 68;
 const TILE_H = 34;
@@ -18,12 +19,12 @@ export class IsometricRenderer {
     this.camX = 0;
     this.camY = -40;
     this.zoom = 1.0;
-    this.rotation = 0; // 0, 1, 2, 3 (passos de 90 graus)
+    this.rotation = 0;
 
     this.hoverTile = null;
     this.selectedTile = null;
-    this.activeTool = null; // null = inspecionar, 'demolir', ou buildingId
-    this.overlay = 'normal'; // normal | qol | water | energy | nature
+    this.activeTool = null;
+    this.overlay = 'normal';
 
     this.time = 0;
     this.clouds = Array.from({ length: 8 }, (_, i) => ({
@@ -32,13 +33,25 @@ export class IsometricRenderer {
       scale: 0.7 + Math.random() * 0.85,
       speed: 7 + Math.random() * 8
     }));
-    this.particles = Array.from({ length: 34 }, () => ({
+    this.birds = Array.from({ length: 6 }, (_, i) => ({
+      x: 100 + i * 190,
+      y: 65 + (i % 3) * 32,
+      speed: 28 + (i % 3) * 8,
+      wing: Math.random() * Math.PI * 2
+    }));
+    this.particles = Array.from({ length: 42 }, () => ({
       x: Math.random(),
       y: Math.random(),
       vx: (Math.random() - 0.5) * 0.025,
       vy: 0.015 + Math.random() * 0.025,
       size: 2 + Math.random() * 2.5,
       phase: Math.random() * Math.PI * 2
+    }));
+    this.raindrops = Array.from({ length: 95 }, () => ({
+      x: Math.random(),
+      y: Math.random(),
+      len: 10 + Math.random() * 10,
+      speed: 0.75 + Math.random() * 0.45
     }));
 
     this.width = 1280;
@@ -86,7 +99,6 @@ export class IsometricRenderer {
   }
 
   pickTile(screenX, screenY) {
-    // Percorre em ordem inversa de profundidade (frente -> trás) para acertar relevos altos primeiro
     const order = this.getDrawOrder();
     const hw = (TILE_W * 0.5) * this.zoom;
     const hh = (TILE_H * 0.5) * this.zoom;
@@ -96,9 +108,7 @@ export class IsometricRenderer {
       const { sx, sy } = this.tileToScreen(tile.x, tile.y, tile.elev);
       const dx = Math.abs(screenX - sx) / hw;
       const dy = Math.abs(screenY - sy) / hh;
-      if (dx + dy <= 1.02) {
-        return tile;
-      }
+      if (dx + dy <= 1.02) return tile;
     }
     return null;
   }
@@ -116,7 +126,6 @@ export class IsometricRenderer {
   }
 
   getDaylight() {
-    // 0.25 = amanhecer, 0.5 = meio-dia, 0.78 = entardecer, 0.92..0.15 = noite suave
     const t = this.sim.timeOfDay;
     const sun = Math.sin((t - 0.18) * Math.PI * 1.45);
     const dayAmount = Math.max(0.18, Math.min(1, sun * 0.85 + 0.45));
@@ -132,22 +141,24 @@ export class IsometricRenderer {
     ctx.scale(this.dpr, this.dpr);
 
     const season = this.sim.getSeason();
+    const weather = this.sim.getWeather();
     const light = this.getDaylight();
 
-    // 1. Céu atmosférico e montanhas panorâmicas da serra
-    this.drawSkyAndMountains(ctx, season, light, dt);
+    this.drawSkyAndMountains(ctx, season, weather, light, dt);
 
-    // 2. Mapa isométrico ordenado de trás para frente
     const order = this.getDrawOrder();
     for (const tile of order) {
       this.drawTile(ctx, tile, season, light);
     }
 
-    // 3. Animais nos pastos e moradores caminhando nas estradas
     this.drawAnimals(ctx);
+    this.drawCarts(ctx);
     this.drawCitizens(ctx);
 
-    // 4. Preview de construção + raio de efeito
+    if (light.isNight || light.dusk > 0.45) {
+      this.drawNightLights(ctx, order, light);
+    }
+
     if (this.hoverTile) {
       this.drawHoverAndPreview(ctx, this.hoverTile);
     }
@@ -155,22 +166,55 @@ export class IsometricRenderer {
       this.drawTileHighlight(ctx, this.selectedTile, '#fde68a', 2.6);
     }
 
-    // 5. Efeitos atmosféricos (pétalas na primavera, folhas no outono, vaga-lumes à noite, neblina no inverno)
-    this.drawAtmosphere(ctx, season, light, dt);
+    this.drawAtmosphere(ctx, season, weather, light, dt);
 
     ctx.restore();
   }
 
-  drawSkyAndMountains(ctx, season, light, dt) {
+  renderMinimap(miniCanvas) {
+    if (!miniCanvas) return;
+    const mctx = miniCanvas.getContext('2d');
+    const mw = miniCanvas.width;
+    const mh = miniCanvas.height;
+    const cell = mw / GRID_SIZE;
+
+    mctx.clearRect(0, 0, mw, mh);
+    for (let y = 0; y < GRID_SIZE; y++) {
+      for (let x = 0; x < GRID_SIZE; x++) {
+        const t = this.sim.tiles[y][x];
+        let col = '#4f8b45';
+        if (t.terrain === 'agua') col = '#38bdf8';
+        else if (t.terrain === 'rocha') col = '#7c878c';
+        else if (t.terrain === 'fertil') col = '#3f7d3a';
+        else if (t.elev >= 3) col = '#6b9a54';
+
+        if (t.tree > 0) col = '#1f5434';
+        if (t.building) {
+          const def = BUILDINGS[t.building.type];
+          if (def?.isRoad) col = '#c9a675';
+          else if (def?.housing) col = '#f59e0b';
+          else if (def?.isFarm) col = '#a3e635';
+          else if (def?.isLivestock) col = '#fb923c';
+          else col = '#e2e8f0';
+        }
+        mctx.fillStyle = col;
+        mctx.fillRect(x * cell, y * cell, cell + 0.4, cell + 0.4);
+      }
+    }
+  }
+
+  drawSkyAndMountains(ctx, season, weather, light, dt) {
     const w = this.width;
     const h = this.height;
 
-    // Gradiente do céu conforme estação + hora do dia
     const grad = ctx.createLinearGradient(0, 0, 0, h * 0.72);
     if (light.isNight) {
       grad.addColorStop(0, '#0f1c32');
       grad.addColorStop(0.55, '#1d324d');
       grad.addColorStop(1, '#2d4659');
+    } else if (weather.id === 'chuva') {
+      grad.addColorStop(0, '#4f6578');
+      grad.addColorStop(1, '#98acb8');
     } else if (light.dusk > 0.35) {
       grad.addColorStop(0, '#3a5f8a');
       grad.addColorStop(0.55, '#d98a64');
@@ -182,26 +226,23 @@ export class IsometricRenderer {
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, w, h);
 
-    // Sol ou Lua
+    // Sol / Lua
     const celestialX = w * (0.14 + this.sim.timeOfDay * 0.72);
     const celestialY = h * (0.24 - Math.sin(this.sim.timeOfDay * Math.PI) * 0.14);
     if (light.isNight) {
-      // Estrelas
       ctx.fillStyle = 'rgba(255, 250, 230, 0.75)';
       for (let i = 0; i < 36; i++) {
-        const sx = ((i * 197.3) % w);
-        const sy = ((i * 73.1) % (h * 0.28));
-        const r = (i % 3 === 0) ? 1.6 : 1.0;
+        const sx = (i * 197.3) % w;
+        const sy = (i * 73.1) % (h * 0.28);
         ctx.beginPath();
-        ctx.arc(sx, sy, r, 0, Math.PI * 2);
+        ctx.arc(sx, sy, i % 3 === 0 ? 1.6 : 1.0, 0, Math.PI * 2);
         ctx.fill();
       }
-      // Lua
       ctx.fillStyle = '#fef6d8';
       ctx.beginPath();
       ctx.arc(w * 0.82, h * 0.14, 18, 0, Math.PI * 2);
       ctx.fill();
-    } else {
+    } else if (weather.id !== 'chuva') {
       const sunGlow = ctx.createRadialGradient(celestialX, celestialY, 6, celestialX, celestialY, 72);
       sunGlow.addColorStop(0, 'rgba(255, 248, 210, 0.95)');
       sunGlow.addColorStop(0.35, 'rgba(255, 224, 145, 0.38)');
@@ -212,7 +253,7 @@ export class IsometricRenderer {
       ctx.fill();
     }
 
-    // Nuvens suaves
+    // Nuvens
     for (const c of this.clouds) {
       c.x += c.speed * dt;
       if (c.x > w + 180) c.x = -180;
@@ -221,9 +262,11 @@ export class IsometricRenderer {
       ctx.scale(c.scale, c.scale);
       ctx.fillStyle = light.isNight
         ? 'rgba(180, 200, 225, 0.14)'
-        : light.dusk > 0.35
-          ? 'rgba(255, 222, 195, 0.55)'
-          : 'rgba(255, 255, 255, 0.62)';
+        : weather.id === 'chuva'
+          ? 'rgba(100, 118, 134, 0.68)'
+          : light.dusk > 0.35
+            ? 'rgba(255, 222, 195, 0.55)'
+            : 'rgba(255, 255, 255, 0.62)';
       ctx.beginPath();
       ctx.arc(0, 0, 24, 0, Math.PI * 2);
       ctx.arc(24, -6, 30, 0, Math.PI * 2);
@@ -233,34 +276,39 @@ export class IsometricRenderer {
       ctx.restore();
     }
 
-    // Montanhas panorâmicas em 3 camadas (paralaxe suave com a câmera)
+    // Pássaros voando no céu diurno
+    if (!light.isNight && weather.id !== 'chuva') {
+      ctx.strokeStyle = 'rgba(30, 50, 55, 0.55)';
+      ctx.lineWidth = 1.4;
+      for (const b of this.birds) {
+        b.x += b.speed * dt;
+        b.wing += dt * 7;
+        if (b.x > w + 60) b.x = -60;
+        const flap = Math.sin(b.wing) * 3.5;
+        ctx.beginPath();
+        ctx.moveTo(b.x - 6, b.y + flap);
+        ctx.quadraticCurveTo(b.x - 2, b.y - 3, b.x, b.y);
+        ctx.quadraticCurveTo(b.x + 2, b.y - 3, b.x + 6, b.y + flap);
+        ctx.stroke();
+      }
+    }
+
+    // Montanhas panorâmicas em 3 camadas
     const pShift = -this.camX * 0.04;
     const mBaseY = h * 0.42;
 
     const layers = [
       {
         color: light.isNight ? '#1b2e43' : season.id === 'outono' ? '#6c879f' : '#6b94b4',
-        amp: 78,
-        yOff: -55,
-        freq: 0.0026,
-        phase: 0.5,
-        parallax: 0.3
+        amp: 78, yOff: -55, freq: 0.0026, phase: 0.5, parallax: 0.3
       },
       {
         color: light.isNight ? '#17313d' : season.id === 'inverno' ? '#5c7c8e' : '#4c7c79',
-        amp: 62,
-        yOff: -12,
-        freq: 0.0038,
-        phase: 2.1,
-        parallax: 0.6
+        amp: 62, yOff: -12, freq: 0.0038, phase: 2.1, parallax: 0.6
       },
       {
         color: light.isNight ? '#14292d' : season.id === 'outono' ? '#516f53' : '#35664c',
-        amp: 44,
-        yOff: 28,
-        freq: 0.0052,
-        phase: 4.0,
-        parallax: 0.95
+        amp: 44, yOff: 28, freq: 0.0052, phase: 4.0, parallax: 0.95
       }
     ];
 
@@ -281,7 +329,6 @@ export class IsometricRenderer {
       ctx.fill();
     }
 
-    // Névoa suave no fundo do vale para integrar montanhas e tabuleiro
     const mist = ctx.createLinearGradient(0, h * 0.28, 0, h * 0.62);
     mist.addColorStop(0, 'rgba(235, 245, 240, 0)');
     mist.addColorStop(0.55, light.isNight ? 'rgba(20, 38, 48, 0.45)' : 'rgba(230, 244, 238, 0.32)');
@@ -308,7 +355,6 @@ export class IsometricRenderer {
       if (seasonShift === 'inverno') return { top: '#95a98b', left: '#6c5c4a', right: '#55483a' };
       return { top: '#7cb558', left: '#6c553d', right: '#54422f' };
     }
-    // prado padrão
     if (seasonShift === 'outono') return { top: '#95a852', left: '#6b543c', right: '#53412e' };
     if (seasonShift === 'inverno') return { top: '#8da681', left: '#685644', right: '#524436' };
     return { top: '#73b352', left: '#6a523a', right: '#533f2c' };
@@ -323,7 +369,6 @@ export class IsometricRenderer {
 
     const colors = this.getTerrainColors(tile, season);
 
-    // Lado esquerdo do bloco 2.5D
     ctx.beginPath();
     ctx.moveTo(sx - hw, sy);
     ctx.lineTo(sx, sy + hh);
@@ -333,7 +378,6 @@ export class IsometricRenderer {
     ctx.fillStyle = colors.left;
     ctx.fill();
 
-    // Lado direito do bloco 2.5D
     ctx.beginPath();
     ctx.moveTo(sx + hw, sy);
     ctx.lineTo(sx, sy + hh);
@@ -343,7 +387,6 @@ export class IsometricRenderer {
     ctx.fillStyle = colors.right;
     ctx.fill();
 
-    // Face superior (losango)
     ctx.beginPath();
     ctx.moveTo(sx, sy - hh);
     ctx.lineTo(sx + hw, sy);
@@ -353,12 +396,10 @@ export class IsometricRenderer {
     ctx.fillStyle = colors.top;
     ctx.fill();
 
-    // Borda sutil do tile
     ctx.strokeStyle = tile.terrain === 'agua' ? 'rgba(255,255,255,0.16)' : 'rgba(22, 48, 28, 0.14)';
     ctx.lineWidth = 0.8;
     ctx.stroke();
 
-    // Detalhe de água animada
     if (tile.terrain === 'agua') {
       const wave = Math.sin(this.time * 2.6 + tile.x * 0.9 + tile.y * 0.7) * 3 * z;
       ctx.strokeStyle = 'rgba(225, 247, 255, 0.45)';
@@ -371,7 +412,6 @@ export class IsometricRenderer {
       ctx.stroke();
     }
 
-    // Flores silvestres e pedras decorativas quando vazio
     if (!tile.building && tile.tree === 0 && tile.terrain !== 'agua') {
       if (tile.flowers && season.id !== 'inverno') {
         const fColor = season.id === 'primavera' ? '#fef08a' : season.id === 'outono' ? '#fdba74' : '#ffffff';
@@ -394,7 +434,6 @@ export class IsometricRenderer {
       }
     }
 
-    // Camada de dados (Overlay estilo Cities: Skylines 2)
     if (this.overlay !== 'normal') {
       const ovColor = this.getOverlayColor(tile);
       if (ovColor) {
@@ -409,12 +448,10 @@ export class IsometricRenderer {
       }
     }
 
-    // Mata nativa (araucárias e ipês)
     if (tile.tree > 0 && !tile.building) {
       this.drawNativeTree(ctx, sx, sy, z, tile.tree, season, tile.x + tile.y);
     }
 
-    // Construção no tile
     if (tile.building) {
       this.drawBuilding(ctx, tile, sx, sy, z, season, light);
     }
@@ -447,14 +484,12 @@ export class IsometricRenderer {
 
   drawNativeTree(ctx, sx, sy, z, kind, season, seed) {
     const sway = Math.sin(this.time * 1.4 + seed) * 1.4 * z;
-    // Sombra
     ctx.fillStyle = 'rgba(15, 35, 20, 0.24)';
     ctx.beginPath();
     ctx.ellipse(sx + 4 * z, sy + 2 * z, 11 * z, 5.5 * z, 0, 0, Math.PI * 2);
     ctx.fill();
 
     if (kind === 1) {
-      // Araucária majestosa da serra
       ctx.strokeStyle = '#6b472b';
       ctx.lineWidth = 3.2 * z;
       ctx.beginPath();
@@ -462,8 +497,7 @@ export class IsometricRenderer {
       ctx.lineTo(sx + sway * 0.4, sy - 24 * z);
       ctx.stroke();
 
-      const crown = season.id === 'inverno' ? '#2c5b48' : '#245c3c';
-      ctx.fillStyle = crown;
+      ctx.fillStyle = season.id === 'inverno' ? '#2c5b48' : '#245c3c';
       ctx.beginPath();
       ctx.ellipse(sx + sway, sy - 25 * z, 14 * z, 5.5 * z, 0, 0, Math.PI * 2);
       ctx.fill();
@@ -472,7 +506,6 @@ export class IsometricRenderer {
       ctx.ellipse(sx + sway - 2 * z, sy - 27 * z, 10 * z, 4 * z, 0, 0, Math.PI * 2);
       ctx.fill();
     } else if (kind === 2) {
-      // Ipê florido (amarelo/rosa na primavera, verde-dourado no resto)
       ctx.strokeStyle = '#634329';
       ctx.lineWidth = 3 * z;
       ctx.beginPath();
@@ -481,11 +514,9 @@ export class IsometricRenderer {
       ctx.stroke();
 
       const c1 = season.id === 'primavera' ? (seed % 2 === 0 ? '#facc15' : '#f472b6')
-        : season.id === 'outono' ? '#d97706'
-        : '#3b8244';
+        : season.id === 'outono' ? '#d97706' : '#3b8244';
       const c2 = season.id === 'primavera' ? (seed % 2 === 0 ? '#fde047' : '#f9a8d4')
-        : season.id === 'outono' ? '#f59e0b'
-        : '#529c59';
+        : season.id === 'outono' ? '#f59e0b' : '#529c59';
 
       ctx.fillStyle = c1;
       ctx.beginPath();
@@ -496,7 +527,6 @@ export class IsometricRenderer {
       ctx.arc(sx + sway - 3 * z, sy - 21 * z, 7 * z, 0, Math.PI * 2);
       ctx.fill();
     } else {
-      // Pinheiro duplo
       for (const [ox, oy, sc] of [[-5, 2, 0.85], [5, -1, 1.0]]) {
         const px = sx + ox * z;
         const py = sy + oy * z;
@@ -513,30 +543,22 @@ export class IsometricRenderer {
     }
   }
 
-  // Helper para desenhar uma casinha/bloco 2.5D isométrico com telhado inclinado
   drawIsoHouse(ctx, sx, sy, z, opts) {
     const {
-      w = 18,
-      h = 14,
-      wallL = '#efe3cc',
-      wallR = '#d6c3a5',
-      roof = '#b8543a',
-      roofDark = '#943e29',
-      chimney = false,
-      windows = true,
-      isNight = false
+      w = 18, h = 14,
+      wallL = '#efe3cc', wallR = '#d6c3a5',
+      roof = '#b8543a', roofDark = '#943e29',
+      chimney = false, windows = true, isNight = false
     } = opts;
     const hw = w * z;
     const hh = w * 0.5 * z;
     const bh = h * z;
 
-    // Sombra
     ctx.fillStyle = 'rgba(18, 30, 20, 0.25)';
     ctx.beginPath();
     ctx.ellipse(sx + 5 * z, sy + 4 * z, hw * 1.15, hh * 1.05, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // Parede esquerda
     ctx.fillStyle = wallL;
     ctx.beginPath();
     ctx.moveTo(sx - hw, sy);
@@ -546,7 +568,6 @@ export class IsometricRenderer {
     ctx.closePath();
     ctx.fill();
 
-    // Parede direita
     ctx.fillStyle = wallR;
     ctx.beginPath();
     ctx.moveTo(sx + hw, sy);
@@ -556,7 +577,6 @@ export class IsometricRenderer {
     ctx.closePath();
     ctx.fill();
 
-    // Telhado piramidal / duas águas
     const peakY = sy - bh - 10 * z;
     ctx.fillStyle = roof;
     ctx.beginPath();
@@ -574,14 +594,12 @@ export class IsometricRenderer {
     ctx.closePath();
     ctx.fill();
 
-    // Janelinhas
     if (windows) {
       ctx.fillStyle = isNight ? '#fde047' : '#4a6b7c';
       ctx.fillRect(sx - hw * 0.62, sy - bh * 0.55, 4 * z, 4.5 * z);
       ctx.fillRect(sx + hw * 0.28, sy - bh * 0.55, 4 * z, 4.5 * z);
     }
 
-    // Chaminé + fumaça
     if (chimney) {
       ctx.fillStyle = '#7c5040';
       ctx.fillRect(sx + 4 * z, peakY + 1 * z, 4 * z, 8 * z);
@@ -598,7 +616,6 @@ export class IsometricRenderer {
     const hw = TILE_W * 0.5 * z;
     const hh = TILE_H * 0.5 * z;
 
-    // Estradas e Pontes
     if (type === 'estrada_terra' || type === 'estrada_pedra' || type === 'ponte') {
       const roadColor = type === 'estrada_terra' ? '#b89262' : type === 'estrada_pedra' ? '#9ba3a8' : '#8c5a32';
       const borderColor = type === 'estrada_terra' ? '#967247' : type === 'estrada_pedra' ? '#70787d' : '#5e3a1e';
@@ -614,10 +631,7 @@ export class IsometricRenderer {
       ctx.lineWidth = 1.4 * z;
       ctx.stroke();
 
-      // Conectar visualmente com estradas vizinhas
-      const dirs = [
-        [1, 0], [-1, 0], [0, 1], [0, -1]
-      ];
+      const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
       ctx.strokeStyle = roadColor;
       ctx.lineWidth = 10 * z;
       ctx.lineCap = 'round';
@@ -634,8 +648,20 @@ export class IsometricRenderer {
       return;
     }
 
-    // Construções por tipo
     switch (type) {
+      case 'poste_solar':
+        ctx.strokeStyle = '#5c4028';
+        ctx.lineWidth = 2.6 * z;
+        ctx.beginPath();
+        ctx.moveTo(sx, sy + 2 * z);
+        ctx.lineTo(sx, sy - 20 * z);
+        ctx.stroke();
+        ctx.fillStyle = light.isNight ? '#fef08a' : '#e2e8f0';
+        ctx.beginPath();
+        ctx.arc(sx, sy - 22 * z, 4 * z, 0, Math.PI * 2);
+        ctx.fill();
+        break;
+
       case 'chale':
         this.drawIsoHouse(ctx, sx, sy, z, {
           w: 16, h: 13, wallL: '#d9a875', wallR: '#bd8957', roof: '#8f432b', roofDark: '#6e311e', chimney: true, isNight: light.isNight
@@ -764,9 +790,10 @@ export class IsometricRenderer {
 
       case 'horta':
       case 'lavoura_graos':
-      case 'cafezal': {
+      case 'cafezal':
+      case 'vinhedo':
+      case 'campo_girassol': {
         const prog = tile.building.progress || 0.5;
-        const rows = 4;
         for (let r = -1.5; r <= 1.5; r += 1) {
           const ry = sy + r * 4.5 * z;
           ctx.strokeStyle = '#5c4028';
@@ -777,18 +804,25 @@ export class IsometricRenderer {
           ctx.stroke();
 
           const cropColor =
-            type === 'lavoura_graos'
-              ? prog > 0.65 ? '#eab308' : '#84cc16'
-              : type === 'cafezal'
-                ? '#166534'
-                : '#22c55e';
+            type === 'lavoura_graos' ? (prog > 0.65 ? '#eab308' : '#84cc16')
+            : type === 'cafezal' ? '#166534'
+            : type === 'vinhedo' ? '#7e22ce'
+            : type === 'campo_girassol' ? '#facc15'
+            : '#22c55e';
           ctx.fillStyle = season.id === 'inverno' ? '#7a8f74' : cropColor;
           for (let k = -2; k <= 2; k++) {
             const cx = sx + k * 5 * z + r * 3 * z;
             const cy = ry + k * 1.8 * z - (2 + prog * 4) * z;
             ctx.beginPath();
-            ctx.arc(cx, cy, (2.2 + prog * 1.4) * z, 0, Math.PI * 2);
+            ctx.arc(cx, cy, (2.2 + prog * 1.5) * z, 0, Math.PI * 2);
             ctx.fill();
+            if (type === 'campo_girassol' && season.id !== 'inverno') {
+              ctx.fillStyle = '#713f12';
+              ctx.beginPath();
+              ctx.arc(cx, cy, 1.1 * z, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.fillStyle = cropColor;
+            }
           }
         }
         break;
@@ -840,8 +874,9 @@ export class IsometricRenderer {
 
       case 'galinheiro':
       case 'pasto_vacas':
-      case 'aprisco': {
-        // Cercado de madeira
+      case 'aprisco':
+      case 'cabras':
+      case 'haras':
         ctx.strokeStyle = '#7c502d';
         ctx.lineWidth = 1.8 * z;
         ctx.beginPath();
@@ -851,12 +886,10 @@ export class IsometricRenderer {
         ctx.lineTo(sx - hw * 0.78, sy);
         ctx.closePath();
         ctx.stroke();
-        // Pequeno abrigo
         this.drawIsoHouse(ctx, sx - 9 * z, sy - 5 * z, z, {
           w: 8, h: 7, wallL: '#b87a4b', wallR: '#965e36', roof: '#7c2d12', roofDark: '#5c1f0b', windows: false
         });
         break;
-      }
 
       case 'piscicultura':
         ctx.fillStyle = '#2e88b8';
@@ -891,6 +924,18 @@ export class IsometricRenderer {
       case 'queijaria':
         this.drawIsoHouse(ctx, sx, sy, z, {
           w: 18, h: 15, wallL: '#fef3c7', wallR: '#f3dfa2', roof: '#d97706', roofDark: '#b45309', chimney: true, isNight: light.isNight
+        });
+        break;
+
+      case 'tecelagem':
+        this.drawIsoHouse(ctx, sx, sy, z, {
+          w: 18, h: 15, wallL: '#fde6e8', wallR: '#f3c6cc', roof: '#9d174d', roofDark: '#831843', chimney: true, isNight: light.isNight
+        });
+        break;
+
+      case 'cafeteria':
+        this.drawIsoHouse(ctx, sx, sy, z, {
+          w: 18, h: 15, wallL: '#f5e1c8', wallR: '#dec2a0', roof: '#6b3e26', roofDark: '#4a2918', chimney: true, isNight: light.isNight
         });
         break;
 
@@ -930,6 +975,20 @@ export class IsometricRenderer {
         ctx.fill();
         break;
 
+      case 'anfiteatro':
+        ctx.fillStyle = '#cfc7ba';
+        ctx.beginPath();
+        ctx.ellipse(sx, sy, 21 * z, 11 * z, 0, Math.PI, 0);
+        ctx.fill();
+        ctx.strokeStyle = '#9e9585';
+        ctx.lineWidth = 2 * z;
+        ctx.beginPath();
+        ctx.ellipse(sx, sy, 15 * z, 8 * z, 0, Math.PI, 0);
+        ctx.stroke();
+        ctx.fillStyle = '#8c5a32';
+        ctx.fillRect(sx - 9 * z, sy - 2 * z, 18 * z, 4 * z);
+        break;
+
       case 'escola':
         this.drawIsoHouse(ctx, sx, sy, z, {
           w: 22, h: 17, wallL: '#fef9e7', wallR: '#ebdcb8', roof: '#2b6cb0', roofDark: '#1e4e8c', isNight: light.isNight
@@ -965,13 +1024,45 @@ export class IsometricRenderer {
         this.drawIsoHouse(ctx, sx, sy, z, { w: 16, h: 14, isNight: light.isNight });
     }
 
-    // Ícone de alerta sutil se moradia/lavoura estiver sem estrada ou água
+    // Estrela dourada para construções Nível 2
+    if ((tile.building.level || 1) >= 2) {
+      ctx.fillStyle = '#facc15';
+      ctx.beginPath();
+      ctx.arc(sx + 12 * z, sy - 22 * z, 3.6 * z, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#78350f';
+      ctx.lineWidth = 1 * z;
+      ctx.stroke();
+    }
+
     const def = BUILDINGS[type];
     if (def?.needsRoad && !tile.hasRoad) {
       this.drawFloatingAlert(ctx, sx, sy - 28 * z, '!', '#ef4444', z);
     } else if (def?.housing && !tile.hasWater) {
       this.drawFloatingAlert(ctx, sx, sy - 28 * z, '💧', '#38bdf8', z);
     }
+  }
+
+  drawNightLights(ctx, order, light) {
+    const alpha = light.isNight ? 0.34 : 0.16;
+    const z = this.zoom;
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    for (const tile of order) {
+      if (!tile.building) continue;
+      const def = BUILDINGS[tile.building.type];
+      if (!def?.lightSource && !def?.housing) continue;
+      const { sx, sy } = this.tileToScreen(tile.x, tile.y, tile.elev);
+      const r = (def.lightSource ? 46 : 24) * z;
+      const g = ctx.createRadialGradient(sx, sy - 8 * z, 2, sx, sy - 8 * z, r);
+      g.addColorStop(0, `rgba(255, 226, 130, ${alpha})`);
+      g.addColorStop(1, 'rgba(255, 226, 130, 0)');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(sx, sy - 8 * z, r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
   }
 
   drawFloatingAlert(ctx, x, y, text, bg, z) {
@@ -1003,8 +1094,17 @@ export class IsometricRenderer {
         ctx.beginPath();
         ctx.arc(sx + 1.5 * z, sy - 3.5 * z - hop, 1.6 * z, 0, Math.PI * 2);
         ctx.fill();
-      } else if (a.type === 'sheep') {
-        ctx.fillStyle = '#fef9ef';
+      } else if (a.type === 'horse') {
+        ctx.fillStyle = '#92400e';
+        ctx.beginPath();
+        ctx.ellipse(sx, sy - 4 * z - hop, 5.5 * z, 3.2 * z, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#78350f';
+        ctx.beginPath();
+        ctx.arc(sx + 4.5 * z, sy - 6 * z - hop, 2.2 * z, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (a.type === 'sheep' || a.type === 'goat') {
+        ctx.fillStyle = a.type === 'goat' ? '#e7e5e4' : '#fef9ef';
         ctx.beginPath();
         ctx.arc(sx, sy - 3 * z - hop, 3.6 * z, 0, Math.PI * 2);
         ctx.fill();
@@ -1021,9 +1121,28 @@ export class IsometricRenderer {
     }
   }
 
+  drawCarts(ctx) {
+    const z = this.zoom;
+    for (const c of this.sim.carts) {
+      const tx = Math.max(0, Math.min(GRID_SIZE - 1, Math.floor(c.x)));
+      const ty = Math.max(0, Math.min(GRID_SIZE - 1, Math.floor(c.y)));
+      const tile = this.sim.tiles[ty]?.[tx];
+      if (!tile) continue;
+      const { sx, sy } = this.tileToScreen(c.x - 0.5, c.y - 0.5, tile.elev);
+      ctx.fillStyle = 'rgba(0,0,0,0.22)';
+      ctx.beginPath();
+      ctx.ellipse(sx, sy + 1 * z, 6 * z, 3 * z, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#7c4a26';
+      ctx.fillRect(sx - 5 * z, sy - 5 * z, 10 * z, 5 * z);
+      ctx.fillStyle = c.cargoColor;
+      ctx.fillRect(sx - 3.5 * z, sy - 7.5 * z, 7 * z, 3 * z);
+    }
+  }
+
   drawCitizens(ctx) {
     const z = this.zoom;
-    for (const c of this.citizens) {
+    for (const c of this.sim.citizens) {
       const tx = Math.max(0, Math.min(GRID_SIZE - 1, Math.floor(c.x)));
       const ty = Math.max(0, Math.min(GRID_SIZE - 1, Math.floor(c.y)));
       const tile = this.sim.tiles[ty]?.[tx];
@@ -1076,7 +1195,6 @@ export class IsometricRenderer {
     const { sx, sy } = this.tileToScreen(tile.x, tile.y, tile.elev);
     const z = this.zoom;
 
-    // Mostrar raio de alcance se a construção tiver radius (poço, praça, escola, apiário...)
     if (def.radius) {
       ctx.save();
       ctx.strokeStyle = check.ok ? 'rgba(56, 189, 248, 0.7)' : 'rgba(239, 68, 68, 0.55)';
@@ -1092,13 +1210,38 @@ export class IsometricRenderer {
     this.drawTileHighlight(ctx, tile, check.ok ? '#4ade80' : '#ef4444', 2.6);
   }
 
-  drawAtmosphere(ctx, season, light, dt) {
+  drawAtmosphere(ctx, season, weather, light, dt) {
     const w = this.width;
     const h = this.height;
 
     if (light.isNight) {
       ctx.fillStyle = 'rgba(10, 22, 42, 0.24)';
       ctx.fillRect(0, 0, w, h);
+    }
+
+    // Neblina serrana
+    if (weather.id === 'neblina') {
+      ctx.fillStyle = 'rgba(230, 242, 245, 0.16)';
+      ctx.fillRect(0, 0, w, h);
+    }
+
+    // Chuva mansa animada
+    if (weather.id === 'chuva') {
+      ctx.strokeStyle = 'rgba(210, 235, 255, 0.42)';
+      ctx.lineWidth = 1.1;
+      for (const r of this.raindrops) {
+        r.y += r.speed * dt;
+        r.x -= r.speed * 0.18 * dt;
+        if (r.y > 1) { r.y = -0.05; r.x = Math.random(); }
+        if (r.x < 0) r.x = 1;
+        const rx = r.x * w;
+        const ry = r.y * h;
+        ctx.beginPath();
+        ctx.moveTo(rx, ry);
+        ctx.lineTo(rx - 3, ry + r.len);
+        ctx.stroke();
+      }
+      return;
     }
 
     for (const p of this.particles) {
@@ -1113,7 +1256,6 @@ export class IsometricRenderer {
       const py = p.y * h;
 
       if (light.isNight && season.id === 'verao') {
-        // Vaga-lumes dourados
         const glow = 0.4 + 0.6 * Math.abs(Math.sin(p.phase));
         ctx.fillStyle = `rgba(250, 232, 110, ${glow})`;
         ctx.beginPath();

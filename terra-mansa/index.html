@@ -13,6 +13,9 @@
 <body>
   <canvas id="gameCanvas" aria-label="Mapa isométrico da comunidade rural Terra Mansa"></canvas>
 
+  <!-- BOTÃO FLUTUANTE DO MODO FOTO -->
+  <button id="btnExitPhoto" class="photo-exit-btn hidden" type="button">📷 Voltar para HUD (H)</button>
+
   <!-- TELA INICIAL -->
   <section id="titleScreen" class="title-screen">
     <div class="title-card">
@@ -21,6 +24,11 @@
       <p class="title-sub">
         Construa uma comunidade rural acolhedora no coração da serra. Aqui o objetivo não é crescer sem limites — é cultivar alimentos variados, criar animais com cuidado, preservar as matas e elevar a <strong>Qualidade de Vida (IQV)</strong> de cada família.
       </p>
+
+      <div class="village-input-row">
+        <label for="villageNameInput">Nome da sua comunidade:</label>
+        <input id="villageNameInput" type="text" maxlength="28" value="Terra Mansa" placeholder="Ex.: Vale do Ipê" />
+      </div>
 
       <div id="presetGrid" class="preset-grid"></div>
 
@@ -43,21 +51,21 @@
         </div>
       </div>
 
-      <button id="btnOpenQol" class="qol-pill" type="button" title="Ver os 7 Pilares da Qualidade de Vida">
+      <button id="btnOpenQol" class="qol-pill" type="button" title="Ver os 7 Pilares da Qualidade de Vida, Orçamento e Despensa">
         <span id="hudQol" class="qol-score">72</span>
         <span class="qol-label">Qualidade<br/>de Vida</span>
       </button>
 
       <div class="stat-group">
         <div class="stat-chip" title="População / Vagas de moradia">👥 <span id="hudPop">8/8</span></div>
-        <div class="stat-chip" title="Fundo comunitário e saldo diário">🪙 <span id="hudMoney">980</span> <small id="hudIncome">+0/d</small></div>
+        <div class="stat-chip" title="Fundo comunitário e saldo diário">🪙 <span id="hudMoney">1050</span> <small id="hudIncome">+0/d</small></div>
         <div class="stat-chip" id="chipFood" title="Estoque e variedade de alimentos frescos">🧺 <span id="hudFood">64</span> <small id="hudFoodTypes">(5 tipos)</small></div>
         <div class="stat-chip" id="chipWater" title="Abastecimento de água limpa">💧 <span id="hudWater">28/8</span></div>
         <div class="stat-chip" id="chipEnergy" title="Energia limpa da comunidade">⚡ <span id="hudEnergy">0/6</span></div>
       </div>
 
       <div class="time-box">
-        <div id="hudSeason" class="season-chip">🌸 Primavera · Dia 1 · Ano 1</div>
+        <div id="hudSeason" class="season-chip" title="Estação, clima atual e previsão">🌸 Primavera · ☀️ · Dia 1 · Ano 1</div>
         <div class="speed-btns" role="group" aria-label="Velocidade da simulação">
           <button class="speed-btn" data-speed="0" title="Pausar (Espaço)">⏸</button>
           <button class="speed-btn active" data-speed="1" title="Velocidade normal">1x</button>
@@ -67,7 +75,10 @@
       </div>
 
       <div class="top-actions">
+        <button id="btnOrders" class="icon-btn" title="Encomenda da Feira Regional">📦</button>
+        <button id="btnPolicies" class="icon-btn" title="Políticas da Comunidade">📜</button>
         <button id="btnMilestones" class="icon-btn" title="Marcos do Bem Viver">🏆</button>
+        <button id="btnPhoto" class="icon-btn" title="Modo Foto — ocultar interface (H)">📷</button>
         <button id="btnSave" class="icon-btn" title="Salvar comunidade">💾</button>
         <button id="btnMute" class="icon-btn" title="Som ligado/desligado">🔊</button>
         <button id="btnHelp" class="icon-btn" title="Guia da comunidade">❓</button>
@@ -75,7 +86,10 @@
       </div>
     </header>
 
-    <!-- CONTROLES DE CAMADAS E CÂMERA -->
+    <!-- DICA INTELIGENTE DO CONSELHO -->
+    <div id="advisorBar" class="advisor-bar">🌿 Dica: Conecte moradias, água e energia limpa para elevar o Bem Viver.</div>
+
+    <!-- CONTROLES DE CAMADAS, CÂMERA E MINIMAPA -->
     <aside class="left-rail">
       <div class="rail-card" aria-label="Camadas de visualização">
         <div class="rail-title">Camadas</div>
@@ -98,6 +112,11 @@
         </div>
         <button id="camCenter" class="rail-btn" title="Centralizar no vale (C)">🎯 <span>Centro</span></button>
       </div>
+
+      <div class="rail-card minimap-card" title="Clique no mapa para ir até outra região do vale">
+        <div class="rail-title">Vale</div>
+        <canvas id="minimapCanvas" width="96" height="96"></canvas>
+      </div>
     </aside>
 
     <!-- PAINEL DE INSPEÇÃO DE TILE / MORADIA -->
@@ -119,19 +138,49 @@
     </footer>
   </div>
 
-  <!-- MODAL QUALIDADE DE VIDA & DESPENSA -->
+  <!-- MODAL QUALIDADE DE VIDA, ORÇAMENTO, DESPENSA E CRÔNICA -->
   <div id="modalQol" class="modal-backdrop hidden">
     <div class="modal-box">
       <div class="modal-head">
         <h2>💚 Painel do Bem Viver (IQV)</h2>
         <button class="icon-btn modal-close" data-close="modalQol">✕</button>
       </div>
-      <p style="font-size:13.5px;color:var(--cream-soft);margin-bottom:14px;">
-        Em <strong>Terra Mansa</strong>, prosperar significa equilibrar moradia aconchegante, alimentação variada, saúde, convívio comunitário e natureza preservada.
-      </p>
+      <div id="qolSparkline" class="sparkline-box"></div>
       <div id="pillarsContainer"></div>
-      <h3 style="margin-top:18px;font-size:15px;">🧺 Despensa & Produção da Comunidade</h3>
+      <h3 style="margin-top:16px;font-size:15px;">🪙 Orçamento Comunitário Diário</h3>
+      <div id="budgetContainer" class="budget-grid"></div>
+      <h3 style="margin-top:16px;font-size:15px;">🧺 Despensa & Produção da Comunidade</h3>
       <div id="pantryContainer" class="pantry-grid"></div>
+      <h3 style="margin-top:16px;font-size:15px;">📖 Crônica do Vale</h3>
+      <div id="chronicleContainer" class="chronicle-list"></div>
+    </div>
+  </div>
+
+  <!-- MODAL POLÍTICAS COMUNITÁRIAS -->
+  <div id="modalPolicies" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h2>📜 Políticas da Comunidade</h2>
+        <button class="icon-btn modal-close" data-close="modalPolicies">✕</button>
+      </div>
+      <p style="font-size:13.5px;color:var(--cream-soft);margin-bottom:14px;">
+        Decisões coletivas que moldam o ritmo de vida, a agroecologia e o bem-estar em Terra Mansa.
+      </p>
+      <div id="policiesContainer" class="policy-list"></div>
+    </div>
+  </div>
+
+  <!-- MODAL ENCOMENDAS DA FEIRA REGIONAL -->
+  <div id="modalOrders" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h2>📦 Encomendas da Feira Regional</h2>
+        <button class="icon-btn modal-close" data-close="modalOrders">✕</button>
+      </div>
+      <p style="font-size:13.5px;color:var(--cream-soft);margin-bottom:14px;">
+        Vilas vizinhas valorizam os produtos artesanais da sua serra. Cumpra encomendas para fortalecer o fundo comum e o orgulho local.
+      </p>
+      <div id="orderContainer"></div>
     </div>
   </div>
 
@@ -165,10 +214,10 @@
         <button class="icon-btn modal-close" data-close="modalHelp">✕</button>
       </div>
       <div style="display:grid;gap:10px;font-size:13.5px;line-height:1.55;color:var(--cream-soft);">
-        <p><strong>🎯 Objetivo:</strong> Alcançar o <em>Santuário do Bem Viver</em> (IQV ≥ 90) com uma comunidade rural equilibrada, sem destruir a mata nem superlotar o vale.</p>
-        <p><strong>🌾 Lavouras & Animais:</strong> Plante hortas, grãos, pomares e café; crie galinhas, vacas, ovelhas e peixes. Use o <em>Moinho</em> e a <em>Queijaria</em> para transformar grãos e leite em pão e queijo artesanais. Quanto mais tipos de alimento na despensa, maior a felicidade!</p>
-        <p><strong>❄️ Estações:</strong> O inverno reduz as lavouras abertas — construa um <em>Paiol Comunitário</em> e uma <em>Estufa de Inverno</em> para atravessar o frio com fartura.</p>
-        <p><strong>🖱️ Controles:</strong> Clique esquerdo constrói ou inspeciona · Arraste com o botão direito (ou WASD/Setas) para mover a câmera · Roda do mouse dá zoom · <code>Q</code>/<code>E</code> giram o vale · <code>Esc</code> cancela ferramenta · <code>Espaço</code> pausa.</p>
+        <p><strong>🎯 Objetivo:</strong> Alcançar o <em>Santuário do Bem Viver</em> (IQV ≥ 90) equilibrando moradias, mesa farta e variada, saúde, convívio e natureza preservada.</p>
+        <p><strong>🌾 Cadeias Agroecológicas:</strong> Combine plantações (hortas, grãos, pomares, vinhedos, café, girassóis) com animais (galinhas, vacas, ovelhas, cabras, cavalos, peixes) e oficinas artesanais (moinho, queijaria, tecelagem, torrefação).</p>
+        <p><strong>⭐ Upgrades Nível 2 & Políticas:</strong> Clique em qualquer estrutura no modo Inspecionar para aprimorá-la ao Nível 2 (+35% eficiência). Use <code>📜 Políticas</code> e <code>📦 Encomendas</code> para guiar a comunidade.</p>
+        <p><strong>🖱️ Controles:</strong> Clique esquerdo constrói ou inspeciona · Arraste com botão direito (ou WASD/Setas) para mover a câmera · Roda do mouse dá zoom · <code>Q</code>/<code>E</code> giram · <code>H</code> ativa o Modo Foto · <code>Esc</code> cancela · <code>Espaço</code> pausa.</p>
       </div>
     </div>
   </div>
