@@ -1,6 +1,7 @@
 import { W, ROUND_TIME, clamp } from '../constants.js';
 import { game, focusGameCanvas } from '../state.js';
-import { HERO_ORDER, HERO_SPECS, AI_PROFILES, STAGES, getIntroQuotes, getVictoryQuote } from '../data/roster.js';
+import { HERO_ORDER, HERO_SPECS, AI_PROFILES, STAGES, getVictoryQuote } from '../data/roster.js';
+import { getRivalIntroDialogue } from '../data/comic-callouts.js';
 import { SFX } from '../audio/sfx.js';
 import { getRecords, saveRecords, saveSession, registerArcadeRecord } from '../storage/persistence.js';
 import { updateProjectiles } from './combat.js';
@@ -75,13 +76,18 @@ export function startRound(showDialogue = false) {
   game.fighters.forEach((f) => f.resetForRound());
   game.projectiles = [];
   game.effects = [];
+  game.hitstop = 0;
+  game.superFlash = null;
+  game.shake = 0;
+  game.koFlash = 0;
+  game.slowMo = 0;
   game.timer = ROUND_TIME;
   game.phase = 'intro';
-  game.phaseTimer = showDialogue ? 2.6 : 1.5;
+  game.phaseTimer = showDialogue ? 2.8 : 1.5;
   game.victoryBubble = null;
   game.bannerText = game.arcade.active && game.arcade.stageIdx === 3 && game.round === 1 ? 'CHEFÃO FINAL!' : `ROUND ${game.round}`;
   game.bannerSub = 'PREPARE-SE!';
-  game.introBubbles = showDialogue ? getIntroQuotes(game.fighters[0].spec.id, game.fighters[1].spec.id) : null;
+  game.introBubbles = showDialogue ? getRivalIntroDialogue(game.fighters[0].spec.id, game.fighters[1].spec.id) : null;
   SFX.bell();
 }
 
@@ -104,6 +110,9 @@ export function handleKO(winner) {
 export function finishMatch(winner, loser) {
   game.phase = 'matchOver';
   game.screen = 'victory';
+  game.hitstop = 0;
+  game.superFlash = null;
+  game.introBubbles = null;
   SFX.win();
 
   const p1Won = winner.slot === 0;
@@ -168,6 +177,18 @@ export function finishMatch(winner, loser) {
   uiCallbacks.showOverlay('victory');
 }
 
+function tickEffects(rawDt) {
+  for (let i = game.effects.length - 1; i >= 0; i--) {
+    const e = game.effects[i];
+    e.life -= rawDt;
+    if (e.kind === 'dust') {
+      e.x += e.vx * rawDt;
+      e.y += e.vy * rawDt;
+    }
+    if (e.life <= 0) game.effects.splice(i, 1);
+  }
+}
+
 export function updateMatch(rawDt) {
   if (game.superFlash) {
     game.superFlash.timer -= rawDt;
@@ -176,7 +197,8 @@ export function updateMatch(rawDt) {
   if (game.koFlash > 0) game.koFlash = Math.max(0, game.koFlash - rawDt);
   if (game.shake > 0) game.shake = Math.max(0, game.shake - rawDt * 45);
   if (game.hitstop > 0) {
-    game.hitstop -= rawDt;
+    game.hitstop = Math.max(0, game.hitstop - rawDt);
+    tickEffects(rawDt);
     return;
   }
 
@@ -238,16 +260,7 @@ export function updateMatch(rawDt) {
   }
 
   updateProjectiles(dt);
-
-  for (let i = game.effects.length - 1; i >= 0; i--) {
-    const e = game.effects[i];
-    e.life -= rawDt;
-    if (e.kind === 'dust') {
-      e.x += e.vx * rawDt;
-      e.y += e.vy * rawDt;
-    }
-    if (e.life <= 0) game.effects.splice(i, 1);
-  }
+  tickEffects(rawDt);
 }
 
 registerFighterCallbacks({ onKO: handleKO });

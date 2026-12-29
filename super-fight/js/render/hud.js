@@ -1,6 +1,7 @@
 import { W, H, MAX_SUPER, MAX_STUN, clamp } from '../constants.js';
 import { game } from '../state.js';
 import { drawPortrait, drawSpeechBubble } from './fighters.js';
+import { getSpecialCallout } from '../data/comic-callouts.js';
 
 function drawSpeedLines(ctx, color, count = 24, alpha = 0.38) {
   const cx = W * 0.5;
@@ -156,10 +157,21 @@ export function drawHUD(ctx) {
     ctx.fillText(`TORNEIO ${game.arcade.stageIdx + 1}/4 • ${game.arcade.score.toLocaleString('pt-BR')} PTS`, W / 2, 102);
   }
 
-  // Balões de fala HQ
+  // Balões de fala HQ (alternando em duelos clássicos no pré-Round 1; some ao liberar "LUTEM!")
   if (game.introBubbles) {
-    drawSpeechBubble(ctx, f1.x, f1.y, game.introBubbles[0]);
-    drawSpeechBubble(ctx, f2.x, f2.y, game.introBubbles[1]);
+    const lines = Array.isArray(game.introBubbles) ? game.introBubbles : game.introBubbles.lines;
+    const isClassic = !Array.isArray(game.introBubbles) && !!game.introBubbles.isClassic;
+    if (lines && lines.length >= 2) {
+      if (isClassic) {
+        if (game.phaseTimer > 1.75) {
+          drawSpeechBubble(ctx, f1.x, f1.y, lines[0]);
+        } else {
+          drawSpeechBubble(ctx, f2.x, f2.y, lines[1]);
+        }
+      } else {
+        drawSpeechBubble(ctx, f1.x, f1.y, lines[0]);
+      }
+    }
   }
   if (game.victoryBubble) {
     drawSpeechBubble(ctx, game.victoryBubble.fighter.x, game.victoryBubble.fighter.y, game.victoryBubble.text);
@@ -170,30 +182,93 @@ export function drawHUD(ctx) {
     drawSpeedLines(ctx, '#ffd21f', 26, Math.min(0.55, game.koFlash * 1.1));
   }
 
-  // Faixa de Super Golpe + Speed Lines
+  // Corte/Faixa diagonal de gibi no Golpe Especial (~0.68s, cor tema e texto proporcional)
   if (game.superFlash) {
     const sf = game.superFlash.fighter;
+    const maxT = game.superFlash.maxTimer || 0.68;
+    const p = clamp(1 - game.superFlash.timer / maxT, 0, 1);
+    const enter = p < 0.16 ? p / 0.16 : 1;
+    const exit = p > 0.84 ? 1 - (p - 0.84) / 0.16 : 1;
+    const anim = Math.min(enter, exit);
+    const slideX = (1 - enter) * (sf.slot === 0 ? -240 : 240);
+    const callout = getSpecialCallout(sf.spec.id);
+
     ctx.save();
-    ctx.fillStyle = 'rgba(11,12,18,0.68)';
+    ctx.globalAlpha = 0.66 * anim;
+    ctx.fillStyle = '#0b0c12';
     ctx.fillRect(0, 0, W, H);
-    drawSpeedLines(ctx, '#ffffff', 28, 0.34);
-    ctx.fillStyle = '#ffd21f';
+    ctx.globalAlpha = anim;
+
+    drawSpeedLines(ctx, callout.accent, 30, 0.34 * anim);
+
+    ctx.save();
+    ctx.translate(slideX, 0);
+
+    // Faixa diagonal principal com borda preta grossa
+    ctx.fillStyle = callout.band;
     ctx.strokeStyle = '#0b0c12';
-    ctx.lineWidth = 6;
+    ctx.lineWidth = 8;
     ctx.beginPath();
-    ctx.moveTo(0, 260);
-    ctx.lineTo(W, 210);
-    ctx.lineTo(W, 390);
-    ctx.lineTo(0, 440);
+    ctx.moveTo(-24, 268);
+    ctx.lineTo(W + 24, 206);
+    ctx.lineTo(W + 24, 384);
+    ctx.lineTo(-24, 446);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
-    drawPortrait(ctx, sf.spec.id, 130, 275, 110);
-    ctx.font = '68px Bangers, Impact, sans-serif';
+
+    // Friso interno de contraste HQ
+    ctx.strokeStyle = callout.accent;
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.moveTo(-24, 282);
+    ctx.lineTo(W + 24, 220);
+    ctx.moveTo(-24, 432);
+    ctx.lineTo(W + 24, 370);
+    ctx.stroke();
+
+    // Retrato emoldurado em nanquim
+    const px = 96;
+    const py = 278;
+    const pSize = 112;
+    ctx.fillStyle = '#0b0c12';
+    ctx.fillRect(px - 6, py - 6, pSize + 12, pSize + 12);
+    drawPortrait(ctx, sf.spec.id, px, py, pSize);
+    ctx.strokeStyle = callout.accent;
+    ctx.lineWidth = 3;
+    ctx.strokeRect(px - 2, py - 2, pSize + 4, pSize + 4);
+
+    // Nome do personagem + nome do Golpe Especial com ajuste proporcional para nunca cortar
+    const textCenterX = W * 0.5 + 62;
+    const maxTextW = W - 290;
+
     ctx.textAlign = 'center';
-    ctx.strokeText(`${sf.spec.superName}!`, W / 2 + 50, 345);
-    ctx.fillStyle = '#e52521';
-    ctx.fillText(`${sf.spec.superName}!`, W / 2 + 50, 345);
+    ctx.lineJoin = 'round';
+    ctx.font = 'bold 24px "Chakra Petch", sans-serif';
+    ctx.lineWidth = 5;
+    ctx.strokeStyle = '#0b0c12';
+    ctx.strokeText(`${sf.spec.name} • GOLPE ESPECIAL`, textCenterX, 292, maxTextW);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText(`${sf.spec.name} • GOLPE ESPECIAL`, textCenterX, 292, maxTextW);
+
+    let titleSize = 70;
+    ctx.font = `italic 900 ${titleSize}px Bangers, Impact, sans-serif`;
+    const measured = ctx.measureText(callout.name).width;
+    if (measured > maxTextW) {
+      titleSize = Math.max(40, Math.floor(titleSize * (maxTextW / measured)));
+      ctx.font = `italic 900 ${titleSize}px Bangers, Impact, sans-serif`;
+    }
+
+    // Sombra dura em nanquim + contorno preto grosso
+    ctx.fillStyle = '#0b0c12';
+    ctx.fillText(callout.name, textCenterX + 5, 366, maxTextW);
+    ctx.lineWidth = 10;
+    ctx.strokeStyle = '#0b0c12';
+    ctx.strokeText(callout.name, textCenterX, 360, maxTextW);
+    ctx.fillStyle = callout.text;
+    ctx.fillText(callout.name, textCenterX, 360, maxTextW);
+
+    ctx.restore();
     ctx.restore();
   }
 

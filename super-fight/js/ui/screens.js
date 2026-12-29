@@ -40,6 +40,11 @@ export function showOverlay(name) {
   const map = getOverlays();
   Object.entries(map).forEach(([k, el]) => el.classList.toggle('hidden', k !== name));
   document.body.classList.toggle('clean-screen', name === 'home' || name === 'setup' || name === 'challenge');
+  if (name === 'home' || name === 'setup' || name === 'challenge') {
+    game.hitstop = 0;
+    game.superFlash = null;
+    game.introBubbles = null;
+  }
   if (name === 'home') updateHomeButtons();
 }
 

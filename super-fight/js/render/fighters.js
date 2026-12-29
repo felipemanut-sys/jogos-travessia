@@ -836,19 +836,45 @@ export function drawEffects(ctx) {
 
 export function drawSpeechBubble(ctx, x, y, text) {
   ctx.save();
-  ctx.font = 'bold 17px "Chakra Petch", sans-serif';
-  const w = Math.min(360, ctx.measureText(text).width + 30);
+  ctx.font = 'bold 18px "Chakra Petch", sans-serif';
+  const padX = 32;
+  const maxW = 460;
+  const w = Math.min(maxW, Math.max(150, ctx.measureText(text).width + padX));
+  const h = 48;
   const bx = clamp(x - w / 2, 24, W - w - 24);
-  const by = clamp(y - 224, 130, 340);
+  const by = clamp(y - 236, 128, 336);
+  const tailX = clamp(x, bx + 26, bx + w - 26);
+
+  // Sombra dura de gibi
+  ctx.fillStyle = '#0b0c12';
+  ctx.beginPath();
+  ctx.roundRect(bx + 5, by + 5, w, h, 14);
+  ctx.fill();
+
+  // Corpo do balão + ponta apontando para o lutador
   ctx.fillStyle = '#fffdf5';
   ctx.strokeStyle = '#0b0c12';
   ctx.lineWidth = 4;
+  ctx.lineJoin = 'round';
   ctx.beginPath();
-  ctx.roundRect(bx, by, w, 46, 12);
+  ctx.roundRect(bx, by, w, h, 14);
   ctx.fill();
   ctx.stroke();
+
+  ctx.beginPath();
+  ctx.moveTo(tailX - 10, by + h - 2);
+  ctx.lineTo(tailX, by + h + 15);
+  ctx.lineTo(tailX + 12, by + h - 2);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  // Limpa linha interna na junção da ponta
+  ctx.fillStyle = '#fffdf5';
+  ctx.fillRect(tailX - 8, by + h - 5, 18, 6);
+
   ctx.fillStyle = '#0b0c12';
   ctx.textAlign = 'center';
-  ctx.fillText(text, bx + w / 2, by + 29);
+  ctx.fillText(text, bx + w / 2, by + 30, w - 22);
   ctx.restore();
 }

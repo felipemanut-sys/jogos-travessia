@@ -227,8 +227,8 @@ export class Fighter {
 
     if (kind === 'superAtk') {
       this.superMeter = 0;
-      game.hitstop = 0.28;
-      game.superFlash = { timer: 0.65, fighter: this };
+      game.hitstop = 0.095;
+      game.superFlash = { timer: 0.68, maxTimer: 0.68, fighter: this };
       SFX.superFlash();
       if (['superman', 'ironman', 'thanos', 'darkseid'].includes(this.spec.id)) {
         atk.reach = 760;
@@ -401,7 +401,15 @@ export class Fighter {
       this.stun = clamp(this.stun + (atk.stun || 12), 0, MAX_STUN);
     }
 
-    game.hitstop = (atk.isSuper ? 0.14 : atk.heavy ? 0.08 : 0.045) + (counter ? 0.04 : 0);
+    // Pausa de impacto (hitstop): apenas em golpes fortes, especiais, final de combo ou counter (~45ms a 95ms)
+    const isSpecialHit = !!(atk.name && atk.name.startsWith('spec'));
+    const isComboFinisher = attacker.comboCount >= 3;
+    if (atk.isSuper) {
+      game.hitstop = 0.095;
+    } else if (atk.heavy || atk.knock || isSpecialHit || isComboFinisher || counter) {
+      const baseStop = atk.heavy || atk.knock ? 0.068 : 0.048;
+      game.hitstop = Math.min(0.095, baseStop + (counter ? 0.02 : 0) + (isComboFinisher ? 0.012 : 0));
+    }
     game.shake = atk.isSuper ? 16 : atk.heavy ? 9 : 4;
     (atk.heavy || atk.isSuper ? SFX.hitHeavy : SFX.hitLight)();
     spawnComicImpact(this.x, this.y - 108, atk.tag || 'POW!', atk.isSuper ? '#c084fc' : '#ffd21f');
