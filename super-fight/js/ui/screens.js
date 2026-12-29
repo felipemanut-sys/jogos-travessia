@@ -1,8 +1,9 @@
 import { $ } from '../constants.js';
 import { game, focusGameCanvas } from '../state.js';
 import { HERO_ORDER, HERO_SPECS, AI_PROFILES } from '../data/roster.js';
+import { BOSS_ORDER, ALT_COSTUMES } from '../data/alt-costumes.js';
 import { SFX, isSoundEnabled, toggleSound, isMusicEnabled, toggleMusic, unlockAudio } from '../audio/sfx.js';
-import { getRecords, clearRecords, getSavedSession } from '../storage/persistence.js';
+import { getRecords, clearRecords, getSavedSession, areBossesUnlocked } from '../storage/persistence.js';
 import {
   KEY_PRESETS,
   ACTION_LABELS,
@@ -67,6 +68,8 @@ export function continueSavedGame() {
     game.difficulty = saved.difficulty || 'medium';
     game.p1Id = saved.p1Id || 'batman';
     game.p2Id = saved.p2Id || 'spiderman';
+    game.p1Alt = !!saved.p1Alt;
+    game.p2Alt = !!saved.p2Alt;
     game.stageChoice = saved.stageChoice || 'gotham';
     updateDifficultyButtons();
     updateStageButtons();
@@ -164,10 +167,13 @@ export function renderKeysTable() {
 
 export function renderRecordsModal() {
   const recordsData = getRecords();
+  const surv = recordsData.bestSurvival || { streak: 0, hero: '' };
+  const survText = surv.streak > 0 ? `${surv.streak} (${surv.hero})` : '0';
   $('careerStatsStrip').innerHTML = `
     <span>Vitórias: <strong>${recordsData.totalWins}</strong></span>
     <span>Maior Combo: <strong>${recordsData.maxCombo} hits</strong></span>
-    <span>Chefões Derrotados: <strong>${recordsData.bossesDefeated}</strong></span>`;
+    <span>Chefões Derrotados: <strong>${recordsData.bossesDefeated}</strong></span>
+    <span>Sobrevivência: <strong>${survText}</strong></span>`;
   const tbody = $('recordsTableBody');
   tbody.innerHTML = recordsData.top.length
     ? recordsData.top
@@ -196,47 +202,104 @@ export function renderVictoryModal(info) {
 
 export function renderSelectScreen() {
   const isArc = game.mode === 'arcade';
+  const isSurv = game.mode === 'survival';
+  const isSoloPick = isArc || isSurv;
+  const bossesFree = areBossesUnlocked();
+
   $('selectModeTag').textContent = isArc
     ? `DESAFIO • TORNEIO FLIPERAMA (${AI_PROFILES[game.difficulty].label})`
-    : game.mode === '1p'
-      ? `DESAFIO • LUTA LIVRE 1P (${AI_PROFILES[game.difficulty].label})`
-      : 'DESAFIO • VERSUS 2 JOGADORES';
-  $('selectStageBar').classList.toggle('hidden', isArc);
+    : isSurv
+      ? `DESAFIO • SOBREVIVÊNCIA (${AI_PROFILES[game.difficulty].label})`
+      : game.mode === '1p'
+        ? `DESAFIO • LUTA LIVRE 1P (${AI_PROFILES[game.difficulty].label})`
+        : 'DESAFIO • VERSUS 2 JOGADORES';
+  $('selectStageBar').classList.toggle('hidden', isSoloPick);
   $('arcadeRouteBar').classList.toggle('hidden', !isArc);
-  $('btnStartFight').textContent = isArc ? 'INICIAR TORNEIO!' : 'IR PARA A LUTA!';
+  $('btnStartFight').textContent = isArc
+    ? 'INICIAR TORNEIO!'
+    : isSurv
+      ? 'INICIAR SOBREVIVÊNCIA!'
+      : 'IR PARA A LUTA!';
 
   const s1 = HERO_SPECS[game.p1Id];
-  const s2 = isArc ? HERO_SPECS[s1.universe === 'DC' ? 'thanos' : 'darkseid'] : HERO_SPECS[game.p2Id];
-  $('slotCardP1').classList.toggle('targeting', isArc || game.selectingSlot === 0);
-  $('slotCardP2').classList.toggle('targeting', !isArc && game.selectingSlot === 1);
-  $('slotLabelP1').textContent = isArc || game.selectingSlot === 0 ? 'SEU HERÓI (ESCOLHENDO)' : 'JOGADOR 1';
+  const s2 = isArc
+    ? HERO_SPECS[s1.universe === 'DC' ? 'thanos' : 'darkseid']
+    : isSurv
+      ? HERO_SPECS['thanos']
+      : HERO_SPECS[game.p2Id];
+
+  // Se P1 e P2 escolherem o mesmo personagem, P2 usa automaticamente o traje oposto
+  const effectiveP2Alt = !isSoloPick && game.p1Id === game.p2Id ? !game.p1Alt : game.p2Alt;
+
+  $('slotCardP1').classList.toggle('targeting', isSoloPick || game.selectingSlot === 0);
+  $('slotCardP2').classList.toggle('targeting', !isSoloPick && game.selectingSlot === 1);
+  $('slotLabelP1').textContent = isSoloPick || game.selectingSlot === 0 ? 'SEU HERÓI (ESCOLHENDO)' : 'JOGADOR 1';
   $('slotLabelP2').textContent = isArc
     ? 'CHEFÃO FINAL DO TORNEIO'
-    : (game.mode === '1p' ? 'COMPUTADOR' : 'JOGADOR 2') + (game.selectingSlot === 1 ? ' (ESCOLHENDO)' : '');
+    : isSurv
+      ? 'FILA INFINITA'
+      : (game.mode === '1p' ? 'COMPUTADOR' : 'JOGADOR 2') + (game.selectingSlot === 1 ? ' (ESCOLHENDO)' : '');
   $('slotNameP1').textContent = s1.name;
   $('slotHintP1').textContent = s1.styleHint;
-  $('slotNameP2').textContent = s2.name;
-  $('slotHintP2').textContent = isArc ? '3 rivais do universo oposto + Chefão Cósmico!' : s2.styleHint;
-  drawPortrait($('slotCanvasP1').getContext('2d'), s1.id, 0, 0, 64);
-  drawPortrait($('slotCanvasP2').getContext('2d'), s2.id, 0, 0, 64);
+  $('slotNameP2').textContent = isSurv ? 'RIVAIS ALEATÓRIOS' : s2.name;
+  $('slotHintP2').textContent = isArc
+    ? '3 rivais do universo oposto + Chefão Cósmico!'
+    : isSurv
+      ? 'Recupera +28% vida por vitória • Chefões a cada 5!'
+      : s2.styleHint;
+
+  const btnAltP1 = $('btnAltP1');
+  const btnAltP2 = $('btnAltP2');
+  if (btnAltP1) {
+    const alt1 = ALT_COSTUMES[s1.id];
+    btnAltP1.textContent = game.p1Alt && alt1 ? `Traje: ${alt1.label}` : 'Traje: Clássico';
+    btnAltP1.classList.toggle('alt-on', !!game.p1Alt);
+  }
+  if (btnAltP2) {
+    btnAltP2.classList.toggle('hidden', isSoloPick);
+    const alt2 = ALT_COSTUMES[s2.id];
+    btnAltP2.textContent = effectiveP2Alt && alt2 ? `Traje: ${alt2.label}` : 'Traje: Clássico';
+    btnAltP2.classList.toggle('alt-on', !!effectiveP2Alt);
+  }
+
+  drawPortrait($('slotCanvasP1').getContext('2d'), s1.id, 0, 0, 64, !!game.p1Alt);
+  drawPortrait($('slotCanvasP2').getContext('2d'), s2.id, 0, 0, 64, !isSoloPick && !!effectiveP2Alt);
+
+  const hintEl = $('bossUnlockHint');
+  if (hintEl) {
+    hintEl.classList.toggle('hidden', bossesFree);
+  }
 
   const grid = $('rosterGrid');
   grid.innerHTML = '';
-  HERO_ORDER.forEach((hid) => {
+  const fullOrder = [...HERO_ORDER, ...BOSS_ORDER];
+  fullOrder.forEach((hid) => {
     const sp = HERO_SPECS[hid];
+    const isBoss = !!sp.isBoss;
+    const isLocked = isBoss && !bossesFree;
     const isP1 = game.p1Id === hid;
-    const isP2 = !isArc && game.p2Id === hid;
+    const isP2 = !isSoloPick && game.p2Id === hid;
     const card = document.createElement('div');
-    card.className = `hero-card ${sp.universe.toLowerCase()} ${isP1 && isP2 ? 'picked-both' : isP1 ? 'picked-p1' : isP2 ? 'picked-p2' : ''}`;
+    card.className = `hero-card ${sp.universe.toLowerCase()} ${isBoss ? 'boss' : ''} ${isLocked ? 'locked' : ''} ${isP1 && isP2 ? 'picked-both' : isP1 ? 'picked-p1' : isP2 ? 'picked-p2' : ''}`;
+    card.title = isLocked ? 'Vença o Torneio Fliperama para desbloquear este Chefão!' : sp.name;
     card.innerHTML = `
       ${isP1 ? '<span class="pick-pip p1">J1</span>' : ''}
       ${isP2 ? `<span class="pick-pip p2">${game.mode === '1p' ? 'PC' : 'J2'}</span>` : ''}
+      ${isBoss ? `<span class="boss-pip">${isLocked ? '🔒' : 'CHEFÃO'}</span>` : ''}
       <canvas width="64" height="64"></canvas>
       <span class="hero-card-name">${sp.name}</span>
-      <span class="hero-card-uni">${sp.universe}</span>`;
-    drawPortrait(card.querySelector('canvas').getContext('2d'), hid, 0, 0, 64);
+      <span class="hero-card-uni">${isBoss ? 'CHEFÃO' : sp.universe}</span>`;
+    drawPortrait(card.querySelector('canvas').getContext('2d'), hid, 0, 0, 64, false);
     card.addEventListener('click', () => {
-      if (isArc) game.p1Id = hid;
+      if (isLocked) {
+        if (hintEl) {
+          hintEl.classList.remove('pulse');
+          void hintEl.offsetWidth;
+          hintEl.classList.add('pulse');
+        }
+        return;
+      }
+      if (isSoloPick) game.p1Id = hid;
       else if (game.selectingSlot === 0) {
         game.p1Id = hid;
         game.selectingSlot = 1;
@@ -338,6 +401,7 @@ export function bindUI() {
     game.mode = m;
     const modeMap = [
       ['arcade', 'cardModeArcade', 'btnModeArcade', 'Escolher Torneio'],
+      ['survival', 'cardModeSurvival', 'btnModeSurvival', 'Escolher Sobrev.'],
       ['1p', 'cardMode1P', 'btnMode1P', 'Escolher 1P'],
       ['2p', 'cardMode2P', 'btnMode2P', 'Escolher 2P']
     ];
@@ -354,8 +418,30 @@ export function bindUI() {
   };
 
   $('cardModeArcade').addEventListener('click', () => setMode('arcade'));
+  $('cardModeSurvival').addEventListener('click', () => setMode('survival'));
   $('cardMode1P').addEventListener('click', () => setMode('1p'));
   $('cardMode2P').addEventListener('click', () => setMode('2p'));
+
+  const btnAltP1 = $('btnAltP1');
+  if (btnAltP1) {
+    btnAltP1.addEventListener('click', (e) => {
+      e.stopPropagation();
+      game.p1Alt = !game.p1Alt;
+      renderSelectScreen();
+    });
+  }
+  const btnAltP2 = $('btnAltP2');
+  if (btnAltP2) {
+    btnAltP2.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (game.p1Id === game.p2Id) {
+        game.p1Alt = !game.p1Alt;
+      } else {
+        game.p2Alt = !game.p2Alt;
+      }
+      renderSelectScreen();
+    });
+  }
 
   const applyPreset = (name) => {
     setP1Keys(KEY_PRESETS[name]);

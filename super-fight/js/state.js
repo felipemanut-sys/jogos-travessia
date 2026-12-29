@@ -2,10 +2,12 @@ import { $, ROUND_TIME } from './constants.js';
 
 export const game = {
   screen: 'home', // home | setup | challenge | playing | paused | victory
-  mode: 'arcade', // arcade | 1p | 2p
+  mode: 'arcade', // arcade | survival | 1p | 2p
   difficulty: 'medium',
   p1Id: 'batman',
   p2Id: 'spiderman',
+  p1Alt: false,
+  p2Alt: false,
   selectingSlot: 0,
   stageChoice: 'gotham',
   currentStage: 'gotham',
@@ -34,6 +36,12 @@ export const game = {
     perfects: 0,
     maxCombo: 0,
     continues: 0
+  },
+  survival: {
+    active: false,
+    streak: 0,
+    lastEnemyId: null,
+    baseDifficulty: 'medium'
   }
 };
 

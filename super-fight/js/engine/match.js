@@ -3,7 +3,14 @@ import { game, focusGameCanvas } from '../state.js';
 import { HERO_ORDER, HERO_SPECS, AI_PROFILES, STAGES, getVictoryQuote } from '../data/roster.js';
 import { getRivalIntroDialogue } from '../data/comic-callouts.js';
 import { SFX } from '../audio/sfx.js';
-import { getRecords, saveRecords, saveSession, registerArcadeRecord } from '../storage/persistence.js';
+import {
+  getRecords,
+  saveRecords,
+  saveSession,
+  registerArcadeRecord,
+  registerSurvivalRecord,
+  unlockBosses
+} from '../storage/persistence.js';
 import { updateProjectiles } from './combat.js';
 import { Fighter, registerFighterCallbacks } from './fighter.js';
 
@@ -29,8 +36,61 @@ export function buildArcadeLadder(heroId) {
   return [...rivals.slice(0, 3), boss];
 }
 
+function pickSurvivalEnemy() {
+  const fightNum = game.survival.streak + 1;
+  const last = game.survival.lastEnemyId;
+  // A cada 5 vitórias (luta 5, 10, 15...), entra um Chefão Cósmico
+  if (fightNum % 5 === 0) {
+    return last === 'thanos' ? 'darkseid' : last === 'darkseid' ? 'thanos' : (Math.random() < 0.5 ? 'thanos' : 'darkseid');
+  }
+  const pool = HERO_ORDER.filter((id) => id !== last);
+  return pool[Math.floor(Math.random() * pool.length)] || 'spiderman';
+}
+
+function applySurvivalDifficulty() {
+  const order = ['easy', 'medium', 'hard'];
+  const baseIdx = Math.max(0, order.indexOf(game.survival.baseDifficulty || 'medium'));
+  const step = Math.floor(game.survival.streak / 3);
+  game.difficulty = order[Math.min(order.length - 1, baseIdx + step)];
+}
+
+export function launchNextSurvivalFight(isFirst = false) {
+  applySurvivalDifficulty();
+  const enemyId = pickSurvivalEnemy();
+  game.survival.lastEnemyId = enemyId;
+  game.p2Id = enemyId;
+  game.currentStage = STAGES[Math.floor(Math.random() * STAGES.length)];
+  const enemyAlt = enemyId === game.p1Id ? !game.p1Alt : Math.random() < 0.3;
+
+  let p1;
+  if (isFirst || !game.fighters[0]) {
+    p1 = new Fighter(game.p1Id, 0, false, game.p1Alt);
+  } else {
+    p1 = game.fighters[0];
+    const heal = Math.round(p1.maxHp * 0.28);
+    p1.hp = clamp(p1.hp + heal, 1, p1.maxHp);
+    p1.displayHp = p1.hp;
+    p1.wins = 0;
+  }
+
+  const p2 = new Fighter(enemyId, 1, true, enemyAlt);
+  game.fighters = [p1, p2];
+  game.round = 1;
+  game.screen = 'playing';
+  game.hasActiveMatch = true;
+  uiCallbacks.showOverlay(null);
+  uiCallbacks.updateControlsFooter();
+  startRound(isFirst, !isFirst);
+  if (!isFirst) {
+    game.bannerText = `DESAFIANTE #${game.survival.streak + 1}`;
+    game.bannerSub = `${p2.spec.name} • +28% VIDA!`;
+  }
+  focusGameCanvas();
+}
+
 export function startMatch() {
   if (game.mode === 'arcade') {
+    game.survival.active = false;
     game.arcade = {
       active: true,
       stageIdx: 0,
@@ -43,9 +103,25 @@ export function startMatch() {
     launchCurrentArcadeFight();
     return;
   }
+  if (game.mode === 'survival') {
+    game.arcade.active = false;
+    game.survival = {
+      active: true,
+      streak: 0,
+      lastEnemyId: null,
+      baseDifficulty: game.difficulty
+    };
+    launchNextSurvivalFight(true);
+    return;
+  }
   game.arcade.active = false;
+  game.survival.active = false;
   game.currentStage = pickStageName();
-  game.fighters = [new Fighter(game.p1Id, 0, false), new Fighter(game.p2Id, 1, game.mode === '1p')];
+  const p2Alt = game.p1Id === game.p2Id ? !game.p1Alt : game.p2Alt;
+  game.fighters = [
+    new Fighter(game.p1Id, 0, false, game.p1Alt),
+    new Fighter(game.p2Id, 1, game.mode === '1p', p2Alt)
+  ];
   game.round = 1;
   game.screen = 'playing';
   game.hasActiveMatch = true;
@@ -61,7 +137,11 @@ export function launchCurrentArcadeFight() {
   const enemyId = game.arcade.ladder[idx] || 'thanos';
   game.p2Id = enemyId;
   game.currentStage = STAGES[Math.min(idx, STAGES.length - 1)];
-  game.fighters = [new Fighter(game.p1Id, 0, false), new Fighter(enemyId, 1, true)];
+  const enemyAlt = enemyId === game.p1Id ? !game.p1Alt : false;
+  game.fighters = [
+    new Fighter(game.p1Id, 0, false, game.p1Alt),
+    new Fighter(enemyId, 1, true, enemyAlt)
+  ];
   game.round = 1;
   game.screen = 'playing';
   game.hasActiveMatch = true;
@@ -72,8 +152,8 @@ export function launchCurrentArcadeFight() {
   focusGameCanvas();
 }
 
-export function startRound(showDialogue = false) {
-  game.fighters.forEach((f) => f.resetForRound());
+export function startRound(showDialogue = false, preserveP1Hp = false) {
+  game.fighters.forEach((f, idx) => f.resetForRound(preserveP1Hp && idx === 0));
   game.projectiles = [];
   game.effects = [];
   game.hitstop = 0;
@@ -156,7 +236,11 @@ export function finishMatch(winner, loser) {
           : `Próxima Luta (${game.arcade.stageIdx + 2}/4)`;
       victoryInfo.showNextArcade = true;
     } else if (p1Won && isFinal) {
+      const newlyUnlocked = unlockBosses();
       victoryInfo.tag = 'CAMPEÃO DO MULTIVERSO!';
+      if (newlyUnlocked) {
+        victoryInfo.scoreHtml += `<div class="score-row"><span>🏆 DESBLOQUEIO ESPECIAL</span><span>THANOS &amp; DARKSEID LIBERADOS!</span></div>`;
+      }
       registerArcadeRecord(winner.spec.name, game.arcade.score, AI_PROFILES[game.difficulty].label, 'CAMPEÃO!');
       game.arcade.active = false;
       saveSession();
@@ -171,6 +255,21 @@ export function finishMatch(winner, loser) {
         `Luta ${game.arcade.stageIdx + 1}/4`
       );
     }
+  } else if (game.survival.active) {
+    const heroName = game.fighters[0].spec.name;
+    const streak = game.survival.streak;
+    const isNewRecord = registerSurvivalRecord(heroName, streak);
+    const best = getRecords().bestSurvival;
+    victoryInfo.tag = isNewRecord && streak > 0 ? 'NOVO RECORDE NA SOBREVIVÊNCIA!' : 'FIM DA SOBREVIVÊNCIA!';
+    victoryInfo.scoreLine = `Sequência alcançada: ${streak} ${streak === 1 ? 'vitória' : 'vitórias'} com ${heroName}`;
+    victoryInfo.showScoreBox = true;
+    victoryInfo.scoreHtml = `
+      <div class="score-row"><span>Vitórias Seguidas</span><span>${streak}</span></div>
+      <div class="score-row"><span>Herói Utilizado</span><span>${heroName}</span></div>
+      <div class="score-row"><span>Recorde de Sobrevivência</span><span>${best.streak} (${best.hero || heroName})</span></div>`;
+    game.difficulty = game.survival.baseDifficulty || game.difficulty;
+    game.survival.active = false;
+    saveSession();
   }
 
   uiCallbacks.renderVictory(victoryInfo);
@@ -233,7 +332,19 @@ export function updateMatch(rawDt) {
   } else if (game.phase === 'roundOver') {
     game.phaseTimer -= rawDt;
     if (game.phaseTimer <= 0) {
-      if (f1.wins >= 2 || f2.wins >= 2) {
+      if (game.survival.active) {
+        if (f1.wins >= 1) {
+          game.survival.streak++;
+          const recordsData = getRecords();
+          recordsData.totalWins++;
+          if (f2.spec.isBoss) recordsData.bossesDefeated++;
+          registerSurvivalRecord(f1.spec.name, game.survival.streak);
+          saveRecords();
+          launchNextSurvivalFight(false);
+        } else {
+          finishMatch(f2, f1);
+        }
+      } else if (f1.wins >= 2 || f2.wins >= 2) {
         finishMatch(f1.wins >= 2 ? f1 : f2, f1.wins >= 2 ? f2 : f1);
       } else {
         game.round++;

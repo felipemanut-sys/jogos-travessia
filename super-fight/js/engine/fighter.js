@@ -1,6 +1,7 @@
 import { W, GROUND_Y, GRAVITY, MAX_SUPER, MAX_STUN, clamp } from '../constants.js';
 import { game } from '../state.js';
 import { HERO_SPECS, AI_PROFILES } from '../data/roster.js';
+import { getFighterSpec } from '../data/alt-costumes.js';
 import { SFX } from '../audio/sfx.js';
 import { getRecords, saveRecords } from '../storage/persistence.js';
 import { getP1Keys, keysDown, keysJust, touchDown, touchJust, doubleTap } from '../input/controls.js';
@@ -14,23 +15,29 @@ export function registerFighterCallbacks({ onKO } = {}) {
 }
 
 export class Fighter {
-  constructor(heroId, slot, isAI) {
-    this.spec = HERO_SPECS[heroId];
+  constructor(heroId, slot, isAI, alt = false) {
+    this.spec = getFighterSpec(heroId, alt, !isAI);
     this.slot = slot;
     this.isAI = isAI;
+    this.alt = !!alt;
     this.wins = 0;
     this.resetForRound();
   }
 
-  resetForRound() {
+  resetForRound(preserveHp = false) {
     this.x = this.slot === 0 ? 340 : W - 340;
     this.y = GROUND_Y;
     this.vx = 0;
     this.vy = 0;
     this.facing = this.slot === 0 ? 1 : -1;
     this.maxHp = this.spec.hp;
-    this.hp = this.maxHp;
-    this.displayHp = this.maxHp;
+    if (!preserveHp) {
+      this.hp = this.maxHp;
+      this.displayHp = this.maxHp;
+    } else {
+      this.hp = clamp(this.hp, 1, this.maxHp);
+      this.displayHp = this.hp;
+    }
     this.superMeter = clamp(this.superMeter || 0, 0, MAX_SUPER);
     this.stun = 0;
     this.stunTimer = 0;

@@ -1,6 +1,6 @@
 import { W, GROUND_Y, clamp } from '../constants.js';
 import { game } from '../state.js';
-import { HERO_SPECS } from '../data/roster.js';
+import { getFighterSpec } from '../data/alt-costumes.js';
 import {
   INK,
   getBodyProfile,
@@ -43,8 +43,8 @@ function drawStarburst(ctx, x, y, outerR, innerR, points, fill, stroke = '#0b0c1
   ctx.restore();
 }
 
-export function drawPortrait(pctx, heroId, x, y, size) {
-  const s = HERO_SPECS[heroId] || HERO_SPECS.batman;
+export function drawPortrait(pctx, heroId, x, y, size, alt = false) {
+  const s = getFighterSpec(heroId, alt, false);
   pctx.save();
   pctx.translate(x, y);
 
@@ -358,12 +358,13 @@ export function drawFighter(ctx, f) {
     s.c2;
 
   const bootColor =
+    s.id === 'hulk' ? s.skin :
+    s.isAlt ? s.c2 :
     s.id === 'superman' ? '#dc2626' :
     s.id === 'wonderwoman' ? '#b91c1c' :
     s.id === 'flash' ? '#facc15' :
     s.id === 'greenlantern' ? '#16a34a' :
     s.id === 'thor' ? '#475569' :
-    s.id === 'hulk' ? s.skin :
     s.id === 'batman' ? '#111827' :
     s.id === 'spiderman' ? '#dc2626' :
     s.c2;
@@ -374,6 +375,8 @@ export function drawFighter(ctx, f) {
       : s.c1;
 
   const gloveColor =
+    s.id === 'hulk' ? s.skin :
+    s.isAlt ? (s.id === 'spiderman' || s.id === 'superman' ? s.c1 : s.c2) :
     s.id === 'ironman' ? s.c2 :
     s.id === 'thanos' ? '#eab308' :
     s.id === 'wonderwoman' ? '#facc15' :
@@ -382,7 +385,6 @@ export function drawFighter(ctx, f) {
     s.id === 'flash' ? '#facc15' :
     s.id === 'batman' ? '#111827' :
     s.id === 'wolverine' ? s.c2 :
-    s.id === 'hulk' ? s.skin :
     s.c1;
 
   const barefoot = s.id === 'hulk';

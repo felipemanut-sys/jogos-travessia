@@ -1,7 +1,16 @@
 import { RECORDS_KEY, SESSION_KEY } from '../constants.js';
 import { game } from '../state.js';
 
-let recordsData = { top: [], totalWins: 0, maxCombo: 0, bossesDefeated: 0 };
+const DEFAULT_RECORDS = () => ({
+  top: [],
+  totalWins: 0,
+  maxCombo: 0,
+  bossesDefeated: 0,
+  bossesUnlocked: false,
+  bestSurvival: { streak: 0, hero: '' }
+});
+
+let recordsData = DEFAULT_RECORDS();
 let savedSession = null;
 
 export function getRecords() {
@@ -19,15 +28,45 @@ export function saveRecords() {
 export function loadRecords() {
   try {
     const d = JSON.parse(localStorage.getItem(RECORDS_KEY) || 'null');
-    if (d && Array.isArray(d.top)) recordsData = d;
+    if (d && Array.isArray(d.top)) {
+      recordsData = {
+        ...DEFAULT_RECORDS(),
+        ...d,
+        bestSurvival: d.bestSurvival && typeof d.bestSurvival.streak === 'number'
+          ? { streak: d.bestSurvival.streak, hero: d.bestSurvival.hero || '' }
+          : { streak: 0, hero: '' }
+      };
+    }
   } catch {
     // Ignora falha de leitura
   }
 }
 
 export function clearRecords() {
-  recordsData = { top: [], totalWins: 0, maxCombo: 0, bossesDefeated: 0 };
+  const unlocked = !!recordsData.bossesUnlocked;
+  recordsData = DEFAULT_RECORDS();
+  recordsData.bossesUnlocked = unlocked;
   saveRecords();
+}
+
+export function areBossesUnlocked() {
+  return !!(recordsData.bossesUnlocked || recordsData.bossesDefeated > 0);
+}
+
+export function unlockBosses() {
+  const wasUnlocked = areBossesUnlocked();
+  recordsData.bossesUnlocked = true;
+  saveRecords();
+  return !wasUnlocked;
+}
+
+export function registerSurvivalRecord(heroName, streak) {
+  if (streak > (recordsData.bestSurvival?.streak || 0)) {
+    recordsData.bestSurvival = { streak, hero: heroName };
+    saveRecords();
+    return true;
+  }
+  return false;
 }
 
 export function getSavedSession() {
@@ -41,6 +80,8 @@ export function saveSession() {
       difficulty: game.difficulty,
       p1Id: game.p1Id,
       p2Id: game.p2Id,
+      p1Alt: !!game.p1Alt,
+      p2Alt: !!game.p2Alt,
       stageChoice: game.stageChoice,
       arcade: game.arcade.active ? { ...game.arcade, ladder: [...game.arcade.ladder] } : null,
       updatedAt: Date.now()

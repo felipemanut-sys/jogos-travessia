@@ -30,7 +30,7 @@ export function drawHUD(ctx) {
 
   const drawBar = (f, left) => {
     const px = left ? 22 : W - 86;
-    drawPortrait(ctx, f.spec.id, px, 18, 64);
+    drawPortrait(ctx, f.spec.id, px, 18, 64, !!f.spec.isAlt);
     ctx.strokeStyle = '#0b0c12';
     ctx.lineWidth = 4;
     ctx.strokeRect(px, 18, 64, 64);
@@ -155,6 +155,10 @@ export function drawHUD(ctx) {
     ctx.font = 'bold 15px "Chakra Petch", sans-serif';
     ctx.fillStyle = '#fff';
     ctx.fillText(`TORNEIO ${game.arcade.stageIdx + 1}/4 • ${game.arcade.score.toLocaleString('pt-BR')} PTS`, W / 2, 102);
+  } else if (game.survival.active) {
+    ctx.font = 'bold 15px "Chakra Petch", sans-serif';
+    ctx.fillStyle = '#fde047';
+    ctx.fillText(`SOBREVIVÊNCIA • VITÓRIAS: ${game.survival.streak} • LUTA #${game.survival.streak + 1}`, W / 2, 102);
   }
 
   // Balões de fala HQ (alternando em duelos clássicos no pré-Round 1; some ao liberar "LUTEM!")

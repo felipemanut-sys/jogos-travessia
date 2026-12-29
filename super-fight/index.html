@@ -73,6 +73,14 @@
               </div>
               <button id="btnModeArcade" class="comic-btn active-pick" type="button">Selecionado ✓</button>
             </div>
+            <div id="cardModeSurvival" class="mode-card">
+              <div>
+                <span class="mode-card-tag">DESAFIO INFINITO</span>
+                <h3>Sobrevivência</h3>
+                <p>Enfrente uma fila contínua de rivais recuperando parte da vida. Chefões a cada 5 vitórias!</p>
+              </div>
+              <button id="btnModeSurvival" class="comic-btn" type="button">Escolher Sobrev.</button>
+            </div>
             <div id="cardMode1P" class="mode-card">
               <div>
                 <span class="mode-card-tag">1 JOGADOR</span>
@@ -127,6 +135,7 @@
                 <span id="slotLabelP1" class="slot-label">SEU HERÓI</span>
                 <span id="slotNameP1" class="slot-name">BATMAN</span>
                 <span id="slotHintP1" class="slot-hint">Tático • Batarangue</span>
+                <button id="btnAltP1" class="slot-alt-btn" type="button" title="Alternar entre traje Clássico e Alternativo">Traje: Clássico</button>
               </div>
             </div>
             <div class="vs-badge">VS</div>
@@ -136,11 +145,13 @@
                 <span id="slotLabelP2" class="slot-label">RIVAL</span>
                 <span id="slotNameP2" class="slot-name">HOMEM-ARANHA</span>
                 <span id="slotHintP2" class="slot-hint">Ágil • Teias</span>
+                <button id="btnAltP2" class="slot-alt-btn" type="button" title="Alternar entre traje Clássico e Alternativo">Traje: Clássico</button>
               </div>
             </div>
           </div>
 
           <div id="rosterGrid" class="roster-grid"></div>
+          <div id="bossUnlockHint" class="boss-unlock-hint">🔒 Vença o Torneio Fliperama para desbloquear Thanos e Darkseid!</div>
 
           <div class="arcade-route-bar hidden" id="arcadeRouteBar">
             <span>Rota do Torneio:</span>
