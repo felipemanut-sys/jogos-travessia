@@ -1,6 +1,8 @@
 import { W, GROUND_Y, clamp } from '../constants.js';
 import { game } from '../state.js';
+import { HERO_ORDER, BOSS_LIST } from '../data/roster.js';
 import { getFighterSpec } from '../data/alt-costumes.js';
+import { preloadSprites, drawPortraitImage, drawFighterSprite } from './sprites.js';
 import {
   INK,
   getBodyProfile,
@@ -21,6 +23,8 @@ import {
   drawForearmDetails,
   drawSpeedTrails
 } from './fighter-details.js';
+
+preloadSprites([...HERO_ORDER, ...BOSS_LIST]);
 
 function drawStarburst(ctx, x, y, outerR, innerR, points, fill, stroke = '#0b0c12') {
   ctx.save();
@@ -48,11 +52,20 @@ export function drawPortrait(pctx, heroId, x, y, size, alt = false) {
   pctx.save();
   pctx.translate(x, y);
 
-  // Fundo HQ radial com retícula
+  // Tenta desenhar o retrato ilustrado WebP (recorte cover + center top); fallback vetorial automático se ainda carregando ou falhar
+  if (drawPortraitImage(pctx, s.id, 0, 0, size, alt)) {
+    pctx.restore();
+    return;
+  }
+
+  // Fundo HQ radial com retícula (fallback vetorial)
   const bg = pctx.createRadialGradient(size * 0.5, size * 0.35, 2, size * 0.5, size * 0.5, size * 0.72);
-  if (s.universe === 'DC') {
+  if (s.universe === 'VANGUARDA' || s.universe === 'DC') {
     bg.addColorStop(0, '#3b82f6');
     bg.addColorStop(1, '#172554');
+  } else if (s.universe === 'CAOS') {
+    bg.addColorStop(0, '#9333ea');
+    bg.addColorStop(1, '#3b0764');
   } else {
     bg.addColorStop(0, '#ef4444');
     bg.addColorStop(1, '#7f1d1d');
@@ -247,16 +260,43 @@ export function drawPortrait(pctx, heroId, x, y, size, alt = false) {
   pctx.restore();
 }
 
+function resolveSpritePose(f) {
+  if (f.state === 'block' || f.state === 'crouch' || f.state === 'hitstun' || f.state === 'knockdown') return 5;
+  if (f.state === 'jump') return 3;
+  if (f.state === 'walk' || f.state === 'dash') return 1;
+  if (f.state === 'attack' && f.attack) {
+    const name = f.attack.name;
+    if (name === 'airKick' || !f.isGrounded()) return 3;
+    if (name === 'superAtk' || name.startsWith('spec')) return 4;
+    return 2;
+  }
+  return 0; // idle, win, dizzy
+}
+
+function drawDizzyStars(ctx, f) {
+  if (f.state !== 'dizzy') return;
+  for (let i = 0; i < 3; i++) {
+    const ang = f.animT * 6.5 + i * ((Math.PI * 2) / 3);
+    ctx.fillStyle = '#ffd21f';
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(f.x + Math.cos(ang) * 36, f.y - 188 + Math.sin(ang) * 10, 7.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+  }
+}
+
 export function drawFighter(ctx, f) {
   const s = f.spec;
   const bp = getBodyProfile(s.id);
-  const scale = bp.scale || (s.isBoss ? 1.15 : 1.0);
+  const scale = s.isBoss ? 1.15 : s.isHeavy ? 1.1 : (bp.scale || 1.0);
   const crouchOff = f.state === 'crouch' ? 40 : 0;
   const idleBob = f.state === 'idle' ? Math.sin(f.animT * 6.5) * 3 : 0;
   const walkCycle = f.state === 'walk' ? Math.sin(f.animT * 13) : 0;
   const bob = f.state === 'walk' ? Math.abs(walkCycle) * 5 : idleBob;
   const floatY =
-    f.state === 'win' && (s.id === 'superman' || s.id === 'ironman' || s.id === 'thor' || s.id === 'greenlantern' || s.isBoss)
+    f.state === 'win' && (['helios', 'forja', 'nebula', 'prisma', 'valkiria'].includes(s.id) || s.isBoss)
       ? -24 - Math.sin(f.animT * 5) * 8
       : 0;
 
@@ -320,17 +360,17 @@ export function drawFighter(ctx, f) {
   } else if (f.state === 'dizzy') {
     ctx.rotate(Math.sin(f.animT * 5) * 0.12);
   } else if (atkPhase === 'startup') {
-    ctx.rotate(-0.12 * atkProg);
+    ctx.rotate(-0.1 * atkProg);
   } else if (atkPhase === 'active') {
-    ctx.rotate(kicking ? -0.1 : 0.14);
+    ctx.rotate(kicking ? -0.08 : 0.1);
   } else if (atkPhase === 'recovery') {
-    ctx.rotate(0.1 * (1 - atkProg));
+    ctx.rotate(0.08 * (1 - atkProg));
   }
 
   // Aura de Chefão ou Lentidão (Gelo / Teia)
   if (s.isBoss) {
     const pulse = 0.2 + Math.sin(f.animT * 6) * 0.08;
-    ctx.fillStyle = s.id === 'thanos' ? `rgba(192,132,252,${pulse})` : `rgba(239,68,68,${pulse})`;
+    ctx.fillStyle = s.id === 'eclipse' ? `rgba(192,132,252,${pulse})` : s.id === 'tita' ? `rgba(250,204,21,${pulse})` : `rgba(239,68,68,${pulse})`;
     ctx.beginPath();
     ctx.ellipse(0, -90, 68, 102, 0, 0, Math.PI * 2);
     ctx.fill();
@@ -355,6 +395,60 @@ export function drawFighter(ctx, f) {
     ctx.restore();
   }
 
+  // Sprite ilustrado WebP (folha 3x2 com 6 poses ancoradas pelo centro e por GROUND_Y)
+  const poseIdx = resolveSpritePose(f);
+  ctx.save();
+  if (f.state === 'crouch') {
+    ctx.scale(1.04, 0.82);
+  } else if (f.state === 'idle') {
+    ctx.scale(1, 1 + Math.sin(f.animT * 5.5) * 0.015);
+  } else if (f.state === 'walk') {
+    ctx.translate(0, -Math.abs(walkCycle) * 4);
+  }
+  const drewSprite = drawFighterSprite(ctx, s.id, poseIdx, 236, !!s.isAlt);
+  ctx.restore();
+
+  if (drewSprite) {
+    // Efeitos de combate sobre o sprite (feixe de super, corrente/vinha de puxão e arco de golpe ativo)
+    if (f.state === 'attack' && f.attack) {
+      if (atkPhase === 'active' && !f.attack.beam && !f.attack.pull) {
+        ctx.save();
+        ctx.strokeStyle = s.accent || '#ffd21f';
+        ctx.globalAlpha = 0.48;
+        ctx.lineWidth = 7;
+        ctx.beginPath();
+        if (kicking) {
+          ctx.arc(16, -74, 72, -0.55, 0.35);
+        } else {
+          ctx.moveTo(28, -118);
+          ctx.lineTo(98, -118);
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+      if (f.attack.beam && f.attack.elapsed >= f.attack.active0) {
+        ctx.fillStyle = s.accent || '#38bdf8';
+        ctx.fillRect(46, -138, f.attack.reach, 46);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(46, -124, f.attack.reach, 18);
+      }
+      if (f.attack.pull && atkPhase !== 'recovery') {
+        ctx.save();
+        ctx.strokeStyle = s.accent || '#facc15';
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.moveTo(46, -112);
+        ctx.quadraticCurveTo(145, -136 * Math.sin(f.animT * 18) * 0.18 - 112, 245, -108);
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+    ctx.restore();
+    drawDizzyStars(ctx, f);
+    return;
+  }
+
+  // Fallback vetorial automático caso o sprite WebP ainda esteja carregando ou falhe
   const hipY = -72 + crouchOff * 0.65 + bob;
   const torsoTopY = hipY - bp.torsoH;
   const shoulderY = torsoTopY + 13;

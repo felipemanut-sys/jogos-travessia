@@ -1,78 +1,26 @@
-// Dados de cortes de Golpe Especial e falas rápidas pré-Round 1 (12 personagens)
+// Dados de cortes de Golpe Especial e falas rápidas pré-Round 1 (20 lutadores originais)
 
 export const SPECIAL_CALLOUTS = {
-  batman: {
-    name: 'NOITE DE GOTHAM!',
-    band: '#1e293b',
-    accent: '#ffd21f',
-    text: '#ffd21f'
-  },
-  superman: {
-    name: 'IMPACTO SOLAR!',
-    band: '#1d4ed8',
-    accent: '#facc15',
-    text: '#fef08a'
-  },
-  wonderwoman: {
-    name: 'FÚRIA DE THEMYSCIRA!',
-    band: '#b91c1c',
-    accent: '#facc15',
-    text: '#fef08a'
-  },
-  flash: {
-    name: 'IMPACTO INFINITO!',
-    band: '#dc2626',
-    accent: '#fde047',
-    text: '#fef08a'
-  },
-  greenlantern: {
-    name: 'FORÇA DE VONTADE!',
-    band: '#15803d',
-    accent: '#86efac',
-    text: '#ecfdf5'
-  },
-  spiderman: {
-    name: 'FRENESI ARACNÍDEO!',
-    band: '#dc2626',
-    accent: '#3b82f6',
-    text: '#ffffff'
-  },
-  wolverine: {
-    name: 'FÚRIA BERSERKER!',
-    band: '#eab308',
-    accent: '#1d4ed8',
-    text: '#0b0c12'
-  },
-  ironman: {
-    name: 'UNIBEAM MÁXIMO!',
-    band: '#b91c1c',
-    accent: '#38bdf8',
-    text: '#fef08a'
-  },
-  thor: {
-    name: 'TEMPESTADE DE ASGARD!',
-    band: '#1e3a8a',
-    accent: '#93c5fd',
-    text: '#fef08a'
-  },
-  hulk: {
-    name: 'HULK ESMAGA!',
-    band: '#15803d',
-    accent: '#a855f7',
-    text: '#ecfccb'
-  },
-  thanos: {
-    name: 'IMPACTO DO INFINITO!',
-    band: '#581c87',
-    accent: '#facc15',
-    text: '#fde047'
-  },
-  darkseid: {
-    name: 'FÚRIA ÔMEGA!',
-    band: '#1e293b',
-    accent: '#ef4444',
-    text: '#fca5a5'
-  }
+  vulto:    { name: 'NOITE SEM FIM!',      band: '#1e293b', accent: '#f59e0b', text: '#ffd21f' },
+  helios:   { name: 'IMPACTO SOLAR!',      band: '#1d4ed8', accent: '#facc15', text: '#fef08a' },
+  aurea:    { name: 'FÚRIA DE AURORA!',    band: '#b91c1c', accent: '#facc15', text: '#fef08a' },
+  centelha: { name: 'CORRIDA INFINITA!',   band: '#dc2626', accent: '#fde047', text: '#fef08a' },
+  lince:    { name: 'DANÇA FELINA!',       band: '#991b1b', accent: '#f8fafc', text: '#ffffff' },
+  prisma:   { name: 'FEIXE PRISMÁTICO!',   band: '#0f766e', accent: '#5eead4', text: '#f0fdfa' },
+  kodiak:   { name: 'TERREMOTO KODIAK!',   band: '#78350f', accent: '#f59e0b', text: '#fef08a' },
+  forja:    { name: 'CANHÃO SUPREMO!',     band: '#44403c', accent: '#38bdf8', text: '#fef08a' },
+  seiva:    { name: 'FÚRIA DA FLORESTA!',  band: '#15803d', accent: '#a3e635', text: '#ecfccb' },
+  nebula:   { name: 'COLAPSO ESTELAR!',    band: '#581c87', accent: '#c084fc', text: '#f3e8ff' },
+  quimera:  { name: 'FÚRIA QUIMÉRICA!',    band: '#9a3412', accent: '#fb923c', text: '#fef08a' },
+  xenon:    { name: 'SOBRECARGA XÊNON!',   band: '#0e7490', accent: '#22d3ee', text: '#ecfeff' },
+  valkiria: { name: 'TEMPESTADE RÚNICA!',  band: '#1e3a8a', accent: '#93c5fd', text: '#fef08a' },
+  abissal:  { name: 'MAREMOTO ABISSAL!',   band: '#115e59', accent: '#38bdf8', text: '#e0f2fe' },
+  sonica:   { name: 'GRITO SUPERSÔNICO!',  band: '#9d174d', accent: '#f472b6', text: '#fdf2f8' },
+  cobra:    { name: 'BOTE LETAL!',         band: '#166534', accent: '#84cc16', text: '#ecfccb' },
+  eclipse:  { name: 'ECLIPSE TOTAL!',      band: '#3b0764', accent: '#c084fc', text: '#fde047' },
+  karkas:   { name: 'ERUPÇÃO BRUTAL!',     band: '#7f1d1d', accent: '#fb923c', text: '#fef08a' },
+  phobos:   { name: 'PESADELO FINAL!',     band: '#4c0519', accent: '#f43f5e', text: '#ffe4e6' },
+  tita:     { name: 'JUÍZO DO TITÃ!',      band: '#78350f', accent: '#facc15', text: '#fef08a' }
 };
 
 export function getSpecialCallout(heroId) {
@@ -84,83 +32,75 @@ export function getSpecialCallout(heroId) {
   };
 }
 
-// Duelos clássicos (chaves em ordem alfabética: [idA, idB].sort().join('_'))
+// Duelos clássicos entre os 20 lutadores originais (chaves em ordem alfabética)
 const RIVAL_DUELS = {
-  batman_superman: [
-    'Você sangra, Clark? Hoje vamos descobrir.',
-    'Não quero te machucar, Bruce. Recue!'
+  helios_vulto: [
+    'Sua força solar não substitui tática, Hélios.',
+    'Cuidado nas sombras, Vulto — hoje a luz vence!'
   ],
-  ironman_thanos: [
-    'Eu sou o Homem de Ferro. E isso acaba agora!',
-    'Sua armadura não passa de poeira diante da Manopla.'
+  eclipse_vulto: [
+    'Você brinca nas sombras, mas eu sou o Eclipse!',
+    'Já enfrentei a escuridão antes. Não me assusta.'
   ],
-  darkseid_superman: [
-    'A Terra se ajoelhará diante de Apokolips!',
-    'Enquanto eu estiver de pé, Darkseid, jamais!'
+  helios_tita: [
+    'Enquanto eu estiver de pé, Titã, você não passará!',
+    'Sua pequena estrela será apagada agora!'
   ],
-  hulk_thor: [
-    'HULK É O VINGADOR MAIS FORTE!',
-    'Veremos se aguentas o trovão de Asgard, amigo!'
+  forja_karkas: [
+    'Minha armadura aguenta qualquer lava, Karkas!',
+    'Vou derreter esse metal com um único golpe!'
   ],
-  batman_spiderman: [
-    'Gotham não precisa de piadas, garoto.',
-    'Calma, morcegão! É só um treino amistoso!'
+  centelha_lince: [
+    'Aposto que eu termino antes de você piscar!',
+    'Veloz você é, mas meus reflexos não falham!'
   ],
-  darkseid_wonderwoman: [
-    'Sua espada nada pode contra um deus de Apokolips!',
-    'Já derrubei deuses piores que você, Darkseid!'
+  kodiak_valkiria: [
+    'Sinta o peso da montanha, guerreira!',
+    'Veremos se aguentas o trovão da minha lâmina!'
   ],
-  darkseid_greenlantern: [
-    'Sua luz verde será esmagada pela Equação Antivida!',
-    'Nenhum mal escapará da minha visão!'
+  aurea_phobos: [
+    'Sua ilusão não abala uma guerreira de Aurora!',
+    'Todos tremem diante de Phobos!'
   ],
-  flash_superman: [
-    'Aposto que eu chego antes, Azulão!',
-    'Velocidade é ótima, Barry, mas cuidado com o impacto.'
+  prisma_xenon: [
+    'Minha luz controla qualquer descarga, Xênon.',
+    'Vamos testar esse cristal contra 100% de carga!'
   ],
-  ironman_superman: [
-    'Prepare-se, escoteiro: tecnologia vence força!',
-    'Vamos ver o que essa armadura aguenta, Stark.'
+  abissal_seiva: [
+    'As marés vão arrastar suas raízes, Seiva!',
+    'A floresta resiste a qualquer tempestade!'
   ],
-  wolverine_wonderwoman: [
-    'Quero ver segurar meu adamantium, princesa!',
-    'A verdade corta mais fundo que suas garras!'
+  cobra_quimera: [
+    'Um bote preciso vence força cega, Quimera.',
+    'Minhas garras cortam antes do seu veneno!'
   ],
-  batman_ironman: [
-    'Dinheiro não substitui disciplina, Stark.',
-    'Que tal comparar nossos brinquedos, Wayne?'
-  ],
-  flash_spiderman: [
-    'Já terminei antes mesmo de você piscar!',
-    'Rápido, mas eu tenho sentido-aranha!'
-  ],
-  superman_thor: [
-    'Um deus contra o Homem de Aço. Justo.',
-    'Que os trovões decidam, filho de Krypton!'
-  ],
-  hulk_superman: [
-    'HULK ESMAGA ESCOTEIRO!',
-    'Respire fundo, grandão. Não quero te machucar.'
-  ],
-  greenlantern_ironman: [
-    'Meu anel contra sua armadura, Stark.',
-    'Vontade não vence repulsores, Lanterna!'
+  nebula_sonica: [
+    'No vácuo estelar não existe som, Sônica.',
+    'Então vou fazer a arena inteira vibrar!'
   ]
 };
 
 const GENERIC_QUOTES = {
-  batman: 'Eu sou a noite. Prepare-se.',
-  superman: 'Pela justiça, não vou recuar!',
-  wonderwoman: 'Por Themyscira, mostre sua honra!',
-  flash: 'Piscou, perdeu! Vamos nessa!',
-  greenlantern: 'Em plena luz ou em noite escura…',
-  spiderman: 'Hora do show! Cadê a câmera?',
-  wolverine: 'SNIKT! Vamos acabar logo com isso.',
-  ironman: 'JARVIS, potência máxima nos repulsores!',
-  thor: 'Pelo poder do Mjolnir e de Asgard!',
-  hulk: 'HULK ESMAGAR!',
-  thanos: 'O equilíbrio do universo é inevitável!',
-  darkseid: 'Ajoelhe-se diante dos Raios Ômega!'
+  vulto: 'As sombras sempre atacam primeiro.',
+  helios: 'Pela luz solar, não vou recuar!',
+  aurea: 'Por Aurora, mostre sua honra!',
+  centelha: 'Piscou, perdeu! Vamos nessa!',
+  lince: 'Hora do show — tente me acompanhar!',
+  prisma: 'Foco absoluto. Cristal ativado!',
+  kodiak: 'Sinta a força da montanha!',
+  forja: 'Sistemas armados. Potência máxima!',
+  seiva: 'A natureza sempre cobra seu preço.',
+  nebula: 'As estrelas já selaram o seu destino.',
+  quimera: 'Minhas garras não perdoam!',
+  xenon: 'Carga iônica em 100%!',
+  valkiria: 'Pelo trovão e pela glória!',
+  abissal: 'Você vai afundar na maré!',
+  sonica: 'Aumente o volume — hora do show!',
+  cobra: 'Um bote certeiro e acabou.',
+  eclipse: 'A escuridão engolirá esta arena!',
+  karkas: 'Vou reduzir tudo a cinzas!',
+  phobos: 'O medo será sua ruína!',
+  tita: 'Ajoelhe-se diante do poder absoluto!'
 };
 
 // Retorna { lines: [falaP1, falaP2], isClassic: boolean }

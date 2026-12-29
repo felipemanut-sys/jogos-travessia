@@ -21,6 +21,7 @@ import {
 } from '../input/controls.js';
 import { startMatch, launchCurrentArcadeFight } from '../engine/match.js';
 import { drawPortrait } from '../render/fighters.js';
+import { onSpriteAssetLoaded } from '../render/sprites.js';
 
 let overlays = null;
 
@@ -71,14 +72,19 @@ export function continueSavedGame() {
   if (saved) {
     game.mode = saved.mode || 'arcade';
     game.difficulty = saved.difficulty || 'medium';
-    game.p1Id = saved.p1Id || 'batman';
-    game.p2Id = saved.p2Id || 'spiderman';
+    game.p1Id = HERO_SPECS[saved.p1Id] ? saved.p1Id : 'vulto';
+    game.p2Id = HERO_SPECS[saved.p2Id] ? saved.p2Id : 'seiva';
     game.p1Alt = !!saved.p1Alt;
     game.p2Alt = !!saved.p2Alt;
     game.stageChoice = saved.stageChoice || 'gotham';
     updateDifficultyButtons();
     updateStageButtons();
-    if (saved.arcade && saved.arcade.active && saved.arcade.ladder) {
+    const validLadder =
+      saved.arcade &&
+      saved.arcade.active &&
+      Array.isArray(saved.arcade.ladder) &&
+      saved.arcade.ladder.every((id) => !!HERO_SPECS[id]);
+    if (validLadder) {
       game.arcade = { ...saved.arcade, ladder: [...saved.arcade.ladder] };
       launchCurrentArcadeFight();
       return;
@@ -245,7 +251,33 @@ export function renderVictoryModal(info) {
   if (info.showNextArcade) nextBtn.textContent = info.nextArcadeText;
 }
 
+function refreshVSPortraits() {
+  const isArc = game.mode === 'arcade';
+  const isSurv = game.mode === 'survival';
+  const isSoloPick = isArc || isSurv;
+  const s1 = HERO_SPECS[game.p1Id] || HERO_SPECS.vulto;
+  const s2 = isArc
+    ? HERO_SPECS[s1.universe === 'VANGUARDA' ? 'eclipse' : 'tita']
+    : isSurv
+      ? HERO_SPECS.eclipse
+      : (HERO_SPECS[game.p2Id] || HERO_SPECS.seiva);
+  const effectiveP2Alt = !isSoloPick && game.p1Id === game.p2Id ? !game.p1Alt : game.p2Alt;
+  const c1 = $('slotCanvasP1');
+  const c2 = $('slotCanvasP2');
+  if (c1) drawPortrait(c1.getContext('2d'), s1.id, 0, 0, 64, !!game.p1Alt);
+  if (c2) drawPortrait(c2.getContext('2d'), s2.id, 0, 0, 64, !isSoloPick && !!effectiveP2Alt);
+}
+
+onSpriteAssetLoaded((kind) => {
+  if (kind === 'portrait' && game.screen === 'challenge') {
+    refreshVSPortraits();
+  }
+});
+
 export function renderSelectScreen() {
+  if (!HERO_SPECS[game.p1Id]) game.p1Id = 'vulto';
+  if (!HERO_SPECS[game.p2Id]) game.p2Id = 'seiva';
+
   const isArc = game.mode === 'arcade';
   const isSurv = game.mode === 'survival';
   const isSoloPick = isArc || isSurv;
@@ -268,9 +300,9 @@ export function renderSelectScreen() {
 
   const s1 = HERO_SPECS[game.p1Id];
   const s2 = isArc
-    ? HERO_SPECS[s1.universe === 'DC' ? 'thanos' : 'darkseid']
+    ? HERO_SPECS[s1.universe === 'VANGUARDA' ? 'eclipse' : 'tita']
     : isSurv
-      ? HERO_SPECS['thanos']
+      ? HERO_SPECS.eclipse
       : HERO_SPECS[game.p2Id];
 
   // Se P1 e P2 escolherem o mesmo personagem, P2 usa automaticamente o traje oposto
@@ -286,9 +318,9 @@ export function renderSelectScreen() {
       : (game.mode === '1p' ? 'COMPUTADOR' : 'JOGADOR 2') + (game.selectingSlot === 1 ? ' (ESCOLHENDO)' : '');
   $('slotNameP1').textContent = s1.name;
   $('slotHintP1').textContent = s1.styleHint;
-  $('slotNameP2').textContent = isSurv ? 'RIVAIS ALEATÓRIOS' : s2.name;
+  $('slotNameP2').textContent = isSurv ? 'RIVAIS ALEATÓRIOS' : isArc ? 'CHEFÃO DO CAOS' : s2.name;
   $('slotHintP2').textContent = isArc
-    ? '3 rivais do universo oposto + Chefão Cósmico!'
+    ? '3 rivais da facção oposta + 1 dos 4 Chefões!'
     : isSurv
       ? 'Recupera +28% vida por vitória • Chefões a cada 5!'
       : s2.styleHint;
@@ -307,8 +339,7 @@ export function renderSelectScreen() {
     btnAltP2.classList.toggle('alt-on', !!effectiveP2Alt);
   }
 
-  drawPortrait($('slotCanvasP1').getContext('2d'), s1.id, 0, 0, 64, !!game.p1Alt);
-  drawPortrait($('slotCanvasP2').getContext('2d'), s2.id, 0, 0, 64, !isSoloPick && !!effectiveP2Alt);
+  refreshVSPortraits();
 
   const hintEl = $('bossUnlockHint');
   if (hintEl) {
@@ -331,10 +362,17 @@ export function renderSelectScreen() {
       ${isP1 ? '<span class="pick-pip p1">J1</span>' : ''}
       ${isP2 ? `<span class="pick-pip p2">${game.mode === '1p' ? 'PC' : 'J2'}</span>` : ''}
       ${isBoss ? `<span class="boss-pip">${isLocked ? '🔒' : 'CHEFÃO'}</span>` : ''}
-      <canvas width="64" height="64"></canvas>
+      <img class="hero-portrait-img" src="assets/portraits/${hid}.webp" alt="${sp.name}" decoding="async" />
       <span class="hero-card-name">${sp.name}</span>
       <span class="hero-card-uni">${isBoss ? 'CHEFÃO' : sp.universe}</span>`;
-    drawPortrait(card.querySelector('canvas').getContext('2d'), hid, 0, 0, 64, false);
+    const imgEl = card.querySelector('img');
+    imgEl.addEventListener('error', () => {
+      const fb = document.createElement('canvas');
+      fb.width = 64;
+      fb.height = 64;
+      drawPortrait(fb.getContext('2d'), hid, 0, 0, 64, false);
+      imgEl.replaceWith(fb);
+    });
     card.addEventListener('click', () => {
       if (isLocked) {
         if (hintEl) {

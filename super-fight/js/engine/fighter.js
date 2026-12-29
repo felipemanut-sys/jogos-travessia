@@ -152,35 +152,36 @@ export class Fighter {
 
     // Comportamentos exclusivos de Especial (Trás + Esp.)
     if (kind === 'specBack') {
-      if (this.spec.id === 'batman') {
+      const sid = this.spec.id;
+      if (sid === 'vulto' || sid === 'nebula' || sid === 'eclipse') {
         SFX.smoke();
-        spawnDust(this.x, this.y - 60, '#cbd5e1', 10);
+        spawnDust(this.x, this.y - 60, this.spec.accent, 10);
         this.x = clamp(this.x - this.facing * 170, 90, W - 90);
         spawnDust(this.x, this.y - 60, '#94a3b8', 8);
         spawnComicImpact(this.x, this.y - 120, 'POOF!', '#e2e8f0');
         atk.reach = 0;
-      } else if (this.spec.id === 'wonderwoman') {
+      } else if (sid === 'aurea' || sid === 'seiva' || sid === 'cobra') {
         atk.pull = true;
         atk.reach = 260;
-        atk.tag = 'LAÇO!';
+        atk.tag = sid === 'seiva' ? 'VINHA!' : sid === 'cobra' ? 'BOTE!' : 'CORRENTE!';
         SFX.web();
-      } else if (this.spec.id === 'superman') {
+      } else if (sid === 'helios' || sid === 'abissal' || sid === 'sonica' || sid === 'phobos') {
         atk.slow = true;
         atk.reach = 230;
-        atk.tag = 'GELO!';
+        atk.tag = sid === 'sonica' ? 'ONDA!' : sid === 'phobos' ? 'TERROR!' : 'PULSO!';
         SFX.beam();
-      } else if (this.spec.id === 'spiderman') {
+      } else if (sid === 'lince') {
         this.vx = this.facing * 620;
         this.vy = -340;
         atk.reach = 115;
-        atk.tag = 'THWIP!';
+        atk.tag = 'ZAP!';
         SFX.web();
-      } else if (this.spec.id === 'wolverine') {
+      } else if (sid === 'quimera') {
         this.vx = this.facing * 640;
         atk.reach = 122;
-        atk.tag = 'SNIKT!';
+        atk.tag = 'SLASH!';
         SFX.claws();
-      } else if (this.spec.id === 'flash') {
+      } else if (sid === 'centelha') {
         spawnDust(this.x, this.y - 40, '#fde047', 8);
         this.x = clamp(this.x + this.facing * 190, 90, W - 90);
         spawnDust(this.x, this.y - 40, '#facc15', 8);
@@ -188,20 +189,20 @@ export class Fighter {
         atk.reach = 125;
         atk.tag = 'ZZZT!';
         SFX.jump();
-      } else if (this.spec.id === 'greenlantern') {
+      } else if (sid === 'prisma' || sid === 'xenon') {
         atk.reach = 190;
         atk.kb = 520;
         atk.dmg = 8 * this.spec.power;
         atk.tag = 'ESCUDO!';
-        spawnComicImpact(this.x + this.facing * 90, this.y - 110, 'VONTADE!', '#4ade80');
+        spawnComicImpact(this.x + this.facing * 90, this.y - 110, 'ESCUDO!', this.spec.accent);
         SFX.beam();
-      } else if (this.spec.id === 'thor') {
+      } else if (sid === 'valkiria' || sid === 'tita') {
         this.vx = this.facing * 500;
         atk.reach = 140;
         atk.dmg = 13 * this.spec.power;
-        atk.tag = 'ASGARD!';
+        atk.tag = 'CRASH!';
         SFX.claws();
-      } else if (this.spec.id === 'hulk') {
+      } else if (sid === 'kodiak' || sid === 'karkas') {
         atk.reach = 170;
         atk.level = 'low';
         atk.knock = true;
@@ -219,17 +220,25 @@ export class Fighter {
 
     if (kind === 'specUp') {
       const sid = this.spec.id;
-      if (sid === 'thor') { atk.reach = 130; atk.vy = -720; this.vy = -720; atk.tag = 'TROVÃO!'; spawnComicImpact(this.x + this.facing * 60, this.y - 220, 'KRA-KOOM!', '#93c5fd'); }
-      else if (sid === 'hulk') { atk.dmg *= 1.2; atk.stun = 28; atk.reach = 130; atk.tag = 'ESMAGA!'; spawnDust(this.x, this.y, '#a16207', 10); }
-      else if (sid === 'greenlantern') { atk.reach = 175; atk.tag = 'CONSTRUTO!'; atk.dmg *= 1.1; spawnComicImpact(this.x + this.facing * 100, this.y - 130, 'MARTELO!', '#4ade80'); }
-      else if (sid === 'flash') { atk.reach = 125; atk.dur = 0.4; atk.tag = 'TORNADO!'; atk.vx = 380; this.vx = this.facing * 380; }
+      if (sid === 'valkiria' || sid === 'xenon') {
+        atk.reach = 130; atk.vy = -720; this.vy = -720; atk.tag = 'TROVÃO!';
+        spawnComicImpact(this.x + this.facing * 60, this.y - 220, 'KRA-KOOM!', '#93c5fd');
+      } else if (sid === 'kodiak' || sid === 'karkas') {
+        atk.dmg *= 1.2; atk.stun = 28; atk.reach = 130; atk.tag = 'ESMAGA!';
+        spawnDust(this.x, this.y, '#a16207', 10);
+      } else if (sid === 'prisma') {
+        atk.reach = 175; atk.tag = 'CONSTRUTO!'; atk.dmg *= 1.1;
+        spawnComicImpact(this.x + this.facing * 100, this.y - 130, 'CONSTRUTO!', '#5eead4');
+      } else if (sid === 'centelha') {
+        atk.reach = 125; atk.dur = 0.4; atk.tag = 'TORNADO!'; atk.vx = 380; this.vx = this.facing * 380;
+      }
     }
 
     if (kind === 'specProj' || atk.proj) {
       this.spawnSpecialProjectile();
     } else if (kind === 'specUp' || kind === 'specRush') {
-      if (this.spec.id === 'wolverine') SFX.claws();
-      else if (this.spec.id === 'ironman' || this.spec.id === 'superman' || this.spec.id === 'greenlantern' || this.spec.isBoss) SFX.beam();
+      if (this.spec.id === 'quimera' || this.spec.id === 'valkiria') SFX.claws();
+      else if (['forja', 'helios', 'prisma', 'xenon', 'sonica'].includes(this.spec.id) || this.spec.isBoss) SFX.beam();
       else SFX.jump();
     }
 
@@ -238,30 +247,26 @@ export class Fighter {
       game.hitstop = 0.095;
       game.superFlash = { timer: 0.68, maxTimer: 0.68, fighter: this };
       SFX.superFlash();
-      if (['superman', 'ironman', 'thanos', 'darkseid'].includes(this.spec.id)) {
+      if (['helios', 'forja', 'prisma', 'xenon', 'sonica', 'eclipse', 'phobos', 'tita'].includes(this.spec.id)) {
         atk.reach = 760;
         atk.vx = 0;
         atk.beam = true;
-      } else if (this.spec.id === 'greenlantern') {
-        atk.reach = 760;
-        atk.vx = 0;
-        atk.beam = true;
-      } else if (this.spec.id === 'thor') {
+      } else if (this.spec.id === 'valkiria' || this.spec.id === 'abissal') {
         atk.reach = 620;
         atk.vx = 0;
         atk.beam = true;
         atk.tag = 'TEMPESTADE!';
-      } else if (this.spec.id === 'flash') {
+      } else if (this.spec.id === 'centelha' || this.spec.id === 'lince' || this.spec.id === 'cobra') {
         atk.reach = 520;
         atk.vx = 900;
         this.vx = this.facing * 900;
         atk.tag = 'INFINITO!';
-      } else if (this.spec.id === 'hulk') {
+      } else if (this.spec.id === 'kodiak' || this.spec.id === 'karkas') {
         atk.reach = 440;
         atk.vx = 700;
         this.vx = this.facing * 700;
         atk.dmg *= 1.1;
-        atk.tag = 'HULK ESMAGA!';
+        atk.tag = 'ESMAGA!';
       }
     }
 
@@ -272,22 +277,30 @@ export class Fighter {
   spawnSpecialProjectile() {
     const id = this.spec.id;
     const styles = {
-      batman: { kind: 'batarang', col: '#ffd21f', speed: 740, r: 22, dmg: 9, tag: 'ZING!' },
-      superman: { kind: 'beam', col: '#ef4444', speed: 940, r: 20, dmg: 11, tag: 'ZAP!' },
-      wonderwoman: { kind: 'tiara', col: '#facc15', speed: 700, r: 20, dmg: 10, boomerang: true, tag: 'CLANG!' },
-      spiderman: { kind: 'web', col: '#f8fafc', speed: 780, r: 20, dmg: 8, slow: true, tag: 'THWIP!' },
-      wolverine: { kind: 'clawWave', col: '#e2e8f0', speed: 680, r: 24, dmg: 10, tag: 'SLASH!' },
-      ironman: { kind: 'repulsor', col: '#38bdf8', speed: 880, r: 22, dmg: 10, tag: 'PEW!' },
-      thanos: { kind: 'orb', col: '#c084fc', speed: 720, r: 28, dmg: 13, tag: 'POWER!' },
-      flash: { kind: 'bolt', col: '#fde047', speed: 1100, r: 18, dmg: 8, tag: 'ZAP!' },
-      greenlantern: { kind: 'lanternBlast', col: '#4ade80', speed: 820, r: 26, dmg: 11, tag: 'WHOOM!' },
-      thor: { kind: 'mjolnir', col: '#cbd5e1', speed: 700, r: 28, dmg: 14, boomerang: true, stun: 18, kb: 280, tag: 'KRA-KOOM!' },
-      hulk: { kind: 'shockwave', col: '#a3e635', speed: 520, r: 46, dmg: 13, dy: 50, stun: 20, kb: 300, tag: 'SMASH!' },
-      darkseid: { kind: 'omega', col: '#ef4444', speed: 840, r: 24, dmg: 13, tag: 'ÔMEGA!' }
+      vulto:    { kind: 'batarang',     col: '#f59e0b', speed: 750, r: 22, dmg: 9,  tag: 'ZING!' },
+      helios:   { kind: 'beam',         col: '#facc15', speed: 940, r: 20, dmg: 11, tag: 'ZAP!' },
+      aurea:    { kind: 'tiara',        col: '#facc15', speed: 710, r: 20, dmg: 10, boomerang: true, tag: 'CLANG!' },
+      centelha: { kind: 'bolt',         col: '#fde047', speed: 1100, r: 18, dmg: 8, tag: 'ZAP!' },
+      lince:    { kind: 'web',          col: '#f8fafc', speed: 790, r: 18, dmg: 8,  slow: true, tag: 'ZING!' },
+      prisma:   { kind: 'lanternBlast', col: '#5eead4', speed: 820, r: 26, dmg: 11, tag: 'WHOOM!' },
+      kodiak:   { kind: 'shockwave',    col: '#f59e0b', speed: 520, r: 46, dmg: 13, dy: 50, stun: 20, kb: 300, tag: 'SMASH!' },
+      forja:    { kind: 'repulsor',     col: '#38bdf8', speed: 880, r: 22, dmg: 10, tag: 'PEW!' },
+      seiva:    { kind: 'web',          col: '#a3e635', speed: 760, r: 20, dmg: 9,  slow: true, tag: 'ZING!' },
+      nebula:   { kind: 'orb',          col: '#c084fc', speed: 740, r: 24, dmg: 10, tag: 'POWER!' },
+      quimera:  { kind: 'clawWave',     col: '#fb923c', speed: 690, r: 24, dmg: 10, tag: 'SLASH!' },
+      xenon:    { kind: 'bolt',         col: '#22d3ee', speed: 920, r: 20, dmg: 10, tag: 'ZAP!' },
+      valkiria: { kind: 'mjolnir',      col: '#cbd5e1', speed: 700, r: 28, dmg: 13, boomerang: true, stun: 18, kb: 280, tag: 'KRA-KOOM!' },
+      abissal:  { kind: 'shockwave',    col: '#38bdf8', speed: 640, r: 38, dmg: 11, stun: 15, kb: 260, tag: 'CRASH!' },
+      sonica:   { kind: 'shockwave',    col: '#f472b6', speed: 800, r: 32, dmg: 9,  slow: true, tag: 'ZAP!' },
+      cobra:    { kind: 'batarang',     col: '#84cc16', speed: 840, r: 18, dmg: 9,  slow: true, tag: 'ZING!' },
+      eclipse:  { kind: 'orb',          col: '#c084fc', speed: 740, r: 28, dmg: 13, tag: 'POWER!' },
+      karkas:   { kind: 'shockwave',    col: '#fb923c', speed: 580, r: 44, dmg: 14, dy: 42, stun: 20, kb: 300, tag: 'BOOM!' },
+      phobos:   { kind: 'omega',        col: '#f43f5e', speed: 860, r: 24, dmg: 13, slow: true, tag: 'ÔMEGA!' },
+      tita:     { kind: 'omega',        col: '#facc15', speed: 840, r: 26, dmg: 13, tag: 'POWER!' }
     };
-    const s = styles[id] || styles.batman;
-    if (id === 'spiderman') SFX.web();
-    else if (id === 'wolverine') SFX.claws();
+    const s = styles[id] || styles.vulto;
+    if (id === 'lince' || id === 'seiva' || id === 'cobra') SFX.web();
+    else if (id === 'quimera' || id === 'valkiria') SFX.claws();
     else SFX.beam();
     game.projectiles.push({
       owner: this,
@@ -438,12 +451,12 @@ export class Fighter {
     spawnDust(this.x, this.y - 90, '#fff', atk.heavy ? 8 : 4);
     spawnSparks(this.x, this.y - 105, atk.isSuper ? '#c084fc' : '#fde047', atk.heavy ? 9 : 6, atk.heavy ? 90 : 65);
     const aid = attacker.spec.id;
-    if (aid === 'thor') spawnArc(this.x, this.y - 105, '#bae6fd', 80);
-    else if (aid === 'greenlantern') spawnSparks(this.x, this.y - 105, '#4ade80', 6, 80);
-    else if (aid === 'wolverine') spawnSparks(this.x, this.y - 105, '#f1f5f9', 7, 85);
-    else if (aid === 'ironman') spawnSparks(this.x, this.y - 105, '#38bdf8', 5, 75);
-    else if (aid === 'flash') spawnArc(this.x, this.y - 105, '#fde047', 60);
-    else if (aid === 'hulk' && (atk.isSuper || atk.tag === 'TERREMOTO!' || atk.tag === 'ESMAGA!' || atk.tag === 'HULK ESMAGA!')) spawnCrack(this.x);
+    if (aid === 'valkiria' || aid === 'xenon') spawnArc(this.x, this.y - 105, '#bae6fd', 80);
+    else if (aid === 'prisma' || aid === 'seiva') spawnSparks(this.x, this.y - 105, attacker.spec.accent, 6, 80);
+    else if (aid === 'quimera' || aid === 'lince') spawnSparks(this.x, this.y - 105, '#f1f5f9', 7, 85);
+    else if (aid === 'forja' || aid === 'abissal' || aid === 'sonica') spawnSparks(this.x, this.y - 105, attacker.spec.accent, 5, 75);
+    else if (aid === 'centelha') spawnArc(this.x, this.y - 105, '#fde047', 60);
+    else if ((aid === 'kodiak' || aid === 'karkas') && (atk.isSuper || atk.tag === 'TERREMOTO!' || atk.tag === 'ESMAGA!')) spawnCrack(this.x);
     if (counter) {
       spawnComicImpact(this.x, this.y - 200, 'COUNTER!', '#fb923c');
       spawnSparks(this.x, this.y - 110, '#fb923c', 8, 100);
@@ -482,7 +495,7 @@ export class Fighter {
     this.animT += dt;
     // Efeitos temáticos leves (rastro de corrida e golpes ativos)
     if (game.phase === 'fight') {
-      if (this.spec.id === 'flash' && Math.abs(this.vx) > 250 && Math.random() < 0.5) {
+      if (this.spec.id === 'centelha' && Math.abs(this.vx) > 250 && Math.random() < 0.5) {
         spawnSparks(this.x - this.facing * 20, this.y - 40 - Math.random() * 60, '#fde047', 1, 40, 0.22);
       }
       if (this.state === 'attack' && this.attack && this.attack.elapsed >= this.attack.active0 && this.attack.elapsed <= this.attack.active1 && Math.random() < 0.45) {

@@ -64,11 +64,12 @@ export function spawnThemeFx(f) {
   const id = f.spec.id;
   const fx = f.x + f.facing * 70;
   const fy = f.y - 105;
-  if (id === 'flash') spawnSparks(f.x - f.facing * 10, f.y - 70, '#fde047', 2, 50, 0.25);
-  else if (id === 'greenlantern') spawnSparks(fx, fy, '#4ade80', 2, 55, 0.3);
-  else if (id === 'thor') spawnArc(fx, fy, '#bae6fd', 55);
-  else if (id === 'wolverine') spawnSparks(fx, fy, '#e2e8f0', 3, 60, 0.26);
-  else if (id === 'ironman') spawnSparks(fx, fy, '#38bdf8', 2, 50, 0.3);
+  if (id === 'centelha') spawnSparks(f.x - f.facing * 10, f.y - 70, '#fde047', 2, 50, 0.25);
+  else if (id === 'prisma' || id === 'seiva') spawnSparks(fx, fy, f.spec.accent, 2, 55, 0.3);
+  else if (id === 'valkiria' || id === 'xenon') spawnArc(fx, fy, '#bae6fd', 55);
+  else if (id === 'quimera' || id === 'lince') spawnSparks(fx, fy, '#e2e8f0', 3, 60, 0.26);
+  else if (id === 'forja' || id === 'abissal' || id === 'sonica') spawnSparks(fx, fy, f.spec.accent, 2, 50, 0.3);
+  else if (f.spec.isBoss) spawnSparks(fx, fy, f.spec.accent, 2, 55, 0.28);
 }
 
 export function updateProjectiles(dt) {

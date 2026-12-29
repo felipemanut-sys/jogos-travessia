@@ -815,8 +815,9 @@ body.clean-screen .rotate-hint { display: none !important; }
   .vs-preview { grid-template-columns: 1fr auto 1fr; margin: 2px 0 4px; }
   .slot-card canvas { width: 34px; height: 34px; }
   .slot-name { font-size: 1rem; }
-  .roster-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 3px; }
-  .hero-card canvas { max-width: 44px; }
+  .roster-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 3px; }
+  .hero-card canvas,
+  .hero-card .hero-portrait-img { width: 38px; height: 38px; max-width: 38px; }
   .hero-card-uni { display: none; }
   .hero-card-name { font-size: 0.62rem; }
   .comic-panel .comic-btn { font-size: 0.95rem; padding: 4px 12px; }
@@ -824,10 +825,38 @@ body.clean-screen .rotate-hint { display: none !important; }
 .hero-card-name { overflow-wrap: anywhere; line-height: 1.05; text-align: center; }
 @media (max-width: 820px) { .hero-card-name { font-size: 0.62rem; } .hero-card-uni { font-size: 0.55rem; } }
 
-/* Sprint 4.2: 4 Modos, Grade 6x2 (10 Heróis + 2 Chefões), Traje Alternativo e Desbloqueio */
+/* Sprint 5.1: 4 Modos, Grade 5x4 (16 Heróis + 4 Chefões), Retratos WebP e Desbloqueio */
 .mode-grid { grid-template-columns: repeat(4, 1fr); }
 .setup-panel { max-width: 960px; }
-.roster-grid { grid-template-columns: repeat(6, 1fr); }
+.roster-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.hero-card {
+  padding: 4px 3px;
+  gap: 2px;
+}
+.hero-card .hero-portrait-img,
+.hero-card canvas {
+  width: 56px;
+  height: 56px;
+  border: 2.5px solid var(--ink);
+  border-radius: 7px;
+  background: #1e293b;
+  display: block;
+  object-fit: cover;
+  object-position: center top;
+}
+.slot-card canvas,
+.slot-card img {
+  object-fit: cover;
+  object-position: center top;
+}
+.hero-card.vanguarda { border-top: 5px solid var(--blue); }
+.hero-card.legiao { border-top: 5px solid var(--red); }
 
 .slot-alt-btn {
   margin-top: 4px;
@@ -849,7 +878,7 @@ body.clean-screen .rotate-hint { display: none !important; }
 .slot-alt-btn:hover { filter: brightness(1.06); }
 
 .hero-card.boss {
-  border-top: 6px solid #7e22ce;
+  border-top: 5px solid #7e22ce;
   background: #faf5ff;
 }
 .hero-card.boss.locked {
@@ -861,7 +890,7 @@ body.clean-screen .rotate-hint { display: none !important; }
   position: absolute;
   bottom: 3px;
   right: 3px;
-  font-size: 0.56rem;
+  font-size: 0.54rem;
   font-weight: 800;
   padding: 1px 4px;
   border-radius: 4px;
@@ -871,14 +900,14 @@ body.clean-screen .rotate-hint { display: none !important; }
   line-height: 1.1;
 }
 .boss-unlock-hint {
-  font-size: 0.76rem;
+  font-size: 0.74rem;
   font-weight: 700;
   color: #4c1d95;
   background: #f3e8ff;
   border: 2px solid var(--ink);
   border-radius: 8px;
-  padding: 4px 10px;
-  margin: 0 auto 8px;
+  padding: 3px 10px;
+  margin: 0 auto 6px;
   display: inline-block;
 }
 .boss-unlock-hint.pulse {
@@ -889,12 +918,25 @@ body.clean-screen .rotate-hint { display: none !important; }
   50% { transform: scale(1.05); background: #fde047; }
 }
 
+@media (max-height: 760px) {
+  .roster-grid { gap: 4px; margin-bottom: 5px; }
+  .hero-card { padding: 3px 2px; gap: 1px; }
+  .hero-card .hero-portrait-img,
+  .hero-card canvas { width: 44px; height: 44px; }
+  .hero-card-uni { display: none; }
+  .hero-card-name { font-size: 0.68rem; }
+}
+
 @media (max-width: 960px) {
   .mode-grid, .mode-grid.spacious { grid-template-columns: repeat(2, 1fr); }
 }
 @media (max-width: 600px) {
   .mode-grid, .mode-grid.spacious { grid-template-columns: 1fr; }
-  .roster-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+  .roster-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 3px; }
+  .hero-card .hero-portrait-img,
+  .hero-card canvas { width: 44px; height: 44px; }
+  .hero-card-uni { display: none; }
+  .hero-card-name { font-size: 0.56rem; }
 }
 
 /* Sprint 4.3: Cartão Rápido de Golpes na Pausa e Quadro de Medalhas (layout plano e compacto) */

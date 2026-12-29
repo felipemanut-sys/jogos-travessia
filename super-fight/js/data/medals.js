@@ -41,7 +41,7 @@ export const MEDALS = [
     id: 'cosmicForce',
     icon: '🌌',
     name: 'Força Cósmica',
-    desc: 'Vencer uma luta jogando com Thanos ou Darkseid'
+    desc: 'Vencer uma luta jogando com um dos 4 Chefões'
   },
   {
     id: 'comeback',

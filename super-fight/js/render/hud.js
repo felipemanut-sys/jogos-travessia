@@ -237,7 +237,7 @@ export function drawHUD(ctx) {
     const pSize = 112;
     ctx.fillStyle = '#0b0c12';
     ctx.fillRect(px - 6, py - 6, pSize + 12, pSize + 12);
-    drawPortrait(ctx, sf.spec.id, px, py, pSize);
+    drawPortrait(ctx, sf.spec.id, px, py, pSize, !!sf.spec.isAlt);
     ctx.strokeStyle = callout.accent;
     ctx.lineWidth = 3;
     ctx.strokeRect(px - 2, py - 2, pSize + 4, pSize + 4);

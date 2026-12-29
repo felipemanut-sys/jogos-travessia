@@ -4,8 +4,8 @@ export const game = {
   screen: 'home', // home | setup | challenge | playing | paused | victory
   mode: 'arcade', // arcade | survival | 1p | 2p
   difficulty: 'medium',
-  p1Id: 'batman',
-  p2Id: 'spiderman',
+  p1Id: 'vulto',
+  p2Id: 'seiva',
   p1Alt: false,
   p2Alt: false,
   selectingSlot: 0,

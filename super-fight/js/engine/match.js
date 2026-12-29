@@ -1,6 +1,6 @@
 import { W, GROUND_Y, MAX_SUPER, ROUND_TIME, clamp } from '../constants.js';
 import { game, focusGameCanvas } from '../state.js';
-import { HERO_ORDER, HERO_SPECS, AI_PROFILES, STAGES, getVictoryQuote } from '../data/roster.js';
+import { HERO_ORDER, BOSS_LIST, HERO_SPECS, AI_PROFILES, STAGES, getVictoryQuote } from '../data/roster.js';
 import { getRivalIntroDialogue } from '../data/comic-callouts.js';
 import { SFX } from '../audio/sfx.js';
 import {
@@ -31,21 +31,24 @@ export function pickStageName() {
 }
 
 export function buildArcadeLadder(heroId) {
-  const heroUni = HERO_SPECS[heroId].universe;
-  const rivals = HERO_ORDER.filter((id) => HERO_SPECS[id].universe !== heroUni).sort(() => Math.random() - 0.5);
-  const boss = heroUni === 'DC' ? 'thanos' : 'darkseid';
+  const heroSpec = HERO_SPECS[heroId] || HERO_SPECS.vulto;
+  const heroUni = heroSpec.universe;
+  const rivals = HERO_ORDER.filter((id) => id !== heroSpec.id && HERO_SPECS[id].universe !== heroUni).sort(() => Math.random() - 0.5);
+  const bossPool = BOSS_LIST.filter((b) => b !== heroSpec.id);
+  const boss = bossPool[Math.floor(Math.random() * bossPool.length)] || BOSS_LIST[0];
   return [...rivals.slice(0, 3), boss];
 }
 
 function pickSurvivalEnemy() {
   const fightNum = game.survival.streak + 1;
   const last = game.survival.lastEnemyId;
-  // A cada 5 vitórias (luta 5, 10, 15...), entra um Chefão Cósmico
+  // A cada 5 vitórias (luta 5, 10, 15...), entra um dos 4 Chefões
   if (fightNum % 5 === 0) {
-    return last === 'thanos' ? 'darkseid' : last === 'darkseid' ? 'thanos' : (Math.random() < 0.5 ? 'thanos' : 'darkseid');
+    const bossPool = BOSS_LIST.filter((b) => b !== last);
+    return bossPool[Math.floor(Math.random() * bossPool.length)] || BOSS_LIST[0];
   }
   const pool = HERO_ORDER.filter((id) => id !== last);
-  return pool[Math.floor(Math.random() * pool.length)] || 'spiderman';
+  return pool[Math.floor(Math.random() * pool.length)] || 'seiva';
 }
 
 function applySurvivalDifficulty() {
@@ -135,7 +138,7 @@ export function startMatch() {
 
 export function launchCurrentArcadeFight() {
   const idx = game.arcade.stageIdx;
-  const enemyId = game.arcade.ladder[idx] || 'thanos';
+  const enemyId = game.arcade.ladder[idx] || 'eclipse';
   game.p2Id = enemyId;
   game.currentStage = STAGES[Math.min(idx, STAGES.length - 1)];
   const enemyAlt = enemyId === game.p1Id ? !game.p1Alt : false;
@@ -257,7 +260,7 @@ export function finishMatch(winner, loser) {
       unlockMedal('arcadeChamp');
       victoryInfo.tag = 'CAMPEÃO DO MULTIVERSO!';
       if (newlyUnlocked) {
-        victoryInfo.scoreHtml += `<div class="score-row"><span>🏆 DESBLOQUEIO ESPECIAL</span><span>THANOS &amp; DARKSEID LIBERADOS!</span></div>`;
+        victoryInfo.scoreHtml += `<div class="score-row"><span>🏆 DESBLOQUEIO ESPECIAL</span><span>4 CHEFÕES LIBERADOS!</span></div>`;
       }
       registerArcadeRecord(winner.spec.name, game.arcade.score, AI_PROFILES[game.difficulty].label, 'CAMPEÃO!');
       game.arcade.active = false;
