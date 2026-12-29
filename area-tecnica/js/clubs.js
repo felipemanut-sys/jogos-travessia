@@ -136,9 +136,32 @@ const STYLES = {
   aerea:  { lbl:'Bola Aérea',    atq:1.05, mei:0.97, def:1.04 }
 };
 
-const FNAMES = ['Gabriel','Lucas','Matheus','Pedro','Rafael','Bruno','Felipe','Thiago','Caio','Diego','Vinícius','Rodrigo','Gustavo','Eduardo','Henrique','Danilo','Igor','Renan','Kauã','Breno','Luan','Arthur','Murilo','Yuri','Douglas','Vitor','João','André','Wallace','Léo'];
-const LNAMES = ['Silva','Santos','Oliveira','Souza','Pereira','Costa','Rodrigues','Almeida','Lima','Araújo','Fernandes','Carvalho','Gomes','Martins','Rocha','Ribeiro','Alves','Monteiro','Mendes','Barros','Freitas','Barbosa','Teixeira','Moura','Cardoso'];
+const FNAMES = ['Gabriel','Lucas','Matheus','Pedro','Rafael','Bruno','Felipe','Thiago','Caio','Diego','Vinícius','Rodrigo','Gustavo','Eduardo','Henrique','Danilo','Igor','Renan','Kauã','Breno','Luan','Arthur','Murilo','Yuri','Douglas','Vitor','João','André','Wallace','Davi','Samuel','Otávio','Heitor','César','Fábio','Leandro','Renato','Sérgio','Marcelo','Ramon','Evandro','Cláudio','Elias','Jairo','Natan','Ruan','Lucca','Thales','Hugo','Tarcísio','Weverton','Alisson','Bento'];
+const LNAMES = ['Silva','Santos','Oliveira','Souza','Pereira','Costa','Rodrigues','Almeida','Lima','Araújo','Fernandes','Carvalho','Gomes','Martins','Rocha','Ribeiro','Alves','Monteiro','Mendes','Barros','Freitas','Barbosa','Teixeira','Moura','Cardoso','Nogueira','Duarte','Cavalcante','Borges','Machado','Rezende','Fonseca','Azevedo','Vieira','Sales','Pinto','Brito','Xavier','Ferreira','Camargo','Vargas'];
+const NICKNAMES = [
+  'Dudu','Léo','Juninho','Vitinho','Pepê','Paulinho','Neto','Tiquinho','Rony','Nino','Keno','Ganso','Dodô','Marinho','Ramiro',
+  'Pedrinho','Fabinho','Tadeu','Guga','Nenê','Beto','Betão','Cacá','Zeca','Biel','Tuta','Nando','Leco','Juca','Biro',
+  'Baiano','Carioca','Mineiro','Gaúcho','Pará','Alemão','Piauí','Maranhão','Sergipe','Foguinho','Canhotinha','Fumaça','Rafa','Gui','Kiko',
+  'Vavá','Zé Rafael','Zé Roberto','Zé Carlos','Jorginho','Breno Lopes','Marcos Rocha','Tchê Tchê','Léo Ortiz','Biro-Biro','Sassa','Dadá','Tonhão','Dida','Taffarel',
+  'Chico','Bola','Cadu','Pato','Pipoca','Pelezinho','Piru','Zico','Dunga','Bala','Negueba','Caju','Muralha','Fera','Neguinho'
+];
 const FEET = ['Dir','Dir','Dir','Esq','Amb'];
+
+function pickCreativePlayerName() {
+  const roll = Math.random();
+  if (roll < 0.30) {
+    // Apelido clássico / nome de camisa
+    return NICKNAMES[Math.floor(Math.random() * NICKNAMES.length)];
+  }
+  if (roll < 0.56) {
+    // Apenas o primeiro nome
+    return FNAMES[Math.floor(Math.random() * FNAMES.length)];
+  }
+  // Nome e sobrenome completos (nunca abreviado)
+  const fn = FNAMES[Math.floor(Math.random() * FNAMES.length)];
+  const ln = LNAMES[Math.floor(Math.random() * LNAMES.length)];
+  return `${fn} ${ln}`;
+}
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, Math.round(v)));
 const fmtMoney = v => {
@@ -150,8 +173,7 @@ const fmtMoney = v => {
 };
 
 function makePlayer(id, pos, baseOvr, isYouth = false) {
-  const fn = FNAMES[Math.floor(Math.random() * FNAMES.length)];
-  const ln = LNAMES[Math.floor(Math.random() * LNAMES.length)];
+  const fullName = pickCreativePlayerName();
   const age = isYouth ? (16 + Math.floor(Math.random() * 4)) : (18 + Math.floor(Math.random() * 17));
   const b = clamp(baseOvr + Math.floor(Math.random() * 7) - 3, 45, 92);
   let atq = b, mei = b, def = b, fis = clamp(b + Math.floor(Math.random()*9)-4, 50, 95);
@@ -175,10 +197,10 @@ function makePlayer(id, pos, baseOvr, isYouth = false) {
   const salary = Math.max(4000, Math.round(value * 0.014));
 
   return {
-    id, name: `${fn} ${ln}`, short: `${fn} ${ln[0]}.`, pos, age, foot: FEET[Math.floor(Math.random()*FEET.length)],
+    id, name: fullName, short: fullName, pos, age, foot: FEET[Math.floor(Math.random()*FEET.length)],
     num: 1, atq, mei, def, fis, ovr, pot, moral: 75, energy: 96,
     value, salary, contract: 1 + Math.floor(Math.random()*3),
-    yellows: 0, susp: 0, injury: 0, goals: 0, assists: 0, trait, forSale: false, ovrDelta: 0
+    games: 0, yellows: 0, susp: 0, injury: 0, goals: 0, assists: 0, trait, forSale: false, ovrDelta: 0
   };
 }
 

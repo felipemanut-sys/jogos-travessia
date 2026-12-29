@@ -1159,6 +1159,7 @@ function migrateSave(save) {
         if (p.ovrDelta === undefined) p.ovrDelta = 0;
         if (p.games === undefined) p.games = 0;
         if (p.yellows === undefined) p.yellows = 0;
+        if (p.name && (!p.short || /\s[A-Z]\.$/.test(p.short))) p.short = p.name;
       });
     });
   }
@@ -1168,6 +1169,7 @@ function migrateSave(save) {
       if (p.ovrDelta === undefined) p.ovrDelta = 0;
       if (p.games === undefined) p.games = 0;
       if (p.yellows === undefined) p.yellows = 0;
+      if (p.name && (!p.short || /\s[A-Z]\.$/.test(p.short))) p.short = p.name;
     });
   }
   if (save.guideDismissed === undefined) {

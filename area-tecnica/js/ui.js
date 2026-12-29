@@ -824,7 +824,7 @@ function renderTacticsBoard() {
     `).join('');
   }
 
-  // Relatório do Rival expansível
+  // Relatório do Rival (sempre aberto)
   ensureValidRoles(s);
   const roles = s.roles || {};
   const rrEl = document.getElementById('tacticsRivalReport');
@@ -836,10 +836,9 @@ function renderTacticsBoard() {
         ? rep.form.map(r => `<span class="form-pill ${r}">${r === 'W' ? 'V' : r === 'D' ? 'E' : 'D'}</span>`).join('')
         : `<span style="color:var(--muted);font-size:0.72rem;">Sem jogos ainda</span>`;
       rrEl.innerHTML = `
-        <summary>
-          <span>🔍 Relatório do Rival: ${rep.clubName}</span>
-          <span class="rr-chev">▼</span>
-        </summary>
+        <div class="rr-open-head">
+          <span class="kicker">🔍 Relatório do Rival: ${rep.clubName}</span>
+        </div>
         <div class="rr-body tabular">
           <div class="rr-row"><span><strong>Formação / Estilo:</strong> ${rep.formation} • ${rep.postureLbl} (${rep.styleLbl})</span></div>
           <div class="rr-row"><span><strong>Principal Destaque:</strong> ⭐ ${rep.star.name} (${rep.star.pos} • OVR ${rep.star.ovr})</span></div>
@@ -848,7 +847,7 @@ function renderTacticsBoard() {
         </div>
       `;
     } else {
-      rrEl.innerHTML = `<summary><span>🔍 Relatório do Rival</span><span class="rr-chev">▼</span></summary><div class="rr-body" style="color:var(--muted);">Nenhum adversário agendado no momento.</div>`;
+      rrEl.innerHTML = `<div class="rr-open-head"><span class="kicker">🔍 Relatório do Rival</span></div><div class="rr-body" style="color:var(--muted);">Nenhum adversário agendado no momento.</div>`;
     }
   }
 
@@ -857,7 +856,7 @@ function renderTacticsBoard() {
     const sel = document.getElementById(elId);
     if (!sel) return;
     const pool = sq.filter(p => !filterOutfield || p.pos !== 'GOL');
-    sel.innerHTML = pool.map(p => `<option value="${p.id}" ${p.id === selectedId ? 'selected' : ''}>${p.pos} • ${p.short} (${p.ovr})</option>`).join('');
+    sel.innerHTML = pool.map(p => `<option value="${p.id}" ${p.id === selectedId ? 'selected' : ''}>${p.pos} • ${p.name} (${p.ovr})</option>`).join('');
   };
   fillRoleSelect('roleCaptainSelect', roles.captainId, false);
   fillRoleSelect('rolePenaltySelect', roles.penaltyId, true);
@@ -1108,33 +1107,52 @@ function renderTrainingSubTab() {
   const activeFocus = s.trainingFocus || 'equilibrado';
   const activeInt = s.trainingIntensity || 'normal';
   const intCfg = TRAINING_INTENSITIES[activeInt] || TRAINING_INTENSITIES.normal;
+  const focusObj = TRAINING_FOCUSES[activeFocus] || TRAINING_FOCUSES.equilibrado;
   const tb = s.trainingBonus;
+  const ctLv = (s.infra && s.infra.ct) || 1;
+  const baseRec = Math.round(((activeFocus === 'recuperacao' ? 6 : 3.5) + ctLv * 0.8) * intCfg.energyMult * 10) / 10;
 
   const badge = document.getElementById('pranchetaBonusBadge');
   if (badge) {
     badge.textContent = tb && tb.val > 0
       ? (tb.type === 'ofensivo' ? `+${tb.val} ATQ temp.` : `+${tb.val} DEF temp.`)
-      : '';
+      : `CT Nível ${ctLv}`;
   }
 
   const focusBox = document.getElementById('pranchetaFocusBox');
   if (focusBox) {
+    const focusHints = {
+      equilibrado: `~+${Math.round((3.5 + ctLv * 0.8) * intCfg.energyMult * 10) / 10}%/dia • Moral`,
+      recuperacao: `~+${Math.round((6 + ctLv * 0.8) * intCfg.energyMult * 10) / 10}%/dia • Descanso`,
+      ofensivo: `Até +${intCfg.bonusCap} ATQ em semanas livres`,
+      defensivo: `Até +${intCfg.bonusCap} DEF em semanas livres`
+    };
     focusBox.innerHTML = Object.values(TRAINING_FOCUSES).map(f => `
-      <button type="button" class="focus-card ${activeFocus === f.key ? 'active' : ''}" data-action="set-training" data-val="${f.key}">
+      <button type="button" class="focus-card tr-focus-card ${activeFocus === f.key ? 'active' : ''}" data-action="set-training" data-val="${f.key}">
         <div class="focus-card-title">${f.icon} ${f.lbl}</div>
         <div class="focus-card-desc">${f.desc}</div>
+        <div class="tr-meta-chip">${focusHints[f.key] || ''}</div>
       </button>
     `).join('');
   }
 
   const intBox = document.getElementById('trainingIntensityBox');
   if (intBox) {
-    intBox.innerHTML = Object.values(TRAINING_INTENSITIES).map(it => `
-      <button type="button" class="focus-card ${activeInt === it.key ? 'active' : ''}" data-action="set-training-intensity" data-val="${it.key}">
-        <div class="focus-card-title">${it.icon} ${it.lbl}</div>
-        <div class="focus-card-desc">${it.desc}</div>
-      </button>
-    `).join('');
+    intBox.innerHTML = Object.values(TRAINING_INTENSITIES).map(it => {
+      const recEst = Math.round(((activeFocus === 'recuperacao' ? 6 : 3.5) + ctLv * 0.8) * it.energyMult * 10) / 10;
+      const riskLbl = it.injuryRisk === 0 ? 'Zero risco' : it.injuryRisk < 0.008 ? 'Risco baixo' : 'Risco moderado';
+      const riskCls = it.injuryRisk === 0 ? 'good' : it.injuryRisk < 0.008 ? 'mid' : 'high';
+      return `
+        <button type="button" class="focus-card tr-int-card ${activeInt === it.key ? 'active' : ''}" data-action="set-training-intensity" data-val="${it.key}">
+          <div class="focus-card-title">${it.icon} ${it.lbl}</div>
+          <div class="focus-card-desc">${it.desc}</div>
+          <div class="tr-badges">
+            <span class="tr-badge good">+${recEst}%/dia</span>
+            <span class="tr-badge ${riskCls}">${riskLbl}</span>
+            <span class="tr-badge info">Bônus +${it.bonusCap}</span>
+          </div>
+        </button>`;
+    }).join('');
   }
 
   const panel = document.getElementById('trainingFitnessPanel');
@@ -1142,73 +1160,87 @@ function renderTrainingSubTab() {
     const starters = sq.slice(0, 11);
     const avgE = Math.round(starters.reduce((a, p) => a + p.energy, 0) / Math.max(1, starters.length));
     const avgCol = avgE > 75 ? '#10b981' : avgE > 55 ? '#f59e0b' : '#ef4444';
-    const tired = sq.filter(p => p.energy < 70).sort((a, b) => a.energy - b.energy);
-    const injured = sq.filter(p => p.injury > 0).sort((a, b) => b.injury - a.injury);
-    const focusObj = TRAINING_FOCUSES[activeFocus] || TRAINING_FOCUSES.equilibrado;
+    const tiredList = sq.map((p, origIdx) => ({ p, origIdx })).filter(x => x.p.energy < 70).sort((a, b) => a.p.energy - b.p.energy);
+    const injuredList = sq.map((p, origIdx) => ({ p, origIdx })).filter(x => x.p.injury > 0).sort((a, b) => b.p.injury - a.p.injury);
+    const tiredStarters = starters.filter(p => p.energy < 70).length;
 
-    const ctLv = (s.infra && s.infra.ct) || 1;
-    const baseRec = Math.round(((activeFocus === 'recuperacao' ? 6 : 3.5) + ctLv * 0.8) * intCfg.energyMult * 10) / 10;
+    const nextInfo = getDaysToNextMatch();
+    let coachTip = `Semana equilibrada! Mantendo ${focusObj.lbl} em carga ${intCfg.lbl} para evoluir o grupo.`;
+    if (tiredStarters >= 3 && nextInfo.days !== null && nextInfo.days <= 3) {
+      coachTip = `Jogo em ${nextInfo.days === 0 ? 'hoje' : `${nextInfo.days} dia(s)`} com ${tiredStarters} titulares cansados — mude para Recuperação Física + Leve!`;
+    } else if (nextInfo.days !== null && nextInfo.days >= 5 && avgE >= 80) {
+      coachTip = `Janela livre de ${nextInfo.days} dias com elenco inteiro! Ótimo momento para Foco Ofensivo/Defensivo e carga Pesada.`;
+    } else if (injuredList.length >= 2) {
+      coachTip = `${injuredList.length} atletas no Departamento Médico — evite carga Pesada até esvaziar o DM.`;
+    }
+
+    const evolved = sq.map((p, origIdx) => ({ p, origIdx }))
+      .filter(x => (Number(x.p.ovrDelta) || 0) > 0)
+      .sort((a, b) => b.p.ovrDelta - a.p.ovrDelta)
+      .slice(0, 4);
+    const listEvo = evolved.length
+      ? evolved
+      : sq.map((p, origIdx) => ({ p, origIdx }))
+          .filter(x => x.p.age <= 22)
+          .sort((a, b) => (b.p.pot - b.p.ovr) - (a.p.pot - a.p.ovr))
+          .slice(0, 4);
+    const evoTitle = evolved.length ? '📈 Destaques de Evolução' : '🌱 Promessas em Observação';
 
     panel.innerHTML = `
-      <span class="kicker">🩺 Condição Física do Elenco</span>
+      <span class="kicker">🩺 Condição Física &amp; Preparação</span>
+      <div class="tr-coach-tip">💡 <strong>Preparador Físico:</strong> ${coachTip}</div>
+
       <div class="fitness-kpi-row tabular">
         <div class="fit-kpi">
           <span class="kicker">Energia Titulares</span>
-          <div style="font-size:1.5rem;font-weight:900;color:${avgCol};">${avgE}%</div>
+          <div style="font-size:1.45rem;font-weight:900;color:${avgCol};">${avgE}%</div>
+          <div class="attr-track"><div class="attr-fill" style="width:${avgE}%;background:${avgCol};"></div></div>
         </div>
         <div class="fit-kpi">
-          <span class="kicker">Cansados (&lt;70%)</span>
-          <div style="font-size:1.5rem;font-weight:900;color:${tired.length ? '#fcd34d' : '#10b981'};">${tired.length}</div>
+          <span class="kicker">Recup. / Dia</span>
+          <div style="font-size:1.45rem;font-weight:900;color:#6ee7b7;">+${baseRec}%</div>
+          <div style="font-size:0.66rem;color:var(--muted);">CT Nível ${ctLv}</div>
         </div>
         <div class="fit-kpi">
-          <span class="kicker">Dep. Médico</span>
-          <div style="font-size:1.5rem;font-weight:900;color:${injured.length ? '#fca5a5' : '#10b981'};">${injured.length}</div>
+          <span class="kicker">Cansados / DM</span>
+          <div style="font-size:1.45rem;font-weight:900;color:${(tiredList.length || injuredList.length) ? '#fcd34d' : '#10b981'};">${tiredList.length} / ${injuredList.length}</div>
+          <div style="font-size:0.66rem;color:var(--muted);">&lt;70% • lesões</div>
         </div>
-      </div>
-
-      <div class="fit-effect-box">
-        <strong>Efeito prático (${focusObj.icon} ${focusObj.lbl} • ${intCfg.icon} ${intCfg.lbl}):</strong>
-        <div>• Recuperação estimada: ~<strong>+${baseRec}% energia/dia</strong> (CT Nv.${ctLv})</div>
-        <div>• Limite de bônus tático: até <strong>+${intCfg.bonusCap}</strong> em ${activeFocus === 'ofensivo' ? 'ATQ' : activeFocus === 'defensivo' ? 'DEF' : 'ATQ/DEF'}</div>
-        <div>• Risco de pequena lesão em treino: <strong>${intCfg.injuryRisk === 0 ? 'Nenhum' : intCfg.injuryRisk < 0.008 ? 'Baixo' : 'Moderado'}</strong></div>
       </div>
 
       <div class="fit-sub-block">
         <span class="kicker">😮‍💨 Jogadores Cansados (&lt; 70%)</span>
-        ${tired.length ? tired.slice(0, 6).map(p => `
-          <div class="fit-list-row">
-            <span><span class="pos-b pos-${p.pos}">${p.pos}</span> ${p.short}</span>
-            <strong class="tabular" style="color:${p.energy < 45 ? '#ef4444' : '#f59e0b'};">${p.energy}%</strong>
-          </div>
-        `).join('') : `<div class="fit-empty">Todo o elenco está com boa energia!</div>`}
+        ${tiredList.length ? tiredList.slice(0, 6).map(({ p, origIdx }) => {
+          const eCol = p.energy < 45 ? '#ef4444' : '#f59e0b';
+          return `<button type="button" class="fit-list-row tr-click-row" data-action="open-player" data-idx="${origIdx}">
+            <span class="tr-row-left"><span class="pos-b pos-${p.pos}">${p.pos}</span> <span>${p.name}</span></span>
+            <span class="tr-row-right tabular">
+              <span class="sq-energy-bar tr-mini-bar"><span style="width:${p.energy}%;background:${eCol};display:block;height:100%;"></span></span>
+              <strong style="color:${eCol};min-width:34px;text-align:right;">${p.energy}%</strong>
+            </span>
+          </button>`;
+        }).join('') : `<div class="fit-empty">Todo o elenco está com boa energia!</div>`}
       </div>
 
       <div class="fit-sub-block">
         <span class="kicker">🚑 Departamento Médico</span>
-        ${injured.length ? injured.map(p => `
-          <div class="fit-list-row">
-            <span><span class="pos-b pos-${p.pos}">${p.pos}</span> ${p.short}</span>
-            <strong class="tabular" style="color:#fcd34d;">${p.injury} dia(s)</strong>
-          </div>
+        ${injuredList.length ? injuredList.map(({ p, origIdx }) => `
+          <button type="button" class="fit-list-row tr-click-row" data-action="open-player" data-idx="${origIdx}">
+            <span class="tr-row-left"><span class="pos-b pos-${p.pos}">${p.pos}</span> <span>${p.name}</span></span>
+            <strong class="tabular" style="color:#fcd34d;">~${p.injury} dia(s)</strong>
+          </button>
         `).join('') : `<div class="fit-empty">Departamento médico vazio.</div>`}
       </div>
 
-      ${(() => {
-        const evolved = sq.filter(p => (Number(p.ovrDelta) || 0) > 0).sort((a, b) => b.ovrDelta - a.ovrDelta).slice(0, 3);
-        const listEvo = evolved.length
-          ? evolved
-          : sq.filter(p => p.age <= 22).sort((a, b) => (b.pot - b.ovr) - (a.pot - a.ovr)).slice(0, 3);
-        const title = evolved.length ? '📈 Destaques de Evolução' : '🌱 Promessas em Observação';
-        return `<div class="evo-highlights-box">
-          <span class="kicker">${title}</span>
-          ${listEvo.length ? listEvo.map(p => `
-            <div class="fit-list-row">
-              <span><span class="pos-b pos-${p.pos}">${p.pos}</span> ${p.short} <span style="font-size:0.7rem;color:var(--muted);">(${p.age}a)</span></span>
-              <strong class="tabular" style="color:var(--gold);">${p.ovr}${evolved.length ? fmtOvrDelta(p.ovrDelta) : ` <span style="font-size:0.68rem;color:#6ee7b7;">Pot ${p.pot}</span>`}</strong>
-            </div>
-          `).join('') : `<div class="fit-empty">Mantenha os treinos para evoluir jovens talentos.</div>`}
-        </div>`;
-      })()}
+      <div class="evo-highlights-box">
+        <span class="kicker">${evoTitle}</span>
+        ${listEvo.length ? listEvo.map(({ p, origIdx }) => `
+          <button type="button" class="fit-list-row tr-click-row" data-action="open-player" data-idx="${origIdx}">
+            <span class="tr-row-left"><span class="pos-b pos-${p.pos}">${p.pos}</span> <span>${p.name}</span> <span style="font-size:0.7rem;color:var(--muted);">(${p.age}a)</span></span>
+            <strong class="tabular" style="color:var(--gold);">${p.ovr}${evolved.length ? fmtOvrDelta(p.ovrDelta) : ` <span style="font-size:0.68rem;color:#6ee7b7;">Pot ${p.pot}</span>`}</strong>
+          </button>
+        `).join('') : `<div class="fit-empty">Mantenha os treinos para evoluir jovens talentos.</div>`}
+      </div>
     `;
   }
 }
