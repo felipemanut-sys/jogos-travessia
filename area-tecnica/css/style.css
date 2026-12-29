@@ -1347,3 +1347,58 @@ tr.my-row { background: rgba(16, 185, 129, 0.14); font-weight: 700; }
   .sub-cols.show-bench .sub-col-pitch { display: none; }
   .sub-list { max-height: 44dvh; }
 }
+
+/* =====================================================================
+   AJUSTES FINAIS: TOPO LIMPO (MOBILE-ONLY), BOTÃO JOGAR PARTIDA E MINI-TABELA
+   ===================================================================== */
+.mobile-top-bar { display: none; }
+body.has-sidebar #appHeader { display: none; }
+@media (max-width: 768px) {
+  .mobile-top-bar { display: block; }
+  body.has-sidebar #appHeader { display: block; margin-left: 0; }
+  .mobile-top-inner {
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px 12px;
+  }
+  .mobile-top-title {
+    font-size: 0.92rem; font-weight: 900; color: var(--text);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+}
+
+.central-hero-actions {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+}
+.central-play-btn {
+  min-height: 40px; padding: 9px 16px; font-weight: 900;
+}
+@media (max-width: 520px) {
+  .central-hero-actions { width: 100%; }
+  .central-hero-actions .btn { flex: 1; justify-content: center; }
+}
+
+.mini-table {
+  width: 100%; border-collapse: collapse;
+  font-size: 0.76rem; margin: 2px 0;
+  background: var(--bg-2); border-radius: 10px; overflow: hidden;
+  border: 1px solid var(--border);
+}
+.mini-table th, .mini-table td {
+  padding: 5px 8px; text-align: center;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+}
+.mini-table th {
+  font-size: 0.66rem; font-weight: 800; color: var(--muted);
+  text-transform: uppercase; letter-spacing: 0.04em;
+  background: rgba(255,255,255,0.03);
+}
+.mini-table tbody tr:last-child td { border-bottom: none; }
+.mini-table .mt-club { text-align: left; font-weight: 800; }
+.mini-table tr.me-row {
+  background: rgba(16, 185, 129, 0.22);
+  color: #ecfdf5;
+}
+.mini-table tr.me-row td:first-child {
+  box-shadow: inset 3px 0 0 var(--gold);
+  font-weight: 900; color: var(--gold);
+}

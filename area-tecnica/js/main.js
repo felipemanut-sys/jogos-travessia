@@ -82,7 +82,11 @@ document.addEventListener('click', e => {
         renderHub();
       }
       break;
-    case 'go-home': closeSidebar(); renderHome(); break;
+    case 'go-home':
+      if (App.save) CloudSync.save(App.save);
+      closeSidebar();
+      renderHome();
+      break;
     case 'open-settings': closeSidebar(); openSettingsModal(); break;
     case 'open-guide': closeSidebar(); openHowToPlayModal(); break;
     case 'dismiss-guide':
@@ -171,7 +175,40 @@ document.addEventListener('click', e => {
       break;
     }
 
-    // Avanço inteligente de dias (sincroniza topo + Central + faixa de 7 dias)
+    // Jogar Partida (avança direto até o próximo jogo se necessário)
+    case 'play-or-advance-match': {
+      if (!App.save || App._advancing || App.save.season.seasonEnded) break;
+      const nxt = getMyNextMatch();
+      if (!nxt || !nxt.match) break;
+      if (isTodayMatchDay()) {
+        MatchEngine.start(nxt);
+        break;
+      }
+      const playBtn = document.getElementById('btnCentralPlay');
+      const cenBtn = document.getElementById('btnCentralAdvance');
+      const cenDate = document.getElementById('centralDateText');
+      if (playBtn) { playBtn.disabled = true; playBtn.textContent = '⏳ Indo...'; }
+      if (cenBtn) { cenBtn.disabled = true; cenBtn.textContent = '⏳ Avançando...'; }
+      if (cenDate) cenDate.classList.add('pulse');
+
+      advanceDaysAnimated(iso => {
+        const txt = formatShortDate(iso);
+        if (cenDate) cenDate.textContent = txt;
+        highlightWeekStripDate(iso);
+      }, {
+        toMatch: true,
+        onDone: summary => {
+          if (cenDate) cenDate.classList.remove('pulse');
+          if (summary && summary.stopReason === 'match') {
+            const m = getMyNextMatch();
+            if (m && m.match) MatchEngine.start(m);
+          }
+        }
+      });
+      break;
+    }
+
+    // Avanço inteligente de dias (sincroniza Central + faixa de 7 dias)
     case 'advance-days': {
       if (!App.save || App._advancing) break;
       if (isTodayMatchDay()) {
@@ -181,9 +218,11 @@ document.addEventListener('click', e => {
       }
       const hdrBtn = document.getElementById('btnHdrAdvance');
       const cenBtn = document.getElementById('btnCentralAdvance');
+      const playBtn = document.getElementById('btnCentralPlay');
       const hdrDate = document.getElementById('hdrDateText');
       const cenDate = document.getElementById('centralDateText');
       [hdrBtn, cenBtn].forEach(b => { if (b) { b.disabled = true; b.textContent = '⏳ Avançando...'; } });
+      if (playBtn) playBtn.disabled = true;
       [hdrDate, cenDate].forEach(d => { if (d) d.classList.add('pulse'); });
 
       advanceDaysAnimated(iso => {

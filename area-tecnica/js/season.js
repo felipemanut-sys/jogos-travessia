@@ -1728,16 +1728,17 @@ function applyDailyTick(s, dayIdx, summary) {
   }
 }
 
-function advanceDaysAnimated(onDateTick) {
+function advanceDaysAnimated(onDateTick, opts = {}) {
   const s = App.save;
   if (!s || !s.season || App._advancing) return;
   const sea = s.season;
   if (sea.seasonEnded) { openEndOfSeasonModal(); return; }
 
+  const toMatch = Boolean(opts && opts.toMatch);
   App._advancing = true;
   const summary = { days: 0, recovered: [], stopReason: 'limit', windowMsg: null, monthlyClose: null };
   const steppedDates = [];
-  const maxDays = 21;
+  const maxDays = toMatch ? 45 : 21;
 
   for (let i = 1; i <= maxDays; i++) {
     const prevYM = sea.date.slice(0, 7);
@@ -1771,25 +1772,27 @@ function advanceDaysAnimated(onDateTick) {
       break;
     }
 
-    const winBoundary = isWindowBoundaryDate(sea.date);
-    if (winBoundary) {
-      summary.stopReason = 'window';
-      summary.windowMsg = winBoundary.label;
-      break;
-    }
+    if (!toMatch) {
+      const winBoundary = isWindowBoundaryDate(sea.date);
+      if (winBoundary) {
+        summary.stopReason = 'window';
+        summary.windowMsg = winBoundary.label;
+        break;
+      }
 
-    // Eventos aleatórios com cooldown para não interromper toda hora
-    const daysSinceEvent = s.lastEventDate ? diffDays(s.lastEventDate, sea.date) : 99;
-    const winStatus = getTransferWindowStatus(sea.date);
-    if (daysSinceEvent >= 7 && winStatus.open && s.squads[s.myClubId].length > 16 && Math.random() < 0.06) {
-      s.lastEventDate = sea.date;
-      summary.stopReason = 'offer';
-      break;
-    }
-    if (daysSinceEvent >= 6 && Math.random() < 0.05) {
-      s.lastEventDate = sea.date;
-      summary.stopReason = 'dilemma';
-      break;
+      // Eventos aleatórios com cooldown para não interromper toda hora
+      const daysSinceEvent = s.lastEventDate ? diffDays(s.lastEventDate, sea.date) : 99;
+      const winStatus = getTransferWindowStatus(sea.date);
+      if (daysSinceEvent >= 7 && winStatus.open && s.squads[s.myClubId].length > 16 && Math.random() < 0.06) {
+        s.lastEventDate = sea.date;
+        summary.stopReason = 'offer';
+        break;
+      }
+      if (daysSinceEvent >= 6 && Math.random() < 0.05) {
+        s.lastEventDate = sea.date;
+        summary.stopReason = 'dilemma';
+        break;
+      }
     }
   }
 
@@ -1820,6 +1823,7 @@ function advanceDaysAnimated(onDateTick) {
     if (summary.stopReason === 'eos') openEndOfSeasonModal();
     else if (summary.stopReason === 'offer') triggerAiOfferModal();
     else if (summary.stopReason === 'dilemma') triggerDilemmaModal();
+    if (opts && typeof opts.onDone === 'function') opts.onDone(summary);
   };
 
   const timer = setInterval(() => {

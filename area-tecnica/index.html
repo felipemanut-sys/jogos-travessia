@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Área Técnica — Gerenciador de Futebol Brasileiro</title>
+  <link rel="preload" as="image" href="assets/logo-area-tecnica.webp" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M10 10h44v24c0 14-22 24-22 24S10 48 10 34V10z' fill='%230b3b24' stroke='%23e5b94c' stroke-width='4'/%3E%3Crect x='22' y='4' width='20' height='9' rx='3' fill='%23e5b94c'/%3E%3Ccircle cx='32' cy='34' r='9' fill='%23fff' stroke='%23071a12' stroke-width='2'/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="./css/style.css" />
 </head>
@@ -69,6 +70,10 @@
             <span style="color:var(--gold);font-size:1.05rem;">📖</span>
             <span>COMO JOGAR</span>
           </button>
+          <a class="home-btn home-btn-sec" href="https://jogos.travessiaeducacao.com.br/" style="text-decoration:none;">
+            <span style="color:var(--gold);font-size:1.05rem;">←</span>
+            <span>VOLTAR AOS JOGOS</span>
+          </a>
         </div>
       </div>
       <div></div>
@@ -110,32 +115,17 @@
     <div class="sidebar-footer">
       <button class="side-foot-btn" data-action="open-guide"><span>📖</span><span>Como Jogar</span></button>
       <button class="side-foot-btn" data-action="open-settings"><span>⚙️</span><span>Configurações</span></button>
-      <button class="side-foot-btn" data-action="go-home"><span>🚪</span><span>Menu / Trocar Clube</span></button>
+      <button class="side-foot-btn" data-action="go-home"><span>🏠</span><span>Tela Inicial</span></button>
     </div>
   </aside>
 
   <!-- =====================================================================
-       HEADER GLOBAL DO JOGO (visível fora da tela inicial)
+       CABEÇALHO MÍNIMO APENAS PARA MOBILE (☰)
        ===================================================================== -->
-  <header id="appHeader" class="app-header hidden">
-    <div class="header-inner">
-      <div class="club-hdr">
-        <button id="btnMobileMenu" class="icon-pill mobile-only-btn" data-action="toggle-sidebar" title="Abrir menu" aria-label="Abrir menu">☰</button>
-        <div id="hdrBadge" style="width:34px;height:34px;flex-shrink:0;"></div>
-        <div style="min-width:0;">
-          <div class="club-hdr-name" id="hdrTitle">Área Técnica</div>
-          <div class="club-hdr-meta" id="hdrMeta">Temporada 2026</div>
-        </div>
-      </div>
-
-      <div class="hdr-right">
-        <div class="hdr-cal-box">
-          <div id="hdrDateText" class="hdr-date tabular">Seg, 12 Jan 2026</div>
-          <div id="hdrCountdown" class="hdr-countdown">Próx. jogo em --d</div>
-        </div>
-        <button id="btnHdrAdvance" class="btn btn-primary btn-sm hdr-adv-btn" data-action="advance-days">⏩ Avançar</button>
-        <button class="icon-pill" data-action="open-settings" title="Configurações">⚙️</button>
-      </div>
+  <header id="appHeader" class="app-header mobile-top-bar hidden">
+    <div class="mobile-top-inner">
+      <button id="btnMobileMenu" class="icon-pill mobile-only-btn" data-action="toggle-sidebar" title="Abrir menu" aria-label="Abrir menu">☰</button>
+      <span class="mobile-top-title" id="hdrMobileTitle">Área Técnica</span>
     </div>
   </header>
 
@@ -196,7 +186,10 @@
               <span id="centralCountdown" class="central-countdown">Próx. jogo em --d</span>
             </div>
           </div>
-          <button id="btnCentralAdvance" class="btn btn-primary central-adv-btn" data-action="advance-days">⏩ Avançar</button>
+          <div class="central-hero-actions">
+            <button id="btnCentralPlay" class="btn btn-gold central-play-btn" data-action="play-or-advance-match">⚽ Jogar Partida</button>
+            <button id="btnCentralAdvance" class="btn btn-primary central-adv-btn" data-action="advance-days">⏩ Avançar</button>
+          </div>
         </div>
         <div id="centralWeekStrip" class="week-strip"></div>
       </div>

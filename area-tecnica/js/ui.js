@@ -55,7 +55,7 @@ function fmtOvrDelta(d) {
    ===================================================================== */
 function renderHome() {
   document.getElementById('homeLogoSlot').innerHTML =
-    `<img src="assets/logo-area-tecnica.webp" alt="Área Técnica" onerror="this.style.display='none';this.nextElementSibling.style.display='block';" />` +
+    `<img src="assets/logo-area-tecnica.webp" alt="Área Técnica" loading="eager" fetchpriority="high" decoding="async" onerror="this.style.display='none';this.nextElementSibling.style.display='block';" />` +
     `<div style="display:none;">${getOfficialLogoSVG()}</div>`;
   const btnLoad = document.getElementById('btnHomeLoad');
   const sub = document.getElementById('homeLoadSub');
@@ -149,6 +149,15 @@ function updateHeaderClock() {
 
   updateAdvanceButton(document.getElementById('btnHdrAdvance'));
   updateAdvanceButton(document.getElementById('btnCentralAdvance'));
+
+  const playBtn = document.getElementById('btnCentralPlay');
+  if (playBtn) {
+    const nxt = getMyNextMatch();
+    const hasMatch = Boolean(!s.season.seasonEnded && nxt && nxt.match);
+    playBtn.disabled = !hasMatch || Boolean(App._advancing);
+    playBtn.classList.toggle('hidden', !hasMatch);
+    playBtn.textContent = '⚽ Jogar Partida';
+  }
 }
 
 function highlightWeekStripDate(iso) {
@@ -186,9 +195,14 @@ function renderHub() {
   const c = getClub(s.myClubId);
 
   renderSidebarIdentity(c, s);
-  document.getElementById('hdrBadge').innerHTML = getClubBadgeSVG(c, 34);
-  document.getElementById('hdrTitle').textContent = c.name;
-  document.getElementById('hdrMeta').textContent = `Série ${s.myDiv} • ${s.season.year} • ${fmtMoney(s.cash)}`;
+  const mobTitle = document.getElementById('hdrMobileTitle');
+  if (mobTitle) mobTitle.textContent = c.name;
+  const hb = document.getElementById('hdrBadge');
+  const ht = document.getElementById('hdrTitle');
+  const hm = document.getElementById('hdrMeta');
+  if (hb) hb.innerHTML = getClubBadgeSVG(c, 34);
+  if (ht) ht.textContent = c.name;
+  if (hm) hm.textContent = `Série ${s.myDiv} • ${s.season.year} • ${fmtMoney(s.cash)}`;
   updateHeaderClock();
 
   if (!App.calViewYear || !App.calViewMonth) {
@@ -351,6 +365,30 @@ function renderCentral() {
       ? `Ativo (${sea.copa.names[sea.copa.round]})`
       : sea.copa.active ? 'Eliminado' : `Encerrada`;
 
+  // Recorte compacto de 5 times centralizado no clube do usuário
+  let startIdx = Math.max(0, (posIdx >= 0 ? posIdx : 0) - 2);
+  let endIdx = Math.min(tbl.length, startIdx + 5);
+  if (endIdx - startIdx < 5) startIdx = Math.max(0, endIdx - 5);
+  const sliceRows = tbl.slice(startIdx, endIdx).map((r, offset) => {
+    const pos = startIdx + offset + 1;
+    const cl = getClub(r.id);
+    const sg = (r.gp || 0) - (r.gc || 0);
+    const isMe = r.id === s.myClubId;
+    return `<tr class="${isMe ? 'me-row' : ''}">
+      <td class="tabular">${pos}º</td>
+      <td class="mt-club">${cl ? cl.abbr : r.id}</td>
+      <td class="tabular">${r.j || 0}</td>
+      <td class="tabular">${sg > 0 ? `+${sg}` : sg}</td>
+      <td class="tabular"><strong>${r.pts || 0}</strong></td>
+    </tr>`;
+  }).join('');
+
+  const miniTableHtml = tbl.length ? `
+    <table class="mini-table" aria-label="Recorte da classificação">
+      <thead><tr><th>#</th><th>Clube</th><th>J</th><th>SG</th><th>Pts</th></tr></thead>
+      <tbody>${sliceRows}</tbody>
+    </table>` : '';
+
   document.getElementById('centralStanding').innerHTML = `
     <div class="central-card-head">
       <span class="kicker">🏆 Situação no Campeonato</span>
@@ -364,6 +402,7 @@ function renderCentral() {
       <span style="color:var(--muted);">Últimos 5:</span>
       <div class="form-pills">${last5 || '<span style="color:var(--muted);font-size:0.72rem;">Sem jogos ainda</span>'}</div>
     </div>
+    ${miniTableHtml}
     <div style="font-size:0.78rem;color:var(--muted);border-top:1px solid var(--border);padding-top:8px;">
       Copa do Brasil: <strong style="color:var(--text);">${copaTxt}</strong>
     </div>
