@@ -426,11 +426,17 @@ document.addEventListener('click', e => {
     case 'm-speed': MatchEngine.setSpeed(Number(el.dataset.val)); break;
     case 'm-posture': MatchEngine.setPosture(el.dataset.val); break;
     case 'm-style': MatchEngine.setStyle(el.dataset.val); break;
+    case 'm-timeline-tip': MatchEngine.showTimelineTip(el.dataset.tip); break;
     case 'resume-2h': MatchEngine.resume2H(); break;
     case 'ht-talk': MatchEngine.halftimeTalk(el.dataset.val); break;
     case 'open-subs': MatchEngine.openSubs(); break;
+    case 'sub-tab': MatchEngine.setSubTab(el.dataset.val); break;
     case 'pick-sub-out': MatchEngine.pickSubOut(Number(el.dataset.idx)); break;
     case 'pick-sub-in': MatchEngine.pickSubIn(Number(el.dataset.idx)); break;
+    case 'sub-remove-pending': e.stopPropagation(); MatchEngine.removePendingSub(Number(el.dataset.idx)); break;
+    case 'sub-improv-gk': e.stopPropagation(); MatchEngine.improviseGk(Number(el.dataset.idx)); break;
+    case 'sub-confirm-batch': MatchEngine.confirmSubsBatch(); break;
+    case 'sub-continue-ten': MatchEngine.continueWithTen(); break;
     case 'confirm-sub': MatchEngine.confirmSub(); break;
     case 'close-subs': MatchEngine.closeSubs(); break;
     case 'pen-done': MatchEngine.penDone(Number(el.dataset.ph), Number(el.dataset.pa)); break;

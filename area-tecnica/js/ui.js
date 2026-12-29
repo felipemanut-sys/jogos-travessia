@@ -1574,6 +1574,243 @@ function openSettingsModal() {
   `);
 }
 
+/* =====================================================================
+   RODADA 5: AUXILIARES DE UI DA PARTIDA (SUB-MODAL, TIMELINE, ALERTAS)
+   ===================================================================== */
+function getFitBadge(playerPos, targetPos) {
+  if (!targetPos) return { label: 'Ideal', cls: 'fit-ideal' };
+  const c = posCompat(playerPos, targetPos);
+  if (c >= 0.95) return { label: 'Ideal', cls: 'fit-ideal' };
+  if (c >= 0.72) return { label: 'Improvisado', cls: 'fit-improv' };
+  return { label: 'Fora de Posição', cls: 'fit-out' };
+}
+
+function renderSubModalHTML(opts) {
+  const {
+    sq,
+    form = '4-3-3',
+    subsUsed = 0,
+    maxSubs = 5,
+    pendingSubs = [],
+    selectedOut = null,
+    mobileTab = 'pitch',
+    crisis = null,
+    gkFixed = false
+  } = opts;
+
+  const slots = FORMATIONS[form] || FORMATIONS['4-3-3'];
+  const totalQueued = subsUsed + pendingSubs.length;
+  const subsLeft = Math.max(0, maxSubs - totalQueued);
+  const bench = sq.slice(11, 18).map((p, i) => ({ p, idx: 11 + i })).filter(x => x.p && !x.p.subbedOut && !x.p.red);
+
+  const pendingByOut = new Map(pendingSubs.map((s, k) => [s.outIdx, { ...s, k }]));
+  const pendingByIn = new Map(pendingSubs.map((s, k) => [s.inIdx, { ...s, k }]));
+
+  const isInjuryCrisis = crisis && crisis.type === 'injury';
+  const isRedCrisis = crisis && crisis.type === 'red';
+  const isGkCrisis = Boolean(isRedCrisis && crisis.isGK && !gkFixed);
+  const injuredIdx = isInjuryCrisis ? crisis.playerIdx : -1;
+  const injuryResolved = !isInjuryCrisis || pendingByOut.has(injuredIdx);
+  const noSubsForInjury = isInjuryCrisis && !injuryResolved && (subsLeft <= 0 || bench.length === 0);
+
+  // Posição-alvo para calcular selo de encaixe do banco
+  let targetSlotPos = null;
+  if (selectedOut !== null && slots[selectedOut]) {
+    targetSlotPos = slots[selectedOut].r;
+  } else if (isGkCrisis) {
+    targetSlotPos = 'GOL';
+  } else if (isInjuryCrisis && slots[injuredIdx]) {
+    targetSlotPos = slots[injuredIdx].r;
+  }
+
+  let crisisBanner = '';
+  if (isInjuryCrisis) {
+    crisisBanner = `
+      <div class="sub-crisis-banner crisis-injury">
+        <strong>🚑 LESÃO EM CAMPO!</strong>
+        <span>${sq[injuredIdx] ? sq[injuredIdx].short : 'Atleta'} não pode continuar.${
+          noSubsForInjury
+            ? ' Todas as 5 trocas já foram usadas (ou sem reservas). Você precisará seguir com 10 em campo.'
+            : ' Selecione um reserva no banco para substituí-lo e voltar ao jogo.'
+        }</span>
+      </div>`;
+  } else if (isRedCrisis) {
+    crisisBanner = `
+      <div class="sub-crisis-banner crisis-red">
+        <strong>🟥 EXPULSÃO! ${crisis.playerName || ''}</strong>
+        <span>${isGkCrisis
+          ? 'Seu goleiro foi expulso! Coloque um goleiro reserva (sacrificando um jogador de linha) ou improvise um titular no gol para continuar.'
+          : 'Seu time ficou com um a menos. Reorganize a equipe ou confirme para voltar ao jogo.'}</span>
+      </div>`;
+  }
+
+  const startersHTML = sq.slice(0, 11).map((p, i) => {
+    const slotPos = slots[i] ? slots[i].r : p.pos;
+    const ene = Math.max(0, Math.min(100, Math.round(p.energy)));
+    const eneCol = ene >= 65 ? '#10b981' : ene >= 40 ? '#f59e0b' : '#ef4444';
+    const q = pendingByOut.get(i);
+    const inPlayer = q ? sq[q.inIdx] : null;
+    const isSel = selectedOut === i;
+    const isInj = Boolean(p.injuredInMatch);
+    const isRed = Boolean(p.red);
+    const isOff = Boolean(p.offPitch);
+    const rowCls = [
+      'sub-row',
+      isSel ? 'selected' : '',
+      q ? 'queued' : '',
+      isInj ? 'is-injured' : '',
+      isRed || isOff ? 'is-red' : '',
+      !isRed && !isInj && ene < 40 ? 'is-tired' : '',
+      !isRed && p.yCard ? 'is-booked' : ''
+    ].filter(Boolean).join(' ');
+
+    const badges = [
+      isInj ? '<span class="sub-tag tag-inj">🚑 Lesão</span>' : '',
+      isRed ? '<span class="sub-tag tag-red">🟥 Expulso</span>' : '',
+      isOff && !isRed ? '<span class="sub-tag tag-red">Fora</span>' : '',
+      !isRed && p.yCard ? '<span class="sub-tag tag-yel">🟨</span>' : '',
+      !isRed && !isInj && ene < 40 ? '<span class="sub-tag tag-low">Exausto</span>' : ''
+    ].filter(Boolean).join('');
+
+    const gkImprovBtn = (isGkCrisis && i > 0 && !isRed && !isInj && !isOff)
+      ? `<button type="button" class="btn btn-gold btn-xs" data-action="sub-improv-gk" data-idx="${i}">🧤 No Gol</button>`
+      : '';
+
+    const canSelect = !isRed && !isOff;
+    return `
+      <div class="${rowCls}" ${canSelect ? `data-action="pick-sub-out" data-idx="${i}"` : ''}>
+        <div class="sub-row-top">
+          <span class="pos-b pos-${p.pos}">${p.pos}</span>
+          <span class="sub-name">${p.short} <small class="sub-slot-lbl">(${slotPos})</small></span>
+          <span class="sub-badges">${badges}</span>
+          <span class="tabular sub-ovr">${p.ovr}</span>
+          ${gkImprovBtn}
+        </div>
+        <div class="sub-row-bot">
+          <div class="sub-ene-track"><div class="sub-ene-fill" style="width:${ene}%;background:${eneCol};"></div></div>
+          <span class="tabular sub-ene-num" style="color:${eneCol};">${ene}%</span>
+          ${inPlayer ? `<span class="sub-queued-chip">→ ${inPlayer.short}</span>` : ''}
+        </div>
+      </div>`;
+  }).join('');
+
+  const benchHTML = bench.length ? bench.map(({ p, idx }) => {
+    const ene = Math.max(0, Math.min(100, Math.round(p.energy)));
+    const eneCol = ene >= 65 ? '#10b981' : ene >= 40 ? '#f59e0b' : '#ef4444';
+    const q = pendingByIn.get(idx);
+    const outPlayer = q ? sq[q.outIdx] : null;
+    const fit = getFitBadge(p.pos, targetSlotPos || p.pos);
+    const disabled = (!q && subsLeft <= 0) || (selectedOut === null && !isGkCrisis && !q);
+    const rowCls = [
+      'sub-row bench-row',
+      q ? 'queued' : '',
+      disabled ? 'is-dim' : ''
+    ].filter(Boolean).join(' ');
+
+    return `
+      <div class="${rowCls}" data-action="pick-sub-in" data-idx="${idx}">
+        <div class="sub-row-top">
+          <span class="pos-b pos-${p.pos}">${p.pos}</span>
+          <span class="sub-name">${p.short}</span>
+          <span class="sub-fit-pill ${fit.cls}">${fit.label}</span>
+          <span class="tabular sub-ovr">${p.ovr}</span>
+        </div>
+        <div class="sub-row-bot">
+          <div class="sub-ene-track"><div class="sub-ene-fill" style="width:${ene}%;background:${eneCol};"></div></div>
+          <span class="tabular sub-ene-num" style="color:${eneCol};">${ene}%</span>
+          ${outPlayer ? `<span class="sub-queued-chip">Entra por ${outPlayer.short}</span>` : ''}
+        </div>
+      </div>`;
+  }).join('') : `<div style="font-size:0.78rem;color:var(--muted);padding:12px;text-align:center;">Sem reservas disponíveis no banco.</div>`;
+
+  const pendingHTML = pendingSubs.length ? `
+    <div class="sub-pending-list">
+      ${pendingSubs.map((item, k) => {
+        const op = sq[item.outIdx], ip = sq[item.inIdx];
+        return `<span class="sub-pending-chip">
+          🔄 <strong>${op ? op.short : '?'}</strong> → <strong style="color:var(--emerald);">${ip ? ip.short : '?'}</strong>${item.forGk ? ' (🧤 Gol)' : ''}
+          <button type="button" class="sub-chip-x" data-action="sub-remove-pending" data-idx="${k}" aria-label="Remover troca">✕</button>
+        </span>`;
+      }).join('')}
+    </div>` : '';
+
+  const canConfirm = !isGkCrisis && (!isInjuryCrisis || injuryResolved);
+  const canCloseWithoutSwap = !isGkCrisis && !isInjuryCrisis;
+
+  return `
+    <div class="sub-modal-head">
+      <div>
+        <h3 id="subModalTitle" style="margin:0;font-size:1.05rem;">🔄 Substituições &amp; Reorganização</h3>
+        <div class="tabular sub-modal-meta">
+          Trocas: <strong>${totalQueued}/${maxSubs}</strong> • Restam <strong>${subsLeft}</strong>
+          ${selectedOut !== null && sq[selectedOut] ? ` • Selecionado: <strong style="color:var(--gold);">${sq[selectedOut].short}</strong>` : ''}
+        </div>
+      </div>
+      ${canCloseWithoutSwap ? `<button type="button" class="btn btn-secondary btn-sm" data-action="close-subs">Fechar</button>` : ''}
+    </div>
+
+    ${crisisBanner}
+
+    <div class="sub-mobile-tabs" role="tablist">
+      <button type="button" class="sub-mtab ${mobileTab === 'pitch' ? 'active' : ''}" data-action="sub-tab" data-val="pitch">Em Campo (11)</button>
+      <button type="button" class="sub-mtab ${mobileTab === 'bench' ? 'active' : ''}" data-action="sub-tab" data-val="bench">Banco (${bench.length})</button>
+    </div>
+
+    <div class="sub-cols ${mobileTab === 'bench' ? 'show-bench' : 'show-pitch'}">
+      <div class="sub-col sub-col-pitch">
+        <div class="sub-col-hdr">
+          <span class="kicker">Titulares (11)</span>
+          <span style="font-size:0.68rem;color:var(--muted);">Toque para escolher quem sai</span>
+        </div>
+        <div class="sub-list">${startersHTML}</div>
+      </div>
+      <div class="sub-col sub-col-bench">
+        <div class="sub-col-hdr">
+          <span class="kicker">Banco de Reservas</span>
+          <span style="font-size:0.68rem;color:var(--muted);">${targetSlotPos ? `Encaixe p/ ${targetSlotPos}` : 'Selecione um titular'}</span>
+        </div>
+        <div class="sub-list">${benchHTML}</div>
+      </div>
+    </div>
+
+    ${pendingHTML}
+
+    <div class="sub-modal-foot">
+      ${noSubsForInjury
+        ? `<button type="button" class="btn btn-danger" style="width:100%;" data-action="sub-continue-ten">⚠️ Seguir com 10 em campo</button>`
+        : `<button type="button" class="btn btn-primary" style="width:100%;" data-action="sub-confirm-batch" ${!canConfirm ? 'disabled' : ''}>
+            ${pendingSubs.length > 0 ? `✅ Confirmar (${pendingSubs.length}) e Voltar ao Jogo` : '▶️ Confirmar e Voltar ao Jogo'}
+          </button>`}
+    </div>
+  `;
+}
+
+function renderTimelineMarkersHTML(events, totalMax) {
+  if (!Array.isArray(events) || !events.length) return '';
+  const max = Math.max(90, totalMax || 92);
+  return events.map((ev, i) => {
+    const pct = Math.max(1, Math.min(99, (ev.min / max) * 100));
+    const tip = `${ev.min}' • ${ev.label}`;
+    const safeTip = tip.replace(/"/g, '&quot;');
+    return `<button type="button" class="sb-tm-pin pin-${ev.type}" style="left:${pct.toFixed(2)}%;" title="${safeTip}" data-action="m-timeline-tip" data-tip="${safeTip}" aria-label="${safeTip}">${ev.icon}</button>`;
+  }).join('');
+}
+
+function renderStaffAlertsHTML(sq) {
+  if (!Array.isArray(sq)) return '';
+  const alerts = [];
+  sq.slice(0, 11).forEach(p => {
+    if (!p || p.red || p.offPitch) return;
+    const ene = Math.round(p.energy);
+    if (ene < 40) alerts.push(`🔋 ${p.short} (${ene}%)`);
+    else if (p.yCard) alerts.push(`🟨 ${p.short} (pendurado)`);
+  });
+  if (!alerts.length) return '';
+  const shown = alerts.slice(0, 3).join(' • ');
+  const more = alerts.length > 3 ? ` +${alerts.length - 3}` : '';
+  return `<span class="staff-alert-lead">📋 Comissão:</span> <span class="staff-alert-items">${shown}${more}</span> <span class="staff-alert-cta">Substituir →</span>`;
+}
+
 export {
   renderHome,
   renderClubSelect,
@@ -1595,5 +1832,9 @@ export {
   renderFinance,
   renderCareer,
   openHowToPlayModal,
-  openSettingsModal
+  openSettingsModal,
+  getFitBadge,
+  renderSubModalHTML,
+  renderTimelineMarkersHTML,
+  renderStaffAlertsHTML
 };

@@ -1,5 +1,17 @@
 import { CloudSync, AudioFX } from './cloud-audio.js';
-import { getClubBadgeSVG, showScreen, openModal, closeModal } from './visual.js';
+import {
+  getClubBadgeSVG,
+  showScreen,
+  openModal,
+  closeModal,
+  showToast,
+  preloadMatchAssets,
+  getMesaImage,
+  renderEventSealHTML,
+  drawMesaFallback,
+  drawButtonPlayer,
+  drawBoxKeeper
+} from './visual.js';
 import {
   getClub,
   TRAITS,
@@ -27,6 +39,11 @@ import {
   advanceCalendarAfterMyMatch,
   maybeTriggerBetweenRoundEvent
 } from './season.js';
+import {
+  renderSubModalHTML,
+  renderTimelineMarkersHTML,
+  renderStaffAlertsHTML
+} from './ui.js';
 
 const matchHooks = {
   onExit: () => { maybeTriggerBetweenRoundEvent(); }
@@ -36,11 +53,17 @@ export function registerMatchHooks(hooks = {}) {
   if (typeof hooks.onExit === 'function') matchHooks.onExit = hooks.onExit;
 }
 
+const POSTURE_LABELS = {
+  retranca: 'Segurar Resultado',
+  equilibrado: 'Equilibrado',
+  pressao: 'Tudo ou Nada'
+};
+
 /* =====================================================================
-   11. MOTOR DE PARTIDA 2D AO VIVO (CANVAS + PÊNALTIS)
+   11. MOTOR DE PARTIDA 2D AO VIVO (FUTEBOL DE BOTÃO + CRISES + PÊNALTIS)
    ===================================================================== */
 const MatchEngine = (() => {
-  let st = null, raf = null, lastT = 0;
+  let st = null, raf = null, lastT = 0, crisisTimer = null, tipTimer = null;
 
   function fmtMin(m) {
     return m > 90 ? `90+${Math.floor(m - 90)}'` : `${String(Math.floor(m)).padStart(2, '0')}'`;
@@ -48,11 +71,18 @@ const MatchEngine = (() => {
 
   function horizPos(formKey, isHome, posture, tac = null) {
     const slots = FORMATIONS[formKey] || FORMATIONS['4-3-3'];
-    const shPost = posture === 'pressao' ? 0.08 : posture === 'retranca' ? -0.08 : 0;
+    const shPost = posture === 'pressao' ? 0.11 : posture === 'retranca' ? -0.11 : 0;
+    const compress = posture === 'retranca' ? 0.86 : posture === 'pressao' ? 1.06 : 1;
     const shLine = tac && tac.lineHeight === 'alta' ? 0.05 : tac && tac.lineHeight === 'baixa' ? -0.05 : 0;
     const sh = shPost + shLine;
     return slots.map((s, i) => {
-      let hx = Math.max(0.06, Math.min(0.86, (1 - s.y / 100) + (i === 0 ? 0 : sh)));
+      let hx;
+      if (i === 0) {
+        hx = 0.045;
+      } else {
+        const base = (1 - s.y / 100) * compress;
+        hx = Math.max(0.11, Math.min(0.88, base + sh));
+      }
       let hy = s.x / 100;
       if (!isHome) { hx = 1 - hx; hy = 1 - hy; }
       return { x: hx, y: hy };
@@ -67,26 +97,49 @@ const MatchEngine = (() => {
     }
   }
 
-  function showBanner(title, subtitle, bgColor, borderColor = '#e5b94c') {
+  function spawnImpact(x, y, maxR = 26, color = 'rgba(255,255,255,0.85)') {
+    if (!st) return;
+    st.impacts.push({ x, y, r: 4, maxR, alpha: 0.92, color });
+    if (st.impacts.length > 10) st.impacts.shift();
+  }
+
+  function addTimelineEvent(min, type, icon, label) {
+    if (!st) return;
+    st.timelineEvents.push({ min: Math.max(1, Math.floor(min)), type, icon, label });
+  }
+
+  function showEventSeal(type, subtitle = '', duration = 2.0) {
     const banner = document.getElementById('goalBanner');
-    const ribbon = document.getElementById('goalRibbon');
-    const titleEl = document.getElementById('goalTitle');
-    const textEl = document.getElementById('goalText');
-    if (!banner || !ribbon || !textEl) return;
-    ribbon.style.background = bgColor;
-    ribbon.style.borderColor = borderColor;
-    if (titleEl) titleEl.textContent = title;
-    textEl.textContent = subtitle;
+    const host = document.getElementById('goalSealHost');
+    if (!banner || !host) return;
+    host.innerHTML = renderEventSealHTML(type, subtitle);
     banner.classList.add('show');
-    if (st) st.bannerTimer = 2.1;
+    if (st) st.bannerTimer = duration;
+  }
+
+  function closeSubModalDOM() {
+    const m = document.getElementById('sub-modal');
+    if (m) m.classList.add('hidden');
+  }
+
+  function openSubModalDOM(html) {
+    const body = document.getElementById('subModalBody');
+    const m = document.getElementById('sub-modal');
+    if (body) body.innerHTML = html;
+    if (m) m.classList.remove('hidden');
   }
 
   function start(ctx) {
+    preloadMatchAssets();
+    if (crisisTimer) { clearTimeout(crisisTimer); crisisTimer = null; }
+    if (tipTimer) { clearTimeout(tipTimer); tipTimer = null; }
+    closeSubModalDOM();
+
     const s = App.save, m = ctx.match;
     const hClub = getClub(m.h), aClub = getClub(m.a);
     const userIsHome = m.h === s.myClubId;
-    const hSq = s.squads[m.h].map(p => ({ ...p, yCard: false, red: false, subbedOut: false }));
-    const aSq = s.squads[m.a].map(p => ({ ...p, yCard: false, red: false, subbedOut: false }));
+    const hSq = s.squads[m.h].map(p => ({ ...p, yCard: false, red: false, subbedOut: false, injuredInMatch: false, offPitch: false }));
+    const aSq = s.squads[m.a].map(p => ({ ...p, yCard: false, red: false, subbedOut: false, injuredInMatch: false, offPitch: false }));
     const defSpd = CloudSync.getSpeed() || 1;
     const aiClub = userIsHome ? aClub : hClub;
     const aiProf = getClubTacticalProfile(aiClub);
@@ -112,7 +165,12 @@ const MatchEngine = (() => {
       foulsH: 0, foulsA: 0,
       redsH: 0, redsA: 0,
       homeEvents: [], awayEvents: [], userMatchScorers: {},
-      ball: { x: 0.5, y: 0.5, tx: 0.5, ty: 0.5, team: 'h', idx: 6 },
+      timelineEvents: [],
+      pendingSubs: [], subMobileTab: 'pitch', crisis: null, gkFixed: false,
+      ball: { x: 0.5, y: 0.5, tx: 0.5, ty: 0.5, team: 'h', idx: 6, fast: 0, rebound: null },
+      ballTrail: [],
+      impacts: [],
+      netShake: { side: null, t: 0 },
       hNodes: [], aNodes: [], bannerTimer: 0
     };
 
@@ -135,6 +193,8 @@ const MatchEngine = (() => {
     document.getElementById('matchFeed').innerHTML = '';
     document.getElementById('halftimeBar').classList.add('hidden');
     document.getElementById('goalBanner').classList.remove('show');
+    const td = document.getElementById('sbTimelineDetail');
+    if (td) td.classList.add('hidden');
     showScreen('screenMatch');
     resize();
     updateUI();
@@ -188,6 +248,8 @@ const MatchEngine = (() => {
     if (halfTick) halfTick.style.left = `${(45 / totalMax) * 100}%`;
     const n90Tick = document.getElementById('sb90Tick');
     if (n90Tick) n90Tick.style.left = `${(90 / totalMax) * 100}%`;
+    const tmEl = document.getElementById('sbTimelineMarkers');
+    if (tmEl) tmEl.innerHTML = renderTimelineMarkersHTML(st.timelineEvents, totalMax);
 
     // Raio-X da partida (4 barras comparativas)
     const totPoss = st.possH + st.possA;
@@ -219,8 +281,21 @@ const MatchEngine = (() => {
     const uPost = st.userIsHome ? st.hPost : st.aPost;
     const uStyle = st.userIsHome ? st.hStyle : st.aStyle;
     document.querySelectorAll('#speedGroup .seg-btn').forEach(b => b.classList.toggle('active', Number(b.dataset.val) === st.speed));
-    document.querySelectorAll('#livePostureGroup .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.val === uPost));
+    document.querySelectorAll('#quickPostureBar .qp-btn').forEach(b => b.classList.toggle('active', b.dataset.val === uPost));
     document.querySelectorAll('#liveStyleGroup .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.val === uStyle));
+
+    // Alertas da comissão técnica (energia < 40% ou pendurado com amarelo)
+    const alertBar = document.getElementById('staffAlertsBar');
+    if (alertBar) {
+      const userSq = st.userIsHome ? st.hSq : st.aSq;
+      const alertHtml = st.period !== 'Fim de Jogo' ? renderStaffAlertsHTML(userSq) : '';
+      if (alertHtml) {
+        alertBar.innerHTML = alertHtml;
+        alertBar.classList.remove('hidden');
+      } else {
+        alertBar.classList.add('hidden');
+      }
+    }
   }
 
   function addFeed(min, icon, txt, cls = '') {
@@ -305,6 +380,7 @@ const MatchEngine = (() => {
     st.aiLastSubMin = st.min;
     if (aiNodes[outIdx]) aiNodes[outIdx].num = inP.num;
     addFeed(st.min, '🔄', `${aiClub.abbr}: Entra ${inP.short}, sai ${outP.short}.`, 'sub');
+    addTimelineEvent(st.min, 'sub', '🔄', `${aiClub.abbr}: Entra ${inP.short}, sai ${outP.short}`);
   }
 
   function simMinute() {
@@ -334,8 +410,11 @@ const MatchEngine = (() => {
     if (homeBall) st.possH++; else st.possA++;
     st.ball.team = homeBall ? 'h' : 'a';
     st.ball.idx = 4 + Math.floor(Math.random() * 7);
+    const prevBx = st.ball.x, prevBy = st.ball.y;
     st.ball.tx = homeBall ? (0.5 + Math.random() * 0.36) : (0.14 + Math.random() * 0.36);
     st.ball.ty = 0.16 + Math.random() * 0.68;
+    // Palhetada leve em passes de meio-campo
+    if (Math.random() < 0.45) spawnImpact(prevBx, prevBy, 18, 'rgba(255,255,255,0.55)');
 
     const avgTempo = (hProf.tempoMult + aProf.tempoMult) / 2;
     const atkThresh = 0.21 * avgTempo;
@@ -345,15 +424,20 @@ const MatchEngine = (() => {
       // Lance de ataque
       const isUserAtt = homeBall === st.userIsHome;
       const attC = homeBall ? st.hClub : st.aClub, defC = homeBall ? st.aClub : st.hClub;
-      const att11 = (homeBall ? h11 : a11).filter(p => !p.red), def11 = (homeBall ? a11 : h11).filter(p => !p.red);
+      const att11 = (homeBall ? h11 : a11).filter(p => !p.red && !p.offPitch);
+      const def11 = (homeBall ? a11 : h11).filter(p => !p.red && !p.offPitch);
       const attP = homeBall ? hp : ap, defP = homeBall ? ap : hp;
       const attTac = homeBall ? st.hTac : st.aTac;
       const defProf = homeBall ? aProf : hProf;
-      const keeper = def11[0];
+      const keeper = (homeBall ? a11[0] : h11[0]);
+      const keeperActive = keeper && !keeper.red && !keeper.offPitch ? keeper : null;
       const roles = (App.save && App.save.roles) || {};
 
       if (homeBall) st.shotsH++; else st.shotsA++;
-      st.ball.tx = homeBall ? 0.91 : 0.09; st.ball.ty = 0.36 + Math.random() * 0.28;
+      // Palhetada forte de finalização + rastro leve na bola
+      spawnImpact(st.ball.x, st.ball.y, 28, 'rgba(253,224,71,0.88)');
+      st.ball.fast = 0.55;
+      st.ball.tx = homeBall ? 0.92 : 0.08; st.ball.ty = 0.36 + Math.random() * 0.28;
 
       const r2 = Math.random();
       const isPen = r2 < 0.025;
@@ -368,18 +452,18 @@ const MatchEngine = (() => {
       }
 
       let gProb = 0.15 + (attP.atq - defP.def) / 180;
+      if (!keeperActive) gProb += 0.18; // Sem goleiro no gol
+      else if (keeperActive.pos !== 'GOL') gProb += 0.08; // Jogador de linha improvisado no gol
       if (isPen) {
         gProb += isUserAtt ? (0.04 + Math.max(0, (shooter.atq - 65) / 400)) : 0.02;
       } else if (isSetPiece && isUserAtt) {
         gProb += 0.025 + Math.max(0, ((shooter.mei || 65) - 65) / 500);
       }
-      // Efeito da conversa no intervalo
       if (isUserAtt && uTalk === 'raca') gProb += 0.035;
       else if (isUserAtt && uTalk === 'calma') gProb += 0.015;
       else if (isUserAtt && uTalk === 'elogio') gProb += 0.02;
       else if (!isUserAtt && uTalk === 'calma') gProb -= 0.025;
 
-      // Estabilidade emocional do Capitão quando o time do usuário está atrás no placar
       const userDiff = st.userIsHome ? (st.hg - st.ag) : (st.ag - st.hg);
       if (userDiff < 0) {
         const user11 = st.userIsHome ? h11 : a11;
@@ -389,14 +473,13 @@ const MatchEngine = (() => {
         }
       }
 
-      // Risco de contra-ataque quando linha defensiva adversária é Alta
       if (defProf.counterRisk > 0 && (attTac.passing === 'direto' || (homeBall ? st.hStyle : st.aStyle) === 'contra')) {
         gProb += defProf.counterRisk;
       }
       if (shooter.trait === 'matador') gProb += 0.04;
       if (shooter.trait === 'decisivo' && st.min >= 75) gProb += 0.05;
-      if (keeper && keeper.trait === 'paredao') gProb -= 0.035;
-      gProb = Math.max(0.06, Math.min(0.42, gProb));
+      if (keeperActive && keeperActive.trait === 'paredao') gProb -= 0.035;
+      gProb = Math.max(0.06, Math.min(0.55, gProb));
 
       if (r2 < gProb) {
         if (homeBall) { st.hg++; st.shotsOnH++; st.homeEvents.push({ type: 'goal', name: shooter.short, min: Math.floor(st.min), pen: isPen }); }
@@ -406,7 +489,10 @@ const MatchEngine = (() => {
           const prev = st.userMatchScorers[shooter.id];
           st.userMatchScorers[shooter.id] = { id: shooter.id, name: shooter.short, goals: (prev ? prev.goals : 0) + 1 };
         }
-        st.ball.tx = homeBall ? 0.97 : 0.03; st.ball.ty = 0.5;
+        st.ball.tx = homeBall ? 0.985 : 0.015; st.ball.ty = 0.44 + Math.random() * 0.12;
+        st.ball.fast = 0.7;
+        st.netShake = { side: homeBall ? 'right' : 'left', t: 0.75 };
+        spawnImpact(st.ball.tx, st.ball.ty, 36, 'rgba(229,185,76,0.95)');
         shooter.goals++;
         let assister = att11.find(p => p !== shooter && (p.trait === 'maestro' || p.pos === 'MEI' || p.pos === 'PON'));
         if (isUserAtt && isSetPiece) {
@@ -419,15 +505,22 @@ const MatchEngine = (() => {
         const extraTxt = isPen ? 'de pênalti!' : isSetPiece ? 'em cobrança ensaiada!' : 'com categoria!';
         const hypeTxt = (st.imp && (st.imp.isClassic || st.imp.isDecisive)) ? ' EXPLODE A TORCIDA!' : '';
         addFeed(st.min, '⚽', `GOL DO ${attC.abbr}! ${shooter.short}${tTag} marca ${extraTxt}${hypeTxt}`, 'goal');
-        showBanner(
-          isPen ? 'GOL DE PÊNALTI!' : 'GOOOOL!',
-          `${attC.abbr} • ${shooter.short} (${Math.floor(st.min)}')`,
-          attC.c1,
-          '#e5b94c'
-        );
+        addTimelineEvent(st.min, 'goal', '⚽', `Gol do ${attC.abbr}: ${shooter.short}${isPen ? ' (P)' : ''}`);
+        showEventSeal('gol', `${attC.abbr} • ${shooter.short} (${Math.floor(st.min)}')`, 2.1);
         AudioFX.goal();
       } else if (r2 < gProb + 0.09) {
         if (homeBall) st.shotsOnH++; else st.shotsOnA++;
+        // Quique firme na trave com rebote para a área
+        const postX = homeBall ? 0.965 : 0.035;
+        const postY = Math.random() < 0.5 ? 0.38 : 0.62;
+        st.ball.tx = postX; st.ball.ty = postY;
+        st.ball.fast = 0.65;
+        st.ball.rebound = {
+          tx: homeBall ? 0.78 : 0.22,
+          ty: postY < 0.5 ? 0.28 : 0.72,
+          delay: 0.16
+        };
+        spawnImpact(postX, postY, 32, 'rgba(255,255,255,0.95)');
         addFeed(st.min, '💥', `NA TRAVE! ${shooter.short} (${attC.abbr}) solta a bomba e carimba o poste!`, 'save');
         AudioFX.post();
       } else if (r2 < gProb + 0.36) {
@@ -435,8 +528,9 @@ const MatchEngine = (() => {
         if (Math.random() < 0.38) {
           if (homeBall) st.cornersH++; else st.cornersA++;
         }
-        const kTag = keeper && keeper.trait === 'paredao' ? ' (🧤 Paredão)' : '';
-        addFeed(st.min, '🧤', `${keeper ? keeper.short : 'Goleiro'}${kTag} (${defC.abbr}) faz grande defesa no chute de ${shooter.short}!`, 'save');
+        spawnImpact(homeBall ? 0.93 : 0.07, st.ball.ty, 22, 'rgba(56,189,248,0.88)');
+        const kTag = keeperActive && keeperActive.trait === 'paredao' ? ' (🧤 Paredão)' : '';
+        addFeed(st.min, '🧤', `${keeperActive ? keeperActive.short : 'Goleiro'}${kTag} (${defC.abbr}) faz grande defesa no chute de ${shooter.short}!`, 'save');
       } else if (isSetPiece) {
         if (homeBall) st.cornersH++; else st.cornersA++;
         addFeed(st.min, '🚩', `Cobrança perigosa de ${shooter.short} (${attC.abbr}), mas a zaga afasta.`);
@@ -450,39 +544,73 @@ const MatchEngine = (() => {
       // Cartões (amarelo / 2º amarelo / vermelho direto)
       const isH = Math.random() < (hProf.foulMult / (hProf.foulMult + aProf.foulMult));
       if (isH) st.foulsH++; else st.foulsA++;
-      const sq = (isH ? h11 : a11).filter(p => !p.red && p.pos !== 'GOL');
-      const p = sq[Math.floor(Math.random() * sq.length)];
+      const team11 = isH ? h11 : a11;
+      const isUserTeam = isH === st.userIsHome;
+      // Pequena chance de expulsão de goleiro (6%), demais lances em jogadores de linha
+      const candList = team11.map((p, idx) => ({ p, idx })).filter(x => x.p && !x.p.red && !x.p.offPitch && (x.idx > 0 || Math.random() < 0.06));
+      const pick = candList[Math.floor(Math.random() * candList.length)];
       const cl = isH ? st.hClub : st.aClub;
-      if (p) {
+      if (pick) {
+        const { p, idx: pIdx } = pick;
         if (p.yCard || Math.random() < 0.14) {
           p.red = true; p.susp = 1;
           if (isH) { st.redsH++; st.homeEvents.push({ type: 'red', name: p.short, min: Math.floor(st.min) }); }
           else { st.redsA++; st.awayEvents.push({ type: 'red', name: p.short, min: Math.floor(st.min) }); }
           addFeed(st.min, '🟥', `EXPULSO! ${p.short} (${cl.abbr}) recebe cartão vermelho e deixa o time com um a menos!`, 'card-r');
-          showBanner('EXPULSO!', `${cl.abbr} • ${p.short} (${Math.floor(st.min)}')`, '#991b1b', '#fca5a5');
+          addTimelineEvent(st.min, 'red', '🟥', `Expulsão (${cl.abbr}): ${p.short}`);
+          showEventSeal('expulsao', `${cl.abbr} • ${p.short} (${Math.floor(st.min)}')`, 2.1);
           AudioFX.whistle(true);
+          if (isUserTeam) {
+            triggerCrisisPause({ type: 'red', playerIdx: pIdx, playerName: p.short, isGK: pIdx === 0 });
+          }
         } else {
           p.yCard = true;
           addFeed(st.min, '🟨', `Cartão amarelo para ${p.short} (${cl.abbr}) por falta tática.`, 'card-y');
+          addTimelineEvent(st.min, 'yellow', '🟨', `Amarelo (${cl.abbr}): ${p.short}`);
         }
       }
     } else if (roll < 0.253) {
-      // Lesão curta rara
+      // Lesão em campo
       const isH = Math.random() < 0.5;
-      const sq = (isH ? h11 : a11).filter(p => !p.red && p.pos !== 'GOL');
-      const p = sq[Math.floor(Math.random() * sq.length)];
-      if (p) {
+      const team11 = isH ? h11 : a11;
+      const isUserTeam = isH === st.userIsHome;
+      const candList = team11.map((p, idx) => ({ p, idx })).filter(x => x.p && !x.p.red && !x.p.offPitch && x.idx > 0);
+      const pick = candList[Math.floor(Math.random() * candList.length)];
+      const cl = isH ? st.hClub : st.aClub;
+      if (pick) {
+        const { p, idx: pIdx } = pick;
         p.injury = 4 + Math.floor(Math.random() * 15);
-        p.energy = Math.max(15, p.energy - 35);
-        addFeed(st.min, '🚑', `${p.short} (${isH ? st.hClub.abbr : st.aClub.abbr}) sente lesão muscular e deve ficar fora por ~${p.injury} dias.`);
+        p.energy = Math.max(12, p.energy - 35);
+        p.injuredInMatch = true;
+        addFeed(st.min, '🚑', `${p.short} (${cl.abbr}) sente lesão muscular e não pode continuar (~${p.injury} dias fora).`, 'card-r');
+        addTimelineEvent(st.min, 'injury', '🚑', `Lesão (${cl.abbr}): ${p.short}`);
+        showEventSeal('lesao', `${cl.abbr} • ${p.short} (${Math.floor(st.min)}')`, 2.1);
+        if (isUserTeam) {
+          AudioFX.whistle(true);
+          triggerCrisisPause({ type: 'injury', playerIdx: pIdx, playerName: p.short });
+        }
       }
     } else if (roll < 0.31) {
-      // Falta comum de meio-campo
       if (Math.random() < 0.5) st.foulsH++; else st.foulsA++;
     } else if (roll < 0.345) {
-      // Escanteio de pressão ofensiva
       if (homeBall) st.cornersH++; else st.cornersA++;
     }
+  }
+
+  function triggerCrisisPause(crisisObj) {
+    if (!st) return;
+    st._prevSpd = st.speed > 0 ? st.speed : (st._prevSpd || CloudSync.getSpeed() || 1);
+    st.speed = 0;
+    st.acc = 0;
+    st._inSubs = true;
+    updateUI();
+    if (crisisTimer) clearTimeout(crisisTimer);
+    crisisTimer = setTimeout(() => {
+      crisisTimer = null;
+      if (st && st.period !== 'Fim de Jogo') {
+        openSubs(crisisObj);
+      }
+    }, 550);
   }
 
   function loop(now) {
@@ -495,16 +623,32 @@ const MatchEngine = (() => {
       if (st.bannerTimer <= 0) document.getElementById('goalBanner').classList.remove('show');
     }
 
+    if (st.netShake && st.netShake.t > 0) {
+      st.netShake.t = Math.max(0, st.netShake.t - dt);
+    }
+
+    // Atualiza anéis de impacto da palhetada
+    if (st.impacts && st.impacts.length) {
+      for (let i = st.impacts.length - 1; i >= 0; i--) {
+        const imp = st.impacts[i];
+        imp.r += dt * (imp.maxR * 2.9);
+        imp.alpha -= dt * 2.6;
+        if (imp.alpha <= 0 || imp.r >= imp.maxR) st.impacts.splice(i, 1);
+      }
+    }
+
     if (st.speed > 0 && (st.period === '1º Tempo' || st.period === '2º Tempo')) {
       st.acc += dt * (1.7 * st.speed);
-      while (st.acc >= 1) {
+      while (st.acc >= 1 && st.speed > 0) {
         st.acc -= 1; st.min += 1;
         simMinute();
+        if (st.speed === 0) break; // Crise pausou imediatamente
         if (st.period === '1º Tempo' && st.min >= 45) {
           st.min = 45; st.period = 'Intervalo';
           st._htPrevSpd = st.speed > 0 ? st.speed : (st._prevSpd || CloudSync.getSpeed() || 1);
           AudioFX.whistle(true);
           addFeed(45, '⏸', 'Fim do 1º tempo!');
+          showEventSeal('intervalo', `${st.hClub.abbr} ${st.hg} × ${st.ag} ${st.aClub.abbr}`, 1.9);
           const htLbl = document.getElementById('htScoreLbl');
           if (htLbl) htLbl.textContent = `${st.hClub.abbr} ${st.hg} × ${st.ag} ${st.aClub.abbr}`;
           const htBar = document.getElementById('halftimeBar');
@@ -521,15 +665,56 @@ const MatchEngine = (() => {
       updateUI();
     }
 
-    // Atualiza posições suaves
+    // Quique na trave (rebote firme após breve impacto)
+    if (st.ball.rebound) {
+      st.ball.rebound.delay -= dt;
+      if (st.ball.rebound.delay <= 0) {
+        st.ball.tx = st.ball.rebound.tx;
+        st.ball.ty = st.ball.rebound.ty;
+        st.ball.rebound = null;
+      }
+    }
+
+    // Atualiza posições suaves (bola + rastro + botões + goleiro de caixinha deslizando)
     const lerp = (a, b, t) => a + (b - a) * Math.min(1, t);
     const spd = st.speed === 0 ? 0.5 : (2.6 + st.speed * 0.7);
-    st.ball.x = lerp(st.ball.x, st.ball.tx, dt * spd * 1.4);
-    st.ball.y = lerp(st.ball.y, st.ball.ty, dt * spd * 1.4);
+    const ballSpd = st.ball.fast > 0 ? spd * 3.1 : spd * 1.45;
+    st.ball.x = lerp(st.ball.x, st.ball.tx, dt * ballSpd);
+    st.ball.y = lerp(st.ball.y, st.ball.ty, dt * ballSpd);
+    if (st.ball.fast > 0) {
+      st.ball.fast = Math.max(0, st.ball.fast - dt);
+      st.ballTrail.push({ x: st.ball.x, y: st.ball.y, a: 0.52 });
+      if (st.ballTrail.length > 7) st.ballTrail.shift();
+    } else if (st.ballTrail.length) {
+      st.ballTrail.shift();
+    }
+
     const hb = horizPos(st.hForm, true, st.hPost, st.hTac), ab = horizPos(st.aForm, false, st.aPost, st.aTac);
     const bx = (st.ball.x - 0.5) * 0.22, by = (st.ball.y - 0.5) * 0.14;
-    st.hNodes.forEach((n, i) => { n.x = lerp(n.x, clamp((hb[i].x + (i ? bx : 0)) * 100, 4, 96) / 100, dt * spd); n.y = lerp(n.y, clamp((hb[i].y + (i ? by : 0)) * 100, 6, 94) / 100, dt * spd); n.num = st.hSq[i].num; });
-    st.aNodes.forEach((n, i) => { n.x = lerp(n.x, clamp((ab[i].x + (i ? bx : 0)) * 100, 4, 96) / 100, dt * spd); n.y = lerp(n.y, clamp((ab[i].y + (i ? by : 0)) * 100, 6, 94) / 100, dt * spd); n.num = st.aSq[i].num; });
+    const gkTargetY = clamp(st.ball.y * 100, 35, 65) / 100;
+    const hGkClose = st.ball.x < 0.34 ? 0.068 : 0.042;
+    const aGkClose = st.ball.x > 0.66 ? 0.932 : 0.958;
+
+    st.hNodes.forEach((n, i) => {
+      if (i === 0) {
+        n.x = lerp(n.x, hGkClose, dt * spd * 1.4);
+        n.y = lerp(n.y, gkTargetY, dt * spd * 2.1);
+      } else {
+        n.x = lerp(n.x, clamp((hb[i].x + bx) * 100, 8, 92) / 100, dt * spd);
+        n.y = lerp(n.y, clamp((hb[i].y + by) * 100, 7, 93) / 100, dt * spd);
+      }
+      n.num = st.hSq[i].num;
+    });
+    st.aNodes.forEach((n, i) => {
+      if (i === 0) {
+        n.x = lerp(n.x, aGkClose, dt * spd * 1.4);
+        n.y = lerp(n.y, gkTargetY, dt * spd * 2.1);
+      } else {
+        n.x = lerp(n.x, clamp((ab[i].x + bx) * 100, 8, 92) / 100, dt * spd);
+        n.y = lerp(n.y, clamp((ab[i].y + by) * 100, 7, 93) / 100, dt * spd);
+      }
+      n.num = st.aSq[i].num;
+    });
 
     draw();
     raf = requestAnimationFrame(loop);
@@ -539,77 +724,119 @@ const MatchEngine = (() => {
     const c = document.getElementById('matchCanvas');
     if (!c) return;
     const r = c.parentElement.getBoundingClientRect();
-    const dpr = window.devicePixelRatio || 1;
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
     c.width = Math.max(300, Math.floor(r.width * dpr));
     c.height = Math.max(180, Math.floor(r.height * dpr));
+  }
+
+  function drawGoalNet(ctx, x, y, nw, nh, side) {
+    const shaking = st && st.netShake && st.netShake.side === side && st.netShake.t > 0;
+    const bulge = shaking ? Math.sin(st.netShake.t * 34) * nw * 0.42 : 0;
+    ctx.save();
+    ctx.fillStyle = 'rgba(255,255,255,0.12)';
+    ctx.strokeStyle = 'rgba(255,255,255,0.52)';
+    ctx.lineWidth = Math.max(1, nw * 0.08);
+    ctx.beginPath();
+    if (side === 'left') {
+      ctx.moveTo(x + nw, y);
+      ctx.quadraticCurveTo(x - bulge, y + nh / 2, x + nw, y + nh);
+      ctx.lineTo(x, y + nh);
+      ctx.lineTo(x, y);
+    } else {
+      ctx.moveTo(x, y);
+      ctx.quadraticCurveTo(x + nw + bulge, y + nh / 2, x, y + nh);
+      ctx.lineTo(x + nw, y + nh);
+      ctx.lineTo(x + nw, y);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
   }
 
   function draw() {
     const c = document.getElementById('matchCanvas');
     if (!c || !st) return;
     const ctx = c.getContext('2d'), w = c.width, h = c.height;
-    const pad = Math.min(w, h) * 0.045, pw = w - pad * 2, ph = h - pad * 2;
+    const padX = w * 0.042, padY = h * 0.068;
+    const pw = w - padX * 2, ph = h - padY * 2;
 
-    for (let i = 0; i < 10; i++) {
-      ctx.fillStyle = i % 2 === 0 ? '#166534' : '#1b7a40';
-      ctx.fillRect((w / 10) * i, 0, w / 10 + 1, h);
+    // 1. Mesa de futebol de botão (WebP leve + fallback nativo)
+    const mesaImg = getMesaImage();
+    if (mesaImg) {
+      ctx.drawImage(mesaImg, 0, 0, w, h);
+    } else {
+      drawMesaFallback(ctx, w, h, padX, padY, pw, ph);
     }
-    ctx.strokeStyle = 'rgba(255,255,255,0.8)'; ctx.lineWidth = Math.max(1.5, w * 0.0025);
-    ctx.strokeRect(pad, pad, pw, ph);
-    ctx.beginPath(); ctx.moveTo(w / 2, pad); ctx.lineTo(w / 2, h - pad); ctx.stroke();
-    ctx.beginPath(); ctx.arc(w / 2, h / 2, ph * 0.16, 0, Math.PI * 2); ctx.stroke();
-    ctx.strokeRect(pad, h / 2 - ph * 0.26, pw * 0.15, ph * 0.52);
-    ctx.strokeRect(w - pad - pw * 0.15, h / 2 - ph * 0.26, pw * 0.15, ph * 0.52);
 
-    const rad = Math.max(8, Math.min(w, h) * 0.025);
-    const drawTeam = (nodes, sq, col, isUserTeam) => {
+    // 2. Redes dos gols com balanço visual no gol
+    const goalY = padY + ph * 0.35;
+    const goalH = ph * 0.30;
+    const netW = Math.max(8, padX * 0.56);
+    drawGoalNet(ctx, padX - netW, goalY, netW, goalH, 'left');
+    drawGoalNet(ctx, w - padX, goalY, netW, goalH, 'right');
+
+    // 3. Anéis de impacto (palhetada / chute / trave)
+    if (st.impacts && st.impacts.length) {
+      st.impacts.forEach(imp => {
+        const ix = padX + imp.x * pw;
+        const iy = padY + imp.y * ph;
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, imp.alpha);
+        ctx.beginPath();
+        ctx.arc(ix, iy, imp.r, 0, Math.PI * 2);
+        ctx.strokeStyle = imp.color;
+        ctx.lineWidth = Math.max(1.5, w * 0.0028);
+        ctx.stroke();
+        ctx.restore();
+      });
+    }
+
+    // 4. Botões de acrílico + Goleiro de caixinha (zero shadowBlur)
+    const rad = Math.max(8.5, Math.min(w, h) * 0.031);
+    const drawTeam = (nodes, sq, club, isUserTeam) => {
       nodes.forEach((n, i) => {
         const pl = sq[i];
-        if (pl && pl.red) return; // Expulso sai do campo!
-        const x = pad + n.x * pw, y = pad + n.y * ph;
-
-        // Sombra suave
-        ctx.beginPath();
-        ctx.arc(x, y + 2, rad, 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(0,0,0,0.28)';
-        ctx.fill();
-
-        // Círculo da camisa
-        ctx.beginPath();
-        ctx.arc(x, y, rad, 0, Math.PI * 2);
-        ctx.fillStyle = i === 0 ? '#d97706' : col;
-        ctx.fill();
-        ctx.lineWidth = pl && pl.yCard ? Math.max(2.2, rad * 0.16) : 2;
-        ctx.strokeStyle = pl && pl.yCard ? '#facc15' : '#fff';
-        ctx.stroke();
-
-        // Número da camisa
-        ctx.fillStyle = '#fff';
-        ctx.font = `900 ${Math.max(8, Math.floor(rad * 0.92))}px system-ui, sans-serif`;
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(String(pl ? pl.num : n.num), x, y + 0.5);
-
-        // Barrinha discreta de energia abaixo dos jogadores do usuário
-        if (isUserTeam && pl) {
-          const ene = Math.max(0, Math.min(100, Math.round(pl.energy)));
-          const bw = rad * 2.15;
-          const bh = Math.max(3, rad * 0.26);
-          const bxBar = x - bw / 2;
-          const byBar = y + rad + Math.max(2.5, rad * 0.22);
-          ctx.fillStyle = 'rgba(4, 15, 10, 0.78)';
-          ctx.fillRect(bxBar, byBar, bw, bh);
-          ctx.fillStyle = ene >= 65 ? '#10b981' : ene >= 40 ? '#f59e0b' : '#ef4444';
-          ctx.fillRect(bxBar, byBar, bw * (ene / 100), bh);
+        if (pl && (pl.red || pl.offPitch)) return;
+        const x = padX + n.x * pw, y = padY + n.y * ph;
+        const num = pl ? pl.num : n.num;
+        const isYel = Boolean(pl && pl.yCard);
+        const ene = pl ? pl.energy : null;
+        if (i === 0) {
+          drawBoxKeeper(ctx, x, y, rad, club.c1, club.c2, num, isYel, isUserTeam, ene);
+        } else {
+          drawButtonPlayer(ctx, x, y, rad, club.c1, club.c2, num, isYel, isUserTeam, ene);
         }
       });
     };
-    drawTeam(st.hNodes, st.hSq, st.hClub.c1, st.userIsHome);
-    drawTeam(st.aNodes, st.aSq, st.aClub.c1, !st.userIsHome);
+    drawTeam(st.hNodes, st.hSq, st.hClub, st.userIsHome);
+    drawTeam(st.aNodes, st.aSq, st.aClub, !st.userIsHome);
 
-    const bx = pad + st.ball.x * pw, by = pad + st.ball.y * ph, br = Math.max(4, rad * 0.46);
-    ctx.beginPath(); ctx.arc(bx, by, br, 0, Math.PI * 2);
-    ctx.fillStyle = '#fff'; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = '#071a12'; ctx.stroke();
+    // 5. Rastro leve da bola em chutes fortes
+    const br = Math.max(4, rad * 0.42);
+    if (st.ballTrail && st.ballTrail.length) {
+      st.ballTrail.forEach((pt, idx) => {
+        const frac = (idx + 1) / st.ballTrail.length;
+        ctx.beginPath();
+        ctx.arc(padX + pt.x * pw, padY + pt.y * ph, br * (0.45 + frac * 0.45), 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(255, 255, 255, ${(frac * 0.34).toFixed(2)})`;
+        ctx.fill();
+      });
+    }
+
+    // 6. Bola (pastilha clássica de futebol de botão)
+    const bx = padX + st.ball.x * pw, by = padY + st.ball.y * ph;
+    ctx.beginPath();
+    ctx.arc(bx + 1, by + 1.5, br, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(0,0,0,0.34)';
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(bx, by, br, 0, Math.PI * 2);
+    ctx.fillStyle = '#ffffff';
+    ctx.fill();
+    ctx.lineWidth = Math.max(1.4, br * 0.28);
+    ctx.strokeStyle = '#071a12';
+    ctx.stroke();
   }
 
   function endMatch() {
@@ -759,75 +986,62 @@ const MatchEngine = (() => {
     `);
   }
 
-  function openSubs() {
+  function renderSubsModal() {
+    if (!st) return;
+    const sq = st.userIsHome ? st.hSq : st.aSq;
+    const form = st.userIsHome ? st.hForm : st.aForm;
+    openSubModalDOM(renderSubModalHTML({
+      sq,
+      form,
+      subsUsed: st.subs,
+      maxSubs: 5,
+      pendingSubs: st.pendingSubs,
+      selectedOut: App._subOut,
+      mobileTab: st.subMobileTab,
+      crisis: st.crisis,
+      gkFixed: st.gkFixed
+    }));
+  }
+
+  function openSubs(crisisObj = null) {
     if (!st || st.period === 'Fim de Jogo') return;
     if (!st._inSubs) {
       st._prevSpd = st.speed > 0 ? st.speed : (st._prevSpd || CloudSync.getSpeed() || 1);
       st._inSubs = true;
     }
     st.speed = 0;
+    st.acc = 0;
+    st.pendingSubs = [];
+    st.crisis = crisisObj || null;
+    st.gkFixed = false;
+    if (crisisObj && crisisObj.type === 'injury') {
+      App._subOut = crisisObj.playerIdx;
+      st.subMobileTab = 'bench';
+    } else {
+      App._subOut = null;
+      st.subMobileTab = 'pitch';
+    }
+    App._subIn = null;
     updateUI();
-    App._subOut = null; App._subIn = null;
-    renderSubsModal(st.userIsHome ? st.hSq : st.aSq);
+    renderSubsModal();
   }
 
-  function renderSubsModal(sq) {
-    const outPick = App._subOut !== null ? sq[App._subOut] : null;
-    const inPick = App._subIn !== null ? sq[App._subIn] : null;
-    const bench = sq.slice(11, 18).map((p, i) => ({ p, idx: 11 + i })).filter(x => !x.p.subbedOut);
-
-    openModal(`
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-        <div>
-          <h3 style="margin:0;">Substituições (${st.subs}/5)</h3>
-          <div style="font-size:0.72rem;color:var(--muted);">Escolha quem sai e quem entra (2 toques)</div>
-        </div>
-        <button class="btn btn-secondary btn-sm" data-action="close-subs">Voltar</button>
-      </div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-        <div>
-          <span class="kicker">Sai (Em Campo)</span>
-          <div style="display:flex;flex-direction:column;gap:5px;margin-top:6px;max-height:270px;overflow-y:auto;">
-            ${sq.slice(0, 11).map((p, i) => {
-              if (p.red) return '';
-              const ene = Math.round(p.energy);
-              const isTired = ene < 60;
-              const eneCls = ene < 40 ? 'ene-low' : isTired ? 'ene-mid' : 'ene-ok';
-              const rowCls = [
-                'squad-row',
-                App._subOut === i ? 'selected' : '',
-                isTired ? 'sub-tired' : '',
-                p.yCard ? 'sub-booked' : ''
-              ].filter(Boolean).join(' ');
-              return `<div class="${rowCls}" data-action="pick-sub-out" data-idx="${i}">
-                <span class="pos-b pos-${p.pos}">${p.pos}</span>
-                <span style="flex:1;font-size:0.76rem;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${p.yCard ? '🟨 ' : ''}${p.short}</span>
-                <span class="tabular sub-ene-pill ${eneCls}">${ene}%</span>
-              </div>`;
-            }).join('')}
-          </div>
-        </div>
-        <div>
-          <span class="kicker">Entra (Banco)</span>
-          <div style="display:flex;flex-direction:column;gap:5px;margin-top:6px;max-height:270px;overflow-y:auto;">
-            ${bench.length ? bench.map(({ p, idx }) => {
-              const ene = Math.round(p.energy);
-              return `<div class="squad-row ${App._subIn === idx ? 'selected' : ''}" data-action="pick-sub-in" data-idx="${idx}">
-                <span class="pos-b pos-${p.pos}">${p.pos}</span>
-                <span style="flex:1;font-size:0.76rem;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${p.short}</span>
-                <span class="tabular" style="font-size:0.72rem;color:var(--gold);font-weight:800;">${p.ovr}</span>
-                <span class="tabular" style="font-size:0.68rem;color:#6ee7b7;">${ene}%</span>
-              </div>`;
-            }).join('') : `<div style="font-size:0.76rem;color:var(--muted);padding:8px;">Sem reservas disponíveis.</div>`}
-          </div>
-        </div>
-      </div>
-      <div class="sub-summary">${outPick || inPick
-        ? `Sai: <strong>${outPick ? outPick.short : '—'}</strong> → Entra: <strong style="color:var(--emerald);">${inPick ? inPick.short : '—'}</strong>`
-        : 'Dica: jogadores com energia < 60% ou cartão amarelo ficam destacados.'}
-      </div>
-      <button class="btn btn-primary" style="width:100%;margin-top:10px;" data-action="confirm-sub" ${(st.subs >= 5 || App._subOut === null || App._subIn === null) ? 'disabled' : ''}>Confirmar Substituição</button>
-    `);
+  function resumeAfterSubs() {
+    App._subOut = null;
+    App._subIn = null;
+    closeSubModalDOM();
+    if (!st) return;
+    st.pendingSubs = [];
+    st.crisis = null;
+    st.gkFixed = false;
+    st._inSubs = false;
+    if (st.period !== 'Intervalo' && st.period !== 'Fim de Jogo') {
+      st.speed = st._prevSpd || CloudSync.getSpeed() || 1;
+    }
+    lastT = performance.now();
+    updateUI();
+    draw();
+    ensureLoop();
   }
 
   return {
@@ -844,7 +1058,7 @@ const MatchEngine = (() => {
       if (st.userIsHome) st.hPost = v; else st.aPost = v;
       App.save.posture = v;
       updateUI();
-      addFeed(st.min, '📋', `Postura alterada para ${POSTURES[v].lbl}.`);
+      addFeed(st.min, '📋', `Postura alterada para ${POSTURE_LABELS[v] || POSTURES[v].lbl}.`);
     },
     setStyle: v => {
       if (!st) return;
@@ -852,6 +1066,14 @@ const MatchEngine = (() => {
       App.save.style = v;
       updateUI();
       addFeed(st.min, '📋', `Estilo alterado para ${STYLES[v].lbl}.`);
+    },
+    showTimelineTip: tip => {
+      const el = document.getElementById('sbTimelineDetail');
+      if (!el || !tip) return;
+      el.textContent = tip;
+      el.classList.remove('hidden');
+      if (tipTimer) clearTimeout(tipTimer);
+      tipTimer = setTimeout(() => { el.classList.add('hidden'); }, 3500);
     },
     halftimeTalk: (choice = 'skip') => {
       if (!st) return;
@@ -864,7 +1086,7 @@ const MatchEngine = (() => {
         addFeed(45, '🗣️', 'Intervalo: Técnico pede calma, posse de bola e organização defensiva!');
       } else if (choice === 'elogio') {
         st.htTalk = 'elogio';
-        user11.forEach(p => { if (p && !p.red) p.energy = Math.min(100, Math.round(p.energy + 5)); });
+        user11.forEach(p => { if (p && !p.red && !p.offPitch) p.energy = Math.min(100, Math.round(p.energy + 5)); });
         addFeed(45, '🗣️', 'Intervalo: Técnico elogia o grupo e renova o fôlego dos titulares (+5% energia)!');
       } else {
         st.htTalk = null;
@@ -885,67 +1107,178 @@ const MatchEngine = (() => {
         MatchEngine.halftimeTalk('skip');
       }
     },
-    openSubs,
+    openSubs: () => openSubs(null),
+    setSubTab: tab => {
+      if (!st) return;
+      st.subMobileTab = tab === 'bench' ? 'bench' : 'pitch';
+      renderSubsModal();
+    },
     pickSubOut: i => {
       if (!st) return;
-      App._subOut = Number(i);
-      renderSubsModal(st.userIsHome ? st.hSq : st.aSq);
+      const idx = Number(i);
+      const sq = st.userIsHome ? st.hSq : st.aSq;
+      const p = sq[idx];
+      if (!p || idx < 0 || idx >= 11 || p.red || p.offPitch) return;
+      // Se já estava na fila, remove da fila para permitir nova escolha
+      const existing = st.pendingSubs.findIndex(x => x.outIdx === idx);
+      if (existing >= 0) {
+        const rem = st.pendingSubs.splice(existing, 1)[0];
+        if (rem && rem.forGk) st.gkFixed = false;
+      }
+      App._subOut = idx;
+      st.subMobileTab = 'bench';
+      renderSubsModal();
     },
     pickSubIn: i => {
       if (!st) return;
-      App._subIn = Number(i);
-      renderSubsModal(st.userIsHome ? st.hSq : st.aSq);
-    },
-    confirmSub: () => {
-      if (!st || st.subs >= 5 || App._subOut === null || App._subIn === null) return;
+      const idx = Number(i);
       const sq = st.userIsHome ? st.hSq : st.aSq;
-      const outIdx = App._subOut, inIdx = App._subIn;
-      const outP = sq[outIdx], inP = sq[inIdx];
-      if (!outP || !inP || outIdx < 0 || outIdx >= 11 || inIdx < 11 || outP.red || inP.subbedOut) return;
+      const inP = sq[idx];
+      if (!inP || idx < 11 || inP.subbedOut || inP.red) return;
 
-      sq[outIdx] = inP;
-      sq[inIdx] = outP;
-      outP.subbedOut = true;
-      st.subs++;
-
-      // Atualiza imediatamente o número/nó desenhado no campo 2D
-      const nodes = st.userIsHome ? st.hNodes : st.aNodes;
-      if (nodes[outIdx]) nodes[outIdx].num = inP.num;
-
-      addFeed(st.min, '🔄', `Entra ${inP.short}, sai ${outP.short}.`, 'sub');
-
-      App._subOut = null;
-      App._subIn = null;
-      st._inSubs = false;
-      closeModal();
-
-      if (st.period !== 'Intervalo' && st.period !== 'Fim de Jogo') {
-        st.speed = st._prevSpd || CloudSync.getSpeed() || 1;
+      // Clicar novamente num reserva já enfileirado remove a troca pendente
+      const existing = st.pendingSubs.findIndex(x => x.inIdx === idx);
+      if (existing >= 0) {
+        const rem = st.pendingSubs.splice(existing, 1)[0];
+        if (rem && rem.forGk) st.gkFixed = false;
+        renderSubsModal();
+        return;
       }
-      lastT = performance.now();
-      updateUI();
-      draw();
-      ensureLoop();
-    },
-    closeSubs: () => {
-      closeModal();
-      App._subOut = null;
-      App._subIn = null;
-      if (st) {
-        st._inSubs = false;
-        if (st.period !== 'Intervalo' && st.period !== 'Fim de Jogo') {
-          st.speed = st._prevSpd || CloudSync.getSpeed() || 1;
+
+      if (st.subs + st.pendingSubs.length >= 5) {
+        showToast('Limite de 5 substituições atingido.');
+        return;
+      }
+
+      const isGkCrisis = Boolean(st.crisis && st.crisis.type === 'red' && st.crisis.isGK && !st.gkFixed);
+      if (App._subOut === null) {
+        if (isGkCrisis) {
+          showToast('Escolha um titular de linha para sair e colocar o goleiro.');
+          st.subMobileTab = 'pitch';
+          renderSubsModal();
+        } else {
+          showToast('Selecione primeiro o titular que vai sair.');
+          st.subMobileTab = 'pitch';
+          renderSubsModal();
         }
-        lastT = performance.now();
-        updateUI();
-        ensureLoop();
+        return;
       }
+
+      const outIdx = App._subOut;
+      // Substitui troca anterior do mesmo titular, se houver
+      const prevOut = st.pendingSubs.findIndex(x => x.outIdx === outIdx);
+      if (prevOut >= 0) st.pendingSubs.splice(prevOut, 1);
+
+      const forGk = Boolean(isGkCrisis && outIdx > 0);
+      st.pendingSubs.push({ outIdx, inIdx: idx, forGk });
+      if (forGk) st.gkFixed = true;
+      App._subOut = null;
+      st.subMobileTab = 'pitch';
+      renderSubsModal();
+    },
+    removePendingSub: k => {
+      if (!st) return;
+      const idx = Number(k);
+      if (idx >= 0 && idx < st.pendingSubs.length) {
+        const rem = st.pendingSubs.splice(idx, 1)[0];
+        if (rem && rem.forGk) st.gkFixed = false;
+        renderSubsModal();
+      }
+    },
+    improviseGk: i => {
+      if (!st || !st.crisis || !st.crisis.isGK) return;
+      const idx = Number(i);
+      const sq = st.userIsHome ? st.hSq : st.aSq;
+      const nodes = st.userIsHome ? st.hNodes : st.aNodes;
+      if (idx < 1 || idx >= 11 || !sq[idx] || sq[idx].red || sq[idx].offPitch) return;
+      const tmp = sq[0];
+      sq[0] = sq[idx];
+      sq[idx] = tmp;
+      if (nodes[0]) nodes[0].num = sq[0].num;
+      if (nodes[idx]) nodes[idx].num = sq[idx].num;
+      st.gkFixed = true;
+      // Remove qualquer troca pendente envolvendo o índice improvisado
+      st.pendingSubs = st.pendingSubs.filter(x => x.outIdx !== idx && !x.forGk);
+      addFeed(st.min, '🧤', `${sq[0].short} vai improvisado para o gol após a expulsão!`, 'sub');
+      renderSubsModal();
+    },
+    confirmSubsBatch: () => {
+      if (!st) return;
+      const sq = st.userIsHome ? st.hSq : st.aSq;
+      const nodes = st.userIsHome ? st.hNodes : st.aNodes;
+      const myAbbr = (st.userIsHome ? st.hClub : st.aClub).abbr;
+
+      if (st.crisis && st.crisis.type === 'red' && st.crisis.isGK && !st.gkFixed) {
+        showToast('Coloque um goleiro reserva ou improvise um titular no gol antes de voltar.');
+        return;
+      }
+      if (st.crisis && st.crisis.type === 'injury') {
+        const hasSwap = st.pendingSubs.some(x => x.outIdx === st.crisis.playerIdx);
+        if (!hasSwap) {
+          showToast('Substitua o jogador lesionado para voltar ao jogo.');
+          return;
+        }
+      }
+
+      st.pendingSubs.forEach(item => {
+        if (st.subs >= 5) return;
+        const { outIdx, inIdx, forGk } = item;
+        const outP = sq[outIdx], inP = sq[inIdx];
+        if (!outP || !inP || outIdx < 0 || outIdx >= 11 || inIdx < 11 || inP.subbedOut) return;
+
+        if (forGk && sq[0] && sq[0].red) {
+          const expelledGk = sq[0];
+          sq[0] = inP;
+          sq[outIdx] = expelledGk;
+          sq[inIdx] = outP;
+          outP.subbedOut = true;
+          outP.injuredInMatch = false;
+          st.subs++;
+          if (nodes[0]) nodes[0].num = inP.num;
+          addFeed(st.min, '🔄', `Entra ${inP.short} (🧤 Gol), sai ${outP.short}.`, 'sub');
+          addTimelineEvent(st.min, 'sub', '🔄', `${myAbbr}: Entra ${inP.short} (Gol), sai ${outP.short}`);
+        } else {
+          sq[outIdx] = inP;
+          sq[inIdx] = outP;
+          outP.subbedOut = true;
+          outP.injuredInMatch = false;
+          st.subs++;
+          if (nodes[outIdx]) nodes[outIdx].num = inP.num;
+          addFeed(st.min, '🔄', `Entra ${inP.short}, sai ${outP.short}.`, 'sub');
+          addTimelineEvent(st.min, 'sub', '🔄', `${myAbbr}: Entra ${inP.short}, sai ${outP.short}`);
+        }
+      });
+
+      resumeAfterSubs();
+    },
+    continueWithTen: () => {
+      if (!st || !st.crisis || st.crisis.type !== 'injury') return;
+      const sq = st.userIsHome ? st.hSq : st.aSq;
+      const p = sq[st.crisis.playerIdx];
+      if (p) {
+        p.offPitch = true;
+        p.injuredInMatch = false;
+      }
+      const myAbbr = (st.userIsHome ? st.hClub : st.aClub).abbr;
+      addFeed(st.min, '⚠️', `${myAbbr} sem substituições disponíveis: segue com 10 jogadores em campo!`, 'card-r');
+      resumeAfterSubs();
+    },
+    confirmSub: () => MatchEngine.confirmSubsBatch(),
+    closeSubs: () => {
+      if (st && st.crisis && (st.crisis.type === 'injury' || (st.crisis.type === 'red' && st.crisis.isGK && !st.gkFixed))) {
+        showToast('Resolva a situação em campo antes de retomar a partida.');
+        return;
+      }
+      resumeAfterSubs();
     },
     penDone: (ph, pa) => finalizePostMatch(ph, pa),
     exit: () => {
       if (raf) cancelAnimationFrame(raf);
+      if (crisisTimer) { clearTimeout(crisisTimer); crisisTimer = null; }
+      if (tipTimer) { clearTimeout(tipTimer); tipTimer = null; }
       raf = null;
       st = null;
+      closeSubModalDOM();
       closeModal();
       matchHooks.onExit();
       if (App.save && App.save.board && App.save.board.fired) {

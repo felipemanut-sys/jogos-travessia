@@ -131,6 +131,257 @@ function getManagerAvatarSVG(avatarId = 'av1', size = 64) {
   </svg>`;
 }
 
+/* =====================================================================
+   ASSETS DA PARTIDA (MESA DE BOTÃO + SELOS 2x2) & DESENHO NO CANVAS
+   (Zero shadowBlur / filtros pesados de GPU)
+   ===================================================================== */
+const matchAssets = {
+  mesaImg: null,
+  mesaLoaded: false,
+  mesaFailed: false,
+  selosImg: null,
+  selosLoaded: false,
+  selosFailed: false,
+  initialized: false
+};
+
+function preloadMatchAssets() {
+  if (matchAssets.initialized || typeof Image === 'undefined') return matchAssets;
+  matchAssets.initialized = true;
+
+  const mesa = new Image();
+  mesa.onload = () => { matchAssets.mesaLoaded = true; matchAssets.mesaFailed = false; };
+  mesa.onerror = () => { matchAssets.mesaFailed = true; matchAssets.mesaLoaded = false; };
+  mesa.src = 'img/mesa-botao.webp';
+  matchAssets.mesaImg = mesa;
+
+  const selos = new Image();
+  selos.onload = () => { matchAssets.selosLoaded = true; matchAssets.selosFailed = false; };
+  selos.onerror = () => { matchAssets.selosFailed = true; matchAssets.selosLoaded = false; };
+  selos.src = 'img/selos-eventos.webp';
+  matchAssets.selosImg = selos;
+
+  return matchAssets;
+}
+
+function getMesaImage() {
+  preloadMatchAssets();
+  if (matchAssets.mesaLoaded && !matchAssets.mesaFailed && matchAssets.mesaImg && matchAssets.mesaImg.naturalWidth > 0) {
+    return matchAssets.mesaImg;
+  }
+  return null;
+}
+
+const SEAL_META = {
+  gol:       { title: 'GOL!',       icon: '⚽', cls: 'seal-gol' },
+  expulsao:  { title: 'EXPULSÃO!',  icon: '🟥', cls: 'seal-expulsao' },
+  lesao:     { title: 'LESÃO!',     icon: '🚑', cls: 'seal-lesao' },
+  intervalo: { title: 'INTERVALO!', icon: '⏸',  cls: 'seal-intervalo' }
+};
+
+function renderEventSealHTML(type, subtitle = '') {
+  preloadMatchAssets();
+  const meta = SEAL_META[type] || SEAL_META.gol;
+  const subHtml = subtitle ? `<div class="event-seal-sub">${subtitle}</div>` : '';
+  if (!matchAssets.selosFailed) {
+    return `
+      <div class="event-seal-wrap ${meta.cls}">
+        <div class="event-seal-sprite ${meta.cls}" role="img" aria-label="${meta.title}"></div>
+        ${subHtml}
+      </div>`;
+  }
+  return `
+    <div class="event-seal-wrap ${meta.cls}">
+      <div class="event-seal-fallback ${meta.cls}">
+        <span class="event-seal-icon">${meta.icon}</span>
+        <strong class="event-seal-title">${meta.title}</strong>
+      </div>
+      ${subHtml}
+    </div>`;
+}
+
+function drawMesaFallback(ctx, w, h, padX, padY, pw, ph) {
+  // Moldura de madeira da mesa de futebol de botão
+  ctx.fillStyle = '#5b2c16';
+  ctx.fillRect(0, 0, w, h);
+  const frame = Math.max(6, Math.min(w, h) * 0.028);
+  ctx.strokeStyle = '#8b4513';
+  ctx.lineWidth = Math.max(2, frame * 0.25);
+  ctx.strokeRect(frame * 0.4, frame * 0.4, w - frame * 0.8, h - frame * 0.8);
+
+  // Cantoneiras douradas simples
+  const cSz = frame * 1.3;
+  ctx.fillStyle = '#b88b3a';
+  ctx.fillRect(0, 0, cSz, cSz);
+  ctx.fillRect(w - cSz, 0, cSz, cSz);
+  ctx.fillRect(0, h - cSz, cSz, cSz);
+  ctx.fillRect(w - cSz, h - cSz, cSz, cSz);
+
+  // Feltro listrado
+  const fx = frame, fy = frame, fw = w - frame * 2, fh = h - frame * 2;
+  const stripes = 12;
+  const sw = fw / stripes;
+  for (let i = 0; i < stripes; i++) {
+    ctx.fillStyle = i % 2 === 0 ? '#166534' : '#1b7a40';
+    ctx.fillRect(fx + sw * i, fy, sw + 1, fh);
+  }
+
+  // Marcações do campo
+  ctx.strokeStyle = 'rgba(255,255,255,0.82)';
+  ctx.lineWidth = Math.max(1.5, w * 0.0024);
+  ctx.strokeRect(padX, padY, pw, ph);
+  ctx.beginPath();
+  ctx.moveTo(w / 2, padY);
+  ctx.lineTo(w / 2, h - padY);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(w / 2, h / 2, ph * 0.16, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(w / 2, h / 2, Math.max(2.5, w * 0.004), 0, Math.PI * 2);
+  ctx.fillStyle = 'rgba(255,255,255,0.88)';
+  ctx.fill();
+  ctx.strokeRect(padX, h / 2 - ph * 0.27, pw * 0.15, ph * 0.54);
+  ctx.strokeRect(w - padX - pw * 0.15, h / 2 - ph * 0.27, pw * 0.15, ph * 0.54);
+  ctx.strokeRect(padX, h / 2 - ph * 0.13, pw * 0.055, ph * 0.26);
+  ctx.strokeRect(w - padX - pw * 0.055, h / 2 - ph * 0.13, pw * 0.055, ph * 0.26);
+}
+
+function drawRoundedRectPath(ctx, x, y, w, h, r) {
+  const rr = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + rr, y);
+  ctx.lineTo(x + w - rr, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + rr);
+  ctx.lineTo(x + w, y + h - rr);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - rr, y + h);
+  ctx.lineTo(x + rr, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - rr);
+  ctx.lineTo(x, y + rr);
+  ctx.quadraticCurveTo(x, y, x + rr, y);
+  ctx.closePath();
+}
+
+function drawButtonPlayer(ctx, x, y, rad, c1, c2, num, isYellow, isUserTeam, energy) {
+  const ringCol = c2 && c2.toLowerCase() !== (c1 || '').toLowerCase() ? c2 : '#f8fafc';
+
+  // Sombra curta simples (sem shadowBlur)
+  ctx.beginPath();
+  ctx.arc(x + rad * 0.12, y + rad * 0.22, rad * 1.02, 0, Math.PI * 2);
+  ctx.fillStyle = 'rgba(0,0,0,0.34)';
+  ctx.fill();
+
+  // Corpo externo de acrílico (cor primária)
+  ctx.beginPath();
+  ctx.arc(x, y, rad, 0, Math.PI * 2);
+  ctx.fillStyle = c1 || '#16a34a';
+  ctx.fill();
+
+  // Aro externo brilhante (ou amarelo se amarelado)
+  ctx.lineWidth = isYellow ? Math.max(2.4, rad * 0.2) : Math.max(1.8, rad * 0.14);
+  ctx.strokeStyle = isYellow ? '#facc15' : 'rgba(255,255,255,0.88)';
+  ctx.stroke();
+
+  // Anel interno com cor secundária do clube
+  ctx.beginPath();
+  ctx.arc(x, y, rad * 0.74, 0, Math.PI * 2);
+  ctx.strokeStyle = ringCol;
+  ctx.lineWidth = Math.max(1.8, rad * 0.16);
+  ctx.stroke();
+
+  // Miolo central
+  ctx.beginPath();
+  ctx.arc(x, y, rad * 0.58, 0, Math.PI * 2);
+  ctx.fillStyle = c1 || '#16a34a';
+  ctx.fill();
+
+  // Reflexo sutil superior de acrílico (arco translúcido leve)
+  ctx.beginPath();
+  ctx.arc(x, y, rad * 0.86, Math.PI * 1.12, Math.PI * 1.88);
+  ctx.strokeStyle = 'rgba(255,255,255,0.32)';
+  ctx.lineWidth = Math.max(1.2, rad * 0.11);
+  ctx.stroke();
+
+  // Número central bem legível (contorno escuro + preenchimento branco)
+  ctx.font = `900 ${Math.max(8, Math.floor(rad * 0.9))}px system-ui, sans-serif`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.lineWidth = Math.max(2, rad * 0.2);
+  ctx.strokeStyle = 'rgba(4, 15, 10, 0.82)';
+  ctx.strokeText(String(num), x, y + 0.5);
+  ctx.fillStyle = '#ffffff';
+  ctx.fillText(String(num), x, y + 0.5);
+
+  // Barrinha discreta de energia abaixo dos jogadores do usuário
+  if (isUserTeam && typeof energy === 'number') {
+    const ene = Math.max(0, Math.min(100, Math.round(energy)));
+    const bw = rad * 2.15;
+    const bh = Math.max(3, rad * 0.24);
+    const bxBar = x - bw / 2;
+    const byBar = y + rad + Math.max(2.5, rad * 0.22);
+    ctx.fillStyle = 'rgba(4, 15, 10, 0.8)';
+    ctx.fillRect(bxBar, byBar, bw, bh);
+    ctx.fillStyle = ene >= 65 ? '#10b981' : ene >= 40 ? '#f59e0b' : '#ef4444';
+    ctx.fillRect(bxBar, byBar, bw * (ene / 100), bh);
+  }
+}
+
+function drawBoxKeeper(ctx, x, y, rad, c1, c2, num, isYellow, isUserTeam, energy) {
+  const kw = Math.max(10, rad * 1.05);
+  const kh = Math.max(22, rad * 2.3);
+  const rx = x - kw / 2;
+  const ry = y - kh / 2;
+  const corner = Math.max(3, rad * 0.24);
+  const bodyCol = '#d97706';
+  const stripeCol = c1 || '#0f172a';
+
+  // Sombra retangular curta (sem shadowBlur)
+  drawRoundedRectPath(ctx, rx + rad * 0.14, ry + rad * 0.2, kw, kh, corner);
+  ctx.fillStyle = 'rgba(0,0,0,0.36)';
+  ctx.fill();
+
+  // Corpo da caixinha do goleiro
+  drawRoundedRectPath(ctx, rx, ry, kw, kh, corner);
+  ctx.fillStyle = bodyCol;
+  ctx.fill();
+
+  // Faixa central com a cor do clube
+  ctx.fillStyle = stripeCol;
+  ctx.fillRect(rx + 2, ry + kh * 0.28, kw - 4, kh * 0.44);
+
+  // Brilho acrílico superior fino
+  ctx.fillStyle = 'rgba(255,255,255,0.28)';
+  ctx.fillRect(rx + 2, ry + 2, kw - 4, Math.max(2, kh * 0.12));
+
+  // Borda externa
+  drawRoundedRectPath(ctx, rx, ry, kw, kh, corner);
+  ctx.lineWidth = isYellow ? Math.max(2.2, rad * 0.18) : Math.max(1.6, rad * 0.13);
+  ctx.strokeStyle = isYellow ? '#facc15' : 'rgba(255,255,255,0.92)';
+  ctx.stroke();
+
+  // Número do goleiro
+  ctx.font = `900 ${Math.max(8, Math.floor(rad * 0.78))}px system-ui, sans-serif`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.lineWidth = Math.max(2, rad * 0.18);
+  ctx.strokeStyle = 'rgba(4, 15, 10, 0.85)';
+  ctx.strokeText(String(num), x, y + 0.5);
+  ctx.fillStyle = '#ffffff';
+  ctx.fillText(String(num), x, y + 0.5);
+
+  if (isUserTeam && typeof energy === 'number') {
+    const ene = Math.max(0, Math.min(100, Math.round(energy)));
+    const bw = Math.max(kw * 1.5, rad * 1.9);
+    const bh = Math.max(3, rad * 0.22);
+    const bxBar = x - bw / 2;
+    const byBar = ry + kh + Math.max(2.5, rad * 0.2);
+    ctx.fillStyle = 'rgba(4, 15, 10, 0.8)';
+    ctx.fillRect(bxBar, byBar, bw, bh);
+    ctx.fillStyle = ene >= 65 ? '#10b981' : ene >= 40 ? '#f59e0b' : '#ef4444';
+    ctx.fillRect(bxBar, byBar, bw * (ene / 100), bh);
+  }
+}
+
 export {
   getOfficialLogoSVG,
   getClubBadgeSVG,
@@ -142,5 +393,11 @@ export {
   showScreen,
   openModal,
   closeModal,
-  showToast
+  showToast,
+  preloadMatchAssets,
+  getMesaImage,
+  renderEventSealHTML,
+  drawMesaFallback,
+  drawButtonPlayer,
+  drawBoxKeeper
 };

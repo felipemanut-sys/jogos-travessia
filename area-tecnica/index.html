@@ -546,12 +546,14 @@
           <div class="sb-timeline-extra" id="sbProgressExtra"></div>
           <span class="sb-tick" id="sbHalfTick" style="left:48%;"></span>
           <span class="sb-tick sb-tick-90" id="sb90Tick" style="left:96%;"></span>
+          <div class="sb-timeline-markers" id="sbTimelineMarkers"></div>
         </div>
         <div class="sb-timeline-labels tabular">
           <span>0'</span>
           <span>INT</span>
           <span>90' <em id="sbExtraLbl">+2'</em></span>
         </div>
+        <div id="sbTimelineDetail" class="sb-timeline-detail hidden"></div>
       </div>
     </section>
 
@@ -560,11 +562,14 @@
         <div class="canvas-stage">
           <canvas id="matchCanvas"></canvas>
           <div class="goal-banner" id="goalBanner">
-            <div class="goal-ribbon" id="goalRibbon">
-              <h2 id="goalTitle" class="goal-title">GOOOOL!</h2>
-              <p id="goalText" class="goal-sub"></p>
-            </div>
+            <div id="goalSealHost" class="goal-seal-host"></div>
           </div>
+        </div>
+
+        <div class="quick-posture-bar" id="quickPostureBar" role="group" aria-label="Postura tática rápida">
+          <button type="button" class="qp-btn qp-def" data-action="m-posture" data-val="retranca">🛡️ Segurar Resultado</button>
+          <button type="button" class="qp-btn qp-bal" data-action="m-posture" data-val="equilibrado">⚖️ Equilibrado</button>
+          <button type="button" class="qp-btn qp-atk" data-action="m-posture" data-val="pressao">🔥 Tudo ou Nada</button>
         </div>
 
         <div class="match-controls">
@@ -574,11 +579,6 @@
             <button class="seg-btn" data-action="m-speed" data-val="2">2x</button>
             <button class="seg-btn" data-action="m-speed" data-val="4">4x</button>
           </div>
-          <div class="seg-group" id="livePostureGroup">
-            <button class="seg-btn" data-action="m-posture" data-val="retranca">Retranca</button>
-            <button class="seg-btn" data-action="m-posture" data-val="equilibrado">Equil.</button>
-            <button class="seg-btn" data-action="m-posture" data-val="pressao">Pressão</button>
-          </div>
           <div class="seg-group" id="liveStyleGroup">
             <button class="seg-btn" data-action="m-style" data-val="toque">Toque</button>
             <button class="seg-btn" data-action="m-style" data-val="contra">Contra</button>
@@ -586,6 +586,8 @@
           </div>
           <button class="btn btn-secondary btn-sm" data-action="open-subs">🔄 Subs (<span id="subLbl" class="tabular">0/5</span>)</button>
         </div>
+
+        <button type="button" id="staffAlertsBar" class="staff-alerts-bar hidden" data-action="open-subs"></button>
 
         <div id="halftimeBar" class="ht-talk-card hidden">
           <div class="ht-talk-head">
@@ -649,6 +651,9 @@
        ===================================================================== -->
   <div id="modalGeneric" class="modal-bg hidden">
     <div class="modal-box" id="modalGenericBody"></div>
+  </div>
+  <div id="sub-modal" class="modal-bg hidden" role="dialog" aria-modal="true" aria-labelledby="subModalTitle">
+    <div class="modal-box sub-modal-box" id="subModalBody"></div>
   </div>
   <input type="file" id="importSaveInput" accept=".json,application/json" class="hidden" />
   <div id="toast" class="toast" role="status"></div>
