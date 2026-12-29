@@ -2,7 +2,7 @@ import { W, GROUND_Y, clamp } from '../constants.js';
 import { game } from '../state.js';
 import { HERO_ORDER, BOSS_LIST } from '../data/roster.js';
 import { getFighterSpec } from '../data/alt-costumes.js';
-import { preloadSprites, drawPortraitImage, drawFighterSprite } from './sprites.js';
+import { preloadSprites, drawPortraitImage, drawFighterSprite, GROUND_SETTLE_PX } from './sprites.js';
 import {
   INK,
   getBodyProfile,
@@ -330,20 +330,21 @@ export function drawFighter(ctx, f) {
     entryY = -(1 - e) * 90;
   }
 
-  // Sombra translúcida suave no chão abaixo dos pés (ancoragem na perspectiva da arena)
+  // Sombra translúcida suave centralizada em GROUND_Y (encolhe e clareia no pulo)
   const airH = clamp((GROUND_Y - (f.y + entryY + floatY)) / 280, 0, 1);
   const shX = f.x + entryX;
-  const shRx = (bp.shoulder + 28) * scale * (1 - airH * 0.42);
-  const shRy = 14 * (1 - airH * 0.38);
-  const shAlpha = 1 - airH * 0.62;
+  const shY = GROUND_Y;
+  const shRx = (bp.shoulder + 34) * scale * (1 - airH * 0.44);
+  const shRy = 14 * (1 - airH * 0.4);
+  const shAlpha = 1 - airH * 0.64;
   ctx.save();
-  ctx.fillStyle = `rgba(6, 8, 15, ${(0.22 * shAlpha).toFixed(3)})`;
+  ctx.fillStyle = `rgba(6, 8, 15, ${(0.24 * shAlpha).toFixed(3)})`;
   ctx.beginPath();
-  ctx.ellipse(shX, GROUND_Y + 5, shRx * 1.18, shRy * 1.24, 0, 0, Math.PI * 2);
+  ctx.ellipse(shX, shY, shRx * 1.16, shRy * 1.22, 0, 0, Math.PI * 2);
   ctx.fill();
-  ctx.fillStyle = `rgba(6, 8, 15, ${(0.38 * shAlpha).toFixed(3)})`;
+  ctx.fillStyle = `rgba(6, 8, 15, ${(0.42 * shAlpha).toFixed(3)})`;
   ctx.beginPath();
-  ctx.ellipse(shX, GROUND_Y + 4, shRx * 0.86, shRy * 0.84, 0, 0, Math.PI * 2);
+  ctx.ellipse(shX, shY, shRx * 0.84, shRy * 0.82, 0, 0, Math.PI * 2);
   ctx.fill();
   ctx.restore();
 
@@ -395,17 +396,22 @@ export function drawFighter(ctx, f) {
     ctx.restore();
   }
 
-  // Sprite ilustrado WebP (folha 3x2 com 6 poses ancoradas pelo centro e por GROUND_Y)
+  // Sprite ilustrado WebP: sola real (362/384) assentada ~3px no centro da sombra (pose aérea 3 sobe livre)
   const poseIdx = resolveSpritePose(f);
+  const footSettle = poseIdx === 3 ? 0 : GROUND_SETTLE_PX;
   ctx.save();
+  ctx.translate(0, footSettle);
   if (f.state === 'crouch') {
-    ctx.scale(1.04, 0.82);
+    ctx.scale(1.04, 0.84);
   } else if (f.state === 'idle') {
-    ctx.scale(1, 1 + Math.sin(f.animT * 5.5) * 0.015);
+    // Respiração leve ancorada na base dos pés (cresce apenas para cima, sem descolar do chão)
+    const breath = 1 + (0.5 + 0.5 * Math.sin(f.animT * 5.2)) * 0.022;
+    ctx.scale(1, breath);
   } else if (f.state === 'walk') {
-    ctx.translate(0, -Math.abs(walkCycle) * 4);
+    // Passo dinâmico ancorado na base dos pés
+    ctx.scale(1, 1 + Math.abs(walkCycle) * 0.024);
   }
-  const drewSprite = drawFighterSprite(ctx, s.id, poseIdx, 236, !!s.isAlt);
+  const drewSprite = drawFighterSprite(ctx, s.id, poseIdx, 236, !!s.isAlt, 0);
   ctx.restore();
 
   if (drewSprite) {

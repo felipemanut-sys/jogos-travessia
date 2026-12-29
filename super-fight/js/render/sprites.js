@@ -4,6 +4,8 @@
 export const CELL_W = 384;
 export const CELL_H = 384;
 export const FOOT_Y = 362;
+export const FOOT_RATIO = FOOT_Y / CELL_H; // 362 / 384 (22/384 de margem transparente abaixo da sola)
+export const GROUND_SETTLE_PX = 3;
 
 const portraitCache = {};
 const sheetCache = {};
@@ -183,8 +185,8 @@ export function drawPortraitImage(pctx, id, x, y, size, alt = false) {
   return true;
 }
 
-// Desenha pose (0..5) da folha 3x2 ancorada pelo centro horizontal e pela linha dos pés (y = FOOT_Y)
-export function drawFighterSprite(ctx, id, poseIdx, drawSize, alt = false) {
+// Desenha pose (0..5) da folha 3x2 ancorada pelo centro horizontal e pela linha real dos pés (362/384)
+export function drawFighterSprite(ctx, id, poseIdx, drawSize, alt = false, footOffsetY = 0) {
   const src = getSheetSource(id, alt);
   if (!src) return false;
   const idx = poseIdx >= 0 && poseIdx < 6 ? poseIdx : 0;
@@ -193,7 +195,7 @@ export function drawFighterSprite(ctx, id, poseIdx, drawSize, alt = false) {
   const sx = col * CELL_W;
   const sy = row * CELL_H;
   const dx = -drawSize * 0.5;
-  const dy = -drawSize * (FOOT_Y / CELL_H);
+  const dy = -drawSize * FOOT_RATIO + footOffsetY;
   ctx.drawImage(src, sx, sy, CELL_W, CELL_H, dx, dy, drawSize, drawSize);
   return true;
 }
