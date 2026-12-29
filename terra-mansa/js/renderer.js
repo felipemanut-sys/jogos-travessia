@@ -6,10 +6,26 @@
 
 import { GRID_SIZE, BUILDINGS } from './data.js';
 import { evaluateNeighborSynergies } from './simulation.js';
+import { SpriteLoader, getTreeSpriteKey } from './sprites.js';
 
 const TILE_W = 68;
 const TILE_H = 34;
 const ELEV_H = 14;
+
+function tileHash(x, y, salt = 0) {
+  let h = (Math.imul(x, 374761393) + Math.imul(y, 668265263) + Math.imul(salt, 1442695041)) | 0;
+  h = Math.imul(h ^ (h >>> 13), 1274126177);
+  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+}
+
+function shadeHex(hex, delta) {
+  const num = parseInt(hex.slice(1), 16);
+  const clampByte = (v) => (v < 0 ? 0 : v > 255 ? 255 : v);
+  const r = clampByte(((num >> 16) & 255) + delta);
+  const g = clampByte(((num >> 8) & 255) + Math.round(delta * 1.1));
+  const b = clampByte((num & 255) + Math.round(delta * 0.7));
+  return `rgb(${r},${g},${b})`;
+}
 
 export class IsometricRenderer {
   constructor(canvas, sim) {
@@ -27,6 +43,7 @@ export class IsometricRenderer {
     this.activeTool = null;
     this.overlay = 'normal';
 
+    this.sprites = new SpriteLoader();
     this.synergyBursts = [];
     this._previewCache = { key: '', result: null };
 
@@ -402,25 +419,137 @@ export class IsometricRenderer {
 
   getTerrainColors(tile, season) {
     if (tile.terrain === 'agua') {
-      return { top: '#3c96c8', left: '#26688f', right: '#1d5273' };
+      const shift = Math.round((tileHash(tile.x, tile.y, 11) - 0.5) * 10);
+      return { top: shadeHex('#3c96c8', shift), left: '#26688f', right: '#1d5273' };
     }
     if (tile.terrain === 'rocha') {
-      return { top: '#8c9496', left: '#697173', right: '#52595b' };
+      const shift = Math.round((tileHash(tile.x, tile.y, 17) - 0.5) * 14);
+      return { top: shadeHex('#8c9496', shift), left: '#697173', right: '#52595b' };
     }
     const seasonShift = season.id;
+    const toneDelta = Math.round((tileHash(tile.x, tile.y, 3) - 0.5) * 16);
     if (tile.terrain === 'fertil') {
-      if (seasonShift === 'outono') return { top: '#7e994f', left: '#5f4936', right: '#4a3829' };
-      if (seasonShift === 'inverno') return { top: '#839b78', left: '#5f4e3d', right: '#4a3c2f' };
-      return { top: '#63a84a', left: '#614a35', right: '#4b3828' };
+      if (seasonShift === 'outono') return { top: shadeHex('#7e994f', toneDelta), left: '#5f4936', right: '#4a3829' };
+      if (seasonShift === 'inverno') return { top: shadeHex('#839b78', toneDelta), left: '#5f4e3d', right: '#4a3c2f' };
+      return { top: shadeHex('#63a84a', toneDelta), left: '#614a35', right: '#4b3828' };
     }
     if (tile.terrain === 'encosta') {
-      if (seasonShift === 'outono') return { top: '#9da65a', left: '#6d5841', right: '#564532' };
-      if (seasonShift === 'inverno') return { top: '#95a98b', left: '#6c5c4a', right: '#55483a' };
-      return { top: '#7cb558', left: '#6c553d', right: '#54422f' };
+      if (seasonShift === 'outono') return { top: shadeHex('#9da65a', toneDelta), left: '#6d5841', right: '#564532' };
+      if (seasonShift === 'inverno') return { top: shadeHex('#95a98b', toneDelta), left: '#6c5c4a', right: '#55483a' };
+      return { top: shadeHex('#7cb558', toneDelta), left: '#6c553d', right: '#54422f' };
     }
-    if (seasonShift === 'outono') return { top: '#95a852', left: '#6b543c', right: '#53412e' };
-    if (seasonShift === 'inverno') return { top: '#8da681', left: '#685644', right: '#524436' };
-    return { top: '#73b352', left: '#6a523a', right: '#533f2c' };
+    if (seasonShift === 'outono') return { top: shadeHex('#95a852', toneDelta), left: '#6b543c', right: '#53412e' };
+    if (seasonShift === 'inverno') return { top: shadeHex('#8da681', toneDelta), left: '#685644', right: '#524436' };
+    return { top: shadeHex('#73b352', toneDelta), left: '#6a523a', right: '#533f2c' };
+  }
+
+  drawRiverBanks(ctx, tile, sx, sy, hw, hh, z) {
+    if (tile.terrain === 'agua') return;
+    const rot = this.rotation & 3;
+    const dirs = [
+      { dx: 0, dy: -1 },
+      { dx: 1, dy: 0 },
+      { dx: 0, dy: 1 },
+      { dx: -1, dy: 0 }
+    ];
+    const verts = [
+      [sx, sy - hh],
+      [sx + hw, sy],
+      [sx, sy + hh],
+      [sx - hw, sy]
+    ];
+
+    let hasBank = false;
+    for (let i = 0; i < 4; i++) {
+      const d = dirs[i];
+      const nt = this.sim.tiles[tile.y + d.dy]?.[tile.x + d.dx];
+      if (!nt || nt.terrain !== 'agua') continue;
+      hasBank = true;
+      const edgeIdx = (i + rot) & 3;
+      const a = verts[edgeIdx];
+      const b = verts[(edgeIdx + 1) & 3];
+      ctx.strokeStyle = 'rgba(204, 184, 138, 0.72)';
+      ctx.lineWidth = Math.max(2.2, 4.2 * z);
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(a[0], a[1]);
+      ctx.lineTo(b[0], b[1]);
+      ctx.stroke();
+
+      // Pedregulhos sutis na margem
+      const mx = (a[0] + b[0]) * 0.5;
+      const my = (a[1] + b[1]) * 0.5;
+      ctx.fillStyle = 'rgba(138, 132, 118, 0.55)';
+      ctx.beginPath();
+      ctx.arc(mx + (tileHash(tile.x, tile.y, 21 + i) - 0.5) * 8 * z, my + (tileHash(tile.x, tile.y, 31 + i) - 0.5) * 4 * z, 1.8 * z, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    if (hasBank) {
+      ctx.fillStyle = 'rgba(209, 191, 146, 0.16)';
+      ctx.beginPath();
+      ctx.moveTo(sx, sy - hh);
+      ctx.lineTo(sx + hw, sy);
+      ctx.lineTo(sx, sy + hh);
+      ctx.lineTo(sx - hw, sy);
+      ctx.closePath();
+      ctx.fill();
+    }
+  }
+
+  drawOrganicGroundDetails(ctx, tile, sx, sy, z, season) {
+    const h1 = tileHash(tile.x, tile.y, 7);
+    const h2 = tileHash(tile.x, tile.y, 13);
+
+    // Tufos discretos de capim em parte dos tiles vazios
+    if (tile.terrain !== 'rocha' && h1 < 0.58) {
+      const gx = sx + (h2 - 0.5) * 26 * z;
+      const gy = sy + (tileHash(tile.x, tile.y, 19) - 0.5) * 12 * z;
+      ctx.strokeStyle = season.id === 'outono'
+        ? 'rgba(118, 116, 48, 0.42)'
+        : season.id === 'inverno'
+          ? 'rgba(104, 128, 96, 0.38)'
+          : 'rgba(54, 108, 42, 0.42)';
+      ctx.lineWidth = Math.max(0.8, 1.1 * z);
+      ctx.beginPath();
+      ctx.moveTo(gx, gy);
+      ctx.lineTo(gx - 2.2 * z, gy - 4.2 * z);
+      ctx.moveTo(gx, gy);
+      ctx.lineTo(gx + 1.8 * z, gy - 4.6 * z);
+      ctx.stroke();
+    }
+
+    // Pedrinhas ocasionais
+    if (h2 > 0.72) {
+      const px = sx + (h1 - 0.5) * 28 * z;
+      const py = sy + (tileHash(tile.x, tile.y, 29) - 0.5) * 12 * z;
+      ctx.fillStyle = 'rgba(128, 132, 124, 0.48)';
+      ctx.beginPath();
+      ctx.ellipse(px, py, 2.2 * z, 1.3 * z, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Flores silvestres
+    if (tile.flowers && season.id !== 'inverno') {
+      const fColor = season.id === 'primavera' ? '#fef08a' : season.id === 'outono' ? '#fdba74' : '#ffffff';
+      ctx.fillStyle = fColor;
+      ctx.beginPath();
+      ctx.arc(sx - 7 * z, sy - 1 * z, 1.8 * z, 0, Math.PI * 2);
+      ctx.arc(sx + 6 * z, sy + 3 * z, 1.6 * z, 0, Math.PI * 2);
+      ctx.arc(sx + 1 * z, sy - 4 * z, 1.5 * z, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    if (tile.rock) {
+      ctx.fillStyle = '#8b9396';
+      ctx.beginPath();
+      ctx.ellipse(sx, sy - 2 * z, 8 * z, 5 * z, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#adb5b8';
+      ctx.beginPath();
+      ctx.ellipse(sx - 2 * z, sy - 4 * z, 4 * z, 2.5 * z, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
   }
 
   drawTile(ctx, tile, season, light) {
@@ -459,9 +588,13 @@ export class IsometricRenderer {
     ctx.fillStyle = colors.top;
     ctx.fill();
 
-    ctx.strokeStyle = tile.terrain === 'agua' ? 'rgba(255,255,255,0.16)' : 'rgba(22, 48, 28, 0.14)';
-    ctx.lineWidth = 0.8;
+    // Borda sutil para suavizar a malha isométrica
+    ctx.strokeStyle = tile.terrain === 'agua' ? 'rgba(255,255,255,0.14)' : 'rgba(22, 48, 28, 0.08)';
+    ctx.lineWidth = 0.7;
     ctx.stroke();
+
+    // Margem arenosa / pedregulhos onde o terreno encosta no rio
+    this.drawRiverBanks(ctx, tile, sx, sy, hw, hh, z);
 
     if (tile.terrain === 'agua') {
       const wave = Math.sin(this.time * 2.6 + tile.x * 0.9 + tile.y * 0.7) * 3 * z;
@@ -476,25 +609,7 @@ export class IsometricRenderer {
     }
 
     if (!tile.building && tile.tree === 0 && tile.terrain !== 'agua') {
-      if (tile.flowers && season.id !== 'inverno') {
-        const fColor = season.id === 'primavera' ? '#fef08a' : season.id === 'outono' ? '#fdba74' : '#ffffff';
-        ctx.fillStyle = fColor;
-        ctx.beginPath();
-        ctx.arc(sx - 7 * z, sy - 1 * z, 1.8 * z, 0, Math.PI * 2);
-        ctx.arc(sx + 6 * z, sy + 3 * z, 1.6 * z, 0, Math.PI * 2);
-        ctx.arc(sx + 1 * z, sy - 4 * z, 1.5 * z, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      if (tile.rock) {
-        ctx.fillStyle = '#8b9396';
-        ctx.beginPath();
-        ctx.ellipse(sx, sy - 2 * z, 8 * z, 5 * z, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = '#adb5b8';
-        ctx.beginPath();
-        ctx.ellipse(sx - 2 * z, sy - 4 * z, 4 * z, 2.5 * z, 0, 0, Math.PI * 2);
-        ctx.fill();
-      }
+      this.drawOrganicGroundDetails(ctx, tile, sx, sy, z, season);
     }
 
     if (this.overlay !== 'normal') {
@@ -545,7 +660,49 @@ export class IsometricRenderer {
     return null;
   }
 
+  drawSpriteWithShadow(ctx, entry, sx, sy, z, opts = {}) {
+    const { meta, img } = entry;
+    const alpha = opts.alpha ?? 1;
+    const drawW = TILE_W * meta.widthScale * z;
+    const aspect = img.naturalHeight / Math.max(1, img.naturalWidth);
+    const drawH = drawW * aspect;
+    const dx = sx - drawW * 0.5;
+    const dy = sy + TILE_H * 0.5 * z - drawH * meta.anchorY + (opts.offsetY || 0) * z;
+
+    ctx.save();
+    if (alpha < 1) ctx.globalAlpha = alpha;
+
+    if (!opts.skipShadow) {
+      ctx.fillStyle = 'rgba(20, 32, 18, 0.22)';
+      ctx.beginPath();
+      ctx.ellipse(
+        sx,
+        sy + (meta.shadowOffY ?? 2) * z,
+        (meta.shadowRx ?? 22) * z,
+        (meta.shadowRy ?? 11) * z,
+        0,
+        0,
+        Math.PI * 2
+      );
+      ctx.fill();
+    }
+
+    ctx.drawImage(img, dx, dy, drawW, drawH);
+    ctx.restore();
+    return { dx, dy, drawW, drawH };
+  }
+
   drawNativeTree(ctx, sx, sy, z, kind, season, seed) {
+    const spriteKey = getTreeSpriteKey(kind);
+    if (spriteKey) {
+      const entry = this.sprites.get(spriteKey);
+      if (entry) {
+        const swayY = Math.sin(this.time * 1.4 + seed) * 0.6;
+        this.drawSpriteWithShadow(ctx, entry, sx, sy, z, { offsetY: swayY });
+        return;
+      }
+    }
+
     const sway = Math.sin(this.time * 1.4 + seed) * 1.4 * z;
     ctx.fillStyle = 'rgba(15, 35, 20, 0.24)';
     ctx.beginPath();
@@ -711,7 +868,13 @@ export class IsometricRenderer {
       return;
     }
 
-    switch (type) {
+    const spriteEntry = (type === 'chale' || type === 'horta' || type === 'praca')
+      ? this.sprites.get(type)
+      : null;
+
+    if (spriteEntry) {
+      this.drawSpriteWithShadow(ctx, spriteEntry, sx, sy, z);
+    } else switch (type) {
       case 'poste_solar':
         ctx.strokeStyle = '#5c4028';
         ctx.lineWidth = 2.6 * z;
@@ -1317,6 +1480,15 @@ export class IsometricRenderer {
     }
 
     this.drawTileHighlight(ctx, tile, check.ok ? '#4ade80' : '#ef4444', 2.6);
+
+    const previewSprite = (this.activeTool === 'chale' || this.activeTool === 'horta' || this.activeTool === 'praca')
+      ? this.sprites.get(this.activeTool)
+      : null;
+    if (previewSprite) {
+      this.drawSpriteWithShadow(ctx, previewSprite, sx, sy, z, {
+        alpha: check.ok ? 0.66 : 0.36
+      });
+    }
 
     if (!def.isRoad) {
       const preview = this.getPreviewSynergies(tile, this.activeTool);
