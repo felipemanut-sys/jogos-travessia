@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Terra Mansa — Comunidade Rural nas Montanhas | Jogos Travessia</title>
+  <link rel="icon" type="image/png" href="/favicon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <canvas id="gameCanvas" aria-label="Mapa isométrico da comunidade rural Terra Mansa"></canvas>
+
+  <!-- TELA INICIAL -->
+  <section id="titleScreen" class="title-screen">
+    <div class="title-card">
+      <div class="title-badge">🏔️ Simulação Rural · Bem Viver nas Montanhas</div>
+      <h1>Terra Mansa</h1>
+      <p class="title-sub">
+        Construa uma comunidade rural acolhedora no coração da serra. Aqui o objetivo não é crescer sem limites — é cultivar alimentos variados, criar animais com cuidado, preservar as matas e elevar a <strong>Qualidade de Vida (IQV)</strong> de cada família.
+      </p>
+
+      <div id="presetGrid" class="preset-grid"></div>
+
+      <div class="title-actions">
+        <button id="btnContinue" class="btn-primary hidden" type="button">🌿 Continuar Comunidade</button>
+        <button id="btnNewGame" class="btn-primary" type="button">🏡 Fundar Nova Vila</button>
+        <a href="/" class="btn-link">← Voltar para Jogos Travessia</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- HUD EM JOGO -->
+  <div id="hud" class="hud hidden">
+    <header class="hud-top">
+      <div class="brand-pill">
+        <span style="font-size:20px">🏔️</span>
+        <div>
+          <strong id="hudVillageName">Terra Mansa</strong>
+          <small id="hudMilestone">Pouso na Serra</small>
+        </div>
+      </div>
+
+      <button id="btnOpenQol" class="qol-pill" type="button" title="Ver os 7 Pilares da Qualidade de Vida">
+        <span id="hudQol" class="qol-score">72</span>
+        <span class="qol-label">Qualidade<br/>de Vida</span>
+      </button>
+
+      <div class="stat-group">
+        <div class="stat-chip" title="População / Vagas de moradia">👥 <span id="hudPop">8/8</span></div>
+        <div class="stat-chip" title="Fundo comunitário e saldo diário">🪙 <span id="hudMoney">980</span> <small id="hudIncome">+0/d</small></div>
+        <div class="stat-chip" id="chipFood" title="Estoque e variedade de alimentos frescos">🧺 <span id="hudFood">64</span> <small id="hudFoodTypes">(5 tipos)</small></div>
+        <div class="stat-chip" id="chipWater" title="Abastecimento de água limpa">💧 <span id="hudWater">28/8</span></div>
+        <div class="stat-chip" id="chipEnergy" title="Energia limpa da comunidade">⚡ <span id="hudEnergy">0/6</span></div>
+      </div>
+
+      <div class="time-box">
+        <div id="hudSeason" class="season-chip">🌸 Primavera · Dia 1 · Ano 1</div>
+        <div class="speed-btns" role="group" aria-label="Velocidade da simulação">
+          <button class="speed-btn" data-speed="0" title="Pausar (Espaço)">⏸</button>
+          <button class="speed-btn active" data-speed="1" title="Velocidade normal">1x</button>
+          <button class="speed-btn" data-speed="2" title="Rápido">2x</button>
+          <button class="speed-btn" data-speed="3" title="Muito rápido">3x</button>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <button id="btnMilestones" class="icon-btn" title="Marcos do Bem Viver">🏆</button>
+        <button id="btnSave" class="icon-btn" title="Salvar comunidade">💾</button>
+        <button id="btnMute" class="icon-btn" title="Som ligado/desligado">🔊</button>
+        <button id="btnHelp" class="icon-btn" title="Guia da comunidade">❓</button>
+        <a href="/" class="icon-btn" title="Voltar ao Portal de Jogos">🏠</a>
+      </div>
+    </header>
+
+    <!-- CONTROLES DE CAMADAS E CÂMERA -->
+    <aside class="left-rail">
+      <div class="rail-card" aria-label="Camadas de visualização">
+        <div class="rail-title">Camadas</div>
+        <button class="rail-btn active" data-overlay="normal" title="Paisagem normal">🌄 <span>Normal</span></button>
+        <button class="rail-btn" data-overlay="qol" title="Mapa de Qualidade de Vida">💚 <span>Bem-Estar</span></button>
+        <button class="rail-btn" data-overlay="water" title="Cobertura de água e fertilidade">💧 <span>Água</span></button>
+        <button class="rail-btn" data-overlay="energy" title="Cobertura de energia limpa">⚡ <span>Energia</span></button>
+        <button class="rail-btn" data-overlay="nature" title="Beleza natural e sossego">🌲 <span>Natureza</span></button>
+      </div>
+
+      <div class="rail-card" aria-label="Controles de câmera">
+        <div class="rail-title">Câmera</div>
+        <div class="cam-row">
+          <button id="camZoomIn" class="icon-btn" title="Aproximar (+)">＋</button>
+          <button id="camZoomOut" class="icon-btn" title="Afastar (-)">－</button>
+        </div>
+        <div class="cam-row">
+          <button id="camRotL" class="icon-btn" title="Girar à esquerda (Q)">↺</button>
+          <button id="camRotR" class="icon-btn" title="Girar à direita (E)">↻</button>
+        </div>
+        <button id="camCenter" class="rail-btn" title="Centralizar no vale (C)">🎯 <span>Centro</span></button>
+      </div>
+    </aside>
+
+    <!-- PAINEL DE INSPEÇÃO DE TILE / MORADIA -->
+    <aside id="inspector" class="inspector hidden">
+      <div class="inspector-head">
+        <h3 id="inspTitle">Terreno</h3>
+        <button id="inspClose" class="icon-btn" style="width:28px;height:28px;font-size:13px" title="Fechar">✕</button>
+      </div>
+      <div id="inspBody"></div>
+    </aside>
+
+    <!-- NOTIFICAÇÕES -->
+    <div id="toastStack" class="toast-stack"></div>
+
+    <!-- DOCK DE CONSTRUÇÃO -->
+    <footer class="build-dock">
+      <div id="dockTabs" class="dock-tabs"></div>
+      <div id="dockItems" class="dock-items"></div>
+    </footer>
+  </div>
+
+  <!-- MODAL QUALIDADE DE VIDA & DESPENSA -->
+  <div id="modalQol" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h2>💚 Painel do Bem Viver (IQV)</h2>
+        <button class="icon-btn modal-close" data-close="modalQol">✕</button>
+      </div>
+      <p style="font-size:13.5px;color:var(--cream-soft);margin-bottom:14px;">
+        Em <strong>Terra Mansa</strong>, prosperar significa equilibrar moradia aconchegante, alimentação variada, saúde, convívio comunitário e natureza preservada.
+      </p>
+      <div id="pillarsContainer"></div>
+      <h3 style="margin-top:18px;font-size:15px;">🧺 Despensa & Produção da Comunidade</h3>
+      <div id="pantryContainer" class="pantry-grid"></div>
+    </div>
+  </div>
+
+  <!-- MODAL MARCOS -->
+  <div id="modalMilestones" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h2>🏆 Marcos do Bem Viver</h2>
+        <button class="icon-btn modal-close" data-close="modalMilestones">✕</button>
+      </div>
+      <div id="milestonesContainer"></div>
+    </div>
+  </div>
+
+  <!-- MODAL CONSELHO COMUNITÁRIO (EVENTOS) -->
+  <div id="modalEvent" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h2 id="eventTitle">🎻 Conselho da Comunidade</h2>
+      </div>
+      <p id="eventDesc" style="font-size:14.5px;line-height:1.55;color:var(--cream-soft);"></p>
+      <div id="eventChoices" class="choice-list"></div>
+    </div>
+  </div>
+
+  <!-- MODAL GUIA / AJUDA -->
+  <div id="modalHelp" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h2>❓ Como Jogar Terra Mansa</h2>
+        <button class="icon-btn modal-close" data-close="modalHelp">✕</button>
+      </div>
+      <div style="display:grid;gap:10px;font-size:13.5px;line-height:1.55;color:var(--cream-soft);">
+        <p><strong>🎯 Objetivo:</strong> Alcançar o <em>Santuário do Bem Viver</em> (IQV ≥ 90) com uma comunidade rural equilibrada, sem destruir a mata nem superlotar o vale.</p>
+        <p><strong>🌾 Lavouras & Animais:</strong> Plante hortas, grãos, pomares e café; crie galinhas, vacas, ovelhas e peixes. Use o <em>Moinho</em> e a <em>Queijaria</em> para transformar grãos e leite em pão e queijo artesanais. Quanto mais tipos de alimento na despensa, maior a felicidade!</p>
+        <p><strong>❄️ Estações:</strong> O inverno reduz as lavouras abertas — construa um <em>Paiol Comunitário</em> e uma <em>Estufa de Inverno</em> para atravessar o frio com fartura.</p>
+        <p><strong>🖱️ Controles:</strong> Clique esquerdo constrói ou inspeciona · Arraste com o botão direito (ou WASD/Setas) para mover a câmera · Roda do mouse dá zoom · <code>Q</code>/<code>E</code> giram o vale · <code>Esc</code> cancela ferramenta · <code>Espaço</code> pausa.</p>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>

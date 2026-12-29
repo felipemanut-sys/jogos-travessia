@@ -441,6 +441,19 @@
           screenAlt: 'Tela de jogo do Rota Fenícia — Eras do Mediterrâneo'
         },
         {
+          id: 'terra-mansa',
+          title: 'Terra Mansa',
+          category: 'simulacao',
+          categoryLabel: 'Simulação • Comunidade Rural',
+          dailyTag: false,
+          desc: 'Construa uma comunidade rural acolhedora nas montanhas. Cultive hortas e pomares, crie animais, preserve a mata nativa e eleve a Qualidade de Vida de cada família.',
+          defaultBadge: '3 Vales',
+          status: 'live',
+          route: '/terra-mansa/',
+          screenImg: '/assets/games/terra-mansa-screen.webp',
+          screenAlt: 'Tela de jogo do Terra Mansa — Comunidade Rural nas Montanhas'
+        },
+        {
           id: 'sentinela',
           title: 'Sentinela',
           category: 'estrategia',
@@ -475,7 +488,8 @@
         gridzero: null,
         'area-tecnica': null,
         'super-fight': null,
-        'rota-fenicia': null
+        'rota-fenicia': null,
+        'terra-mansa': null
       };
 
       function escapeHtml(value) {
@@ -665,6 +679,23 @@
         };
       }
 
+      function summarizeTerraMansa(local) {
+        if (!local || typeof local.qol !== 'number') return null;
+        const qol = Math.round(local.qol || 0);
+        const pop = Math.round(local.population || 0);
+        const year = Number(local.year || 1);
+        const pct = Math.min(100, Math.max(10, Math.round((qol / 90) * 100)));
+        return {
+          hasProgress: true,
+          updatedAt: Number(local.updatedAt || 1),
+          pct,
+          badge: `IQV ${qol}`,
+          progressText: `${pop} moradores • Ano ${year} • IQV ${qol}/100`,
+          heroTitle: 'Volte para sua comunidade em Terra Mansa.',
+          heroSummary: `Sua vila rural está no Ano ${year} com ${pop} moradores e Índice de Qualidade de Vida ${qol}/100.`
+        };
+      }
+
       function readLocalProgress() {
         const portal = safeReadJson('travessia_portal_v1') || {};
         const bioLocal = safeReadJson('travessia_biosfera_v4');
@@ -673,22 +704,25 @@
         const sfSession = safeReadJson('superfight_session_v2');
         const sfRecords = safeReadJson('superfight_records_v2');
         const rfLocal = safeReadJson('rota_fenicia_cap1_v4');
+        const tmLocal = safeReadJson('terra_mansa_save_v1');
 
         progressMap.biosfera = summarizeBiosfera(bioLocal, portal.biosfera);
         progressMap.gridzero = summarizeGridZero(gzLocal);
         progressMap['area-tecnica'] = summarizeAreaTecnica(atLocal);
         progressMap['super-fight'] = summarizeSuperFight(sfSession, sfRecords);
         progressMap['rota-fenicia'] = summarizeRotaFenicia(rfLocal);
+        progressMap['terra-mansa'] = summarizeTerraMansa(tmLocal);
       }
 
       async function fetchCloudProgress() {
         if (!currentUser) return;
         const portal = safeReadJson('travessia_portal_v1') || {};
 
-        const [bioRes, gzRes, atRes] = await Promise.allSettled([
+        const [bioRes, gzRes, atRes, tmRes] = await Promise.allSettled([
           fetch('/api/saves?game=biosfera', { credentials: 'include' }).then(r => r.ok ? r.json() : null),
           fetch('/api/saves?game=gridzero', { credentials: 'include' }).then(r => r.ok ? r.json() : null),
-          fetch('/api/games/area-tecnica/progress', { credentials: 'include' }).then(r => r.ok ? r.json() : null)
+          fetch('/api/games/area-tecnica/progress', { credentials: 'include' }).then(r => r.ok ? r.json() : null),
+          fetch('/api/saves?game=terra-mansa', { credentials: 'include' }).then(r => r.ok ? r.json() : null)
         ]);
 
         if (bioRes.status === 'fulfilled' && bioRes.value && bioRes.value.data) {
@@ -717,10 +751,18 @@
             }
           }
         }
+
+        if (tmRes.status === 'fulfilled' && tmRes.value && tmRes.value.data) {
+          const remoteTm = { ...tmRes.value.data, updatedAt: tmRes.value.updatedAt || tmRes.value.data.updatedAt };
+          const summary = summarizeTerraMansa(remoteTm);
+          if (summary && (!progressMap['terra-mansa'] || summary.updatedAt >= progressMap['terra-mansa'].updatedAt)) {
+            progressMap['terra-mansa'] = summary;
+          }
+        }
       }
 
       function getLastPlayedGame() {
-        const liveIds = ['biosfera', 'gridzero', 'area-tecnica', 'super-fight', 'rota-fenicia'];
+        const liveIds = ['biosfera', 'gridzero', 'area-tecnica', 'super-fight', 'rota-fenicia', 'terra-mansa'];
         let lastId = null;
         let lastTs = -1;
 
