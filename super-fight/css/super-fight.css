@@ -675,9 +675,78 @@ body.clean-screen .rotate-hint { display: none !important; }
 
 :fullscreen,
 :-webkit-full-screen {
-  width: 100%;
+  width: 100vw;
   height: 100dvh;
   overflow: hidden;
+  background: #0d1020;
+}
+
+:fullscreen body,
+:-webkit-full-screen body,
+body.is-fullscreen {
+  width: 100vw;
+  height: 100dvh;
+  min-height: 100dvh;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  background: #0d1020;
+}
+
+body.is-fullscreen .top-bar {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 4px 10px;
+  border-radius: 0;
+  border-width: 0 0 2px 0;
+  box-shadow: none;
+  flex-shrink: 0;
+}
+
+body.is-fullscreen .controls-footer {
+  display: none !important;
+}
+
+body.is-fullscreen .stage-wrap {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+body.is-fullscreen .canvas-frame {
+  flex: 0 0 auto;
+  width: min(100vw, calc((100dvh - 46px) * 16 / 9));
+  height: min(calc(100dvh - 46px), calc(100vw * 9 / 16));
+  max-width: none;
+  max-height: none;
+  margin: 0 auto;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  aspect-ratio: 16 / 9;
+}
+
+body.is-fullscreen.clean-screen .canvas-frame {
+  width: min(100vw, calc(100dvh * 16 / 9));
+  height: min(100dvh, calc(100vw * 9 / 16));
+}
+
+body.is-fullscreen canvas#gameCanvas {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
 
 @media (pointer: coarse), (max-width: 900px) {

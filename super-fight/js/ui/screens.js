@@ -454,12 +454,14 @@ export function bindUI() {
   const isFullscreen = () => Boolean(document.fullscreenElement || document.webkitFullscreenElement);
   const syncFullscreenIcons = () => {
     const active = isFullscreen();
+    document.body.classList.toggle('is-fullscreen', active);
     fsButtons.forEach((btn) => {
       btn.innerHTML = active ? EXIT_FS_SVG : ENTER_FS_SVG;
       const label = active ? 'Sair da tela cheia' : 'Tela cheia';
       btn.setAttribute('aria-label', label);
       btn.title = label;
     });
+    requestAnimationFrame(() => window.dispatchEvent(new Event('resize')));
   };
 
   if (!fsSupported) {
