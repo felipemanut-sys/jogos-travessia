@@ -346,6 +346,20 @@ export function drawFighter(ctx, f) {
   ctx.beginPath();
   ctx.ellipse(shX, shY, shRx * 0.84, shRy * 0.82, 0, 0, Math.PI * 2);
   ctx.fill();
+  if (f.hp > 0 && f.hp / f.maxHp <= 0.25) {
+    const fPulse = 0.5 + 0.5 * Math.sin(f.animT * 10);
+    const fRx = shRx * (1.18 + fPulse * 0.14);
+    const fRy = shRy * (1.28 + fPulse * 0.16);
+    ctx.fillStyle = `rgba(249, 115, 22, ${((0.16 + fPulse * 0.14) * shAlpha).toFixed(3)})`;
+    ctx.beginPath();
+    ctx.ellipse(shX, shY, fRx, fRy, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = `rgba(253, 224, 71, ${((0.42 + fPulse * 0.34) * shAlpha).toFixed(3)})`;
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.ellipse(shX, shY, fRx * 0.92, fRy * 0.92, 0, 0, Math.PI * 2);
+    ctx.stroke();
+  }
   ctx.restore();
 
   ctx.save();

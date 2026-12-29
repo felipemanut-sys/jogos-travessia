@@ -8,6 +8,11 @@ import { getP1Keys, keysDown, keysJust, touchDown, touchJust, doubleTap } from '
 import { spawnComicImpact, spawnDust, spawnSparks, spawnArc, spawnBlockShield, spawnCrack, spawnThemeFx } from './combat.js';
 import { updateFighterAI } from './ai.js';
 
+const GLOBAL_DMG_SCALE = 0.70;
+const COMBO_SCALING = [1.0, 0.88, 0.76, 0.65];
+const COMBO_SCALE_MIN = 0.50;
+const MAX_GUARD = 100;
+
 let onKORequested = () => {};
 
 export function registerFighterCallbacks({ onKO } = {}) {
@@ -38,6 +43,10 @@ export class Fighter {
       this.hp = clamp(this.hp, 1, this.maxHp);
       this.displayHp = this.hp;
     }
+    this.trailHp = this.hp;
+    this.trailDelay = 0;
+    this.guard = MAX_GUARD;
+    this.guardRegenDelay = 0;
     this.superMeter = clamp(this.superMeter || 0, 0, MAX_SUPER);
     this.stun = 0;
     this.stunTimer = 0;
@@ -53,6 +62,16 @@ export class Fighter {
     this.aiTimer = 0.2;
     this.aiWant = null;
     this.animT = 0;
+  }
+
+  isFury() {
+    return this.hp > 0 && this.hp / this.maxHp <= 0.25;
+  }
+
+  gainSuper(amount) {
+    if (amount <= 0) return;
+    const mult = this.isFury() ? 1.25 : 1;
+    this.superMeter = clamp(this.superMeter + amount * mult, 0, MAX_SUPER);
   }
 
   isGrounded() {
@@ -145,7 +164,7 @@ export class Fighter {
     this.state = 'attack';
     this.attack = atk;
     this.attackHit = false;
-    this.superMeter = clamp(this.superMeter + (kind.startsWith('spec') ? 7 : 3), 0, MAX_SUPER);
+    this.gainSuper(kind.startsWith('spec') ? 7 : 3);
 
     if (atk.vy) this.vy = atk.vy;
     if (atk.vx) this.vx = this.facing * atk.vx;
@@ -374,13 +393,32 @@ export class Fighter {
     }
 
     if (blocked) {
-      const chip = atk.isSuper ? Math.round(atk.dmg * 0.22) : atk.heavy ? 2 : 1;
+      const chip = atk.isSuper ? Math.max(1, Math.round(atk.dmg * GLOBAL_DMG_SCALE * 0.22)) : atk.heavy ? 2 : 1;
       this.hp = Math.max(1, this.hp - chip);
+      this.trailDelay = Math.max(this.trailDelay, 0.35);
+      const guardLoss = atk.isSuper ? 38 : atk.heavy ? 26 : 15;
+      this.guard = Math.max(0, this.guard - guardLoss);
+      this.guardRegenDelay = 1.1;
+      this.gainSuper(6);
+      attacker.gainSuper(4);
+
+      if (this.guard <= 0) {
+        this.guard = MAX_GUARD;
+        this.guardRegenDelay = 0;
+        this.state = 'dizzy';
+        this.stateTimer = 1.05;
+        this.vx = -this.facing * 220;
+        game.hitstop = 0.085;
+        game.shake = 12;
+        SFX.stun();
+        spawnComicImpact(this.x, this.y - 170, 'QUEBRA DE GUARDA!', '#f97316');
+        spawnSparks(this.x, this.y - 110, '#f97316', 10, 100);
+        return;
+      }
+
       this.state = 'block';
       this.stateTimer = atk.heavy ? 0.22 : 0.15;
       this.vx = -this.facing * (atk.kb * 0.55);
-      this.superMeter = clamp(this.superMeter + 6, 0, MAX_SUPER);
-      attacker.superMeter = clamp(attacker.superMeter + 4, 0, MAX_SUPER);
       SFX.block();
       spawnComicImpact(this.x + this.facing * 20, this.y - 110, isCrouching ? 'BLOQ↓' : 'BLOQ!', '#38bdf8');
       spawnBlockShield(this.x + this.facing * 34, this.y - 105, this.facing);
@@ -390,8 +428,9 @@ export class Fighter {
     // Escudo rápido (cápsula tática): absorve/reduz fortemente o próximo golpe sofrido
     if (this.itemShield) {
       this.itemShield = false;
-      const reduced = Math.max(1, Math.round(atk.dmg * 0.25));
+      const reduced = Math.max(1, Math.round(atk.dmg * GLOBAL_DMG_SCALE * 0.25));
       this.hp = Math.max(1, this.hp - reduced);
+      this.trailDelay = Math.max(this.trailDelay, 0.35);
       this.vx = -this.facing * (atk.kb * 0.45);
       SFX.block();
       spawnBlockShield(this.x + this.facing * 26, this.y - 105, this.facing);
@@ -402,10 +441,14 @@ export class Fighter {
 
     // Acerto limpo
     const counter = (this.state === 'attack' && !!this.attack && atk.level !== 'throw') || false;
-    const dmg = Math.max(1, Math.round(atk.dmg * (counter ? 1.15 : 1)));
+    const comboScale = attacker.comboCount < COMBO_SCALING.length
+      ? COMBO_SCALING[attacker.comboCount]
+      : COMBO_SCALE_MIN;
+    const dmg = Math.max(1, Math.round(atk.dmg * GLOBAL_DMG_SCALE * comboScale * (counter ? 1.15 : 1)));
     this.hp = Math.max(0, this.hp - dmg);
-    this.superMeter = clamp(this.superMeter + 8, 0, MAX_SUPER);
-    attacker.superMeter = clamp(attacker.superMeter + (atk.isSuper ? 0 : 10), 0, MAX_SUPER);
+    this.trailDelay = 0.52;
+    this.gainSuper(8);
+    attacker.gainSuper(atk.isSuper ? 0 : 10);
 
     // Combo
     attacker.comboCount++;
@@ -502,7 +545,26 @@ export class Fighter {
         spawnThemeFx(this);
       }
     }
-    if (this.displayHp > this.hp) this.displayHp = Math.max(this.hp, this.displayHp - dt * 55);
+    if (this.trailHp < this.hp) {
+      this.trailHp = this.hp;
+      this.trailDelay = 0;
+    } else if (this.trailHp > this.hp) {
+      if (this.state === 'hitstun') {
+        this.trailDelay = Math.max(this.trailDelay, 0.28);
+      } else if (this.trailDelay > 0) {
+        this.trailDelay = Math.max(0, this.trailDelay - dt);
+      } else {
+        this.trailHp = Math.max(this.hp, this.trailHp - dt * 42);
+      }
+    }
+    this.displayHp = this.trailHp;
+    if (this.state !== 'block') {
+      if (this.guardRegenDelay > 0) {
+        this.guardRegenDelay = Math.max(0, this.guardRegenDelay - dt);
+      } else if (this.guard < MAX_GUARD) {
+        this.guard = Math.min(MAX_GUARD, this.guard + dt * 24);
+      }
+    }
     if (this.slowTimer > 0) this.slowTimer -= dt;
     if (this.comboTimer > 0) {
       this.comboTimer -= dt;

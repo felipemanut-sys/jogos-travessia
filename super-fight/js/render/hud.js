@@ -44,28 +44,38 @@ export function drawHUD(ctx) {
     ctx.fillStyle = '#450a0a';
     ctx.fillRect(bx, by, bw, bh);
 
-    const dispW = bw * clamp(f.displayHp / f.maxHp, 0, 1);
+    const trailVal = f.trailHp ?? f.displayHp;
+    const dispW = bw * clamp(trailVal / f.maxHp, 0, 1);
     const hpW = bw * clamp(f.hp / f.maxHp, 0, 1);
-    ctx.fillStyle = '#ef4444';
-    ctx.fillRect(left ? bx : bx + bw - dispW, by, dispW, bh);
-    ctx.fillStyle = f.hp / f.maxHp < 0.25 ? '#f97316' : '#ffd21f';
+    const isFury = f.hp > 0 && f.hp / f.maxHp <= 0.25;
+    if (dispW > hpW) {
+      const tx = left ? bx : bx + bw - dispW;
+      ctx.fillStyle = '#ef4444';
+      ctx.fillRect(tx, by, dispW, bh);
+      ctx.fillStyle = 'rgba(254, 202, 202, 0.55)';
+      ctx.fillRect(tx, by, dispW, 7);
+    }
+    ctx.fillStyle = isFury ? '#f97316' : '#ffd21f';
     ctx.fillRect(left ? bx : bx + bw - hpW, by, hpW, bh);
 
-    // Alerta de PERIGO! (< 25% de HP)
-    if (f.hp > 0 && f.hp / f.maxHp < 0.25) {
+    // Alerta de Modo Fúria (<= 25% de HP)
+    if (isFury) {
       const pulse = 0.5 + 0.5 * Math.sin(performance.now() * 0.012);
       ctx.save();
-      ctx.shadowColor = '#ef4444';
-      ctx.shadowBlur = 8 + pulse * 18;
-      ctx.strokeStyle = `rgba(239,68,68,${0.5 + pulse * 0.5})`;
-      ctx.lineWidth = 4;
+      ctx.strokeStyle = `rgba(249, 115, 22, ${(0.28 + pulse * 0.34).toFixed(3)})`;
+      ctx.lineWidth = 8;
+      ctx.strokeRect(bx - 5, by - 5, bw + 10, bh + 10);
+      ctx.strokeStyle = `rgba(253, 224, 71, ${(0.55 + pulse * 0.45).toFixed(3)})`;
+      ctx.lineWidth = 3;
       ctx.strokeRect(bx - 4, by - 4, bw + 8, bh + 8);
-      ctx.restore();
-      ctx.save();
       ctx.font = '18px Bangers, Impact, sans-serif';
       ctx.textAlign = left ? 'right' : 'left';
-      ctx.fillStyle = `rgba(252,165,165,${0.6 + pulse * 0.4})`;
-      ctx.fillText('PERIGO!', left ? bx + bw : bx, by + 43);
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = '#0b0c12';
+      const labelX = left ? bx + bw : bx;
+      ctx.strokeText('FÚRIA! +25% SUPER', labelX, by + 44);
+      ctx.fillStyle = `rgba(253, 224, 71, ${(0.7 + pulse * 0.3).toFixed(3)})`;
+      ctx.fillText('FÚRIA! +25% SUPER', labelX, by + 44);
       ctx.restore();
     }
 
