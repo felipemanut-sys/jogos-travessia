@@ -16,7 +16,10 @@ import {
   MILESTONES,
   COMMUNITY_EVENTS,
   FAMILY_NAMES,
-  CITIZEN_THOUGHTS
+  CITIZEN_THOUGHTS,
+  MAX_POSITIVE_SYNERGY,
+  NEIGHBOR_SYNERGY_RULES,
+  NEIGHBOR_FRICTION_RULES
 } from './data.js';
 import { generateValleyMap } from './mapgen.js';
 
@@ -29,8 +32,331 @@ const DIRS = [
   [0, -1]
 ];
 
+function isIgnoredTile(tile, nx, ny, ignoreId) {
+  if (ignoreId === undefined || ignoreId === null) return false;
+  if (tile?.building?.id && tile.building.id === ignoreId) return true;
+  return `${nx},${ny}` === String(ignoreId);
+}
+
+function isBosqueTile(tile, nx, ny, virtualForestPos, ignoreId) {
+  if (virtualForestPos && virtualForestPos.x === nx && virtualForestPos.y === ny) return true;
+  if (!tile || isIgnoredTile(tile, nx, ny, ignoreId)) return false;
+  if (tile.building) return tile.building.type === 'reflorestamento';
+  return tile.tree > 0;
+}
+
+function hasGreenBarrierBetween(tiles, sx, sy, hx, hy, virtualForestPos = null, ignoreId = null) {
+  const minX = Math.min(sx, hx);
+  const maxX = Math.max(sx, hx);
+  const minY = Math.min(sy, hy);
+  const maxY = Math.max(sy, hy);
+  const dx = hx - sx;
+  const dy = hy - sy;
+  const len = Math.hypot(dx, dy);
+  if (len === 0) return false;
+
+  for (let ty = minY; ty <= maxY; ty++) {
+    const row = tiles[ty];
+    if (!row) continue;
+    for (let tx = minX; tx <= maxX; tx++) {
+      if ((tx === sx && ty === sy) || (tx === hx && ty === hy)) continue;
+      const perpDist = Math.abs(dy * tx - dx * ty + hx * sy - hy * sx) / len;
+      if (perpDist < 1.0 && isBosqueTile(row[tx], tx, ty, virtualForestPos, ignoreId)) {
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
+function ruleMatchesTarget(rule, targetType) {
+  if (!targetType) return false;
+  if (rule.targets && rule.targets.includes(targetType)) return true;
+  if (rule.targetCategory && BUILDINGS[targetType]?.category === rule.targetCategory) return true;
+  return false;
+}
+
+/**
+ * Avalia de forma pura todas as sinergias positivas e atritos ambientais
+ * para `buildingType` posicionado em `(x, y)`.
+ */
+export function evaluateNeighborSynergies(state, buildingType, x, y, ignoreId) {
+  const tiles = Array.isArray(state) ? state : state?.tiles;
+  if (!tiles || !buildingType || !tiles.length) {
+    return {
+      positiveBonus: 0,
+      negativePenalty: 0,
+      netModifier: 0,
+      capped: false,
+      links: [],
+      comfortPenalty: 0,
+      healthPenalty: 0,
+      hasForestShelter: false
+    };
+  }
+
+  const rows = tiles.length;
+  const cols = tiles[0]?.length || 0;
+  const selfSourceKey =
+    buildingType === 'reflorestamento' || buildingType === 'bosque_nativo'
+      ? 'bosque_nativo'
+      : buildingType;
+
+  let rawPositive = 0;
+  let rawNegative = 0;
+  let comfortPenalty = 0;
+  let healthPenalty = 0;
+  let hasForestShelter = false;
+  const links = [];
+
+  const scanRadius = (radius, fn) => {
+    const y0 = Math.max(0, y - radius);
+    const y1 = Math.min(rows - 1, y + radius);
+    const x0 = Math.max(0, x - radius);
+    const x1 = Math.min(cols - 1, x + radius);
+    for (let ny = y0; ny <= y1; ny++) {
+      for (let nx = x0; nx <= x1; nx++) {
+        if (nx === x && ny === y) continue;
+        const nt = tiles[ny]?.[nx];
+        if (!nt || isIgnoredTile(nt, nx, ny, ignoreId)) continue;
+        const dist = Math.max(Math.abs(nx - x), Math.abs(ny - y));
+        if (dist >= 1 && dist <= radius) {
+          fn(nt, nx, ny, dist);
+        }
+      }
+    }
+  };
+
+  // 1. Sinergias Positivas recebidas por (buildingType, x, y)
+  for (const rule of NEIGHBOR_SYNERGY_RULES) {
+    if (!ruleMatchesTarget(rule, buildingType)) continue;
+    const dedupeSet = new Set(rule.dedupeTerrainTypes || []);
+    const closestTerrain = new Map();
+
+    scanRadius(rule.radius, (nt, nx, ny, dist) => {
+      if (nt.terrain === 'agua' && rule.sources.includes('rio')) {
+        if (dedupeSet.has('rio')) {
+          const prev = closestTerrain.get('rio');
+          if (!prev || dist < prev.dist) {
+            closestTerrain.set('rio', { nx, ny, dist, targetName: 'Rio da Serra' });
+          }
+        } else {
+          rawPositive += rule.bonus;
+          links.push({
+            targetX: nx,
+            targetY: ny,
+            label: rule.shortLabel,
+            value: rule.bonus,
+            kind: 'positive',
+            direction: 'incoming',
+            ruleId: rule.id,
+            effect: rule.effect,
+            targetName: 'Rio da Serra'
+          });
+        }
+      }
+
+      if (isBosqueTile(nt, nx, ny, null, ignoreId) && rule.sources.includes('bosque_nativo')) {
+        if (dedupeSet.has('bosque_nativo')) {
+          const prev = closestTerrain.get('bosque_nativo');
+          if (!prev || dist < prev.dist) {
+            closestTerrain.set('bosque_nativo', { nx, ny, dist, targetName: 'Bosque Nativo' });
+          }
+        } else {
+          rawPositive += rule.bonus;
+          if (rule.coldProtection) hasForestShelter = true;
+          links.push({
+            targetX: nx,
+            targetY: ny,
+            label: rule.shortLabel,
+            value: rule.bonus,
+            kind: 'positive',
+            direction: 'incoming',
+            ruleId: rule.id,
+            effect: rule.effect,
+            targetName: 'Bosque Nativo'
+          });
+        }
+      }
+
+      if (nt.building && nt.building.type !== 'reflorestamento' && rule.sources.includes(nt.building.type)) {
+        rawPositive += rule.bonus;
+        links.push({
+          targetX: nx,
+          targetY: ny,
+          label: rule.shortLabel,
+          value: rule.bonus,
+          kind: 'positive',
+          direction: 'incoming',
+          ruleId: rule.id,
+          effect: rule.effect,
+          targetName: BUILDINGS[nt.building.type]?.name || nt.building.type
+        });
+      }
+    });
+
+    for (const [tKey, hit] of closestTerrain.entries()) {
+      rawPositive += rule.bonus;
+      if (tKey === 'bosque_nativo' && rule.coldProtection) hasForestShelter = true;
+      links.push({
+        targetX: hit.nx,
+        targetY: hit.ny,
+        label: rule.shortLabel,
+        value: rule.bonus,
+        kind: 'positive',
+        direction: 'incoming',
+        ruleId: rule.id,
+        effect: rule.effect,
+        targetName: hit.targetName
+      });
+    }
+  }
+
+  // 2. Sinergias Positivas fornecidas aos vizinhos (útil para preview no mapa e inspeção)
+  for (const rule of NEIGHBOR_SYNERGY_RULES) {
+    if (!rule.sources.includes(selfSourceKey)) continue;
+    scanRadius(rule.radius, (nt, nx, ny) => {
+      if (!nt.building) return;
+      if (ruleMatchesTarget(rule, nt.building.type)) {
+        links.push({
+          targetX: nx,
+          targetY: ny,
+          label: rule.shortLabel,
+          value: rule.bonus,
+          kind: 'positive',
+          direction: 'outgoing',
+          ruleId: rule.id,
+          effect: rule.effect,
+          targetName: BUILDINGS[nt.building.type]?.name || nt.building.type
+        });
+      }
+    });
+  }
+
+  // 3. Atrito Ambiental 1: Odor Rural e mitigação por Barreira Verde
+  const odorRule = NEIGHBOR_FRICTION_RULES.odorRural;
+  if (odorRule.targets.includes(buildingType)) {
+    scanRadius(odorRule.radius, (nt, nx, ny) => {
+      if (!nt.building || !odorRule.sources.includes(nt.building.type)) return;
+      const mitigated = hasGreenBarrierBetween(tiles, nx, ny, x, y, null, ignoreId);
+      const pen = mitigated ? odorRule.mitigatedPenalty : odorRule.penalty;
+      comfortPenalty += pen;
+      rawNegative += pen;
+      links.push({
+        targetX: nx,
+        targetY: ny,
+        label: mitigated ? odorRule.mitigatedLabel : odorRule.shortLabel,
+        value: -pen,
+        kind: mitigated ? 'mitigated' : 'negative',
+        direction: 'incoming',
+        ruleId: odorRule.id,
+        effect: 'comfort',
+        targetName: BUILDINGS[nt.building.type]?.name || nt.building.type
+      });
+    });
+  }
+
+  if (odorRule.sources.includes(buildingType)) {
+    scanRadius(odorRule.radius, (nt, nx, ny) => {
+      if (!nt.building || !odorRule.targets.includes(nt.building.type)) return;
+      const mitigated = hasGreenBarrierBetween(tiles, x, y, nx, ny, null, ignoreId);
+      const pen = mitigated ? odorRule.mitigatedPenalty : odorRule.penalty;
+      links.push({
+        targetX: nx,
+        targetY: ny,
+        label: mitigated ? odorRule.mitigatedLabel : odorRule.shortLabel,
+        value: -pen,
+        kind: mitigated ? 'mitigated' : 'negative',
+        direction: 'outgoing',
+        ruleId: odorRule.id,
+        effect: 'comfort',
+        targetName: BUILDINGS[nt.building.type]?.name || nt.building.type
+      });
+    });
+  }
+
+  // Se estiver posicionando um Bosque Nativo entre fonte de odor e moradia, exibir a mitigação no preview
+  if (selfSourceKey === 'bosque_nativo') {
+    const nearbySources = [];
+    const nearbyHouses = [];
+    scanRadius(odorRule.radius, (nt, nx, ny) => {
+      if (!nt.building) return;
+      if (odorRule.sources.includes(nt.building.type)) nearbySources.push({ nx, ny });
+      if (odorRule.targets.includes(nt.building.type)) nearbyHouses.push({ nx, ny, type: nt.building.type });
+    });
+    const seenHouses = new Set();
+    for (const h of nearbyHouses) {
+      for (const s of nearbySources) {
+        const pairDist = Math.max(Math.abs(h.nx - s.nx), Math.abs(h.ny - s.ny));
+        if (pairDist <= odorRule.radius && hasGreenBarrierBetween(tiles, s.nx, s.ny, h.nx, h.ny, { x, y }, ignoreId)) {
+          const key = `${h.nx},${h.ny}`;
+          if (!seenHouses.has(key)) {
+            seenHouses.add(key);
+            links.push({
+              targetX: h.nx,
+              targetY: h.ny,
+              label: odorRule.mitigatedLabel,
+              value: -odorRule.mitigatedPenalty,
+              kind: 'mitigated',
+              direction: 'outgoing',
+              ruleId: 'barreira_verde',
+              effect: 'comfort',
+              targetName: BUILDINGS[h.type]?.name || h.type
+            });
+          }
+        }
+      }
+    }
+  }
+
+  // 4. Atrito Ambiental 2: Proteção da Beira do Rio / Mata Ciliar
+  const riverRule = NEIGHBOR_FRICTION_RULES.mataCiliar;
+  if (riverRule.targets.includes(buildingType)) {
+    let closestRiver = null;
+    scanRadius(riverRule.radius, (nt, nx, ny, dist) => {
+      if (nt.terrain === 'agua') {
+        if (!closestRiver || dist < closestRiver.dist) {
+          closestRiver = { nx, ny, dist };
+        }
+      }
+    });
+    if (closestRiver) {
+      healthPenalty += riverRule.penalty;
+      rawNegative += riverRule.penalty;
+      links.push({
+        targetX: closestRiver.nx,
+        targetY: closestRiver.ny,
+        label: riverRule.shortLabel,
+        value: -riverRule.penalty,
+        kind: 'negative',
+        direction: 'incoming',
+        ruleId: riverRule.id,
+        effect: 'health',
+        targetName: 'Rio da Serra'
+      });
+    }
+  }
+
+  const capped = rawPositive >= MAX_POSITIVE_SYNERGY - 1e-9;
+  const positiveBonus = Number(Math.min(MAX_POSITIVE_SYNERGY, rawPositive).toFixed(4));
+  const negativePenalty = Number(rawNegative.toFixed(4));
+  const netModifier = Number((positiveBonus - negativePenalty).toFixed(4));
+
+  return {
+    positiveBonus,
+    negativePenalty,
+    netModifier,
+    capped,
+    links,
+    comfortPenalty: Number(comfortPenalty.toFixed(4)),
+    healthPenalty: Number(healthPenalty.toFixed(4)),
+    hasForestShelter
+  };
+}
+
 export class TerraMansaSimulation {
   constructor() {
+    this.synergyVersion = 0;
     this.reset('araucarias', 104729, 'Terra Mansa');
   }
 
@@ -128,10 +454,25 @@ export class TerraMansaSimulation {
     this.carts = [];
 
     this.assignFamilyNames();
+    this.recomputeAllSynergies();
     this.recomputeWorld();
     this.rebuildAgents();
     this.pushNotification('🌄 Bem-vindo a Terra Mansa! Cuide do bem-estar, das lavouras e da natureza.', 'good');
     this.addChronicle(`Fundação de ${this.villageName} no coração da serra.`);
+  }
+
+  recomputeAllSynergies() {
+    const rows = this.tiles.length;
+    const cols = this.tiles[0]?.length || 0;
+    for (let y = 0; y < rows; y++) {
+      for (let x = 0; x < cols; x++) {
+        const b = this.tiles[y][x].building;
+        if (!b) continue;
+        if (!b.id) b.id = `b_${x}_${y}`;
+        b.synergy = evaluateNeighborSynergies(this, b.type, x, y, b.id);
+      }
+    }
+    this.synergyVersion = (this.synergyVersion || 0) + 1;
   }
 
   getSeason() {
@@ -314,13 +655,16 @@ export class TerraMansaSimulation {
     if (def.isForestPlant) {
       tile.tree = Math.random() < 0.65 ? 1 : 2;
       tile.flowers = true;
+      this.recomputeAllSynergies();
       this.recomputeWorld();
-      return { ok: true, planted: true };
+      const synergy = evaluateNeighborSynergies(this, typeId, x, y);
+      return { ok: true, planted: true, synergy };
     }
 
     tile.tree = 0;
     tile.rock = false;
     tile.building = {
+      id: `b_${x}_${y}`,
       type: typeId,
       level: 1,
       builtDay: this.day + (this.year - 1) * 48,
@@ -328,9 +672,10 @@ export class TerraMansaSimulation {
       familyName: def.housing ? FAMILY_NAMES[Math.floor(Math.random() * FAMILY_NAMES.length)] : null
     };
 
+    this.recomputeAllSynergies();
     this.recomputeWorld();
     this.rebuildAgents();
-    return { ok: true };
+    return { ok: true, synergy: tile.building.synergy };
   }
 
   getUpgradeCost(tile) {
@@ -352,6 +697,7 @@ export class TerraMansaSimulation {
 
     this.money -= cost;
     tile.building.level = 2;
+    this.recomputeAllSynergies();
     this.recomputeWorld();
     this.rebuildAgents();
     this.pushNotification(`⭐ ${def.name} aprimorado para Nível 2!`, 'good');
@@ -366,12 +712,14 @@ export class TerraMansaSimulation {
       const refund = Math.round((def?.cost || 0) * 0.45);
       this.money += refund;
       tile.building = null;
+      this.recomputeAllSynergies();
       this.recomputeWorld();
       this.rebuildAgents();
       return { ok: true, refund, label: def?.name || 'Estrutura' };
     }
     if (tile.tree > 0) {
       tile.tree = 0;
+      this.recomputeAllSynergies();
       this.recomputeWorld();
       return { ok: true, refund: 0, label: 'Árvores removidas' };
     }
@@ -391,13 +739,13 @@ export class TerraMansaSimulation {
     let buildCount = 0;
     let civicCount = 0;
     let hasSchool = false;
+    let riverHealthPenaltySum = 0;
 
     const waterSources = [];
     const energySources = [];
     const beautySources = [];
     const serviceSources = [];
-    const odorSources = [];
-    const pollinators = [];
+    const riverViolations = [];
 
     const season = this.getSeason();
     const weather = this.getWeather();
@@ -410,16 +758,25 @@ export class TerraMansaSimulation {
         t.hasEnergy = false;
         t.beauty = t.terrain === 'agua' ? 14 : t.tree > 0 ? 12 : t.elev >= 3 ? 6 : 2;
         t.odor = 0;
-        t.pollinated = false;
 
         if (t.tree > 0) treeCount++;
 
         if (t.building) {
           const def = BUILDINGS[t.building.type];
           if (!def) continue;
+          if (!t.building.id) t.building.id = `b_${x}_${y}`;
+          if (!t.building.synergy) {
+            t.building.synergy = evaluateNeighborSynergies(this, t.building.type, x, y, t.building.id);
+          }
+          const syn = t.building.synergy;
           const lv = t.building.level || 1;
           const lvMod = lv >= 2 ? 1.35 : 1.0;
           buildCount++;
+
+          if (syn.healthPenalty > 0) {
+            riverHealthPenaltySum += syn.healthPenalty;
+            riverViolations.push({ x, y, pen: syn.healthPenalty });
+          }
 
           if (def.id === 'escola') hasSchool = true;
           if (def.housing) housingCap += Math.round(def.housing * (lv >= 2 ? 1.25 : 1));
@@ -446,13 +803,15 @@ export class TerraMansaSimulation {
             beautySources.push({ x, y, val: def.beauty * (lv >= 2 ? 1.25 : 1), r: def.radius || 3 });
           }
           if (def.community || def.health || def.education || def.sanitation || def.isMarket) {
-            serviceSources.push({ x, y, def, lv, r: (def.radius || 6) + (lv >= 2 ? 1 : 0) });
-          }
-          if (def.odor) {
-            odorSources.push({ x, y, val: def.odor, r: 3 });
-          }
-          if (def.pollinator) {
-            pollinators.push({ x, y, r: def.radius || 3 });
+            serviceSources.push({
+              x,
+              y,
+              def,
+              lv,
+              r: (def.radius || 6) + (lv >= 2 ? 1 : 0),
+              commMult: def.id === 'praca' ? 1 + (syn.positiveBonus || 0) : 1,
+              healthMult: Math.max(0.5, 1 - (syn.healthPenalty || 0))
+            });
           }
         }
       }
@@ -490,13 +849,6 @@ export class TerraMansaSimulation {
           }
         }
 
-        for (const p of pollinators) {
-          if (Math.hypot(x - p.x, y - p.y) <= p.r) {
-            t.pollinated = true;
-            break;
-          }
-        }
-
         let bSum = t.beauty;
         for (const s of beautySources) {
           const d = Math.hypot(x - s.x, y - s.y);
@@ -510,13 +862,6 @@ export class TerraMansaSimulation {
           }
         }
         t.beauty = Math.max(0, Math.min(100, Math.round(bSum * 2.2)));
-
-        let odor = 0;
-        for (const o of odorSources) {
-          const d = Math.hypot(x - o.x, y - o.y);
-          if (d > 0 && d <= o.r) odor += o.val * (1 - d / (o.r + 0.5));
-        }
-        t.odor = Math.max(0, Math.round(odor * 10));
       }
     }
 
@@ -537,8 +882,14 @@ export class TerraMansaSimulation {
           continue;
         }
         const def = BUILDINGS[b.type];
+        const syn = b.synergy || { positiveBonus: 0, comfortPenalty: 0, healthPenalty: 0 };
+        if (syn.comfortPenalty > 0) {
+          t.odor = Math.round(syn.comfortPenalty * 100);
+        }
+
         if (!def?.housing) {
-          t.qolLocal = Math.min(100, Math.round(50 + t.beauty * 0.4 + (t.hasRoad ? 10 : -15)));
+          const tourBoost = def?.id === 'pousada' ? Math.round((syn.positiveBonus - syn.comfortPenalty) * 30) : 0;
+          t.qolLocal = Math.max(10, Math.min(100, Math.round(50 + t.beauty * 0.4 + (t.hasRoad ? 10 : -15) + tourBoost)));
           continue;
         }
 
@@ -549,7 +900,8 @@ export class TerraMansaSimulation {
         if (t.hasWater) hScore += 16; else hScore -= 16;
         if (t.hasEnergy) hScore += 12; else hScore -= 10;
         hScore += Math.min(16, t.beauty * 0.22);
-        hScore -= Math.min(18, t.odor * 1.4);
+        // Penalidade unificada de Odor Rural / Barreira Verde (-15% ou -7% no conforto)
+        hScore -= def.comfort * (syn.comfortPenalty || 0);
 
         let localHealth = 0;
         let localComm = 0;
@@ -560,11 +912,17 @@ export class TerraMansaSimulation {
         for (const s of serviceSources) {
           const d = Math.hypot(x - s.x, y - s.y);
           if (d <= s.r) {
-            if (s.def.health) localHealth = Math.max(localHealth, 1);
-            if (s.def.community) localComm = Math.max(localComm, 1);
+            if (s.def.health) localHealth = Math.max(localHealth, s.healthMult);
+            if (s.def.community) localComm = Math.max(localComm, s.commMult);
             if (s.def.education) localEdu = Math.max(localEdu, 1);
-            if (s.def.sanitation) localSanit = Math.max(localSanit, 1);
+            if (s.def.sanitation) localSanit = Math.max(localSanit, s.healthMult);
             if (s.def.isMarket) localMarket = Math.max(localMarket, 1);
+          }
+        }
+
+        for (const rv of riverViolations) {
+          if (Math.hypot(x - rv.x, y - rv.y) <= 5) {
+            localHealth *= Math.max(0.6, 1 - rv.pen);
           }
         }
 
@@ -606,9 +964,11 @@ export class TerraMansaSimulation {
     const waterRatio = Math.min(1, this.waterProduced / this.waterNeeded);
     const healthRatio = houseCount > 0 ? healthCov / houseCount : 0;
     const sanitRatio = houseCount > 0 ? sanitCov / houseCount : 0;
-    const saude = 26 + waterRatio * 28 + healthRatio * 28 + sanitRatio * 18 + (this.hasPolicy('agroecologia') ? 8 : 0);
+    const riverHealthFactor = Math.max(0.55, 1 - riverHealthPenaltySum);
+    const saude = 26 + (waterRatio * 28 + healthRatio * 28 + sanitRatio * 18) * riverHealthFactor +
+      (this.hasPolicy('agroecologia') ? 8 : 0);
 
-    const commRatio = houseCount > 0 ? commCov / houseCount : 0;
+    const commRatio = houseCount > 0 ? Math.min(1.5, commCov / houseCount) : 0;
     const eduRatio = houseCount > 0 ? eduCov / houseCount : 0;
     const comunidade = 24 + commRatio * 36 + eduRatio * 28 + Math.min(12, civicCount * 4) +
       this.moraleEventBoost * 0.5 + (this.hasPolicy('feira_solidaria') ? 10 : 0);
@@ -880,7 +1240,9 @@ export class TerraMansaSimulation {
         if (def.tourism && t.hasRoad) {
           const tourPol = this.hasPolicy('turismo_suave') && this.qol >= 75 ? 1.35 : 1.0;
           const mistBonus = weather.id === 'neblina' ? 1.15 : 1.0;
-          tourismIncome += Math.round((this.qol * 0.42 + t.beauty * 0.25) * lvMod * tourPol * mistBonus);
+          const syn = b.synergy || { positiveBonus: 0, comfortPenalty: 0 };
+          const synTourMod = Math.max(0.3, 1 + (syn.positiveBonus || 0) - (syn.comfortPenalty || 0));
+          tourismIncome += Math.round((this.qol * 0.42 + t.beauty * 0.25) * lvMod * tourPol * mistBonus * synTourMod);
         }
 
         if (def.housing && t.hasRoad) {
@@ -893,20 +1255,25 @@ export class TerraMansaSimulation {
           const energyOk = !def.energyUse || t.hasEnergy;
           if (!needsRoadOk) continue;
 
-          let mult = laborMod * eduMod * lvMod;
+          const syn = b.synergy || { positiveBonus: 0, hasForestShelter: false };
+          const synProdMod = 1 + (syn.positiveBonus || 0);
+
+          let mult = laborMod * eduMod * lvMod * synProdMod;
           if (!waterOk) mult *= 0.45;
           if (!energyOk) mult *= 0.55;
           if (def.isCraft && this.hasPolicy('escola_oficios') && this.hasSchool) mult *= 1.25;
 
           if (def.isFarm) {
-            const sMod = def.allSeason ? 1.0 : season.cropMod * weather.cropMod;
+            const seasonBase = season.id === 'inverno' && syn.hasForestShelter
+              ? Math.max(season.cropMod, 0.38)
+              : season.cropMod;
+            const sMod = def.allSeason ? 1.0 : seasonBase * weather.cropMod;
             const fertMod = 0.72 + (t.fertility / 100) * 0.55;
             const highMod = def.highlandBonus && t.elev >= 3 ? 1.4 : 1.0;
-            const pollMod = t.pollinated ? 1.25 : 1.0;
             const buffMod = this.cropBuffDays > 0 ? 1.25 : 1.0;
             const aduboMod = def.fertilizerBonus && this.inventory.adubo >= 0.4 ? 1.18 : 1.0;
             if (aduboMod > 1) this.inventory.adubo = Math.max(0, this.inventory.adubo - 0.35);
-            mult *= sMod * fertMod * highMod * pollMod * buffMod * aduboMod;
+            mult *= sMod * fertMod * highMod * buffMod * aduboMod;
 
             b.progress = ((b.progress || 0) + 0.22 * sMod) % 1;
           } else if (def.highlandBonus && t.elev >= 3) {
@@ -1091,6 +1458,7 @@ export class TerraMansaSimulation {
           planted++;
         }
       }
+      if (planted > 0) this.recomputeAllSynergies();
     }
 
     const evTitle = this.activeEvent.title;
@@ -1209,6 +1577,7 @@ export class TerraMansaSimulation {
           flowers: !!c[5],
           building: bRaw
             ? {
+                id: `b_${x}_${y}`,
                 type: bRaw[0],
                 builtDay: bRaw[1],
                 progress: (bRaw[2] || 0) / 100,
@@ -1227,6 +1596,7 @@ export class TerraMansaSimulation {
       this.tiles.push(row);
     }
 
+    this.recomputeAllSynergies();
     this.recomputeWorld();
     this.rebuildAgents();
     return true;

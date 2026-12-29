@@ -63,6 +63,12 @@ export class SoundEngine {
     this.tone(185, 0.14, 'triangle', 0.06, 0.08);
   }
 
+  playSynergy() {
+    this.tone(523.25, 0.14, 'sine', 0.065, 0);
+    this.tone(659.25, 0.16, 'sine', 0.06, 0.045);
+    this.tone(783.99, 0.22, 'triangle', 0.055, 0.09);
+  }
+
   playMilestone() {
     const notes = [523.25, 659.25, 783.99, 1046.5];
     notes.forEach((n, i) => this.tone(n, 0.35, 'triangle', 0.08, i * 0.09));

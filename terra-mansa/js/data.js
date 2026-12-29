@@ -420,7 +420,6 @@ export const BUILDINGS = {
     upkeep: 1,
     jobs: 1,
     isFarm: true,
-    pollinator: true,
     radius: 3,
     waterUse: 2,
     produces: { graos: 2.2, mel: 0.8 },
@@ -456,7 +455,6 @@ export const BUILDINGS = {
     upkeep: 1,
     jobs: 1,
     isFarm: true,
-    pollinator: true,
     radius: 3,
     produces: { mel: 2.4 },
     beauty: 9,
@@ -498,7 +496,6 @@ export const BUILDINGS = {
     consumes: { graos: 1.2 },
     produces: { leite: 4.4, adubo: 1.6 },
     beauty: 5,
-    odor: 1,
     needsRoad: true,
     upgradable: true,
     desc: 'Vacas leiteiras em pasto aberto. Abastece a queijaria e as famílias.'
@@ -944,4 +941,138 @@ export const CITIZEN_THOUGHTS = {
     'A estrada ou os serviços básicos ainda não alcançam nosso lar.',
     'A paisagem perdeu muitas árvores — precisamos reflorestar!'
   ]
+};
+
+/* ============================================================================
+   COMBINAÇÕES DE VIZINHANÇA / AGROECOLOGIA NO MAPA (Distância Chebyshev: max(|dx|,|dy|))
+   ============================================================================ */
+
+export const MAX_POSITIVE_SYNERGY = 0.5;
+
+export const NEIGHBOR_SYNERGY_RULES = [
+  {
+    id: 'polinizacao',
+    name: 'Polinização',
+    radius: 3,
+    sources: ['apiario', 'campo_girassol'],
+    targets: ['horta', 'pomar', 'vinhedo', 'cafezal'],
+    bonus: 0.25,
+    effect: 'crop',
+    shortLabel: '+25% polinização'
+  },
+  {
+    id: 'adubacao_organica',
+    name: 'Adubação Orgânica',
+    radius: 2,
+    sources: ['biodigestor', 'galinheiro', 'pasto_vacas', 'aprisco'],
+    targets: ['horta', 'lavoura_graos', 'pomar', 'estufa'],
+    bonus: 0.20,
+    effect: 'crop',
+    shortLabel: '+20% adubo'
+  },
+  {
+    id: 'abrigo_mata',
+    name: 'Abrigo de Mata',
+    radius: 2,
+    sources: ['bosque_nativo'],
+    targetCategory: 'lavouras',
+    bonus: 0.10,
+    effect: 'crop',
+    coldProtection: true,
+    dedupeTerrainTypes: ['bosque_nativo'],
+    shortLabel: '+10% abrigo de mata'
+  },
+  {
+    id: 'cadeia_moinho',
+    name: 'Cadeia Curta',
+    radius: 3,
+    sources: ['lavoura_graos'],
+    targets: ['moinho'],
+    bonus: 0.20,
+    effect: 'production',
+    shortLabel: '+20% cadeia curta'
+  },
+  {
+    id: 'cadeia_queijaria',
+    name: 'Cadeia Curta',
+    radius: 3,
+    sources: ['pasto_vacas', 'aprisco', 'cabras'],
+    targets: ['queijaria'],
+    bonus: 0.20,
+    effect: 'production',
+    shortLabel: '+20% cadeia curta'
+  },
+  {
+    id: 'cadeia_tecelagem',
+    name: 'Cadeia Curta',
+    radius: 3,
+    sources: ['aprisco'],
+    targets: ['tecelagem'],
+    bonus: 0.20,
+    effect: 'production',
+    shortLabel: '+20% cadeia curta'
+  },
+  {
+    id: 'cadeia_cafe',
+    name: 'Cadeia Curta',
+    radius: 3,
+    sources: ['cafezal'],
+    targets: ['cafeteria'],
+    bonus: 0.20,
+    effect: 'production',
+    shortLabel: '+20% cadeia curta'
+  },
+  {
+    id: 'ponto_encontro',
+    name: 'Ponto de Encontro',
+    radius: 2,
+    sources: ['cafeteria', 'feira', 'biblioteca'],
+    targets: ['praca'],
+    bonus: 0.15,
+    effect: 'community',
+    shortLabel: '+15% encontro'
+  },
+  {
+    id: 'paisagem_encantadora',
+    name: 'Paisagem Encantadora',
+    radius: 3,
+    sources: ['mirante', 'haras', 'campo_girassol', 'bosque_nativo', 'rio'],
+    targets: ['pousada'],
+    bonus: 0.25,
+    effect: 'tourism',
+    dedupeTerrainTypes: ['bosque_nativo', 'rio'],
+    shortLabel: '+25% paisagem'
+  }
+];
+
+export const NEIGHBOR_FRICTION_RULES = {
+  odorRural: {
+    id: 'odor_rural',
+    name: 'Odor Rural',
+    radius: 2,
+    sources: ['pasto_vacas', 'galinheiro', 'biodigestor'],
+    targets: ['chale', 'sitio', 'vila_pedra', 'pousada'],
+    penalty: 0.15,
+    mitigatedPenalty: 0.07,
+    effect: 'comfort',
+    shortLabel: '-15% odor',
+    mitigatedLabel: '-7% barreira verde'
+  },
+  mataCiliar: {
+    id: 'mata_ciliar',
+    name: 'Proteção da Beira do Rio',
+    radius: 1,
+    sources: ['rio'],
+    targets: ['pasto_vacas', 'biodigestor'],
+    penalty: 0.10,
+    effect: 'health',
+    dedupeTerrainTypes: ['rio'],
+    shortLabel: '-10% beira do rio'
+  }
+};
+
+export const NEIGHBOR_RULES = {
+  maxPositiveBonus: MAX_POSITIVE_SYNERGY,
+  synergies: NEIGHBOR_SYNERGY_RULES,
+  frictions: NEIGHBOR_FRICTION_RULES
 };

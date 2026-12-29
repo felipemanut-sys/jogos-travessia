@@ -5,6 +5,7 @@
    ============================================================================ */
 
 import { GRID_SIZE, BUILDINGS } from './data.js';
+import { evaluateNeighborSynergies } from './simulation.js';
 
 const TILE_W = 68;
 const TILE_H = 34;
@@ -25,6 +26,9 @@ export class IsometricRenderer {
     this.selectedTile = null;
     this.activeTool = null;
     this.overlay = 'normal';
+
+    this.synergyBursts = [];
+    this._previewCache = { key: '', result: null };
 
     this.time = 0;
     this.clouds = Array.from({ length: 8 }, (_, i) => ({
@@ -159,6 +163,10 @@ export class IsometricRenderer {
       this.drawNightLights(ctx, order, light);
     }
 
+    if (this.synergyBursts.length > 0) {
+      this.drawSynergyBursts(ctx, dt);
+    }
+
     if (this.hoverTile) {
       this.drawHoverAndPreview(ctx, this.hoverTile);
     }
@@ -169,6 +177,61 @@ export class IsometricRenderer {
     this.drawAtmosphere(ctx, season, weather, light, dt);
 
     ctx.restore();
+  }
+
+  triggerSynergyGlow(coords) {
+    if (!Array.isArray(coords)) return;
+    const seen = new Set();
+    for (const c of coords) {
+      const key = `${c.x},${c.y}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      this.synergyBursts.push({ x: c.x, y: c.y, elapsed: 0, duration: 0.6 });
+    }
+  }
+
+  drawSynergyBursts(ctx, dt) {
+    const z = this.zoom;
+    const hw = TILE_W * 0.5 * z;
+    const hh = TILE_H * 0.5 * z;
+
+    for (let i = this.synergyBursts.length - 1; i >= 0; i--) {
+      const b = this.synergyBursts[i];
+      b.elapsed += dt;
+      if (b.elapsed >= b.duration) {
+        this.synergyBursts.splice(i, 1);
+        continue;
+      }
+      const tile = this.sim.tiles[b.y]?.[b.x];
+      if (!tile) continue;
+      const t = b.elapsed / b.duration;
+      const alpha = (1 - t) * 0.88;
+      const { sx, sy } = this.tileToScreen(b.x, b.y, tile.elev);
+
+      ctx.beginPath();
+      ctx.moveTo(sx, sy - hh);
+      ctx.lineTo(sx + hw, sy);
+      ctx.lineTo(sx, sy + hh);
+      ctx.lineTo(sx - hw, sy);
+      ctx.closePath();
+      ctx.fillStyle = `rgba(74, 222, 128, ${(alpha * 0.28).toFixed(3)})`;
+      ctx.fill();
+      ctx.strokeStyle = `rgba(134, 239, 172, ${alpha.toFixed(3)})`;
+      ctx.lineWidth = 2.6;
+      ctx.stroke();
+
+      const lift = t * 14 * z;
+      const sc = 0.72 + t * 0.24;
+      ctx.beginPath();
+      ctx.moveTo(sx, sy - lift - hh * sc);
+      ctx.lineTo(sx + hw * sc, sy - lift);
+      ctx.lineTo(sx, sy - lift + hh * sc);
+      ctx.lineTo(sx - hw * sc, sy - lift);
+      ctx.closePath();
+      ctx.strokeStyle = `rgba(187, 247, 208, ${(alpha * 0.8).toFixed(3)})`;
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+    }
   }
 
   renderMinimap(miniCanvas) {
@@ -1178,6 +1241,52 @@ export class IsometricRenderer {
     ctx.stroke();
   }
 
+  getPreviewSynergies(tile, toolId) {
+    const ver = this.sim.synergyVersion || 0;
+    const key = `${toolId}:${tile.x},${tile.y}:${ver}`;
+    if (this._previewCache.key === key && this._previewCache.result) {
+      return this._previewCache.result;
+    }
+    const ignoreId = tile.building?.id || `${tile.x},${tile.y}`;
+    const result = evaluateNeighborSynergies(this.sim, toolId, tile.x, tile.y, ignoreId);
+    this._previewCache = { key, result };
+    return result;
+  }
+
+  drawRoundedLabel(ctx, x, y, text, isPositive) {
+    ctx.font = '700 11px "Plus Jakarta Sans", -apple-system, sans-serif';
+    const padX = 7;
+    const tw = ctx.measureText(text).width;
+    const bw = tw + padX * 2;
+    const bh = 19;
+    const bx = x - bw * 0.5;
+    const by = y - bh * 0.5;
+    const r = 6;
+
+    ctx.beginPath();
+    ctx.moveTo(bx + r, by);
+    ctx.lineTo(bx + bw - r, by);
+    ctx.quadraticCurveTo(bx + bw, by, bx + bw, by + r);
+    ctx.lineTo(bx + bw, by + bh - r);
+    ctx.quadraticCurveTo(bx + bw, by + bh, bx + bw - r, by + bh);
+    ctx.lineTo(bx + r, by + bh);
+    ctx.quadraticCurveTo(bx, by + bh, bx, by + bh - r);
+    ctx.lineTo(bx, by + r);
+    ctx.quadraticCurveTo(bx, by, bx + r, by);
+    ctx.closePath();
+
+    ctx.fillStyle = isPositive ? 'rgba(11, 34, 24, 0.9)' : 'rgba(42, 20, 10, 0.92)';
+    ctx.fill();
+    ctx.strokeStyle = isPositive ? 'rgba(74, 222, 128, 0.82)' : 'rgba(251, 146, 60, 0.85)';
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+
+    ctx.fillStyle = isPositive ? '#86efac' : '#fdba74';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(text, x, y + 0.5);
+  }
+
   drawHoverAndPreview(ctx, tile) {
     if (!this.activeTool) {
       this.drawTileHighlight(ctx, tile, 'rgba(255, 255, 255, 0.85)', 2);
@@ -1208,6 +1317,47 @@ export class IsometricRenderer {
     }
 
     this.drawTileHighlight(ctx, tile, check.ok ? '#4ade80' : '#ef4444', 2.6);
+
+    if (!def.isRoad) {
+      const preview = this.getPreviewSynergies(tile, this.activeTool);
+      if (preview.links.length > 0) {
+        const targetOffsets = new Map();
+        ctx.save();
+        for (const link of preview.links) {
+          const nt = this.sim.tiles[link.targetY]?.[link.targetX];
+          if (!nt) continue;
+          const isPos = link.kind === 'positive';
+          const lineColor = isPos ? 'rgba(74, 222, 128, 0.92)' : 'rgba(251, 146, 60, 0.94)';
+          const npos = this.tileToScreen(link.targetX, link.targetY, nt.elev);
+
+          this.drawTileHighlight(ctx, nt, isPos ? 'rgba(74, 222, 128, 0.75)' : 'rgba(251, 146, 60, 0.8)', 1.8);
+
+          ctx.save();
+          ctx.setLineDash([5, 4]);
+          ctx.strokeStyle = lineColor;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(sx, sy - 6 * z);
+          ctx.lineTo(npos.sx, npos.sy - 6 * z);
+          ctx.stroke();
+          ctx.restore();
+
+          ctx.fillStyle = isPos ? '#4ade80' : '#fb923c';
+          ctx.beginPath();
+          ctx.arc(npos.sx, npos.sy - 6 * z, 3.2 * z, 0, Math.PI * 2);
+          ctx.fill();
+
+          const tKey = `${link.targetX},${link.targetY}`;
+          const stackIdx = targetOffsets.get(tKey) || 0;
+          targetOffsets.set(tKey, stackIdx + 1);
+
+          const lx = sx * 0.38 + npos.sx * 0.62;
+          const ly = (sy + npos.sy) * 0.5 - 14 * z - stackIdx * 21;
+          this.drawRoundedLabel(ctx, lx, ly, link.label, isPos);
+        }
+        ctx.restore();
+      }
+    }
   }
 
   drawAtmosphere(ctx, season, weather, light, dt) {

@@ -13,7 +13,7 @@ import {
   POLICIES,
   MILESTONES
 } from './data.js';
-import { TerraMansaSimulation, SAVE_STORAGE_KEY } from './simulation.js';
+import { TerraMansaSimulation, SAVE_STORAGE_KEY, evaluateNeighborSynergies } from './simulation.js';
 import { IsometricRenderer } from './renderer.js';
 import { SoundEngine } from './audio.js';
 
@@ -210,11 +210,32 @@ function renderDock() {
 }
 
 // ==================== INSPEÇÃO DE TILE & UPGRADE NÍVEL 2 ====================
+function renderConnectionsBlock(syn) {
+  const capHtml = syn.capped ? '<span class="conn-cap-badge">Teto +50% atingido</span>' : '';
+  const itemsHtml = syn.links.length > 0
+    ? `<div class="conn-list">${syn.links.map((l) => {
+        const cls = l.kind === 'positive' ? 'pos' : 'neg';
+        const prefix = l.direction === 'outgoing' ? '↗ ' : '';
+        return `<div class="conn-item ${cls}"><strong>${prefix}${l.label}</strong><small>${l.targetName || ''}</small></div>`;
+      }).join('')}</div>`
+    : '<div class="conn-empty">Sem sinergias ou atritos no raio próximo.</div>';
+
+  return `
+    <div class="insp-conn-head">
+      <span class="insp-conn-title">🌿 Conexões no Vale</span>
+      ${capHtml}
+    </div>
+    ${itemsHtml}
+  `;
+}
+
 function showInspector(tile) {
   renderer.selectedTile = tile;
   const el = document.getElementById('inspector');
   const titleEl = document.getElementById('inspTitle');
   const bodyEl = document.getElementById('inspBody');
+  const connEl = document.getElementById('inspConnections');
+  const actionsEl = document.getElementById('inspActions');
   el.classList.remove('hidden');
 
   const terrainNames = {
@@ -228,12 +249,13 @@ function showInspector(tile) {
   if (tile.building) {
     const def = BUILDINGS[tile.building.type];
     const lv = tile.building.level || 1;
+    const syn = tile.building.synergy || evaluateNeighborSynergies(sim, tile.building.type, tile.x, tile.y, tile.building.id);
+
     titleEl.textContent = `${def.icon} ${def.name} ${lv >= 2 ? '⭐' : ''}`;
     const tags = [`<span class="tag">Nível ${lv}</span>`];
     if (def.needsRoad) tags.push(`<span class="tag ${tile.hasRoad ? 'ok' : 'bad'}">${tile.hasRoad ? '✓ Estrada' : '✕ Sem estrada'}</span>`);
     if (def.waterUse || def.housing) tags.push(`<span class="tag ${tile.hasWater ? 'ok' : 'bad'}">${tile.hasWater ? '💧 Água OK' : '💧 Sem água'}</span>`);
     if (def.energyUse || def.housing) tags.push(`<span class="tag ${tile.hasEnergy ? 'ok' : 'bad'}">${tile.hasEnergy ? '⚡ Energia OK' : '⚡ Sem energia'}</span>`);
-    if (tile.pollinated && def.isFarm) tags.push(`<span class="tag ok">🐝 Polinizado +25%</span>`);
 
     let extra = '';
     if (def.housing) {
@@ -244,17 +266,12 @@ function showInspector(tile) {
         <div class="thought-box">“${sim.getTileThought(tile)}”</div>
       `;
     } else if (def.produces) {
-      const mult = lv >= 2 ? 1.35 : 1;
+      const mult = (lv >= 2 ? 1.35 : 1) * (1 + (syn.positiveBonus || 0));
       const prodStr = Object.entries(def.produces)
         .map(([k, v]) => `${RESOURCE_META[k]?.icon || ''} ${RESOURCE_META[k]?.name || k} (${(v * mult).toFixed(1)}/d)`)
         .join(' · ');
       extra += `<div style="margin-top:8px;font-size:12px;color:var(--cream-soft);">Produz: <strong style="color:var(--cream)">${prodStr}</strong></div>`;
     }
-
-    const upCost = sim.getUpgradeCost(tile);
-    const upBtn = upCost > 0
-      ? `<button id="inspUpgradeBtn" type="button" class="btn-primary" style="width:100%;margin-top:10px;padding:9px;font-size:12.5px;">⭐ Aprimorar Nível 2 (${upCost} 🪙)</button>`
-      : '';
 
     bodyEl.innerHTML = `
       <p style="font-size:12.5px;color:var(--cream-soft);line-height:1.45;">${def.desc}</p>
@@ -263,11 +280,23 @@ function showInspector(tile) {
         Terreno: ${terrainNames[tile.terrain]} · Beleza: ${tile.beauty}/100
       </div>
       ${extra}
+    `;
+
+    connEl.innerHTML = renderConnectionsBlock(syn);
+    connEl.classList.remove('hidden');
+
+    const upCost = sim.getUpgradeCost(tile);
+    const upBtn = upCost > 0
+      ? `<button id="inspUpgradeBtn" type="button" class="btn-primary" style="width:100%;padding:8px;font-size:12px;">⭐ Aprimorar Nível 2 (${upCost} 🪙)</button>`
+      : '';
+
+    actionsEl.innerHTML = `
       ${upBtn}
-      <button id="inspDemolishBtn" type="button" class="btn-secondary" style="width:100%;margin-top:8px;padding:8px;font-size:12px;border-color:rgba(248,113,113,0.45);color:#fecaca;">
+      <button id="inspDemolishBtn" type="button" class="btn-secondary" style="width:100%;padding:7px;font-size:12px;border-color:rgba(248,113,113,0.45);color:#fecaca;">
         🪓 Remover (+${Math.round(def.cost * 0.45)} 🪙)
       </button>
     `;
+    actionsEl.classList.remove('hidden');
 
     const upEl = document.getElementById('inspUpgradeBtn');
     if (upEl) {
@@ -306,7 +335,7 @@ function showInspector(tile) {
       </div>
       <p style="font-size:12.5px;color:var(--cream-soft);line-height:1.45;margin-top:6px;">
         ${tile.tree > 0
-          ? 'Árvores nativas preservam a água da serra, atraem pássaros e elevam a Qualidade de Vida.'
+          ? 'Árvores nativas preservam a água da serra, abrigam lavouras e formam barreiras verdes.'
           : tile.terrain === 'fertil'
             ? 'Solo escuro de várzea! Excelente para hortas e campos de milho/trigo.'
             : tile.terrain === 'encosta'
@@ -314,6 +343,19 @@ function showInspector(tile) {
               : 'Terreno disponível para moradias, pastos ou espaços comunitários.'}
       </p>
     `;
+    if (tile.tree > 0) {
+      const forestSyn = evaluateNeighborSynergies(sim, 'reflorestamento', tile.x, tile.y);
+      if (forestSyn.links.length > 0) {
+        connEl.innerHTML = renderConnectionsBlock(forestSyn);
+        connEl.classList.remove('hidden');
+      } else {
+        connEl.classList.add('hidden');
+      }
+    } else {
+      connEl.classList.add('hidden');
+    }
+    actionsEl.innerHTML = '';
+    actionsEl.classList.add('hidden');
   }
 }
 
@@ -651,8 +693,18 @@ function applyToolAt(tile) {
 
   const res = sim.build(tile.x, tile.y, renderer.activeTool);
   if (res.ok) {
-    if (res.planted) sound.playPlant();
-    else sound.playBuild();
+    const posLinks = (res.synergy?.links || []).filter((l) => l.kind === 'positive');
+    if (posLinks.length > 0) {
+      sound.playSynergy();
+      renderer.triggerSynergyGlow([
+        { x: tile.x, y: tile.y },
+        ...posLinks.map((l) => ({ x: l.targetX, y: l.targetY }))
+      ]);
+    } else if (res.planted) {
+      sound.playPlant();
+    } else {
+      sound.playBuild();
+    }
     updateHud();
     renderDock();
   } else if (!isPainting) {
