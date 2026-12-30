@@ -6,18 +6,18 @@
 export const SPRITE_MANIFEST = {
   chale: {
     src: './assets/sprites/chale.webp',
-    widthScale: 1.07,
-    anchorY: 0.93,
-    shadowRx: 28,
-    shadowRy: 14,
+    widthScale: 1.00,
+    anchorY: 0.92,
+    shadowRx: 25,
+    shadowRy: 12.5,
     shadowOffY: 2
   },
   horta: {
     src: './assets/sprites/horta.webp',
-    widthScale: 1.09,
-    anchorY: 0.88,
-    shadowRx: 30,
-    shadowRy: 14.5,
+    widthScale: 1.02,
+    anchorY: 0.87,
+    shadowRx: 27,
+    shadowRy: 13,
     shadowOffY: 1
   },
   praca: {
@@ -122,10 +122,10 @@ export const SPRITE_MANIFEST = {
   // Lote Final — Plantações
   lavoura_graos: {
     src: './assets/sprites/milho-trigo.webp',
-    widthScale: 1.09,
-    anchorY: 0.88,
-    shadowRx: 30,
-    shadowRy: 14.5,
+    widthScale: 1.02,
+    anchorY: 0.87,
+    shadowRx: 27,
+    shadowRy: 13,
     shadowOffY: 1
   },
   pomar: {
@@ -277,19 +277,19 @@ export const SPRITE_MANIFEST = {
   // Lote Final — Infraestrutura & Destaques
   poco: {
     src: './assets/sprites/poco.webp',
-    widthScale: 0.96,
-    anchorY: 0.93,
-    shadowRx: 24,
-    shadowRy: 12,
+    widthScale: 0.82,
+    anchorY: 0.91,
+    shadowRx: 20,
+    shadowRy: 10,
     shadowOffY: 2
   },
   roda_agua: {
     src: './assets/sprites/roda-dagua.webp',
-    widthScale: 1.06,
-    anchorY: 0.92,
-    shadowRx: 28,
-    shadowRy: 14,
-    shadowOffY: 2
+    widthScale: 0.88,
+    anchorY: 0.86,
+    shadowRx: 21,
+    shadowRy: 10.5,
+    shadowOffY: 3
   },
   solar: {
     src: './assets/sprites/painel-solar.webp',
@@ -325,73 +325,25 @@ export const SPRITE_MANIFEST = {
   },
   anfiteatro: {
     src: './assets/sprites/anfiteatro.webp',
-    widthScale: 1.09,
+    widthScale: 1.06,
     anchorY: 0.89,
-    shadowRx: 30,
-    shadowRy: 14.5,
+    shadowRx: 29,
+    shadowRy: 14,
     shadowOffY: 1
   },
   mirante: {
     src: './assets/sprites/mirante.webp',
-    widthScale: 1.08,
+    widthScale: 1.06,
     anchorY: 0.93,
-    shadowRx: 29,
-    shadowRy: 14.5,
+    shadowRx: 28,
+    shadowRy: 14,
     shadowOffY: 2
   },
-  // Vias Modulares (Estradas de Terra, Pedra e Ponte)
-  'estrada-terra-ne-sw': {
-    src: './assets/sprites/estrada-terra-ne-sw.webp',
-    widthScale: 1.05,
-    anchorY: 0.5,
-    shadowRx: 0,
-    shadowRy: 0,
-    shadowOffY: 0
-  },
-  'estrada-terra-nw-se': {
-    src: './assets/sprites/estrada-terra-nw-se.webp',
-    widthScale: 1.05,
-    anchorY: 0.5,
-    shadowRx: 0,
-    shadowRy: 0,
-    shadowOffY: 0
-  },
-  'estrada-terra-curva': {
-    src: './assets/sprites/estrada-terra-curva.webp',
-    widthScale: 1.05,
-    anchorY: 0.5,
-    shadowRx: 0,
-    shadowRy: 0,
-    shadowOffY: 0
-  },
-  'estrada-terra-cruz': {
-    src: './assets/sprites/estrada-terra-cruz.webp',
-    widthScale: 1.05,
-    anchorY: 0.5,
-    shadowRx: 0,
-    shadowRy: 0,
-    shadowOffY: 0
-  },
-  'estrada-pedra-reta': {
-    src: './assets/sprites/estrada-pedra-reta.webp',
-    widthScale: 1.06,
-    anchorY: 0.5,
-    shadowRx: 0,
-    shadowRy: 0,
-    shadowOffY: 0
-  },
-  'estrada-pedra-curva': {
-    src: './assets/sprites/estrada-pedra-curva.webp',
-    widthScale: 1.05,
-    anchorY: 0.5,
-    shadowRx: 0,
-    shadowRy: 0,
-    shadowOffY: 0
-  },
+  // Ponte de Madeira (alcançando as duas margens verdes)
   'ponte-madeira': {
     src: './assets/sprites/ponte-madeira.webp',
-    widthScale: 1.12,
-    anchorY: 0.48,
+    widthScale: 1.32,
+    anchorY: 0.46,
     shadowRx: 0,
     shadowRy: 0,
     shadowOffY: 0
