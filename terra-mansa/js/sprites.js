@@ -43,6 +43,55 @@ export const SPRITE_MANIFEST = {
     shadowRx: 18,
     shadowRy: 8.5,
     shadowOffY: 2
+  },
+  // Lote Visual 1 — Moradias e Comunidade
+  sitio: {
+    src: './assets/sprites/casa-sitio.webp',
+    widthScale: 1.0,
+    anchorY: 0.93,
+    shadowRx: 27,
+    shadowRy: 13.5,
+    shadowOffY: 2
+  },
+  vila_pedra: {
+    src: './assets/sprites/vila-pedra.webp',
+    widthScale: 0.98,
+    anchorY: 0.94,
+    shadowRx: 26,
+    shadowRy: 13,
+    shadowOffY: 2
+  },
+  pousada: {
+    src: './assets/sprites/pousada.webp',
+    widthScale: 1.04,
+    anchorY: 0.94,
+    shadowRx: 29,
+    shadowRy: 14,
+    shadowOffY: 2
+  },
+  escola: {
+    src: './assets/sprites/escola.webp',
+    widthScale: 1.04,
+    anchorY: 0.92,
+    shadowRx: 29,
+    shadowRy: 14.5,
+    shadowOffY: 2
+  },
+  posto_saude: {
+    src: './assets/sprites/posto-saude.webp',
+    widthScale: 1.0,
+    anchorY: 0.93,
+    shadowRx: 27,
+    shadowRy: 13.5,
+    shadowOffY: 2
+  },
+  biblioteca: {
+    src: './assets/sprites/casa-cultura.webp',
+    widthScale: 1.0,
+    anchorY: 0.93,
+    shadowRx: 27,
+    shadowRy: 13.5,
+    shadowOffY: 2
   }
 };
 

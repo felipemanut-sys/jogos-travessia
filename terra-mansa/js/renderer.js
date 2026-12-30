@@ -868,9 +868,7 @@ export class IsometricRenderer {
       return;
     }
 
-    const spriteEntry = (type === 'chale' || type === 'horta' || type === 'praca')
-      ? this.sprites.get(type)
-      : null;
+    const spriteEntry = this.sprites.get(type);
 
     if (spriteEntry) {
       this.drawSpriteWithShadow(ctx, spriteEntry, sx, sy, z);
@@ -1481,9 +1479,7 @@ export class IsometricRenderer {
 
     this.drawTileHighlight(ctx, tile, check.ok ? '#4ade80' : '#ef4444', 2.6);
 
-    const previewSprite = (this.activeTool === 'chale' || this.activeTool === 'horta' || this.activeTool === 'praca')
-      ? this.sprites.get(this.activeTool)
-      : null;
+    const previewSprite = this.sprites.get(this.activeTool);
     if (previewSprite) {
       this.drawSpriteWithShadow(ctx, previewSprite, sx, sy, z, {
         alpha: check.ok ? 0.66 : 0.36
