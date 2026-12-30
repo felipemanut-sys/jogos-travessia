@@ -846,23 +846,34 @@
     }
 
     .chalkboard {
-      background: var(--chalkboard);
-      border: 10px solid var(--chalkboard-border);
+      background:
+        radial-gradient(circle at 22% 18%, rgba(255, 255, 255, 0.05) 0%, transparent 45%),
+        radial-gradient(circle at 80% 76%, rgba(255, 255, 255, 0.04) 0%, transparent 50%),
+        repeating-linear-gradient(12deg, rgba(255, 255, 255, 0.015) 0px, rgba(255, 255, 255, 0.015) 2px, transparent 2px, transparent 6px),
+        linear-gradient(160deg, #214039 0%, #19312c 55%, #162925 100%);
+      border: 10px solid #8a4f1f;
       border-radius: 24px;
       padding: 18px;
       color: #f8fafc;
-      box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.35), var(--shadow-md);
+      box-shadow:
+        inset 0 0 0 2px rgba(254, 240, 138, 0.14),
+        inset 0 0 28px rgba(0, 0, 0, 0.42),
+        0 4px 0 #663813,
+        var(--shadow-md);
       display: flex;
       flex-direction: column;
       gap: 12px;
+      position: relative;
     }
 
     .chalkboard-title {
       text-align: center;
       font-size: 1.35rem;
       color: #fef08a;
-      border-bottom: 2px dashed rgba(255, 255, 255, 0.25);
+      text-shadow: 0 1px 0 rgba(0, 0, 0, 0.35);
+      border-bottom: 2px dashed rgba(254, 240, 138, 0.38);
       padding-bottom: 10px;
+      letter-spacing: 0.03em;
     }
 
     .price-row {
@@ -1358,17 +1369,109 @@
     .xepa-shortcut-btn:hover { background: #ffedd5; }
 
     /* ============================================================
-       FASE 5 — FECHAMENTO DO CAIXA (CADERNETA)
+       FASE 5 — FECHAMENTO DO CAIXA (CADERNETA ARTESANAL)
        ============================================================ */
     .notebook-card {
-      background: #fffdf5;
-      border: 3px solid #fcd34d;
+      background:
+        linear-gradient(90deg, transparent 28px, rgba(239, 68, 68, 0.22) 28px, rgba(239, 68, 68, 0.22) 30px, transparent 30px),
+        repeating-linear-gradient(180deg, #fffdf5 0px, #fffdf5 31px, rgba(147, 197, 253, 0.26) 31px, rgba(147, 197, 253, 0.26) 32px);
+      border: 3px solid #f59e0b;
       border-radius: 26px;
-      padding: 20px;
-      box-shadow: var(--shadow-md);
+      padding: 28px 20px 20px 24px;
+      box-shadow: 0 5px 0 #d97706, var(--shadow-md);
       display: flex;
       flex-direction: column;
       gap: 16px;
+      position: relative;
+      margin-top: 8px;
+    }
+
+    .notebook-spiral {
+      position: absolute;
+      top: -13px;
+      left: 24px;
+      right: 24px;
+      height: 22px;
+      display: flex;
+      justify-content: space-between;
+      pointer-events: none;
+    }
+    .spiral-ring {
+      width: 12px;
+      height: 22px;
+      border: 3px solid #57534e;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #e7e5e4 0%, #a8a29e 100%);
+      box-shadow: 0 2px 3px rgba(0, 0, 0, 0.18);
+    }
+
+    .notebook-stamps {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+    .rubber-stamp {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 14px;
+      border-radius: 10px;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      border: 3px dashed currentColor;
+      transform: rotate(-2.5deg);
+      box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.35);
+      animation: stampSlam 0.38s cubic-bezier(0.22, 1.25, 0.36, 1);
+    }
+    .rubber-stamp.green { color: #15803d; background: rgba(220, 252, 231, 0.72); }
+    .rubber-stamp.teal  { color: #0f766e; background: rgba(204, 251, 241, 0.75); transform: rotate(2deg); }
+    .rubber-stamp.gold  { color: #b45309; background: rgba(254, 243, 199, 0.85); transform: rotate(-1.5deg); }
+    @keyframes stampSlam {
+      0% { opacity: 0; transform: scale(1.6) rotate(-8deg); }
+      100% { opacity: 1; transform: scale(1) rotate(-2.5deg); }
+    }
+
+    .saved-food-card {
+      background: linear-gradient(135deg, #ecfdf5 0%, #f0fdf4 60%, #fef9c3 100%);
+      border: 3px solid #34d399;
+      border-radius: 18px;
+      padding: 13px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      color: #065f46;
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+    .saved-food-card strong {
+      font-family: 'Fredoka', sans-serif;
+      color: #047857;
+    }
+
+    .mission-summary-card {
+      background: linear-gradient(135deg, #fefce8 0%, #fef3c7 100%);
+      border: 3px solid #eab308;
+      border-radius: 18px;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      color: #854d0e;
+      font-weight: 800;
+      font-size: 0.93rem;
+    }
+    .mission-summary-card.done {
+      background: linear-gradient(135deg, #dcfce7 0%, #fef9c3 100%);
+      border-color: #22c55e;
+      color: #166534;
     }
 
     .summary-grid {
@@ -1378,7 +1481,7 @@
     }
 
     .summary-box {
-      background: #ffffff;
+      background: rgba(255, 255, 255, 0.92);
       border: 2px solid #e7e5e4;
       border-radius: 16px;
       padding: 12px 14px;
@@ -1392,7 +1495,7 @@
     .summary-box.profit-neg { background: #ffedd5; border-color: #fdba74; color: #9a3412; }
 
     .rep-panel {
-      background: #fefce8;
+      background: rgba(254, 252, 232, 0.94);
       border: 3px solid #fde047;
       border-radius: 20px;
       padding: 14px 16px;
@@ -1444,6 +1547,9 @@
       width: 100%;
       border-collapse: collapse;
       font-size: 0.9rem;
+      background: rgba(255, 255, 255, 0.72);
+      border-radius: 12px;
+      overflow: hidden;
     }
     .breakdown-table th {
       text-align: left;
@@ -1464,7 +1570,7 @@
     .stall-preview-stage {
       position: relative;
       width: 100%;
-      height: 230px;
+      height: 236px;
       border-radius: 22px;
       overflow: hidden;
       border: 3px solid #fed7aa;
@@ -1575,7 +1681,7 @@
     }
 
     /* ============================================================
-       MODAIS & TOAST
+       MODAIS, INTERAÇÕES DA PRAÇA, MISSÃO, GRITO E PERSONALIZAÇÃO
        ============================================================ */
     .modal-backdrop {
       position: fixed;
@@ -1642,6 +1748,373 @@
     .guide-card h3 { font-size: 1rem; }
     .guide-card p { font-size: 0.87rem; color: var(--text-muted); font-weight: 600; }
 
+    /* Pétalas de Ipê caindo com o vento */
+    .petal-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 4;
+      overflow: hidden;
+    }
+    .plaza-stage.chuva-sky .petal-layer { opacity: 0.25; }
+    .ipe-petal {
+      position: absolute;
+      top: -16px;
+      width: 11px;
+      height: 7px;
+      border-radius: 80% 15% 80% 15%;
+      opacity: 0.85;
+      animation: petalFall linear infinite;
+    }
+    .ipe-petal.yellow { background: #fde047; box-shadow: 0 0 2px rgba(202, 138, 4, 0.35); }
+    .ipe-petal.pink   { background: #f9a8d4; box-shadow: 0 0 2px rgba(219, 39, 119, 0.3); }
+    @keyframes petalFall {
+      0%   { transform: translateY(-14px) translateX(0px) rotate(0deg); opacity: 0; }
+      12%  { opacity: 0.9; }
+      50%  { transform: translateY(210px) translateX(34px) rotate(180deg); opacity: 0.82; }
+      100% { transform: translateY(470px) translateX(-18px) rotate(360deg); opacity: 0; }
+    }
+
+    /* Luzinhas de festa, franjas, vapor gelado e flores */
+    @keyframes bulbTwinkle {
+      0%, 100% { opacity: 0.55; }
+      50% { opacity: 1; }
+    }
+    .fairy-bulb { animation: bulbTwinkle 1.8s ease-in-out infinite; }
+    .fairy-bulb.alt { animation-delay: 0.9s; }
+
+    @keyframes fringeWave {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(1.8px); }
+    }
+    .awning-fringe { animation: fringeWave 2.8s ease-in-out infinite; }
+
+    @keyframes coldMist {
+      0%   { transform: translateY(4px); opacity: 0; }
+      35%  { opacity: 0.72; }
+      100% { transform: translateY(-18px); opacity: 0; }
+    }
+    .cold-vapor { animation: coldMist 2.6s ease-out infinite; }
+    .cold-vapor.v2 { animation-delay: 1.25s; }
+
+    @keyframes flowerSway {
+      0%, 100% { transform: rotate(-6deg); }
+      50% { transform: rotate(7deg); }
+    }
+    .sway-flower { transform-box: fill-box; transform-origin: bottom center; animation: flowerSway 3.1s ease-in-out infinite; }
+
+    /* Passante secundário e passinho de caminhada */
+    .bg-passerby.far {
+      bottom: 32%;
+      z-index: 2;
+      opacity: 0.55;
+      transform: scale(0.5);
+      animation: walkAcrossRev 19s linear infinite;
+      display: none;
+    }
+    .plaza-stage.busy-plaza .bg-passerby.far { display: block; }
+    @keyframes walkAcrossRev {
+      0% { left: 108%; }
+      100% { left: -90px; }
+    }
+
+    @keyframes walkBob {
+      0%, 100% { transform: translateY(0px) rotate(-1.5deg); }
+      50% { transform: translateY(-5px) rotate(1.5deg); }
+    }
+    .customer-actor.walking #customer-svg {
+      animation: walkBob 0.34s ease-in-out infinite;
+    }
+    .bg-passerby {
+      animation: walkAcross 13s linear infinite;
+    }
+    .bg-passerby svg {
+      animation: walkBob 0.48s ease-in-out infinite;
+    }
+
+    /* Balão do Grito de Feira saindo do feirante */
+    .vendor-shout-bubble {
+      position: absolute;
+      left: 50%;
+      top: 10%;
+      transform: translateX(-50%) scale(0.86);
+      z-index: 19;
+      background: linear-gradient(135deg, #fef08a 0%, #fde047 100%);
+      color: #78350f;
+      border: 3px solid #9a3412;
+      border-radius: 20px;
+      padding: 8px 16px;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 0.98rem;
+      font-weight: 700;
+      box-shadow: 0 8px 20px rgba(154, 52, 18, 0.25);
+      max-width: min(360px, 88%);
+      text-align: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s cubic-bezier(0.22, 1.28, 0.36, 1);
+    }
+    .vendor-shout-bubble.show {
+      opacity: 1;
+      transform: translateX(-50%) scale(1);
+    }
+    .vendor-shout-bubble.xepa {
+      background: linear-gradient(135deg, #ffedd5 0%, #fb923c 100%);
+      color: #431407;
+      border-color: #9a3412;
+    }
+    .vendor-shout-bubble::after {
+      content: '';
+      position: absolute;
+      bottom: -10px;
+      left: 50%;
+      transform: translateX(-50%);
+      border-width: 10px 8px 0 8px;
+      border-style: solid;
+      border-color: #9a3412 transparent transparent transparent;
+    }
+
+    /* Partículas leves (corações, moedas, confete) */
+    .particle-fx {
+      position: absolute;
+      pointer-events: none;
+      z-index: 22;
+      font-size: 1.15rem;
+      animation: particleRise 1.1s ease-out forwards;
+    }
+    @keyframes particleRise {
+      0%   { opacity: 0; transform: translate(0, 8px) scale(0.6); }
+      20%  { opacity: 1; transform: translate(var(--dx, 0px), -14px) scale(1.1); }
+      100% { opacity: 0; transform: translate(calc(var(--dx, 0px) * 1.8), -84px) scale(0.85); }
+    }
+    .confetti-piece {
+      position: fixed;
+      top: 22%;
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      pointer-events: none;
+      z-index: 150;
+      animation: confettiDrop 1.45s cubic-bezier(0.18, 0.72, 0.32, 1) forwards;
+    }
+    @keyframes confettiDrop {
+      0%   { opacity: 1; transform: translate(0, 0) rotate(0deg) scale(1); }
+      100% { opacity: 0; transform: translate(var(--cx, 0px), var(--cy, 220px)) rotate(540deg) scale(0.7); }
+    }
+
+    /* Tirinha da Missão do Dia */
+    .mission-strip {
+      background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+      border: 2.5px solid #f59e0b;
+      border-radius: 16px;
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: #78350f;
+      box-shadow: var(--shadow-sm);
+    }
+    .mission-strip.completed {
+      background: linear-gradient(135deg, #dcfce7 0%, #fef9c3 100%);
+      border-color: #22c55e;
+      color: #166534;
+    }
+    .mission-progress-pill {
+      background: #ffffff;
+      border: 2px solid rgba(180, 83, 9, 0.25);
+      border-radius: 999px;
+      padding: 2px 10px;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 0.84rem;
+      white-space: nowrap;
+    }
+    .mission-strip.completed .mission-progress-pill {
+      background: #16a34a;
+      color: #ffffff;
+      border-color: #15803d;
+    }
+
+    /* Botão do Grito de Feira com barra de recarga visual */
+    .market-action-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      width: 100%;
+    }
+    .btn-shout {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(180deg, #fbbf24 0%, #f59e0b 100%);
+      color: #451a03;
+      border: 2.5px solid #b45309;
+      box-shadow: 0 4px 0 #92400e;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.94rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 44px;
+    }
+    .btn-shout.xepa-shout {
+      background: linear-gradient(180deg, #fb923c 0%, #ea580c 100%);
+      color: #ffffff;
+      border-color: #9a3412;
+      box-shadow: 0 4px 0 #7c2d12;
+    }
+    .btn-shout .shout-cd-fill {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 0%;
+      background: rgba(255, 255, 255, 0.36);
+      pointer-events: none;
+      transition: width 0.15s linear;
+    }
+    .btn-shout span { position: relative; z-index: 1; }
+    .shout-active-pill {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      background: #fef9c3;
+      border: 2px solid #eab308;
+      color: #854d0e;
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 0.84rem;
+      font-weight: 800;
+    }
+    .shout-active-pill.show { display: inline-flex; }
+
+    /* Contraproposta na Pechincha */
+    .counter-offer-box {
+      background: linear-gradient(135deg, #eff6ff 0%, #f0f9ff 100%);
+      border: 2.5px solid #38bdf8;
+      border-radius: 16px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .counter-offer-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      font-size: 0.85rem;
+      color: #0c4a6e;
+      font-weight: 700;
+    }
+    .counter-offer-meta strong {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1rem;
+      color: #0369a1;
+    }
+    .btn-counter {
+      background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+      color: #ffffff;
+      box-shadow: 0 4px 0 #075985;
+      padding: 10px 16px;
+      font-size: 0.92rem;
+    }
+    .loyal-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: #fef9c3;
+      border: 1.5px solid #eab308;
+      color: #854d0e;
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: 0.74rem;
+      font-weight: 800;
+    }
+
+    /* Personalização da Barraca e Avental */
+    .custom-preview-box {
+      background: linear-gradient(180deg, #bae6fd 0%, #e0f2fe 58%, #86efac 58%, #86efac 74%, #f5efe6 74%);
+      border: 3px solid #fed7aa;
+      border-radius: 18px;
+      padding: 10px 12px 4px;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: center;
+    }
+    .custom-field {
+      text-align: left;
+      margin-bottom: 14px;
+    }
+    .custom-field label {
+      display: block;
+      font-weight: 800;
+      font-size: 0.9rem;
+      color: #78350f;
+      margin-bottom: 6px;
+    }
+    .custom-input {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 14px;
+      border: 2.5px solid #d6d3d1;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.05rem;
+      color: var(--text-main);
+      background: #ffffff;
+    }
+    .custom-input:focus {
+      outline: none;
+      border-color: #f59e0b;
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.22);
+    }
+    .apron-swatches {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+    .apron-swatch {
+      padding: 10px 6px;
+      border-radius: 14px;
+      border: 3px solid #e7e5e4;
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+    .apron-swatch.selected {
+      border-color: #292524;
+      background: #fefce8;
+      box-shadow: 0 3px 0 #292524;
+    }
+    .swatch-dot {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 2.5px solid rgba(0, 0, 0, 0.2);
+    }
+    .title-stall-pill {
+      display: inline-block;
+      margin-bottom: 10px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: #dcfce7;
+      border: 2px solid #86efac;
+      color: #166534;
+      font-size: 0.86rem;
+      font-weight: 800;
+    }
+
     .toast {
       position: fixed;
       bottom: 20px;
@@ -1697,10 +2170,12 @@
       <div class="title-card">
         <span class="title-badge">🌳 Travessia Educação</span>
         <h1>Dia de Feira</h1>
+        <div class="title-stall-pill" id="title-stall-pill" style="display:none;"></div>
         <p>Monte sua barraquinha, negocie com os fregueses, evite desperdício e faça sua feira crescer!</p>
         <div class="title-actions">
           <button class="btn btn-primary" id="btn-start-game">Começar a Feira</button>
           <button class="btn btn-secondary" id="btn-open-guide">Como jogar</button>
+          <button class="btn-link-subtle" id="btn-title-customize" style="display:none; text-decoration:none;">✏️ Personalizar Barraca</button>
           <button class="btn-link-subtle" id="btn-new-game" style="display:none;">Começar um Novo Jogo</button>
           <a href="/" class="btn-link-subtle" style="text-decoration:none;text-align:center;">← Voltar para Jogos Travessia</a>
         </div>
@@ -1722,6 +2197,9 @@
 
         <!-- Resumo de Clima e Novidade do Bairro -->
         <div class="weather-event-bar" id="buy-weather-bar"></div>
+
+        <!-- Missão do Dia -->
+        <div class="mission-strip" id="buy-mission-strip" style="display:none;"></div>
 
         <!-- Aviso de itens conservados do dia anterior -->
         <div class="info-banner kept" id="buy-kept-banner" style="display:none;"></div>
@@ -1773,10 +2251,11 @@
         </div>
 
         <div class="weather-event-bar" id="prices-weather-bar"></div>
+        <div class="mission-strip" id="prices-mission-strip" style="display:none;"></div>
         <div class="rep-forecast-bar" id="prices-rep-forecast"></div>
 
         <div class="chalkboard">
-          <div class="chalkboard-title font-display">✨ OFERTAS DE HOJE NA BARRACA ✨</div>
+          <div class="chalkboard-title font-display" id="prices-chalkboard-title">✨ OFERTAS DE HOJE NA BARRACA ✨</div>
           <div id="prices-list"></div>
         </div>
 
@@ -1793,22 +2272,28 @@
     <section id="screen-market" class="screen">
       <div class="market-topbar" id="market-topbar">
         <div class="clock-box">
-          <span class="clock-time" id="market-clock">08:00</span>
+          <span class="clock-time" id="market-clock">07:00</span>
           <span class="phase-badge-live" id="market-phase-badge">Feira Aberta</span>
           <div class="time-bar-track">
             <div class="time-bar-fill" id="market-time-bar"></div>
           </div>
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button class="btn btn-outline" id="btn-pause-toggle" style="padding: 8px 14px; font-size: 0.88rem;">⏸ Pausar</button>
-          <button class="btn btn-outline" id="btn-speed-toggle" style="padding: 8px 14px; font-size: 0.88rem;">Velocidade: 1x</button>
+          <button class="btn btn-outline" id="btn-quick-prices" style="padding: 8px 13px; font-size: 0.86rem;">🪧 Mudar Preços</button>
+          <button class="btn btn-outline" id="btn-pause-toggle" style="padding: 8px 13px; font-size: 0.86rem;">⏸ Pausar</button>
+          <button class="btn btn-outline" id="btn-speed-toggle" style="padding: 8px 13px; font-size: 0.86rem;">Velocidade: 1x</button>
         </div>
       </div>
+
+      <!-- Tirinha da Missão do Dia durante o expediente -->
+      <div class="mission-strip" id="market-mission-strip" style="display:none;"></div>
 
       <div class="plaza-stage" id="plaza-stage">
         <div class="plaza-svg-bg" id="market-bg-svg"></div>
 
-        <!-- Camadas vivas: Passante, Chuva e Música de Festa -->
+        <!-- Camadas vivas: Pétalas de Ipê, Passantes, Chuva e Música de Festa -->
+        <div class="petal-layer" id="petal-layer"></div>
+        <div class="bg-passerby far" id="bg-passerby-2"></div>
         <div class="bg-passerby" id="bg-passerby"></div>
         <div class="rain-layer" id="rain-layer"></div>
         <div class="music-layer" id="music-layer">
@@ -1818,7 +2303,10 @@
           <span class="music-note" style="left:82%; top:36%; animation-delay:0.7s;">🎶</span>
         </div>
 
-        <!-- Barraca SVG Dinâmica -->
+        <!-- Balão do Grito de Feira saindo do Feirante -->
+        <div class="vendor-shout-bubble" id="vendor-shout-bubble"></div>
+
+        <!-- Barraca SVG Dinâmica (com Feirante atrás do balcão) -->
         <div class="stall-stage-holder" id="market-stall-holder"></div>
 
         <!-- Cliente animado -->
@@ -1838,12 +2326,19 @@
       </div>
 
       <div class="market-live-panel">
-        <div class="live-stats">
-          <div class="live-stat-item"><span>Fregueses:</span> <strong id="live-visitors">0</strong></div>
-          <div class="live-stat-item"><span>Vendas:</span> <strong id="live-sales-count">0</strong></div>
-          <div class="live-stat-item"><span>Recebido:</span> <strong id="live-revenue" style="color:#15803d;">R$ 0,00</strong></div>
+        <div class="market-action-row">
+          <button class="btn-shout" id="btn-market-shout" type="button">
+            <div class="shout-cd-fill" id="shout-cd-fill"></div>
+            <span id="btn-shout-label">📣 Olha a Oferta!</span>
+          </button>
+          <span class="shout-active-pill" id="shout-active-pill"></span>
+          <div class="live-stats" style="margin-left:auto;">
+            <div class="live-stat-item"><span>Fregueses:</span> <strong id="live-visitors">0</strong></div>
+            <div class="live-stat-item"><span>Vendas:</span> <strong id="live-sales-count">0</strong></div>
+            <div class="live-stat-item"><span>Recebido:</span> <strong id="live-revenue" style="color:#15803d;">R$ 0,00</strong></div>
+          </div>
         </div>
-        <div style="font-size: 0.88rem; font-weight: 700; color: #57534e;" id="live-status-msg">
+        <div style="font-size: 0.88rem; font-weight: 700; color: #57534e; width:100%;" id="live-status-msg">
           A praça está abrindo...
         </div>
       </div>
@@ -1890,11 +2385,22 @@
         <div class="phase-header">
           <div>
             <h2 id="summary-title">📒 Fechamento do Dia 1</h2>
-            <p>Veja o resumo das suas vendas, itens conservados e sua reputação na praça.</p>
+            <p>Veja o resumo das suas vendas, alimentos salvos e sua reputação na praça.</p>
           </div>
         </div>
 
         <div class="notebook-card">
+          <div class="notebook-spiral" aria-hidden="true">
+            <span class="spiral-ring"></span><span class="spiral-ring"></span><span class="spiral-ring"></span>
+            <span class="spiral-ring"></span><span class="spiral-ring"></span><span class="spiral-ring"></span>
+            <span class="spiral-ring"></span><span class="spiral-ring"></span><span class="spiral-ring"></span>
+            <span class="spiral-ring"></span>
+          </div>
+
+          <div class="notebook-stamps" id="sum-stamps" style="display:none;"></div>
+
+          <div class="mission-summary-card" id="sum-mission-card" style="display:none;"></div>
+
           <div class="summary-grid">
             <div class="summary-box">
               <small>Gasto da manhã</small>
@@ -1922,6 +2428,7 @@
             </div>
           </div>
 
+          <div class="saved-food-card" id="sum-saved-food-card" style="display:none;"></div>
           <div class="kept-value-note" id="sum-kept-note" style="display:none;"></div>
 
           <div class="rep-panel">
@@ -1997,24 +2504,96 @@
     </section>
 
     <!-- ============================================================
-         MODAL: NEGOCIAÇÃO (PECHINCHA OU PEDIDO ESPECIAL)
+         MODAL: NEGOCIAÇÃO (PECHINCHA COM CONTRAPROPOSTA OU PEDIDO ESPECIAL)
          ============================================================ -->
     <div class="modal-backdrop" id="modal-deal" role="dialog" aria-modal="true">
       <div class="deal-card" id="deal-card-box">
         <div class="deal-header">
           <div id="deal-customer-svg" style="flex-shrink:0;"></div>
           <div>
-            <span class="deal-badge" id="deal-badge">💬 Hora da Pechincha</span>
-            <h2 id="deal-title" style="font-size:1.3rem; color:#292524;">Proposta!</h2>
+            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+              <span class="deal-badge" id="deal-badge">💬 Hora da Pechincha</span>
+              <span class="loyal-pill" id="deal-loyal-pill" style="display:none;">💛 Freguês Fiel</span>
+            </div>
+            <h2 id="deal-title" style="font-size:1.28rem; color:#292524;">Proposta!</h2>
           </div>
         </div>
 
         <div class="deal-quote" id="deal-quote"></div>
         <div class="deal-math-grid" id="deal-math-grid"></div>
 
+        <!-- Contraproposta (apenas na Pechincha) -->
+        <div class="counter-offer-box" id="deal-counter-box" style="display:none;">
+          <div class="counter-offer-meta" id="deal-counter-meta"></div>
+          <button class="btn btn-counter" id="btn-deal-counter" type="button">💬 Propor Meio-Termo</button>
+        </div>
+
         <div class="deal-actions">
           <button class="btn btn-outline" id="btn-deal-refuse">Recusar</button>
           <button class="btn btn-primary" id="btn-deal-accept">Aceitar oferta</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================================================
+         MODAL: AJUSTE RÁPIDO DE PREÇOS DURANTE A FEIRA
+         ============================================================ -->
+    <div class="modal-backdrop" id="modal-quick-prices" role="dialog" aria-modal="true">
+      <div class="modal-box" style="max-width: 660px;">
+        <div class="modal-header">
+          <h2 id="quick-prices-title">🪧 Mudar Preços na Placa</h2>
+          <button class="btn-icon" id="btn-close-quick-prices" aria-label="Fechar">✕</button>
+        </div>
+        <p style="color:#57534e; font-weight:700; font-size:0.9rem; margin-bottom:12px;">
+          A feira está pausada. Ajuste os preços dos itens em estoque e toque em "Voltar à Feira" para continuar!
+        </p>
+        <div class="chalkboard" style="padding:14px; border-width:8px;">
+          <div id="quick-prices-list"></div>
+        </div>
+        <div style="text-align:center; margin-top:16px;">
+          <button class="btn btn-primary" id="btn-done-quick-prices">Voltar à Feira 🎪</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================================================
+         MODAL: PERSONALIZAR BARRACA E AVENTAL
+         ============================================================ -->
+    <div class="modal-backdrop" id="modal-customize" role="dialog" aria-modal="true">
+      <div class="modal-box" style="max-width: 470px; text-align:center;">
+        <div class="modal-header">
+          <h2>🎨 Personalize sua Barraca</h2>
+          <button class="btn-icon" id="btn-close-customize" aria-label="Fechar">✕</button>
+        </div>
+        <p style="color:#57534e; font-weight:600; font-size:0.9rem; margin-bottom:12px;">
+          Dê um nome simpático para a placa da sua barraca e escolha a cor do seu avental!
+        </p>
+        <div class="custom-preview-box">
+          <div style="width:min(330px, 100%);" id="customize-stall-preview"></div>
+        </div>
+        <div class="custom-field">
+          <label for="input-stall-name">🪧 Nome da Barraca (até 20 letras)</label>
+          <input type="text" id="input-stall-name" class="custom-input" maxlength="20" placeholder="Ex.: Barraca da Alegria" />
+        </div>
+        <div class="custom-field">
+          <label>👕 Cor do seu Avental</label>
+          <div class="apron-swatches" id="apron-swatches">
+            <button type="button" class="apron-swatch" data-apron="green">
+              <span class="swatch-dot" style="background:#16a34a;"></span>Verde
+            </button>
+            <button type="button" class="apron-swatch" data-apron="red">
+              <span class="swatch-dot" style="background:#dc2626;"></span>Vermelho
+            </button>
+            <button type="button" class="apron-swatch" data-apron="blue">
+              <span class="swatch-dot" style="background:#0284c7;"></span>Azul
+            </button>
+            <button type="button" class="apron-swatch" data-apron="amber">
+              <span class="swatch-dot" style="background:#d97706;"></span>Amarelo
+            </button>
+          </div>
+        </div>
+        <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:6px;">
+          <button class="btn btn-primary" id="btn-save-customize">Salvar e ir pra Praça! 🎪</button>
         </div>
       </div>
     </div>
@@ -2032,32 +2611,32 @@
           <div class="guide-card">
             <span class="guide-step">1</span>
             <h3>🌅 Compras da manhã</h3>
-            <p>Escolha seus produtos observando o preço do produtor e o espaço disponível na barraca.</p>
+            <p>Escolha seus produtos observando o clima, a Missão do Dia e o espaço disponível na barraca.</p>
           </div>
           <div class="guide-card">
             <span class="guide-step">2</span>
             <h3>🪧 Preços na placa</h3>
-            <p>Defina o preço de venda. Preço justo vende bem e aumenta suas estrelas na praça.</p>
+            <p>Defina o preço de venda — e, se precisar, use <strong>Mudar Preços</strong> durante a feira para corrigir na hora!</p>
           </div>
           <div class="guide-card">
             <span class="guide-step">3</span>
-            <h3>💬 Pechincha e Especiais</h3>
-            <p>Negocie descontos comparando sempre com o custo e atenda pedidos especiais com +25% de bônus!</p>
+            <h3>📣 Grito de Feira e Pechincha</h3>
+            <p>Use o <strong>Grito de Feira</strong> para chamar clientes para o produto que precisa girar e faça <strong>Contrapropostas</strong> na pechincha!</p>
           </div>
           <div class="guide-card">
             <span class="guide-step">4</span>
-            <h3>🌇 Hora da Xepa e Gelo</h3>
-            <p>Baixe os preços no fim do dia para não desperdiçar. A Caixa Térmica salva sobras para o dia seguinte!</p>
+            <h3>💛 Fregueses Fiéis e Xepa</h3>
+            <p>Clientes felizes viram <strong>Fregueses Fiéis 💛</strong> e compram mais! Na Hora da Xepa, salve os frescos do desperdício.</p>
           </div>
           <div class="guide-card">
             <span class="guide-step">5</span>
             <h3>🛠️ Melhorias e Produtos</h3>
-            <p>Compre toldo colorido, placa caprichada, caixotes extras e libere temperos, sucos, água de coco, mel puro e flores!</p>
+            <p>Compre toldo colorido, placa caprichada, caixotes extras, caixa térmica e libere até 9 produtos deliciosos!</p>
           </div>
           <div class="guide-card">
             <span class="guide-step">6</span>
-            <h3>🌤️ Clima e Novidades</h3>
-            <p>Fique de olho na Previsão para Amanhã! Calorão puxa frutas e bebidas; chuva valoriza o Toldo Colorido e Mel; Domingo tem Festa na Praça!</p>
+            <h3>🌤️ Clima e Festa na Praça</h3>
+            <p>Fique de olho na Previsão para Amanhã! Calorão puxa frutas e bebidas; chuva valoriza o Toldo; Domingo tem Festa na Praça!</p>
           </div>
         </div>
         <div style="text-align:center;">
@@ -2100,14 +2679,16 @@
           <div class="career-stat"><small>Lucro total</small><strong id="stat-profit">R$ 0</strong></div>
           <div class="career-stat"><small>Salvos</small><strong id="stat-saved">0 un.</strong></div>
         </div>
+        <div id="menu-loyal-summary" style="font-size:0.86rem; font-weight:800; color:#854d0e; margin-bottom:12px;"></div>
         <div class="badges-section">
           <h3 id="menu-badges-title">🏅 Selos da Feira (0/6)</h3>
           <div class="badges-grid" id="menu-badges-grid"></div>
         </div>
-        <p style="color:#57534e; font-weight:600; font-size:0.9rem; margin-bottom:16px;">
+        <p style="color:#57534e; font-weight:600; font-size:0.9rem; margin-bottom:14px;">
           Seu progresso é guardado automaticamente para continuar quando quiser.
         </p>
         <div style="display:flex; flex-direction:column; gap:10px;">
+          <button class="btn btn-secondary" id="btn-menu-customize">🎨 Personalizar Barraca e Avental</button>
           <button class="btn btn-primary" id="btn-menu-resume">Continuar jogando</button>
           <button class="btn btn-outline" id="btn-menu-title">Voltar para a Tela Inicial</button>
         </div>
@@ -2253,6 +2834,60 @@
         this.tone(523, 0.12, 'sine', 0.06, 0);
         this.tone(659, 0.12, 'sine', 0.06, 0.11);
         this.tone(784, 0.26, 'sine', 0.07, 0.22);
+      },
+
+      playShout() {
+        // Sininho / apito alegre do Grito de Feira
+        this.tone(659, 0.09, 'triangle', 0.07, 0);
+        this.tone(880, 0.11, 'triangle', 0.08, 0.08);
+        this.tone(1174, 0.18, 'sine', 0.075, 0.16);
+      },
+
+      playChalk() {
+        // Som leve de giz na lousa ao mexer no preço
+        const ctx = this.ensureContext();
+        if (!ctx) return;
+        try {
+          const now = ctx.currentTime;
+          const bufSize = Math.floor(ctx.sampleRate * 0.045);
+          const buf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
+          const data = buf.getChannelData(0);
+          for (let i = 0; i < bufSize; i++) {
+            data[i] = (Math.random() * 2 - 1) * (1 - i / bufSize);
+          }
+          const src = ctx.createBufferSource();
+          src.buffer = buf;
+          const filter = ctx.createBiquadFilter();
+          filter.type = 'bandpass';
+          filter.frequency.setValueAtTime(2400, now);
+          filter.Q.setValueAtTime(2.2, now);
+          const gain = ctx.createGain();
+          gain.gain.setValueAtTime(0.065, now);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.045);
+          src.connect(filter);
+          filter.connect(gain);
+          gain.connect(ctx.destination);
+          src.start(now);
+        } catch (e) {
+          this.playClick();
+        }
+      },
+
+      playMissionComplete() {
+        // Fanfarra curtinha ao concluir a Missão do Dia
+        this.tone(523, 0.10, 'triangle', 0.075, 0);
+        this.tone(659, 0.10, 'triangle', 0.075, 0.08);
+        this.tone(784, 0.10, 'triangle', 0.08, 0.16);
+        this.tone(1046, 0.14, 'triangle', 0.085, 0.24);
+        this.tone(1318, 0.28, 'sine', 0.08, 0.34);
+      },
+
+      playLoyal() {
+        // Toque quentinho especial quando um cliente vira Freguês Fiel
+        this.tone(784, 0.10, 'sine', 0.065, 0);
+        this.tone(987, 0.10, 'sine', 0.07, 0.08);
+        this.tone(1174, 0.12, 'sine', 0.07, 0.16);
+        this.tone(1568, 0.26, 'sine', 0.075, 0.24);
       }
     };
 
@@ -2438,100 +3073,306 @@
       return '🪵 Barraca Iniciante';
     }
 
+    const APRON_THEMES = {
+      green: { name: 'Verde',    main: '#16a34a', dark: '#166534', pocket: '#4ade80' },
+      red:   { name: 'Vermelho', main: '#dc2626', dark: '#991b1b', pocket: '#fca5a5' },
+      blue:  { name: 'Azul',     main: '#0284c7', dark: '#075985', pocket: '#7dd3fc' },
+      amber: { name: 'Amarelo',  main: '#d97706', dark: '#92400e', pocket: '#fde047' }
+    };
+
+    function escapeHtml(value) {
+      return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function getStallDisplayName(state = gameState) {
+      const raw = (state && typeof state.stallName === 'string') ? state.stallName.trim() : '';
+      return raw ? raw.slice(0, 20) : 'Dia de Feira';
+    }
+
     /* ============================================================
-       2. ILUSTRAÇÕES SVG (PRAÇA, BARRACA DINÂMICA, PRODUTOS E CLIENTES)
+       2. ILUSTRAÇÕES SVG (PRAÇA BRASILEIRA, FEIRANTE, BARRACA E CLIENTES)
        ============================================================ */
-    function getPlazaSceneSVG(mode = 'agradavel', isFesta = false) {
+    function getSkyPalette(mode = 'agradavel', progress = 0.25) {
+      const p = clamp(Number(progress) || 0, 0, 1);
+      if (mode === 'chuva') {
+        return {
+          top: '#475569',
+          mid: '#7c93ad',
+          bot: '#cbd5e1',
+          sunX: 820,
+          sunY: 75,
+          sunColor: '#e2e8f0',
+          sunOpacity: 0
+        };
+      }
+      if (mode === 'xepa') {
+        // Pôr do sol dourado vibrante (13:00 → 14:30)
+        return {
+          top: p < 0.5 ? '#ea580c' : '#c2410c',
+          mid: p < 0.5 ? '#fb923c' : '#f97316',
+          bot: '#fde047',
+          sunX: Math.round(810 + p * 85),
+          sunY: Math.round(112 + p * 52),
+          sunColor: '#fde047',
+          sunOpacity: 1
+        };
+      }
+      if (mode === 'calorao') {
+        // Sol tropical intenso
+        const sunX = Math.round(170 + p * 680);
+        const sunY = Math.round(120 - Math.sin(p * Math.PI) * 76);
+        return {
+          top: p < 0.7 ? '#0284c7' : '#0ea5e9',
+          mid: p < 0.7 ? '#38bdf8' : '#7dd3fc',
+          bot: p < 0.7 ? '#fef08a' : '#fed7aa',
+          sunX,
+          sunY,
+          sunColor: '#facc15',
+          sunOpacity: 1
+        };
+      }
+      // Dia Agradável: manhã clara (07:00) → sol alto (11:00) → luz quente (13:00)
+      const sunX = Math.round(160 + p * 690);
+      const sunY = Math.round(128 - Math.sin(p * Math.PI) * 80);
+      let top = '#38bdf8', mid = '#bae6fd', bot = '#fef9c3';
+      if (p >= 0.35 && p < 0.78) {
+        top = '#0ea5e9'; mid = '#7dd3fc'; bot = '#e0f2fe';
+      } else if (p >= 0.78) {
+        top = '#2563eb'; mid = '#7dd3fc'; bot = '#fde68a';
+      }
+      return { top, mid, bot, sunX, sunY, sunColor: p >= 0.78 ? '#fbbf24' : '#fde047', sunOpacity: 1 };
+    }
+
+    function updatePlazaDaylight(progress, mode = 'agradavel') {
+      const pal = getSkyPalette(mode, progress);
+      const sTop = document.getElementById('market-sky-top');
+      const sMid = document.getElementById('market-sky-mid');
+      const sBot = document.getElementById('market-sky-bot');
+      if (sTop) sTop.setAttribute('stop-color', pal.top);
+      if (sMid) sMid.setAttribute('stop-color', pal.mid);
+      if (sBot) sBot.setAttribute('stop-color', pal.bot);
+
+      const sunGroup = document.getElementById('market-sun-group');
+      if (sunGroup) {
+        sunGroup.setAttribute('transform', `translate(${pal.sunX}, ${pal.sunY})`);
+        sunGroup.setAttribute('opacity', String(pal.sunOpacity));
+        const core = document.getElementById('market-sun-core');
+        const halo = document.getElementById('market-sun-halo');
+        if (core) core.setAttribute('fill', pal.sunColor);
+        if (halo) halo.setAttribute('fill', pal.sunColor);
+      }
+    }
+
+    function getPlazaSceneSVG(mode = 'agradavel', isFesta = false, uid = 'market', progress = 0.25) {
       const isXepa = mode === 'xepa';
       const isCalor = mode === 'calorao';
       const isChuva = mode === 'chuva';
+      const pal = getSkyPalette(mode, progress);
 
-      const sunColor = isXepa ? '#fb923c' : (isCalor ? '#facc15' : '#fde047');
-      const sunY = isXepa ? '136' : '70';
-      const cloudFill = isChuva ? '#64748b' : '#ffffff';
-      const grassFill = isChuva ? '#6ee7b7' : '#86efac';
+      const cloudFill = isChuva ? '#64748b' : (isXepa ? '#ffedd5' : '#ffffff');
+      const grassFill = isChuva ? '#52b788' : (isXepa ? '#65a30d' : '#74c69d');
+      const grassLight = isChuva ? '#74c69d' : (isXepa ? '#84cc16' : '#95d5b2');
+      const walkBase = isChuva ? '#cbd5e1' : (isXepa ? '#f3e2c7' : '#f5efe6');
+      const walkWave = isChuva ? '#94a3b8' : (isXepa ? '#d6be9c' : '#d8cfc0');
 
-      const sunSVG = isChuva ? '' : `
-        <circle cx="880" cy="${sunY}" r="${isCalor ? 46 : 38}" fill="${sunColor}" />
-        <circle cx="880" cy="${sunY}" r="${isCalor ? 68 : 54}" fill="${sunColor}" opacity="0.32" class="${isCalor ? 'sun-glow-anim' : ''}" />
+      const sunRadius = isCalor ? 44 : 36;
+      const haloRadius = isCalor ? 66 : 52;
+      const sunSVG = `
+        <g id="${uid}-sun-group" transform="translate(${pal.sunX}, ${pal.sunY})" opacity="${pal.sunOpacity}" style="transition: transform 0.65s ease, opacity 0.5s ease;">
+          <circle id="${uid}-sun-halo" cx="0" cy="0" r="${haloRadius}" fill="${pal.sunColor}" opacity="0.34" />
+          <circle id="${uid}-sun-core" cx="0" cy="0" r="${sunRadius}" fill="${pal.sunColor}" />
+        </g>
       `;
 
-      const festaBanners = isFesta ? `
-        <g>
-          <path d="M 0 118 Q 250 162 500 118 Q 750 162 1000 118" stroke="#78350f" stroke-width="2.5" fill="none" />
-          <polygon points="90,132 114,136 100,158" fill="#ef4444" />
-          <polygon points="180,141 204,142 192,164" fill="#facc15" />
-          <polygon points="280,141 304,139 293,161" fill="#22c55e" />
-          <polygon points="380,132 404,129 394,151" fill="#3b82f6" />
-          <polygon points="590,132 614,136 600,158" fill="#ec4899" />
-          <polygon points="690,141 714,142 702,164" fill="#f59e0b" />
-          <polygon points="790,141 814,139 803,161" fill="#8b5cf6" />
-          <polygon points="890,132 914,129 904,151" fill="#22c55e" />
-        </g>
-      ` : '';
+      // Cordões de luzinhas + bandeirolas em Domingo de Festa na Praça
+      let festaDecor = '';
+      if (isFesta) {
+        let bulbs = '';
+        const bulbColors = ['#fef08a', '#fb7185', '#38bdf8', '#4ade80', '#fbbf24'];
+        for (let i = 0; i < 16; i++) {
+          const bx = 42 + i * 61;
+          const sag = Math.sin((i % 8) / 7 * Math.PI) * 32;
+          const by = 104 + sag;
+          const col = bulbColors[i % bulbColors.length];
+          bulbs += `
+            <circle cx="${bx}" cy="${by}" r="7.5" fill="${col}" opacity="0.28" class="fairy-bulb ${i % 2 ? 'alt' : ''}" />
+            <circle cx="${bx}" cy="${by}" r="3.8" fill="${col}" stroke="#78350f" stroke-width="0.9" class="fairy-bulb ${i % 2 ? 'alt' : ''}" />
+          `;
+        }
+        festaDecor = `
+          <g>
+            <path d="M 0 104 Q 250 156 500 104 Q 750 156 1000 104" stroke="#78350f" stroke-width="2.4" fill="none" />
+            <path d="M 0 132 Q 250 176 500 132 Q 750 176 1000 132" stroke="#92400e" stroke-width="1.8" fill="none" opacity="0.85" />
+            <polygon points="78,120 102,126 88,148" fill="#ef4444" />
+            <polygon points="154,132 178,135 166,158" fill="#facc15" />
+            <polygon points="236,136 260,136 248,159" fill="#22c55e" />
+            <polygon points="318,132 342,129 332,152" fill="#3b82f6" />
+            <polygon points="402,121 426,116 418,140" fill="#ec4899" />
+            <polygon points="578,120 602,126 588,148" fill="#f59e0b" />
+            <polygon points="658,132 682,135 670,158" fill="#8b5cf6" />
+            <polygon points="742,136 766,136 754,159" fill="#22c55e" />
+            <polygon points="824,132 848,129 838,152" fill="#ef4444" />
+            <polygon points="904,121 928,116 920,140" fill="#38bdf8" />
+            ${bulbs}
+          </g>
+        `;
+      }
 
       const birdsSVG = isChuva ? '' : `
-        <g class="bird-anim" stroke="#334155" stroke-width="2.5" fill="none" stroke-linecap="round">
-          <path d="M 20 90 Q 26 84 32 90 Q 38 84 44 90" />
-          <path d="M 52 78 Q 57 73 62 78 Q 67 73 72 78" />
+        <g class="bird-anim" stroke="#334155" stroke-width="2.2" fill="none" stroke-linecap="round" opacity="0.72">
+          <path d="M 20 88 Q 26 82 32 88 Q 38 82 44 88" />
+          <path d="M 52 76 Q 57 71 62 76 Q 67 71 72 76" />
         </g>
       `;
+
+      // Coreto charmoso com luzinhas em dias de festa
+      const coretoLights = isFesta ? `
+        <circle cx="722" cy="186" r="3.2" fill="#fef08a" class="fairy-bulb" />
+        <circle cx="746" cy="188" r="3.2" fill="#fb7185" class="fairy-bulb alt" />
+        <circle cx="770" cy="188" r="3.2" fill="#fef08a" class="fairy-bulb" />
+        <circle cx="794" cy="186" r="3.2" fill="#38bdf8" class="fairy-bulb alt" />
+      ` : '';
 
       return `
         <svg viewBox="0 0 1000 460" preserveAspectRatio="xMidYMax slice" style="width:100%;height:100%;display:block;">
+          <defs>
+            <linearGradient id="${uid}-sky-grad" x1="0" y1="0" x2="0" y2="1">
+              <stop id="${uid}-sky-top" offset="0%" stop-color="${pal.top}" />
+              <stop id="${uid}-sky-mid" offset="56%" stop-color="${pal.mid}" />
+              <stop id="${uid}-sky-bot" offset="100%" stop-color="${pal.bot}" />
+            </linearGradient>
+            <!-- Pedras portuguesas em ondas sutis -->
+            <pattern id="${uid}-calcadao" width="84" height="30" patternUnits="userSpaceOnUse">
+              <rect width="84" height="30" fill="${walkBase}" />
+              <path d="M 0 15 Q 21 4 42 15 T 84 15" fill="none" stroke="${walkWave}" stroke-width="5.5" stroke-linecap="round" opacity="0.58" />
+              <path d="M 0 28 Q 21 17 42 28 T 84 28" fill="none" stroke="${walkWave}" stroke-width="2.5" stroke-dasharray="6 4" opacity="0.45" />
+            </pattern>
+          </defs>
+
+          <!-- Céu com transição real da luz do dia -->
+          <rect x="0" y="0" width="1000" height="255" fill="url(#${uid}-sky-grad)" />
           ${sunSVG}
           ${birdsSVG}
 
+          <!-- Nuvens macias -->
           <g class="cloud-anim-1" fill="${cloudFill}" opacity="${isChuva ? '0.88' : (isXepa ? '0.78' : '0.92')}">
-            <ellipse cx="160" cy="75" rx="52" ry="22" />
-            <ellipse cx="198" cy="64" rx="38" ry="24" />
-            <ellipse cx="124" cy="72" rx="32" ry="18" />
+            <ellipse cx="165" cy="70" rx="50" ry="20" />
+            <ellipse cx="202" cy="59" rx="36" ry="22" />
+            <ellipse cx="130" cy="68" rx="30" ry="16" />
           </g>
           <g class="cloud-anim-2" fill="${cloudFill}" opacity="${isChuva ? '0.92' : (isXepa ? '0.75' : '0.88')}">
-            <ellipse cx="620" cy="92" rx="58" ry="22" />
-            <ellipse cx="664" cy="80" rx="40" ry="24" />
-            <ellipse cx="582" cy="89" rx="34" ry="17" />
+            <ellipse cx="620" cy="84" rx="56" ry="20" />
+            <ellipse cx="662" cy="72" rx="38" ry="22" />
+            <ellipse cx="582" cy="82" rx="32" ry="16" />
           </g>
 
-          ${festaBanners}
+          <!-- Morros distantes suaves -->
+          <path d="M 0 232 Q 180 182 370 218 Q 560 176 760 212 Q 900 185 1000 210 L 1000 255 L 0 255 Z" fill="${isChuva ? '#64748b' : '#86efac'}" opacity="0.52" />
 
-          <!-- Gramado -->
+          <!-- Casinhas coloridas de bairro brasileiro ao longe -->
+          <g opacity="${isChuva ? '0.72' : '0.9'}">
+            <!-- Casinha ocre -->
+            <rect x="115" y="182" width="66" height="58" rx="3" fill="#fde68a" stroke="#92400e" stroke-width="2" />
+            <polygon points="109,184 148,156 187,184" fill="#c2410c" stroke="#7c2d12" stroke-width="2" />
+            <rect x="128" y="198" width="14" height="20" rx="7" fill="#38bdf8" stroke="#92400e" stroke-width="1.8" />
+            <rect x="154" y="198" width="14" height="20" rx="7" fill="#38bdf8" stroke="#92400e" stroke-width="1.8" />
+            <!-- Casinha rosa/coral -->
+            <rect x="181" y="172" width="60" height="68" rx="3" fill="#fda4af" stroke="#9f1239" stroke-width="2" />
+            <polygon points="175,174 211,148 247,174" fill="#ea580c" stroke="#9a3412" stroke-width="2" />
+            <rect x="194" y="188" width="13" height="22" rx="6" fill="#fff7ed" stroke="#9f1239" stroke-width="1.8" />
+            <rect x="216" y="188" width="13" height="22" rx="6" fill="#fff7ed" stroke="#9f1239" stroke-width="1.8" />
+            <!-- Sobradinho azul-turquesa -->
+            <rect x="241" y="188" width="58" height="52" rx="3" fill="#7dd3fc" stroke="#0369a1" stroke-width="2" />
+            <polygon points="236,190 270,166 304,190" fill="#b45309" stroke="#78350f" stroke-width="2" />
+            <rect x="255" y="202" width="12" height="18" rx="2" fill="#fef9c3" stroke="#0369a1" stroke-width="1.6" />
+            <rect x="275" y="202" width="12" height="18" rx="2" fill="#fef9c3" stroke="#0369a1" stroke-width="1.6" />
+            <!-- Casinha verde-menta à direita -->
+            <rect x="804" y="180" width="64" height="60" rx="3" fill="#a7f3d0" stroke="#047857" stroke-width="2" />
+            <polygon points="798,182 836,154 874,182" fill="#c2410c" stroke="#7c2d12" stroke-width="2" />
+            <rect x="818" y="196" width="13" height="20" rx="6" fill="#fefce8" stroke="#047857" stroke-width="1.8" />
+            <rect x="843" y="196" width="13" height="20" rx="6" fill="#fefce8" stroke="#047857" stroke-width="1.8" />
+            <!-- Casinha creme extrema direita -->
+            <rect x="868" y="190" width="56" height="50" rx="3" fill="#fed7aa" stroke="#9a3412" stroke-width="2" />
+            <polygon points="862,192 896,168 930,192" fill="#b91c1c" stroke="#7f1d1d" stroke-width="2" />
+            <rect x="888" y="204" width="16" height="18" rx="3" fill="#fffbeb" stroke="#9a3412" stroke-width="1.6" />
+          </g>
+
+          <!-- Gramado da praça -->
           <rect x="0" y="232" width="1000" height="86" fill="${grassFill}" />
-          <ellipse cx="210" cy="242" rx="220" ry="22" fill="#4ade80" opacity="0.4" />
-          <ellipse cx="810" cy="244" rx="240" ry="24" fill="#4ade80" opacity="0.4" />
+          <ellipse cx="220" cy="244" rx="230" ry="22" fill="${grassLight}" opacity="0.52" />
+          <ellipse cx="790" cy="246" rx="240" ry="24" fill="${grassLight}" opacity="0.48" />
 
-          <!-- Barracas de fundo suaves -->
-          <g opacity="0.55">
-            <rect x="165" y="220" width="76" height="44" rx="4" fill="#fed7aa" stroke="#9a3412" stroke-width="2"/>
-            <rect x="159" y="205" width="88" height="18" rx="5" fill="#0ea5e9" stroke="#0369a1" stroke-width="2"/>
-            <rect x="760" y="220" width="76" height="44" rx="4" fill="#fde68a" stroke="#92400e" stroke-width="2"/>
-            <rect x="754" y="205" width="88" height="18" rx="5" fill="#16a34a" stroke="#166534" stroke-width="2"/>
+          <!-- Coreto charmoso de praça brasileira (fundo direito) -->
+          <g opacity="0.94">
+            <rect x="716" y="234" width="84" height="18" rx="3" fill="#e7e5e4" stroke="#78716c" stroke-width="2" />
+            <rect x="712" y="248" width="92" height="8" rx="2" fill="#d6d3d1" stroke="#78716c" stroke-width="1.8" />
+            <line x1="726" y1="184" x2="726" y2="234" stroke="#ffffff" stroke-width="4" />
+            <line x1="758" y1="184" x2="758" y2="234" stroke="#ffffff" stroke-width="4" />
+            <line x1="790" y1="184" x2="790" y2="234" stroke="#ffffff" stroke-width="4" />
+            <rect x="724" y="218" width="68" height="15" fill="none" stroke="#ffffff" stroke-width="2.2" />
+            <line x1="736" y1="218" x2="736" y2="233" stroke="#ffffff" stroke-width="1.6" />
+            <line x1="748" y1="218" x2="748" y2="233" stroke="#ffffff" stroke-width="1.6" />
+            <line x1="770" y1="218" x2="770" y2="233" stroke="#ffffff" stroke-width="1.6" />
+            <line x1="780" y1="218" x2="780" y2="233" stroke="#ffffff" stroke-width="1.6" />
+            <polygon points="706,186 758,148 810,186" fill="#15803d" stroke="#14532d" stroke-width="2.4" />
+            <line x1="758" y1="148" x2="758" y2="136" stroke="#b45309" stroke-width="3" />
+            <circle cx="758" cy="134" r="4" fill="#facc15" stroke="#92400e" stroke-width="1.5" />
+            ${coretoLights}
           </g>
 
-          <!-- Árvores copadas -->
+          <!-- Barraca vizinha suave ao fundo esquerdo -->
+          <g opacity="0.62">
+            <rect x="195" y="224" width="70" height="42" rx="4" fill="#fed7aa" stroke="#9a3412" stroke-width="2"/>
+            <rect x="189" y="209" width="82" height="17" rx="5" fill="#0ea5e9" stroke="#0369a1" stroke-width="2"/>
+          </g>
+
+          <!-- Árvore frondosa + Ipê Amarelo (lado esquerdo) -->
           <g>
-            <rect x="72" y="185" width="22" height="72" rx="6" fill="#92400e" />
-            <circle cx="83" cy="155" r="46" fill="#22c55e" />
-            <circle cx="54" cy="172" r="32" fill="#16a34a" />
-            <circle cx="112" cy="172" r="34" fill="#16a34a" />
-          </g>
-          <g>
-            <rect x="900" y="180" width="24" height="76" rx="6" fill="#92400e" />
-            <circle cx="912" cy="148" r="48" fill="#22c55e" />
-            <circle cx="881" cy="168" r="34" fill="#16a34a" />
-            <circle cx="941" cy="168" r="32" fill="#16a34a" />
+            <!-- Ipê Amarelo florido -->
+            <path d="M 118 258 Q 124 222 114 194 M 118 220 Q 138 206 146 190" stroke="#78350f" stroke-width="9" stroke-linecap="round" fill="none" />
+            <circle cx="116" cy="168" r="34" fill="#facc15" />
+            <circle cx="92" cy="184" r="24" fill="#fde047" />
+            <circle cx="144" cy="182" r="26" fill="#eab308" />
+            <circle cx="122" cy="150" r="22" fill="#fef08a" />
+            <!-- Árvore verde borda esquerda -->
+            <rect x="34" y="182" width="22" height="78" rx="6" fill="#7c4a1d" />
+            <circle cx="46" cy="148" r="48" fill="#16a34a" />
+            <circle cx="18" cy="170" r="34" fill="#15803d" />
+            <circle cx="72" cy="168" r="32" fill="#22c55e" />
           </g>
 
-          <!-- Calçadão brasileiro com pedrinhas -->
-          <rect x="0" y="310" width="1000" height="150" fill="${isChuva ? '#e2e8f0' : '#f5efe6'}" />
-          <line x1="0" y1="312" x2="1000" y2="312" stroke="#cbd5e1" stroke-width="5" />
-          <g fill="#cbd5e1" opacity="0.65">
-            <ellipse cx="120" cy="350" rx="14" ry="5" />
-            <ellipse cx="290" cy="388" rx="16" ry="5" />
-            <ellipse cx="510" cy="360" rx="12" ry="4" />
-            <ellipse cx="720" cy="395" rx="18" ry="5" />
-            <ellipse cx="870" cy="355" rx="14" ry="5" />
+          <!-- Ipê Rosa florido + Árvore frondosa (lado direito) -->
+          <g>
+            <!-- Ipê Rosa -->
+            <path d="M 884 260 Q 878 224 890 192 M 882 222 Q 862 206 854 190" stroke="#78350f" stroke-width="9" stroke-linecap="round" fill="none" />
+            <circle cx="888" cy="164" r="36" fill="#f472b6" />
+            <circle cx="858" cy="182" r="26" fill="#f9a8d4" />
+            <circle cx="916" cy="180" r="25" fill="#ec4899" />
+            <circle cx="892" cy="146" r="23" fill="#fbcfe8" />
+            <!-- Árvore verde borda direita -->
+            <rect x="944" y="184" width="22" height="78" rx="6" fill="#7c4a1d" />
+            <circle cx="956" cy="150" r="46" fill="#16a34a" />
+            <circle cx="928" cy="170" r="30" fill="#22c55e" />
+            <circle cx="980" cy="172" r="32" fill="#15803d" />
           </g>
+
+          <!-- Bancos de praça discretos -->
+          <g opacity="0.82">
+            <rect x="275" y="286" width="52" height="8" rx="3" fill="#b45309" stroke="#78350f" stroke-width="1.5" />
+            <rect x="281" y="294" width="5" height="12" fill="#57534e" />
+            <rect x="316" y="294" width="5" height="12" fill="#57534e" />
+          </g>
+
+          ${festaDecor}
+
+          <!-- Calçadão brasileiro com pedras portuguesas em ondas -->
+          <rect x="0" y="308" width="1000" height="152" fill="url(#${uid}-calcadao)" />
+          <rect x="0" y="306" width="1000" height="8" fill="#d6cec2" stroke="#a8a29e" stroke-width="1.5" />
         </svg>
       `;
     }
@@ -2551,145 +3392,319 @@
       return svgs[productId] || '';
     }
 
-    function getDynamicStallSVG(state, stockMap = {}, showRep = true) {
+    function getVendorSVG(apronKey = 'green', mood = 'idle', weather = 'agradavel', hasAwning = false) {
+      const theme = APRON_THEMES[apronKey] || APRON_THEMES.green;
+      const effectiveMood = (mood === 'idle' && weather === 'calorao' && !hasAwning) ? 'sweat' : mood;
+
+      let eyes = `<circle cx="244" cy="111" r="2.2" fill="#1c1917" /><circle cx="256" cy="111" r="2.2" fill="#1c1917" />`;
+      let mouth = `<path d="M 244 118 Q 250 123 256 118" fill="none" stroke="#1c1917" stroke-width="2.2" stroke-linecap="round" />`;
+      let arms = `
+        <path d="M 228 136 Q 220 144 226 150" fill="none" stroke="#d99b66" stroke-width="6.5" stroke-linecap="round" />
+        <path d="M 272 136 Q 280 144 274 150" fill="none" stroke="#d99b66" stroke-width="6.5" stroke-linecap="round" />
+      `;
+      let extraAcc = '';
+
+      if (effectiveMood === 'wave') {
+        mouth = `<path d="M 243 117 Q 250 125 257 117" fill="none" stroke="#1c1917" stroke-width="2.4" stroke-linecap="round" />`;
+        arms = `
+          <path d="M 228 136 Q 220 144 226 150" fill="none" stroke="#d99b66" stroke-width="6.5" stroke-linecap="round" />
+          <path d="M 272 136 Q 288 122 292 106" fill="none" stroke="#d99b66" stroke-width="6.5" stroke-linecap="round" />
+          <circle cx="293" cy="103" r="4.2" fill="#d99b66" stroke="#1c1917" stroke-width="1.5" />
+        `;
+      } else if (effectiveMood === 'celebrate') {
+        eyes = `<path d="M 241 112 Q 244 108 247 112" fill="none" stroke="#1c1917" stroke-width="2.2" stroke-linecap="round" /><path d="M 253 112 Q 256 108 259 112" fill="none" stroke="#1c1917" stroke-width="2.2" stroke-linecap="round" />`;
+        mouth = `<path d="M 243 117 Q 250 126 257 117 Z" fill="#dc2626" stroke="#1c1917" stroke-width="1.8" />`;
+        arms = `
+          <path d="M 228 135 Q 214 118 212 102" fill="none" stroke="#d99b66" stroke-width="6.5" stroke-linecap="round" />
+          <path d="M 272 135 Q 286 118 288 102" fill="none" stroke="#d99b66" stroke-width="6.5" stroke-linecap="round" />
+        `;
+      } else if (effectiveMood === 'sweat') {
+        mouth = `<path d="M 246 119 Q 250 116 254 119" fill="none" stroke="#1c1917" stroke-width="2" stroke-linecap="round" />`;
+        arms = `
+          <path d="M 228 136 Q 222 144 226 150" fill="none" stroke="#d99b66" stroke-width="6.5" stroke-linecap="round" />
+          <path d="M 272 136 Q 284 128 282 118" fill="none" stroke="#d99b66" stroke-width="6.5" stroke-linecap="round" />
+        `;
+        extraAcc = `
+          <path d="M 263 101 Q 266 107 263 110 Q 260 107 263 101 Z" fill="#38bdf8" stroke="#0284c7" stroke-width="1" />
+          <path d="M 282 118 L 296 108 A 14 14 0 0 1 298 124 Z" fill="#fde047" stroke="#b45309" stroke-width="1.8" />
+        `;
+      } else if (effectiveMood === 'thinking') {
+        mouth = `<line x1="246" y1="119" x2="255" y2="118" stroke="#1c1917" stroke-width="2.2" stroke-linecap="round" />`;
+        arms = `
+          <path d="M 228 136 Q 222 144 226 150" fill="none" stroke="#d99b66" stroke-width="6.5" stroke-linecap="round" />
+          <path d="M 272 136 Q 274 126 258 123" fill="none" stroke="#d99b66" stroke-width="6.5" stroke-linecap="round" />
+        `;
+      } else if (effectiveMood === 'shout' || effectiveMood === 'xepa') {
+        mouth = `<ellipse cx="250" cy="119" rx="4.5" ry="3.8" fill="#dc2626" stroke="#1c1917" stroke-width="1.8" />`;
+        arms = `
+          <path d="M 228 136 Q 214 124 214 110" fill="none" stroke="#d99b66" stroke-width="6.5" stroke-linecap="round" />
+          <path d="M 272 136 Q 282 126 276 118" fill="none" stroke="#d99b66" stroke-width="6.5" stroke-linecap="round" />
+        `;
+        extraAcc = `
+          <g transform="translate(263, 108) rotate(-14)">
+            <polygon points="0,7 18,0 18,16 0,11" fill="#facc15" stroke="#92400e" stroke-width="2" />
+            <rect x="-4" y="6" width="5" height="6" rx="1.5" fill="#dc2626" stroke="#7f1d1d" stroke-width="1.4" />
+            <path d="M 22 3 Q 27 8 22 13" fill="none" stroke="#f97316" stroke-width="2.2" stroke-linecap="round" />
+          </g>
+        `;
+      }
+
+      return `
+        <g id="stall-vendor">
+          <!-- Camisa e corpo atrás do balcão -->
+          <path d="M 226 154 C 226 128, 274 128, 274 154 Z" fill="#fffbeb" stroke="#292524" stroke-width="2.4" />
+          <!-- Avental colorido personalizável -->
+          <path d="M 235 134 L 265 134 L 269 154 L 231 154 Z" fill="${theme.main}" stroke="${theme.dark}" stroke-width="2.2" />
+          <line x1="239" y1="127" x2="239" y2="135" stroke="${theme.dark}" stroke-width="2.4" />
+          <line x1="261" y1="127" x2="261" y2="135" stroke="${theme.dark}" stroke-width="2.4" />
+          <rect x="243" y="142" width="14" height="8" rx="3" fill="${theme.pocket}" stroke="${theme.dark}" stroke-width="1.4" />
+          ${arms}
+          <!-- Pescoço e cabeça -->
+          <rect x="245" y="123" width="10" height="8" fill="#d99b66" />
+          <circle cx="250" cy="112" r="15" fill="#d99b66" stroke="#292524" stroke-width="2.4" />
+          <!-- Cabelo e chapeuzinho simpático de feirante -->
+          <path d="M 235 109 C 236 96, 264 96, 265 109 C 258 103, 242 103, 235 109 Z" fill="#451a03" />
+          <ellipse cx="250" cy="100" rx="18" ry="4.5" fill="#fde68a" stroke="#b45309" stroke-width="2" />
+          <path d="M 239 100 Q 250 86 261 100 Z" fill="#fef3c7" stroke="#b45309" stroke-width="2" />
+          <rect x="240" y="96" width="20" height="3.5" rx="1.5" fill="${theme.main}" />
+          <!-- Bochechas e expressão -->
+          <circle cx="241" cy="116" r="2.2" fill="#f43f5e" opacity="0.3" />
+          <circle cx="259" cy="116" r="2.2" fill="#f43f5e" opacity="0.3" />
+          ${eyes}
+          ${mouth}
+          ${extraAcc}
+        </g>
+      `;
+    }
+
+    function getDynamicStallSVG(state, stockMap = {}, showRep = true, options = {}) {
       const hasAwning = !!state.upgrades.awning;
       const hasSign = !!state.upgrades.sign;
       const hasCrates1 = !!state.upgrades.crates1;
       const hasCrates2 = !!state.upgrades.crates2;
       const hasCooler = !!state.upgrades.cooler1;
+      const uid = options.uid || 'mkt';
+      const vendorMood = options.vendorMood || 'idle';
+      const isFesta = options.isFesta ?? (state.todayEvent === 'festa');
+      const isXepa = !!options.isXepa;
+      const pricesMap = options.pricesMap || (isXepa ? state.xepaPrices : state.sellPrices) || {};
+      const initialMap = options.initialMap || (state.dayStats && state.dayStats.initialStock) || {};
 
-      const itemsOnCounter = PRODUCTS.filter(p => (stockMap[p.id] || 0) > 0).slice(0, 6);
+      // Produtos visíveis na bancada: inclui itens em estoque e itens que tinham hoje e zeraram (mostra caixote vazio!)
+      let displayProducts = PRODUCTS.filter(p => (stockMap[p.id] || 0) > 0 || (initialMap[p.id] || 0) > 0).slice(0, 6);
+      if (displayProducts.length === 0) {
+        displayProducts = PRODUCTS.filter(p => (stockMap[p.id] || 0) > 0).slice(0, 6);
+      }
 
-      // Toldo: simples bege no começo, ou colorido listrado com bandeirolas após melhoria
+      // Toldo: simples bege no começo, ou colorido listrado com franjas balançando e luzinhas em dias de festa
       let awningSVG = `
-        <rect x="86" y="42" width="328" height="40" rx="10" fill="#fef3c7" stroke="#92400e" stroke-width="3.5" />
-        <line x1="86" y1="68" x2="414" y2="68" stroke="#d97706" stroke-width="2.5" stroke-dasharray="10 8" />
+        <rect x="86" y="40" width="328" height="40" rx="10" fill="#fef3c7" stroke="#92400e" stroke-width="3.5" />
+        <line x1="86" y1="67" x2="414" y2="67" stroke="#d97706" stroke-width="2.5" stroke-dasharray="10 8" />
       `;
       if (hasAwning) {
         let stripes = '';
         let scallops = '';
+        let awningLights = '';
         const stripeW = 28;
         for (let i = 0; i < 12; i++) {
           const x = 82 + i * stripeW;
-          const color = i % 2 === 0 ? '#ef4444' : '#ffffff';
-          stripes += `<rect x="${x}" y="38" width="${stripeW}" height="46" fill="${color}" />`;
-          scallops += `<circle cx="${x + stripeW / 2}" cy="84" r="14" fill="${color}" stroke="#991b1b" stroke-width="2.5" />`;
+          const color = i % 2 === 0 ? '#ef4444' : '#fffbeb';
+          stripes += `<rect x="${x}" y="36" width="${stripeW}" height="46" fill="${color}" />`;
+          scallops += `<circle cx="${x + stripeW / 2}" cy="82" r="14" fill="${color}" stroke="#991b1b" stroke-width="2.3" />`;
+          if (isFesta && i % 2 === 0) {
+            awningLights += `
+              <circle cx="${x + stripeW}" cy="90" r="6" fill="#fef08a" opacity="0.32" class="fairy-bulb ${i % 4 === 0 ? '' : 'alt'}" />
+              <circle cx="${x + stripeW}" cy="90" r="3" fill="#fde047" stroke="#b45309" stroke-width="0.9" class="fairy-bulb ${i % 4 === 0 ? '' : 'alt'}" />
+            `;
+          }
         }
         awningSVG = `
-          <!-- Bandeirolas de festa -->
-          <path d="M 86 38 Q 250 10 414 38" stroke="#78350f" stroke-width="2" fill="none" />
-          <polygon points="130,27 146,24 139,40" fill="#ef4444" />
-          <polygon points="180,20 196,19 189,35" fill="#facc15" />
-          <polygon points="235,17 251,17 243,33" fill="#22c55e" />
-          <polygon points="290,19 306,20 297,36" fill="#3b82f6" />
-          <polygon points="345,24 361,27 352,42" fill="#ec4899" />
-          <clipPath id="awningClip"><rect x="82" y="38" width="336" height="46" rx="12" /></clipPath>
-          <g clip-path="url(#awningClip)">${stripes}</g>
-          ${scallops}
-          <rect x="82" y="38" width="336" height="46" rx="12" fill="none" stroke="#991b1b" stroke-width="3.5" />
+          <!-- Bandeirolas sobre o toldo -->
+          <path d="M 86 36 Q 250 8 414 36" stroke="#78350f" stroke-width="2" fill="none" />
+          <polygon points="130,25 146,22 139,38" fill="#ef4444" />
+          <polygon points="180,18 196,17 189,33" fill="#facc15" />
+          <polygon points="235,15 251,15 243,31" fill="#22c55e" />
+          <polygon points="290,17 306,18 297,34" fill="#3b82f6" />
+          <polygon points="345,22 361,25 352,40" fill="#ec4899" />
+          <clipPath id="${uid}-awningClip"><rect x="82" y="36" width="336" height="46" rx="12" /></clipPath>
+          <g clip-path="url(#${uid}-awningClip)">${stripes}</g>
+          <g class="awning-fringe">${scallops}</g>
+          <rect x="82" y="36" width="336" height="46" rx="12" fill="none" stroke="#991b1b" stroke-width="3.5" />
+          ${awningLights}
         `;
       }
 
-      // Prateleira lateral e caixotes extras (Nível 1 e 2)
+      // Caixotes extras (Nível 1 e 2)
       let extraCratesSVG = '';
       if (hasCrates1) {
         extraCratesSVG += `
-          <rect x="34" y="162" width="52" height="36" rx="6" fill="#d99b52" stroke="#7c4a1d" stroke-width="3" />
-          <line x1="34" y1="174" x2="86" y2="174" stroke="#7c4a1d" stroke-width="2" />
-          <line x1="34" y1="186" x2="86" y2="186" stroke="#7c4a1d" stroke-width="2" />
+          <rect x="34" y="164" width="52" height="36" rx="6" fill="#d99b52" stroke="#7c4a1d" stroke-width="3" />
+          <line x1="34" y1="176" x2="86" y2="176" stroke="#7c4a1d" stroke-width="2" />
+          <line x1="34" y1="188" x2="86" y2="188" stroke="#7c4a1d" stroke-width="2" />
         `;
       }
       if (hasCrates2) {
         extraCratesSVG += `
-          <rect x="38" y="128" width="44" height="34" rx="6" fill="#e5b16d" stroke="#7c4a1d" stroke-width="3" />
-          <line x1="38" y1="145" x2="82" y2="145" stroke="#7c4a1d" stroke-width="2" />
+          <rect x="38" y="130" width="44" height="34" rx="6" fill="#e5b16d" stroke="#7c4a1d" stroke-width="3" />
+          <line x1="38" y1="147" x2="82" y2="147" stroke="#7c4a1d" stroke-width="2" />
         `;
       }
 
-      // Caixa Térmica com Gelo ao lado direito
+      // Caixa Térmica com Gelo + fumacinha gelada sutil saindo
       let coolerSVG = '';
       if (hasCooler) {
         coolerSVG = `
           <g transform="translate(414, 146)">
+            <path d="M 16 2 Q 11 -6 17 -12" fill="none" stroke="#bae6fd" stroke-width="3" stroke-linecap="round" class="cold-vapor" />
+            <path d="M 32 0 Q 38 -8 31 -15" fill="none" stroke="#e0f2fe" stroke-width="2.8" stroke-linecap="round" class="cold-vapor v2" />
+            <path d="M 46 3 Q 42 -5 47 -11" fill="none" stroke="#bae6fd" stroke-width="2.4" stroke-linecap="round" class="cold-vapor" />
             <rect x="0" y="10" width="60" height="42" rx="8" fill="#38bdf8" stroke="#0c4a6e" stroke-width="3" />
             <rect x="-3" y="4" width="66" height="12" rx="5" fill="#ffffff" stroke="#0c4a6e" stroke-width="3" />
-            <rect x="20" y="22" width="20" height="14" rx="3" fill="#e0f2fe" />
-            <text x="30" y="33" text-anchor="middle" font-size="12">❄️</text>
+            <rect x="19" y="22" width="22" height="15" rx="4" fill="#e0f2fe" />
+            <text x="30" y="33" text-anchor="middle" font-size="11">❄️</text>
           </g>
         `;
       }
 
-      // Placa Caprichada (cavalete na frente)
+      // Placa Caprichada (cavalete com flores balançando suavemente)
       let signSVG = '';
       if (hasSign) {
         signSVG = `
-          <g transform="translate(10, 152)">
+          <g transform="translate(8, 152)">
+            <line x1="12" y1="44" x2="7" y2="56" stroke="#7c4a1d" stroke-width="3.5" stroke-linecap="round" />
+            <line x1="64" y1="44" x2="69" y2="56" stroke="#7c4a1d" stroke-width="3.5" stroke-linecap="round" />
             <rect x="4" y="0" width="68" height="48" rx="8" fill="#1f3a34" stroke="#9a5b25" stroke-width="4" />
-            <text x="38" y="21" text-anchor="middle" fill="#fef08a" font-size="9.5" font-weight="800" font-family="sans-serif">DIA DE</text>
-            <text x="38" y="34" text-anchor="middle" fill="#4ade80" font-size="10.5" font-weight="800" font-family="sans-serif">FEIRA!</text>
-            <circle cx="12" cy="10" r="3.5" fill="#f472b6" />
-            <circle cx="64" cy="39" r="3.5" fill="#facc15" />
+            <text x="38" y="20" text-anchor="middle" fill="#fef08a" font-size="9" font-weight="800" font-family="sans-serif">OFERTAS</text>
+            <text x="38" y="34" text-anchor="middle" fill="#4ade80" font-size="10" font-weight="800" font-family="sans-serif">DA PRAÇA!</text>
+            <g class="sway-flower">
+              <circle cx="10" cy="4" r="4.5" fill="#f472b6" stroke="#9d174d" stroke-width="1.2" />
+              <circle cx="10" cy="4" r="1.8" fill="#fef08a" />
+            </g>
+            <g class="sway-flower" style="animation-delay:0.8s;">
+              <circle cx="67" cy="6" r="4.5" fill="#facc15" stroke="#a16207" stroke-width="1.2" />
+              <circle cx="67" cy="6" r="1.8" fill="#78350f" />
+            </g>
           </g>
         `;
       }
 
-      // Itens sobre a bancada
+      // Itens sobre a bancada com pilhas reais de SVGs + plaquinha amarela de preço!
       let counterItemsSVG = '';
-      if (itemsOnCounter.length === 0) {
+      if (displayProducts.length === 0) {
         counterItemsSVG = `
-          <rect x="130" y="122" width="104" height="30" rx="6" fill="#fef3c7" stroke="#b45309" stroke-width="2.5" />
-          <rect x="266" y="122" width="104" height="30" rx="6" fill="#fef3c7" stroke="#b45309" stroke-width="2.5" />
+          <rect x="130" y="138" width="104" height="24" rx="6" fill="#fef3c7" stroke="#b45309" stroke-width="2.5" />
+          <rect x="266" y="138" width="104" height="24" rx="6" fill="#fef3c7" stroke="#b45309" stroke-width="2.5" />
         `;
       } else {
-        const count = itemsOnCounter.length;
-        const startX = 250 - (count * 48) / 2;
-        itemsOnCounter.forEach((p, idx) => {
-          const x = startX + idx * 48;
+        const count = displayProducts.length;
+        const slotW = count <= 4 ? 56 : 50;
+        const startX = 250 - (count * slotW) / 2;
+        displayProducts.forEach((p, idx) => {
+          const x = startX + idx * slotW;
           const qty = stockMap[p.id] || 0;
+          const priceVal = pricesMap[p.id];
+          const prodSvg = getProductSVG(p.id, 64);
+
+          // Pilha visual real conforme quantidade restante
+          let pileSVG = '';
+          if (qty >= 6) {
+            // Cheio (5 unidades empilhadas em pirâmide)
+            pileSVG = `
+              <g transform="translate(2, 16) scale(0.32)">${prodSvg}</g>
+              <g transform="translate(15, 16) scale(0.32)">${prodSvg}</g>
+              <g transform="translate(28, 16) scale(0.32)">${prodSvg}</g>
+              <g transform="translate(8, 7) scale(0.32)">${prodSvg}</g>
+              <g transform="translate(22, 7) scale(0.32)">${prodSvg}</g>
+            `;
+          } else if (qty >= 3) {
+            // Metade (3 unidades)
+            pileSVG = `
+              <g transform="translate(5, 17) scale(0.33)">${prodSvg}</g>
+              <g transform="translate(23, 17) scale(0.33)">${prodSvg}</g>
+              <g transform="translate(14, 9) scale(0.33)">${prodSvg}</g>
+            `;
+          } else if (qty >= 1) {
+            // Acabando (1 ou 2 unidades)
+            pileSVG = qty === 2
+              ? `<g transform="translate(6, 17) scale(0.34)">${prodSvg}</g><g transform="translate(22, 17) scale(0.34)">${prodSvg}</g>`
+              : `<g transform="translate(14, 17) scale(0.35)">${prodSvg}</g>`;
+          }
+
+          // Plaquinha amarela clássica de feira espetada no produto
+          let priceTagSVG = '';
+          if (qty > 0 && typeof priceVal === 'number' && priceVal > 0) {
+            const shortPrice = 'R$' + priceVal.toFixed(2).replace('.', ',');
+            priceTagSVG = `
+              <g transform="translate(22, -6) rotate(5)">
+                <line x1="8" y1="13" x2="8" y2="23" stroke="#78350f" stroke-width="1.8" />
+                <rect x="-10" y="0" width="36" height="14" rx="3" fill="#fef08a" stroke="#b45309" stroke-width="1.5" />
+                <text x="8" y="10" text-anchor="middle" font-size="7.4" font-weight="900" fill="#b91c1c" font-family="sans-serif">${shortPrice}</text>
+              </g>
+            `;
+          }
+
+          const crateFill = qty > 0 ? '#fde68a' : '#e7e5e4';
+          const crateStroke = qty > 0 ? '#b45309' : '#a8a29e';
+          const qtyLabel = qty > 0 ? String(qty) : '0';
+
           counterItemsSVG += `
-            <g transform="translate(${x}, 110)">
-              <rect x="2" y="16" width="42" height="28" rx="6" fill="#fef3c7" stroke="#b45309" stroke-width="2" />
-              <g transform="translate(8, 2) scale(0.48)">${getProductSVG(p.id, 64)}</g>
-              <rect x="10" y="33" width="26" height="12" rx="6" fill="#ffffff" stroke="#b45309" stroke-width="1.5" />
-              <text x="23" y="42" text-anchor="middle" font-size="8.5" font-weight="800" fill="#78350f" font-family="sans-serif">${qty}</text>
+            <g transform="translate(${x}, 116)">
+              ${pileSVG}
+              <!-- Caixote de madeira na frente da pilha -->
+              <rect x="2" y="25" width="44" height="22" rx="5" fill="${crateFill}" stroke="${crateStroke}" stroke-width="2" />
+              <line x1="3" y1="36" x2="45" y2="36" stroke="${crateStroke}" stroke-width="1.2" opacity="0.55" />
+              <rect x="12" y="30" width="24" height="13" rx="6" fill="#ffffff" stroke="${crateStroke}" stroke-width="1.4" />
+              <text x="24" y="39.5" text-anchor="middle" font-size="8.5" font-weight="800" fill="${qty > 0 ? '#78350f' : '#78716c'}" font-family="sans-serif">${qtyLabel}</text>
+              ${priceTagSVG}
             </g>
           `;
         });
       }
 
+      const stallName = getStallDisplayName(state);
+      const safeStallName = escapeHtml(stallName.toUpperCase());
+      const nameFontSize = stallName.length > 15 ? 9.5 : (stallName.length > 11 ? 10.5 : 11.5);
+
       const repBadge = showRep ? `
-        <g transform="translate(362, 14)">
+        <g transform="translate(362, 12)">
           <rect x="0" y="0" width="66" height="24" rx="12" fill="#fef9c3" stroke="#eab308" stroke-width="2.5" />
           <text x="33" y="16" text-anchor="middle" font-size="12" font-weight="800" fill="#854d0e" font-family="sans-serif">⭐ ${formatStar(state.reputation)}</text>
         </g>
       ` : '';
 
-      return `
-        <svg viewBox="0 0 500 220" style="width:100%;height:auto;display:block;filter:drop-shadow(0 6px 10px rgba(0,0,0,0.14));">
-          <!-- Postes de madeira -->
-          <rect x="100" y="76" width="14" height="124" fill="#7c4a1d" />
-          <rect x="386" y="76" width="14" height="124" fill="#7c4a1d" />
+      const vendorSVG = getVendorSVG(state.apronColor || 'green', vendorMood, state.todayWeather, hasAwning);
 
-          <!-- Plaquinha modesta no alto -->
-          <rect x="184" y="88" width="132" height="24" rx="8" fill="#1f3a34" stroke="#9a5b25" stroke-width="3" />
-          <text x="250" y="104" text-anchor="middle" fill="#fef08a" font-size="11" font-weight="800" font-family="sans-serif">DIA DE FEIRA</text>
+      return `
+        <svg viewBox="0 0 500 226" style="width:100%;height:auto;display:block;filter:drop-shadow(0 6px 10px rgba(0,0,0,0.16));">
+          <!-- Postes de madeira -->
+          <rect x="100" y="76" width="14" height="130" fill="#7c4a1d" />
+          <rect x="386" y="76" width="14" height="130" fill="#7c4a1d" />
+
+          <!-- Feirante carismático atrás do balcão -->
+          ${vendorSVG}
 
           <!-- Caixotes extras e Caixa Térmica -->
           ${extraCratesSVG}
           ${coolerSVG}
 
           <!-- Balcão principal -->
-          <rect x="88" y="148" width="324" height="54" rx="10" fill="#d99b52" stroke="#7c4a1d" stroke-width="3.5" />
-          <rect x="82" y="142" width="336" height="14" rx="6" fill="#b47232" stroke="#7c4a1d" stroke-width="3" />
-          <line x1="150" y1="156" x2="150" y2="200" stroke="#7c4a1d" stroke-width="2" opacity="0.45" />
-          <line x1="250" y1="156" x2="250" y2="200" stroke="#7c4a1d" stroke-width="2" opacity="0.45" />
-          <line x1="350" y1="156" x2="350" y2="200" stroke="#7c4a1d" stroke-width="2" opacity="0.45" />
+          <rect x="88" y="152" width="324" height="56" rx="10" fill="#d99b52" stroke="#7c4a1d" stroke-width="3.5" />
+          <rect x="82" y="146" width="336" height="14" rx="6" fill="#b47232" stroke="#7c4a1d" stroke-width="3" />
+          <line x1="150" y1="160" x2="150" y2="206" stroke="#7c4a1d" stroke-width="2" opacity="0.45" />
+          <line x1="250" y1="160" x2="250" y2="206" stroke="#7c4a1d" stroke-width="2" opacity="0.45" />
+          <line x1="350" y1="160" x2="350" y2="206" stroke="#7c4a1d" stroke-width="2" opacity="0.45" />
 
-          <!-- Itens na bancada -->
+          <!-- Itens na bancada com pilhas reais e plaquinhas -->
           ${counterItemsSVG}
 
           <!-- Toldo -->
           ${awningSVG}
+
+          <!-- Placa principal da barraca com o Nome Personalizado -->
+          <g transform="translate(152, 66)">
+            <rect x="0" y="0" width="196" height="25" rx="8" fill="#1f3a34" stroke="#9a5b25" stroke-width="3" />
+            <text x="98" y="16.5" text-anchor="middle" fill="#fef08a" font-size="${nameFontSize}" font-weight="800" font-family="sans-serif">${safeStallName}</text>
+          </g>
 
           <!-- Placa Caprichada na frente -->
           ${signSVG}
@@ -2700,7 +3715,9 @@
       `;
     }
 
-    function getCustomerSVG(profile, mood = 'happy', size = 80, weather = 'agradavel') {
+    function getCustomerSVG(profile, mood = 'happy', size = 80, weather = 'agradavel', options = {}) {
+      const hasBag = !!options.hasBag;
+      const isLoyal = !!options.isLoyal;
       let eyes = `<circle cx="34" cy="36" r="2.6" fill="#1c1917"/><circle cx="46" cy="36" r="2.6" fill="#1c1917"/>`;
       let mouth = `<path d="M34 44 Q40 50 46 44" fill="none" stroke="#1c1917" stroke-width="2.6" stroke-linecap="round"/>`;
 
@@ -2747,6 +3764,27 @@
         `;
       }
 
+      // Sacola de feira cheia após comprar
+      const bagSVG = hasBag ? `
+        <g transform="translate(52, 68)">
+          <path d="M 6 6 Q 12 -4 18 6" fill="none" stroke="#92400e" stroke-width="2.5" />
+          <circle cx="8" cy="7" r="4.5" fill="#4ade80" stroke="#166534" stroke-width="1.2" />
+          <circle cx="15" cy="7" r="4" fill="#ef4444" stroke="#991b1b" stroke-width="1.2" />
+          <circle cx="11" cy="5" r="3.5" fill="#facc15" stroke="#a16207" stroke-width="1.2" />
+          <rect x="1" y="7" width="22" height="20" rx="4" fill="#fde68a" stroke="#b45309" stroke-width="2.2" />
+          <line x1="1" y1="14" x2="23" y2="14" stroke="#f59e0b" stroke-width="2" />
+          <line x1="1" y1="20" x2="23" y2="20" stroke="#ea580c" stroke-width="2" />
+        </g>
+      ` : '';
+
+      // Selinho de Freguês Fiel
+      const loyalCharm = isLoyal ? `
+        <g transform="translate(56, 12)">
+          <circle cx="9" cy="9" r="9.5" fill="#fef08a" stroke="#ca8a04" stroke-width="1.8" />
+          <text x="9" y="13" text-anchor="middle" font-size="10">💛</text>
+        </g>
+      ` : '';
+
       const h = Math.round(size * 1.24);
       return `
         <svg width="${size}" height="${h}" viewBox="0 0 80 100" style="overflow:visible;">
@@ -2757,6 +3795,8 @@
           ${eyes}
           ${mouth}
           ${weatherAcc}
+          ${bagSVG}
+          ${loyalCharm}
         </svg>
       `;
     }
@@ -2779,6 +3819,11 @@
           day: state.day,
           money: roundCents(state.money),
           reputation: Number(state.reputation),
+          stallName: getStallDisplayName(state),
+          apronColor: APRON_THEMES[state.apronColor] ? state.apronColor : 'green',
+          customized: !!state.customized,
+          customerAffinity: state.customerAffinity && typeof state.customerAffinity === 'object' ? { ...state.customerAffinity } : {},
+          dailyMission: state.dailyMission ? { ...state.dailyMission } : null,
           upgrades: { ...state.upgrades },
           unlockedProducts: [...state.unlockedProducts],
           carriedStock: { ...state.carriedStock },
@@ -2797,12 +3842,27 @@
         const rep = raw.reputation > 5 ? 3.0 : clamp(Number(raw.reputation || 3.0), 1.0, 5.0);
         const day = Math.max(1, Number(raw.day || 1));
         const fallbackForecast = generateForecastForDay(day);
+        const safeStallName = (typeof raw.stallName === 'string' && raw.stallName.trim())
+          ? raw.stallName.trim().slice(0, 20)
+          : 'Dia de Feira';
+        const safeApron = APRON_THEMES[raw.apronColor] ? raw.apronColor : 'green';
+        const safeAffinity = (raw.customerAffinity && typeof raw.customerAffinity === 'object' && !Array.isArray(raw.customerAffinity))
+          ? { ...raw.customerAffinity }
+          : {};
+        const safeMission = (raw.dailyMission && typeof raw.dailyMission === 'object' && raw.dailyMission.day === day)
+          ? { ...raw.dailyMission }
+          : null;
         return {
           ...fresh,
           updatedAt: Number(raw.updatedAt || 0),
           day,
           money: roundCents(raw.money ?? 60.0),
           reputation: Number(rep.toFixed(1)),
+          stallName: safeStallName,
+          apronColor: safeApron,
+          customized: typeof raw.customized === 'boolean' ? raw.customized : (day > 1 || safeStallName !== 'Dia de Feira'),
+          customerAffinity: safeAffinity,
+          dailyMission: safeMission,
           upgrades: { ...fresh.upgrades, ...(raw.upgrades || {}) },
           unlockedProducts: Array.isArray(raw.unlockedProducts) && raw.unlockedProducts.length >= 4
             ? raw.unlockedProducts
@@ -2904,7 +3964,7 @@
     };
 
     /* ============================================================
-       4. ESTADO DO JOGO
+       4. ESTADO DO JOGO, FREGUESIA, MISSÃO DO DIA E PARTÍCULAS
        ============================================================ */
     function createFreshState() {
       const f1 = generateForecastForDay(1);
@@ -2913,6 +3973,11 @@
         day: 1,
         money: 60.00,
         reputation: 3.0,
+        stallName: 'Dia de Feira',
+        apronColor: 'green',
+        customized: false,
+        customerAffinity: {},
+        dailyMission: null,
         upgrades: {
           crates1: false,
           crates2: false,
@@ -2927,7 +3992,7 @@
         todayEvent: f1.eventId,
         nextForecast: f2,
         badges: [],
-        stats: { totalDays: 0, totalProfit: 0, totalSaved: 0, totalDeals: 0 },
+        stats: { totalDays: 0, totalProfit: 0, totalSaved: 0, totalXepaSaved: 0, totalDeals: 0, missionsCompleted: 0 },
 
         dailyCosts: {},
         cart: {},
@@ -2946,9 +4011,20 @@
     let marketSpeed = 1;
     let marketRunning = false;
     let marketPaused = false;
+    let marketPhase = 'normal'; // 'normal' | 'xepa'
     let autoPausedByModal = false;
     let pendingResumeCallback = null;
     let activeDeal = null;
+
+    // Estado interativo do palco (Feirante, Grito de Feira, Personalização)
+    let vendorMood = 'idle';
+    let vendorMoodTimer = null;
+    let shoutBoost = null; // { productId, remaining, isXepa }
+    let shoutCooldownUntil = 0;
+    let shoutCooldownInterval = null;
+    let vendorBubbleTimer = null;
+    let pendingAfterCustomize = null;
+    let draftApronColor = 'green';
 
     function getMaxSpace() {
       if (gameState.upgrades.crates2) return 45;
@@ -2966,6 +4042,177 @@
 
     function getTotalCarriedCount() {
       return Object.values(gameState.carriedStock).reduce((a, b) => a + (b || 0), 0);
+    }
+
+    function isLoyalCustomer(profileId) {
+      return !!(gameState.customerAffinity && (gameState.customerAffinity[profileId] || 0) >= 2);
+    }
+
+    function getLoyalCustomersCount() {
+      if (!gameState.customerAffinity) return 0;
+      return Object.values(gameState.customerAffinity).filter(v => v >= 2).length;
+    }
+
+    function addCustomerAffinity(profile) {
+      if (!profile || !profile.id) return false;
+      if (!gameState.customerAffinity) gameState.customerAffinity = {};
+      const prev = gameState.customerAffinity[profile.id] || 0;
+      const next = prev + 1;
+      gameState.customerAffinity[profile.id] = next;
+      if (prev < 2 && next >= 2) {
+        SoundEngine.playLoyal();
+        spawnStageParticles('hearts', 5);
+        showToast(`💛 ${profile.name} virou Freguês Fiel da ${getStallDisplayName()}!`);
+        return true;
+      }
+      return false;
+    }
+
+    function setVendorMood(mood, durationMs = 0) {
+      vendorMood = mood;
+      clearTimeout(vendorMoodTimer);
+      renderMarketStall();
+      if (durationMs > 0) {
+        vendorMoodTimer = setTimeout(() => {
+          vendorMood = marketPhase === 'xepa' ? 'xepa' : 'idle';
+          if (marketRunning) renderMarketStall();
+        }, durationMs);
+      }
+    }
+
+    function spawnStageParticles(type = 'hearts', count = 4) {
+      const stage = document.getElementById('plaza-stage');
+      if (!stage) return;
+      const glyphs = type === 'coins' ? ['🪙', '✨'] : ['💛', '❤️', '✨'];
+      for (let i = 0; i < count; i++) {
+        const el = document.createElement('span');
+        el.className = 'particle-fx';
+        el.textContent = glyphs[i % glyphs.length];
+        el.style.left = `${44 + Math.random() * 14}%`;
+        el.style.bottom = `${38 + Math.random() * 10}%`;
+        el.style.setProperty('--dx', `${Math.round((Math.random() - 0.5) * 70)}px`);
+        el.style.animationDelay = `${(i * 0.08).toFixed(2)}s`;
+        stage.appendChild(el);
+        setTimeout(() => el.remove(), 1300);
+      }
+    }
+
+    function spawnConfetti(count = 20) {
+      const colors = ['#facc15', '#22c55e', '#f97316', '#38bdf8', '#ec4899', '#a855f7'];
+      for (let i = 0; i < count; i++) {
+        const el = document.createElement('div');
+        el.className = 'confetti-piece';
+        el.style.left = `${20 + Math.random() * 60}vw`;
+        el.style.background = colors[i % colors.length];
+        el.style.setProperty('--cx', `${Math.round((Math.random() - 0.5) * 240)}px`);
+        el.style.setProperty('--cy', `${Math.round(160 + Math.random() * 200)}px`);
+        el.style.animationDelay = `${(Math.random() * 0.2).toFixed(2)}s`;
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 1700);
+      }
+    }
+
+    // Missão do Dia
+    function generateDailyMission() {
+      const maxSp = getMaxSpace();
+      const targetUnits = gameState.day === 1 ? 6 : Math.min(14, Math.max(8, Math.round(maxSp * 0.42)));
+      const hotSet = getHotProductIdsForToday();
+      const unlockedHot = getUnlockedProductsList().filter(p => hotSet.has(p.id));
+
+      const pool = [
+        { id: 'sell_units',     title: `Venda ${targetUnits} unidades hoje`,                     target: targetUnits, reward: 12 },
+        { id: 'fair_customers', title: 'Atenda 5 clientes felizes com preço justo',              target: 5,           reward: 12 },
+        { id: 'close_deal',     title: 'Feche 1 pechincha ou pedido especial com lucro',         target: 1,           reward: 12 },
+        { id: 'zero_waste',     title: 'Termine o dia sem desperdiçar nenhum alimento',          target: 1,           reward: 15 },
+        { id: 'use_shout',      title: 'Use o Grito de Feira 2 vezes para chamar fregueses',     target: 2,           reward: 10 }
+      ];
+      if (unlockedHot.length > 0) {
+        pool.push({
+          id: 'hot_product',
+          title: 'Venda 3 itens em alta de hoje',
+          target: 3,
+          reward: 12
+        });
+      }
+
+      // No Dia 1, sorteia uma missão bem acolhedora (vendas ou grito de feira)
+      const pick = gameState.day === 1
+        ? pool[0]
+        : pool[Math.floor(Math.random() * pool.length)];
+
+      return {
+        day: gameState.day,
+        id: pick.id,
+        title: pick.title,
+        target: pick.target,
+        progress: 0,
+        reward: pick.reward,
+        completed: false,
+        rewarded: false
+      };
+    }
+
+    function ensureDailyMission() {
+      if (!gameState.dailyMission || gameState.dailyMission.day !== gameState.day) {
+        gameState.dailyMission = generateDailyMission();
+      }
+      renderMissionStrips();
+    }
+
+    function renderMissionStrips() {
+      const m = gameState.dailyMission;
+      const ids = ['buy-mission-strip', 'prices-mission-strip', 'market-mission-strip'];
+      ids.forEach(elId => {
+        const el = document.getElementById(elId);
+        if (!el) return;
+        if (!m) {
+          el.style.display = 'none';
+          return;
+        }
+        el.style.display = 'flex';
+        el.classList.toggle('completed', !!m.completed);
+        const progLabel = m.completed
+          ? `✓ Concluída! +${formatBRL(m.reward)}`
+          : (m.id === 'zero_waste'
+            ? `Prêmio: +${formatBRL(m.reward)}`
+            : `${Math.min(m.progress, m.target)} / ${m.target} • +${formatBRL(m.reward)}`);
+        el.innerHTML = `
+          <span>🎯 <strong>Missão do Dia:</strong> ${escapeHtml(m.title)}</span>
+          <span class="mission-progress-pill">${progLabel}</span>
+        `;
+      });
+    }
+
+    function advanceDailyMission(type, amount = 1) {
+      const m = gameState.dailyMission;
+      if (!m || m.completed || m.id !== type) return;
+      m.progress = Math.min(m.target, (m.progress || 0) + amount);
+      if (m.progress >= m.target && !m.completed) {
+        completeDailyMission(true);
+      } else {
+        renderMissionStrips();
+      }
+    }
+
+    function completeDailyMission(live = true) {
+      const m = gameState.dailyMission;
+      if (!m || m.completed) return;
+      m.completed = true;
+      m.progress = m.target;
+      if (!m.rewarded) {
+        m.rewarded = true;
+        gameState.money = roundCents(gameState.money + m.reward);
+        gameState.stats.missionsCompleted = (gameState.stats.missionsCompleted || 0) + 1;
+      }
+      renderMissionStrips();
+      if (live) {
+        SoundEngine.playMissionComplete();
+        spawnConfetti(22);
+        spawnFloatingCoin(m.reward);
+        setVendorMood('celebrate', 1400);
+        showToast(`🎯 Missão do Dia concluída! Prêmio de +${formatBRL(m.reward)} no caixa!`);
+        updateHUD();
+      }
     }
 
     function canAffordAnyShopItem() {
@@ -2989,6 +4236,7 @@
       const info = ACHIEVEMENTS.find(a => a.id === badgeId);
       if (info) {
         SoundEngine.playSuccess();
+        spawnConfetti(18);
         showToast(`🏅 Novo Selo: ${info.icon} ${info.title}!`);
       }
       return true;
@@ -3018,6 +4266,53 @@
           </div>
         `;
       }).join('');
+      const loyalEl = document.getElementById('menu-loyal-summary');
+      if (loyalEl) {
+        const loyalCount = getLoyalCustomersCount();
+        loyalEl.textContent = `💛 Fregueses Fiéis: ${loyalCount}/${CUSTOMER_PROFILES.length} • 🪧 ${getStallDisplayName()}`;
+      }
+    }
+
+    // Personalização da Barraca e Cor do Avental
+    function renderCustomizePreview() {
+      const input = document.getElementById('input-stall-name');
+      const previewState = {
+        ...gameState,
+        stallName: (input && input.value.trim()) ? input.value.trim().slice(0, 20) : 'Dia de Feira',
+        apronColor: draftApronColor
+      };
+      const holder = document.getElementById('customize-stall-preview');
+      if (holder) {
+        holder.innerHTML = getDynamicStallSVG(
+          previewState,
+          { banana: 6, maca: 4, tomate: 5 },
+          false,
+          { uid: 'cust', vendorMood: 'wave', pricesMap: { banana: 5.5, maca: 7, tomate: 6.5 } }
+        );
+      }
+      document.querySelectorAll('#apron-swatches .apron-swatch').forEach(btn => {
+        btn.classList.toggle('selected', btn.dataset.apron === draftApronColor);
+      });
+    }
+
+    function openCustomizeModal(afterCallback = null) {
+      pendingAfterCustomize = afterCallback;
+      draftApronColor = APRON_THEMES[gameState.apronColor] ? gameState.apronColor : 'green';
+      const input = document.getElementById('input-stall-name');
+      if (input) {
+        input.value = gameState.stallName && gameState.stallName !== 'Dia de Feira' ? gameState.stallName : '';
+      }
+      const saveBtn = document.getElementById('btn-save-customize');
+      if (saveBtn) {
+        saveBtn.textContent = afterCallback ? 'Abrir minha Barraca! 🎪' : 'Salvar Personalização ✓';
+      }
+      renderCustomizePreview();
+      document.getElementById('modal-customize').classList.add('open');
+      if (marketRunning && !marketPaused) {
+        marketPaused = true;
+        autoPausedByModal = true;
+        document.getElementById('btn-pause-toggle').textContent = '▶ Continuar';
+      }
     }
 
     /* ============================================================
@@ -3145,6 +4440,7 @@
         }
       });
 
+      ensureDailyMission();
       renderBuyPhase();
       showScreen('screen-buy');
     }
@@ -3176,6 +4472,7 @@
 
     function renderBuyPhase() {
       renderWeatherEventBar('buy-weather-bar');
+      renderMissionStrips();
 
       const { totalUnits, totalCost } = getCartTotals();
       const carriedCount = getTotalCarriedCount();
@@ -3291,7 +4588,7 @@
     function changeSellPrice(productId, delta) {
       const current = gameState.sellPrices[productId] || 1.0;
       gameState.sellPrices[productId] = clamp(roundHalf(current + delta), 0.5, 45.0);
-      SoundEngine.playClick();
+      SoundEngine.playChalk();
       renderPricesPhase();
     }
 
@@ -3315,8 +4612,14 @@
     function renderPricesPhase() {
       buildCombinedStockAndAvgCosts();
       renderWeatherEventBar('prices-weather-bar');
+      renderMissionStrips();
       const expected = getExpectedCustomersCount();
       const hotSet = getHotProductIdsForToday();
+
+      const chalkTitle = document.getElementById('prices-chalkboard-title');
+      if (chalkTitle) {
+        chalkTitle.textContent = `✨ OFERTAS DE HOJE — ${getStallDisplayName().toUpperCase()} ✨`;
+      }
 
       document.getElementById('prices-rep-forecast').innerHTML = `
         <span>⭐ Reputação: <strong>${formatStar(gameState.reputation)}</strong> (${getReputationLevel(gameState.reputation)})</span>
@@ -3367,14 +4670,190 @@
     }
 
     /* ============================================================
-       8. FASE 3 — MOVIMENTO DA FEIRA (08:00 - 13:00)
+       8. FASE 3 — MOVIMENTO DA FEIRA (07:00 - 13:00), GRITO E AJUSTE RÁPIDO
        ============================================================ */
+    const SHOUT_COOLDOWN_MS = 6500;
+
+    function pickShoutTargetProduct(isXepa) {
+      const candidates = PRODUCTS.filter(p => (gameState.stock[p.id] || 0) > 0 && (!isXepa || p.perishable));
+      if (candidates.length === 0) return null;
+      // Prioriza o perecível com maior estoque sobrando
+      candidates.sort((a, b) => {
+        const scoreA = (gameState.stock[a.id] || 0) * (a.perishable ? 1.25 : 1);
+        const scoreB = (gameState.stock[b.id] || 0) * (b.perishable ? 1.25 : 1);
+        return scoreB - scoreA;
+      });
+      return candidates[0];
+    }
+
+    function getShoutPhrase(product, isXepa) {
+      const phrasesNormal = {
+        banana:   '📣 Olha a banana docinha, fresquinha da hora!',
+        maca:     '📣 Maçã vermelhinha e crocante na oferta de hoje!',
+        tomate:   '📣 Tomate madurinho pro almoço, vem conferir!',
+        alface:   '📣 Alface verdinha, colhida hoje cedinho!',
+        temperos: '📣 Cheiro-verde e temperinho fresco, perfumando a praça!',
+        suco:     '📣 Suco natural geladinho pra refrescar o passeio!',
+        coco:     '📣 Água de coco gelada na hora, uma delícia!',
+        mel:      '📣 Mel puro direto do produtor, douradinho!',
+        flores:   '📣 Flores lindas da praça pra alegrar a casa!'
+      };
+      if (isXepa) {
+        return `📣 Xepa da hora! ${product.name} no precinho especial pra levar já!`;
+      }
+      return phrasesNormal[product.id] || `📣 Olha a oferta de ${product.shortName} fresquinha na barraca!`;
+    }
+
+    function resetShoutState(isXepa) {
+      shoutBoost = null;
+      shoutCooldownUntil = 0;
+      clearInterval(shoutCooldownInterval);
+      const bubble = document.getElementById('vendor-shout-bubble');
+      if (bubble) bubble.classList.remove('show', 'xepa');
+      updateShoutUI(isXepa);
+    }
+
+    function updateShoutUI(isXepa = (marketPhase === 'xepa')) {
+      const btn = document.getElementById('btn-market-shout');
+      const label = document.getElementById('btn-shout-label');
+      const fill = document.getElementById('shout-cd-fill');
+      const pill = document.getElementById('shout-active-pill');
+      if (!btn || !label || !fill || !pill) return;
+
+      btn.classList.toggle('xepa-shout', isXepa);
+      const target = pickShoutTargetProduct(isXepa);
+      const now = Date.now();
+      const remainingCd = Math.max(0, shoutCooldownUntil - now);
+
+      if (!marketRunning || !target) {
+        btn.disabled = true;
+        fill.style.width = '0%';
+        label.textContent = isXepa ? '📣 Xepa da Hora!' : '📣 Olha a Oferta!';
+      } else if (remainingCd > 0) {
+        btn.disabled = true;
+        const pct = Math.min(100, ((SHOUT_COOLDOWN_MS - remainingCd) / SHOUT_COOLDOWN_MS) * 100);
+        fill.style.width = `${pct}%`;
+        label.textContent = `📣 Recarregando (${Math.ceil(remainingCd / 1000)}s)`;
+      } else {
+        btn.disabled = false;
+        fill.style.width = '0%';
+        label.textContent = isXepa
+          ? `📣 Xepa da Hora! (${target.shortName})`
+          : `📣 Olha a Oferta! (${target.shortName})`;
+      }
+
+      if (shoutBoost && shoutBoost.remaining > 0) {
+        const prod = PRODUCTS.find(p => p.id === shoutBoost.productId);
+        pill.textContent = `📣 Chamando: ${prod ? prod.shortName : ''} (${shoutBoost.remaining})`;
+        pill.classList.add('show');
+      } else {
+        pill.classList.remove('show');
+      }
+    }
+
+    function triggerMarketShout() {
+      if (!marketRunning || Date.now() < shoutCooldownUntil) return;
+      const isXepa = marketPhase === 'xepa';
+      const target = pickShoutTargetProduct(isXepa);
+      if (!target) return;
+
+      shoutBoost = { productId: target.id, remaining: 3, isXepa };
+      shoutCooldownUntil = Date.now() + SHOUT_COOLDOWN_MS;
+
+      SoundEngine.playShout();
+      setVendorMood('shout', 2200);
+      advanceDailyMission('use_shout', 1);
+
+      const bubble = document.getElementById('vendor-shout-bubble');
+      if (bubble) {
+        bubble.textContent = getShoutPhrase(target, isXepa);
+        bubble.classList.toggle('xepa', isXepa);
+        bubble.classList.add('show');
+        clearTimeout(vendorBubbleTimer);
+        vendorBubbleTimer = setTimeout(() => bubble.classList.remove('show'), 2600);
+      }
+
+      updateLivePanel(isXepa
+        ? `📣 Xepa da Hora! Fregueses vindo conferir ${target.shortName}!`
+        : `📣 Você anunciou ${target.name} na praça! Próximos fregueses de olho!`);
+      updateShoutUI(isXepa);
+
+      clearInterval(shoutCooldownInterval);
+      shoutCooldownInterval = setInterval(() => {
+        if (!marketRunning || Date.now() >= shoutCooldownUntil) {
+          clearInterval(shoutCooldownInterval);
+        }
+        updateShoutUI(marketPhase === 'xepa');
+      }, 200);
+    }
+
+    // Ajuste Rápido de Preços na Placa durante o expediente
+    function changeQuickPrice(productId, delta) {
+      if (marketPhase === 'xepa') {
+        const current = gameState.xepaPrices[productId] || 0.5;
+        gameState.xepaPrices[productId] = clamp(roundHalf(current + delta), 0.5, gameState.sellPrices[productId] || 45.0);
+      } else {
+        const current = gameState.sellPrices[productId] || 1.0;
+        gameState.sellPrices[productId] = clamp(roundHalf(current + delta), 0.5, 45.0);
+      }
+      SoundEngine.playChalk();
+      renderQuickPricesList();
+      renderMarketStall();
+    }
+
+    function renderQuickPricesList() {
+      const list = document.getElementById('quick-prices-list');
+      const titleEl = document.getElementById('quick-prices-title');
+      if (!list) return;
+      const isXepa = marketPhase === 'xepa';
+      if (titleEl) {
+        titleEl.textContent = isXepa ? '🔥 Ajustar Preços da Xepa' : '🪧 Mudar Preços na Placa';
+      }
+      const items = PRODUCTS.filter(p => (gameState.stock[p.id] || 0) > 0 && (!isXepa || p.perishable));
+      if (items.length === 0) {
+        list.innerHTML = `<p style="text-align:center; color:#fef08a; font-weight:700; padding:10px;">Sem itens restantes no estoque!</p>`;
+        return;
+      }
+      list.innerHTML = items.map(p => {
+        const qty = gameState.stock[p.id];
+        const cost = gameState.avgCosts[p.id] || p.baseCost;
+        const price = isXepa ? (gameState.xepaPrices[p.id] || 0.5) : (gameState.sellPrices[p.id] || p.suggested);
+        const unitProfit = roundCents(price - cost);
+        const cat = getPriceCategory(p, price);
+        const profitCls = unitProfit > 0 ? 'pos' : unitProfit < 0 ? 'neg' : 'zero';
+        const profitText = isXepa
+          ? (unitProfit >= 0 ? `Lucro +${formatBRL(unitProfit)}/un.` : `Recupera ${formatBRL(price)}/un.`)
+          : (unitProfit > 0 ? `Lucro +${formatBRL(unitProfit)}/un.` : (unitProfit === 0 ? 'Empate' : `Prejuízo -${formatBRL(Math.abs(unitProfit))}/un.`));
+
+        return `
+          <div class="price-row">
+            <div class="price-item-left">
+              <div class="price-item-icon">${getProductSVG(p.id, 34)}</div>
+              <div class="price-item-meta">
+                <h3>${p.name}</h3>
+                <small>Restam ${qty} un. • Custo ${formatBRL(cost)}</small>
+              </div>
+            </div>
+            <div class="price-controls">
+              <button class="price-step-btn" onclick="changeQuickPrice('${p.id}', -0.5)">−</button>
+              <div class="price-display">${formatBRL(price)}</div>
+              <button class="price-step-btn" onclick="changeQuickPrice('${p.id}', 0.5)">+</button>
+            </div>
+            <div class="price-feedback">
+              <span class="tag-pill ${isXepa ? 'tag-cheap' : cat.cls}">${isXepa ? 'Xepa' : cat.label}</span>
+              <span class="profit-hint ${profitCls}">${profitText}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
     function startMarketDay() {
       const { totalCost } = getCartTotals();
       buildCombinedStockAndAvgCosts();
+      ensureDailyMission();
 
       gameState.money = roundCents(gameState.money - totalCost);
-      // Salva o estoque inicial total do dia para o relatório
       const initialStockSnapshot = { ...gameState.stock };
 
       gameState.dayStats = {
@@ -3385,6 +4864,7 @@
         visitors: 0,
         salesCount: 0,
         soldByProduct: {},
+        xepaSavedUnits: 0,
         expensiveReactions: 0,
         fairSales: 0,
         flowerFairSales: 0,
@@ -3394,27 +4874,39 @@
       };
       PRODUCTS.forEach(p => { gameState.dayStats.soldByProduct[p.id] = 0; });
 
+      marketPhase = 'normal';
       marketPaused = false;
+      vendorMood = 'wave';
+      resetShoutState(false);
+
       const stage = document.getElementById('plaza-stage');
-      stage.classList.remove('xepa-sky', 'calorao-sky', 'chuva-sky', 'festa-active');
+      stage.classList.remove('xepa-sky', 'calorao-sky', 'chuva-sky', 'festa-active', 'busy-plaza');
       if (gameState.todayWeather === 'calorao') stage.classList.add('calorao-sky');
       if (gameState.todayWeather === 'chuva') stage.classList.add('chuva-sky');
       if (gameState.todayEvent === 'festa') stage.classList.add('festa-active');
+      if (gameState.reputation >= 3.4 || gameState.todayEvent === 'festa' || getLoyalCustomersCount() >= 2) {
+        stage.classList.add('busy-plaza');
+      }
 
       document.body.classList.remove('xepa-theme');
       document.getElementById('market-topbar').classList.remove('xepa-mode');
-      document.getElementById('market-bg-svg').innerHTML = getPlazaSceneSVG(gameState.todayWeather, gameState.todayEvent === 'festa');
+      document.getElementById('market-bg-svg').innerHTML = getPlazaSceneSVG(gameState.todayWeather, gameState.todayEvent === 'festa', 'market', 0);
       document.getElementById('market-phase-badge').textContent = gameState.todayEvent === 'festa' ? '🎉 Domingo de Festa' : 'Feira Aberta';
       document.getElementById('market-phase-badge').classList.remove('xepa');
       document.getElementById('btn-pause-toggle').textContent = '⏸ Pausar';
       document.getElementById('soldout-banner').classList.remove('show');
 
-      // Passante de fundo aleatório
-      const passer = CUSTOMER_PROFILES[Math.floor(Math.random() * CUSTOMER_PROFILES.length)];
-      document.getElementById('bg-passerby').innerHTML = getCustomerSVG(passer, 'happy', 70, gameState.todayWeather);
+      // Passantes de fundo aleatórios em planos diferentes
+      const passer1 = CUSTOMER_PROFILES[Math.floor(Math.random() * CUSTOMER_PROFILES.length)];
+      const passer2 = CUSTOMER_PROFILES[Math.floor(Math.random() * CUSTOMER_PROFILES.length)];
+      document.getElementById('bg-passerby').innerHTML = getCustomerSVG(passer1, 'happy', 70, gameState.todayWeather);
+      const passerEl2 = document.getElementById('bg-passerby-2');
+      if (passerEl2) passerEl2.innerHTML = getCustomerSVG(passer2, 'happy', 66, gameState.todayWeather);
 
+      renderMissionStrips();
       renderMarketStall();
-      updateLivePanel('A feira começou! Os fregueses estão chegando na praça.');
+      setVendorMood('wave', 1800);
+      updateLivePanel(`A ${getStallDisplayName()} abriu! Os fregueses estão chegando na praça.`);
       showScreen('screen-market');
       SoundEngine.playMarketOpen();
 
@@ -3422,7 +4914,17 @@
     }
 
     function renderMarketStall() {
-      document.getElementById('market-stall-holder').innerHTML = getDynamicStallSVG(gameState, gameState.stock, true);
+      const holder = document.getElementById('market-stall-holder');
+      if (!holder) return;
+      const isXepa = marketPhase === 'xepa';
+      holder.innerHTML = getDynamicStallSVG(gameState, gameState.stock, true, {
+        uid: 'mkt',
+        vendorMood,
+        isXepa,
+        isFesta: gameState.todayEvent === 'festa',
+        pricesMap: isXepa ? gameState.xepaPrices : gameState.sellPrices,
+        initialMap: gameState.dayStats && gameState.dayStats.initialStock ? gameState.dayStats.initialStock : {}
+      });
     }
 
     function updateLivePanel(statusMsg) {
@@ -3431,16 +4933,19 @@
       const totalRev = roundCents(gameState.dayStats.revenueNormal + gameState.dayStats.revenueXepa);
       document.getElementById('live-revenue').textContent = formatBRL(totalRev);
       if (statusMsg) document.getElementById('live-status-msg').textContent = statusMsg;
+      updateShoutUI(marketPhase === 'xepa');
       updateHUD();
     }
 
     function spawnFloatingCoin(amount) {
       const stage = document.getElementById('plaza-stage');
+      if (!stage) return;
       const el = document.createElement('div');
       el.className = 'floating-coin';
       el.textContent = `+${formatBRL(amount)}`;
       stage.appendChild(el);
       setTimeout(() => el.remove(), 1200);
+      spawnStageParticles('coins', 3);
     }
 
     function scheduleMarketStep(fn, delayMs) {
@@ -3468,6 +4973,7 @@
 
     function runNormalMarketSimulation() {
       marketRunning = true;
+      updateShoutUI(false);
       const totalCustomers = getExpectedCustomersCount();
       const hotSet = getHotProductIdsForToday();
       let currentIdx = 0;
@@ -3481,6 +4987,7 @@
         const m = totalMins % 60;
         document.getElementById('market-clock').textContent = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
         document.getElementById('market-time-bar').style.width = `${Math.min(100, progress * 100)}%`;
+        updatePlazaDaylight(progress, gameState.todayWeather);
       }
       updateClock(0);
 
@@ -3491,6 +4998,8 @@
         if (remainingTotal <= 0) {
           document.getElementById('soldout-banner').classList.add('show');
           SoundEngine.playSuccess();
+          spawnConfetti(22);
+          setVendorMood('celebrate', 1700);
           updateLivePanel('Estoque zerado antes do fim da feira!');
           scheduleMarketStep(() => finishDayToSummary(), 1700);
           return;
@@ -3529,16 +5038,31 @@
         }
 
         const profile = CUSTOMER_PROFILES[Math.floor(Math.random() * CUSTOMER_PROFILES.length)];
+        const loyal = isLoyalCustomer(profile.id);
         const inStockList = PRODUCTS.filter(p => (gameState.stock[p.id] || 0) > 0);
         const unlocked = getUnlockedProductsList();
-        const wantedProduct = (inStockList.length > 0 && Math.random() < 0.85)
-          ? pickWeightedProduct(inStockList)
-          : pickWeightedProduct(unlocked);
+
+        // Grito de Feira direciona forte procura para o item anunciado
+        let wantedProduct = null;
+        let attractedByShout = false;
+        if (shoutBoost && shoutBoost.remaining > 0 && (gameState.stock[shoutBoost.productId] || 0) > 0 && Math.random() < 0.80) {
+          wantedProduct = PRODUCTS.find(p => p.id === shoutBoost.productId);
+          shoutBoost.remaining--;
+          attractedByShout = true;
+          if (shoutBoost.remaining <= 0) shoutBoost = null;
+        }
+        if (!wantedProduct) {
+          wantedProduct = (inStockList.length > 0 && Math.random() < 0.85)
+            ? pickWeightedProduct(inStockList)
+            : pickWeightedProduct(unlocked);
+        }
 
         const available = gameState.stock[wantedProduct.id] || 0;
         let mood = 'happy';
         let phrase = '';
         let buyQty = 0;
+        let lovedPrice = false;
+        const stallTitle = getStallDisplayName();
 
         if (available <= 0) {
           mood = 'sad';
@@ -3547,22 +5071,32 @@
           const sellPrice = gameState.sellPrices[wantedProduct.id];
           const cat = getPriceCategory(wantedProduct, sellPrice);
           const isHot = hotSet.has(wantedProduct.id);
+          const bonusChance = (attractedByShout ? 0.12 : 0) + (loyal ? 0.10 : 0);
 
-          // Calorão sem toldo faz alguns clientes desistirem pelo sol forte
-          if (gameState.todayWeather === 'calorao' && !gameState.upgrades.awning && Math.random() < 0.22) {
+          // Calorão sem toldo faz alguns clientes desistirem (Fregueses Fiéis têm mais paciência!)
+          if (gameState.todayWeather === 'calorao' && !gameState.upgrades.awning && !loyal && Math.random() < 0.22) {
             mood = 'thinking';
             phrase = 'Nossa, que sol forte aqui sem sombra!';
           } else if (cat.key === 'cheap') {
             mood = 'excited';
-            buyQty = Math.min(available, (isHot ? 3 : 2) + Math.floor(Math.random() * 2));
-            phrase = isHot ? `Que barato no dia certo! Quero ${buyQty}!` : `Que barato! Quero ${buyQty}!`;
+            buyQty = Math.min(available, (isHot ? 3 : 2) + Math.floor(Math.random() * 2) + (loyal ? 1 : 0));
+            phrase = loyal
+              ? `💛 Adoro a ${stallTitle}! Que barato, levo ${buyQty}!`
+              : (attractedByShout
+                ? `Ouvi a oferta! Que barato, quero ${buyQty}!`
+                : (isHot ? `Que barato no dia certo! Quero ${buyQty}!` : `Que barato! Quero ${buyQty}!`));
+            lovedPrice = true;
             gameState.dayStats.fairSales++;
             if (wantedProduct.repBonus) gameState.dayStats.flowerFairSales++;
           } else if (cat.key === 'fair') {
-            if (Math.random() < (isHot ? 0.94 : 0.86)) {
-              mood = 'happy';
-              buyQty = Math.min(available, (isHot || Math.random() < 0.35) ? 2 : 1);
-              if (gameState.todayWeather === 'chuva' && gameState.upgrades.awning && Math.random() < 0.35) {
+            if (Math.random() < Math.min(0.99, (isHot ? 0.94 : 0.86) + bonusChance)) {
+              mood = loyal ? 'excited' : 'happy';
+              buyQty = Math.min(available, ((isHot || Math.random() < 0.35) ? 2 : 1) + (loyal ? 1 : 0));
+              if (loyal) {
+                phrase = `💛 Sempre compro na ${stallTitle}! Vou levar ${buyQty}.`;
+              } else if (attractedByShout) {
+                phrase = `Ouvi seu grito na praça! Vou levar ${buyQty}.`;
+              } else if (gameState.todayWeather === 'chuva' && gameState.upgrades.awning && Math.random() < 0.35) {
                 phrase = `Que toldo ótimo na chuva! Levo ${buyQty}.`;
               } else if (gameState.todayWeather === 'calorao' && gameState.upgrades.awning && Math.random() < 0.35) {
                 phrase = `Adorei a sombra! Vou levar ${buyQty}.`;
@@ -3571,6 +5105,7 @@
               } else {
                 phrase = `Preço justo! Vou levar ${buyQty}.`;
               }
+              lovedPrice = true;
               gameState.dayStats.fairSales++;
               if (wantedProduct.repBonus) gameState.dayStats.flowerFairSales++;
             } else {
@@ -3579,9 +5114,11 @@
             }
           } else if (cat.key === 'pricey') {
             mood = 'thinking';
-            if (Math.random() < (isHot ? 0.65 : 0.44)) {
+            if (Math.random() < Math.min(0.85, (isHot ? 0.65 : 0.44) + bonusChance)) {
               buyQty = 1;
-              phrase = isHot ? `Tô precisando muito hoje, levo 1!` : `Tá salgadinho, mas levo 1.`;
+              phrase = loyal
+                ? `💛 Tá salgadinho, mas pela ${stallTitle} levo 1!`
+                : (isHot ? `Tô precisando muito hoje, levo 1!` : `Tá salgadinho, mas levo 1.`);
             } else {
               phrase = `Hmm, tá meio caro...`;
               gameState.dayStats.expensiveReactions++;
@@ -3593,29 +5130,33 @@
           }
         }
 
-        animateCustomerVisit(profile, wantedProduct, mood, phrase, buyQty, gameState.sellPrices[wantedProduct.id], false, nextCustomer);
+        animateCustomerVisit(profile, wantedProduct, mood, phrase, buyQty, gameState.sellPrices[wantedProduct.id], false, nextCustomer, { lovedPrice, isLoyal: loyal });
       }
 
       nextCustomer();
     }
 
-    function animateCustomerVisit(profile, product, mood, phrase, buyQty, unitPrice, isXepaSale, onDone) {
+    function animateCustomerVisit(profile, product, mood, phrase, buyQty, unitPrice, isXepaSale, onDone, opts = {}) {
       const actor = document.getElementById('customer-actor');
       const bubble = document.getElementById('customer-bubble');
       const svgBox = document.getElementById('customer-svg');
+      const loyal = opts.isLoyal ?? isLoyalCustomer(profile.id);
+      const lovedPrice = !!opts.lovedPrice;
+      const hotSet = getHotProductIdsForToday();
 
       bubble.classList.remove('show');
       actor.style.transition = 'none';
-      actor.className = 'customer-actor';
-      svgBox.innerHTML = getCustomerSVG(profile, 'happy', 80, gameState.todayWeather);
+      actor.className = 'customer-actor walking';
+      svgBox.innerHTML = getCustomerSVG(profile, 'happy', 80, gameState.todayWeather, { hasBag: false, isLoyal: loyal });
 
       void actor.offsetWidth;
       actor.style.transition = `left ${0.5 / marketSpeed}s cubic-bezier(0.25, 0.8, 0.25, 1)`;
       actor.classList.add('at-stall');
 
       scheduleMarketStep(() => {
+        actor.classList.remove('walking');
         SoundEngine.playBell();
-        svgBox.innerHTML = getCustomerSVG(profile, mood, 80, gameState.todayWeather);
+        svgBox.innerHTML = getCustomerSVG(profile, mood, 80, gameState.todayWeather, { hasBag: buyQty > 0, isLoyal: loyal });
         document.getElementById('bubble-icon').innerHTML = getProductSVG(product.id, 26);
         document.getElementById('bubble-text').textContent = phrase;
         bubble.classList.add('show');
@@ -3627,15 +5168,27 @@
           gameState.dayStats.salesCount++;
           gameState.dayStats.soldByProduct[product.id] += buyQty;
 
-          if (isXepaSale) {
-            gameState.dayStats.revenueXepa = roundCents(gameState.dayStats.revenueXepa + saleValue);
-            updateLivePanel(`🔥 ${profile.name} salvou ${buyQty} ${product.shortName} na Xepa!`);
-          } else {
-            gameState.dayStats.revenueNormal = roundCents(gameState.dayStats.revenueNormal + saleValue);
-            updateLivePanel(`${profile.name} comprou ${buyQty} ${product.shortName}!`);
+          // Atualiza missões do dia em tempo real
+          advanceDailyMission('sell_units', buyQty);
+          if (lovedPrice) {
+            advanceDailyMission('fair_customers', 1);
+            spawnStageParticles('hearts', loyal ? 4 : 2);
+            addCustomerAffinity(profile);
+          }
+          if (hotSet.has(product.id)) {
+            advanceDailyMission('hot_product', buyQty);
           }
 
-          renderMarketStall();
+          if (isXepaSale) {
+            gameState.dayStats.revenueXepa = roundCents(gameState.dayStats.revenueXepa + saleValue);
+            gameState.dayStats.xepaSavedUnits = (gameState.dayStats.xepaSavedUnits || 0) + buyQty;
+            updateLivePanel(`🔥 ${loyal ? '💛 ' : ''}${profile.name} salvou ${buyQty} ${product.shortName} na Xepa!`);
+          } else {
+            gameState.dayStats.revenueNormal = roundCents(gameState.dayStats.revenueNormal + saleValue);
+            updateLivePanel(`${loyal ? '💛 ' : ''}${profile.name} comprou ${buyQty} ${product.shortName}!`);
+          }
+
+          setVendorMood('celebrate', 750);
           spawnFloatingCoin(saleValue);
           SoundEngine.playCoin();
         } else {
@@ -3646,14 +5199,14 @@
         scheduleMarketStep(() => {
           bubble.classList.remove('show');
           actor.classList.remove('at-stall');
-          actor.classList.add('leaving-right');
+          actor.classList.add('leaving-right', 'walking');
           scheduleMarketStep(onDone, 420);
         }, 880);
       }, 510);
     }
 
     /* ============================================================
-       9. PECHINCHA E PEDIDOS ESPECIAIS
+       9. PECHINCHA COM CONTRAPROPOSTA E PEDIDOS ESPECIAIS
        ============================================================ */
     function buildHaggleDeal() {
       const available = PRODUCTS.filter(p => (gameState.stock[p.id] || 0) >= 2);
@@ -3664,20 +5217,44 @@
       const normalTotal = roundCents(qty * gameState.sellPrices[product.id]);
       const costTotal = roundCents(qty * gameState.avgCosts[product.id]);
 
-      const discountFactor = Math.random() < 0.65 ? 0.82 : 0.62;
-      const offerTotal = Math.max(0.5, roundHalf(normalTotal * discountFactor));
+      const discountFactor = Math.random() < 0.65 ? 0.80 : 0.62;
+      let offerTotal = Math.max(0.5, roundHalf(normalTotal * discountFactor));
+      // Garante margem mínima para existir um meio-termo claro
+      if (normalTotal - offerTotal < 1.0 && normalTotal >= 2.0) {
+        offerTotal = Math.max(0.5, roundHalf(normalTotal - 1.0));
+      }
+
       const profit = roundCents(offerTotal - costTotal);
       const profile = CUSTOMER_PROFILES[Math.floor(Math.random() * CUSTOMER_PROFILES.length)];
+      const loyal = isLoyalCustomer(profile.id);
+
+      // Calcula contraproposta automática (meio-termo entre placa e oferta)
+      let counterOffer = roundHalf((normalTotal + offerTotal) / 2);
+      if (counterOffer <= offerTotal && offerTotal + 0.5 < normalTotal) counterOffer = roundHalf(offerTotal + 0.5);
+      const hasCounter = counterOffer > offerTotal && counterOffer < normalTotal;
+      const counterProfit = roundCents(counterOffer - costTotal);
+      const discountRatio = counterOffer / normalTotal;
+      const baseChance = discountRatio <= 0.90 ? 0.74 : 0.50;
+      const counterChance = clamp(baseChance + (loyal ? 0.16 : 0), 0.35, 0.92);
+      const counterHint = counterChance >= 0.68 ? 'Boa chance de topar' : 'Um pouco arriscado';
 
       return {
         type: 'haggle',
         profile,
+        isLoyal: loyal,
         items: [{ product, qty }],
         normalTotal,
         offerTotal,
         costTotal,
         profit,
-        quote: `"Oi! Se eu levar ${qty} ${product.shortName}s agora, você faz tudo por ${formatBRL(offerTotal)}?"`
+        hasCounter,
+        counterOffer,
+        counterProfit,
+        counterChance,
+        counterHint,
+        quote: loyal
+          ? `"Oi! Sou freguês fiel da ${getStallDisplayName()}! Se eu levar ${qty} ${product.shortName}s agora, faz por ${formatBRL(offerTotal)}?"`
+          : `"Oi! Se eu levar ${qty} ${product.shortName}s agora, você faz tudo por ${formatBRL(offerTotal)}?"`
       };
     }
 
@@ -3686,6 +5263,7 @@
       if (available.length === 0) return null;
 
       const chefProfile = CUSTOMER_PROFILES.find(c => c.id === 'chef') || CUSTOMER_PROFILES[0];
+      const loyal = isLoyalCustomer(chefProfile.id);
       const p1 = available[Math.floor(Math.random() * available.length)];
       const qty1 = Math.min(gameState.stock[p1.id], 2);
 
@@ -3710,22 +5288,35 @@
       return {
         type: 'special',
         profile: chefProfile,
+        isLoyal: loyal,
         items,
         normalTotal,
         offerTotal: bonusTotal,
         costTotal,
         profit,
+        hasCounter: false,
         quote: `"Estou preparando um almoço especial! Preciso de ${desc}. Pago ${formatBRL(bonusTotal)} (+25% de bônus)!"`
       };
     }
 
     function triggerDealModal(deal, onResume) {
       activeDeal = { deal, onResume };
+      setVendorMood(deal.type === 'special' ? 'celebrate' : 'thinking');
+
       const card = document.getElementById('deal-card-box');
       card.classList.toggle('special', deal.type === 'special');
 
-      document.getElementById('deal-customer-svg').innerHTML = getCustomerSVG(deal.profile, deal.type === 'special' ? 'excited' : 'thinking', 66);
+      document.getElementById('deal-customer-svg').innerHTML = getCustomerSVG(
+        deal.profile,
+        deal.type === 'special' ? 'excited' : 'thinking',
+        66,
+        gameState.todayWeather,
+        { isLoyal: !!deal.isLoyal }
+      );
       document.getElementById('deal-badge').textContent = deal.type === 'special' ? '⭐ Pedido Especial (+25%)' : '💬 Hora da Pechincha';
+      const loyalPill = document.getElementById('deal-loyal-pill');
+      if (loyalPill) loyalPill.style.display = deal.isLoyal ? 'inline-flex' : 'none';
+
       document.getElementById('deal-title').textContent = deal.type === 'special'
         ? `${deal.profile.name} fez um pedido especial!`
         : `${deal.profile.name} pediu um desconto!`;
@@ -3753,41 +5344,95 @@
         </div>
       `;
 
-      document.getElementById('btn-deal-accept').textContent = deal.type === 'special' ? 'Atender Pedido ⭐' : 'Aceitar oferta';
+      // Bloco de Contraproposta (Meio-Termo) na Pechincha
+      const counterBox = document.getElementById('deal-counter-box');
+      if (counterBox) {
+        if (deal.type === 'haggle' && deal.hasCounter) {
+          const cpSign = deal.counterProfit >= 0 ? '+' : '-';
+          const cpColor = deal.counterProfit > 0 ? '#15803d' : '#dc2626';
+          document.getElementById('deal-counter-meta').innerHTML = `
+            <strong>💬 Meio-Termo: ${formatBRL(deal.counterOffer)}</strong>
+            <span>Lucro real: <span style="color:${cpColor}; font-weight:800;">${cpSign}${formatBRL(Math.abs(deal.counterProfit))}</span> • ${deal.counterHint}</span>
+          `;
+          document.getElementById('btn-deal-counter').textContent = `Propor ${formatBRL(deal.counterOffer)}`;
+          counterBox.style.display = 'flex';
+        } else {
+          counterBox.style.display = 'none';
+        }
+      }
+
+      document.getElementById('btn-deal-accept').textContent = deal.type === 'special'
+        ? 'Atender Pedido ⭐'
+        : `Aceitar ${formatBRL(deal.offerTotal)}`;
       document.getElementById('modal-deal').classList.add('open');
       SoundEngine.playDeal();
     }
 
-    function resolveDeal(accepted) {
+    function finalizeAcceptedDeal(deal, finalAmount, finalProfit, labelToast) {
+      let totalUnits = 0;
+      const hotSet = getHotProductIdsForToday();
+      let hotUnits = 0;
+      deal.items.forEach(it => {
+        gameState.stock[it.product.id] -= it.qty;
+        gameState.dayStats.soldByProduct[it.product.id] += it.qty;
+        totalUnits += it.qty;
+        if (hotSet.has(it.product.id)) hotUnits += it.qty;
+      });
+      gameState.money = roundCents(gameState.money + finalAmount);
+      gameState.dayStats.revenueNormal = roundCents(gameState.dayStats.revenueNormal + finalAmount);
+      gameState.dayStats.salesCount++;
+
+      if (deal.type === 'special') {
+        gameState.dayStats.specialsCompleted++;
+      } else {
+        gameState.dayStats.hagglesAccepted++;
+      }
+      gameState.stats.totalDeals = (gameState.stats.totalDeals || 0) + 1;
+
+      advanceDailyMission('sell_units', totalUnits);
+      if (hotUnits > 0) advanceDailyMission('hot_product', hotUnits);
+      if (finalProfit > 0) {
+        advanceDailyMission('close_deal', 1);
+        addCustomerAffinity(deal.profile);
+      }
+
+      checkAndUnlockBadges();
+      setVendorMood('celebrate', 1100);
+      spawnFloatingCoin(finalAmount);
+      spawnStageParticles('hearts', 4);
+      SoundEngine.playSuccess();
+      showToast(labelToast);
+      updateLivePanel(`${deal.profile.name} saiu super feliz com o negócio!`);
+    }
+
+    function resolveDeal(action) {
+      // action pode ser true/'accept', false/'refuse', ou 'counter'
       if (!activeDeal) return;
       const { deal, onResume } = activeDeal;
       activeDeal = null;
       document.getElementById('modal-deal').classList.remove('open');
 
-      if (accepted) {
-        deal.items.forEach(it => {
-          gameState.stock[it.product.id] -= it.qty;
-          gameState.dayStats.soldByProduct[it.product.id] += it.qty;
-        });
-        gameState.money = roundCents(gameState.money + deal.offerTotal);
-        gameState.dayStats.revenueNormal = roundCents(gameState.dayStats.revenueNormal + deal.offerTotal);
-        gameState.dayStats.salesCount++;
-
-        if (deal.type === 'special') {
-          gameState.dayStats.specialsCompleted++;
-          showToast(`⭐ Pedido especial atendido! +${formatBRL(deal.offerTotal)}`);
+      if (action === true || action === 'accept') {
+        const msg = deal.type === 'special'
+          ? `⭐ Pedido especial atendido! +${formatBRL(deal.offerTotal)}`
+          : `🤝 Pechincha fechada! +${formatBRL(deal.offerTotal)}`;
+        finalizeAcceptedDeal(deal, deal.offerTotal, deal.profit, msg);
+      } else if (action === 'counter' && deal.hasCounter) {
+        if (Math.random() < deal.counterChance) {
+          finalizeAcceptedDeal(
+            deal,
+            deal.counterOffer,
+            deal.counterProfit,
+            `🤝 ${deal.profile.name} topou seu meio-termo! +${formatBRL(deal.counterOffer)}`
+          );
         } else {
-          gameState.dayStats.hagglesAccepted++;
-          showToast(`🤝 Pechincha fechada! +${formatBRL(deal.offerTotal)}`);
+          setVendorMood('idle');
+          SoundEngine.playSad();
+          showToast(`😅 ${deal.profile.name} agradeceu, mas achou o meio-termo puxado e seguiu passeando.`);
+          updateLivePanel(`${deal.profile.name} não topou a contraproposta e seguiu com educação.`);
         }
-        gameState.stats.totalDeals = (gameState.stats.totalDeals || 0) + 1;
-        checkAndUnlockBadges();
-
-        renderMarketStall();
-        spawnFloatingCoin(deal.offerTotal);
-        SoundEngine.playSuccess();
-        updateLivePanel(`${deal.profile.name} saiu super feliz com o negócio!`);
       } else {
+        setVendorMood('idle');
         SoundEngine.playClick();
         showToast(deal.type === 'haggle' && deal.profit <= 0
           ? '👏 Boa decisão! Recusar prejuízo protege o seu caixa.'
@@ -3804,6 +5449,7 @@
     function openXepaPrepScreen() {
       marketRunning = false;
       clearTimeout(marketTimer);
+      clearInterval(shoutCooldownInterval);
       document.body.classList.add('xepa-theme');
 
       const coolerCap = getCoolerCapacity();
@@ -3836,7 +5482,7 @@
           gameState.xepaPrices[p.id] = Math.max(0.5, roundHalf(gameState.sellPrices[p.id] * (1 - pct)));
         }
       });
-      SoundEngine.playClick();
+      SoundEngine.playChalk();
       renderXepaPricesList();
       showToast(`Desconto de -${Math.round(pct * 100)}% aplicado na Xepa!`);
     }
@@ -3844,7 +5490,7 @@
     function changeXepaPrice(productId, delta) {
       const current = gameState.xepaPrices[productId] || 0.5;
       gameState.xepaPrices[productId] = clamp(roundHalf(current + delta), 0.5, gameState.sellPrices[productId]);
-      SoundEngine.playClick();
+      SoundEngine.playChalk();
       renderXepaPricesList();
     }
 
@@ -3888,18 +5534,22 @@
     function startXepaWave() {
       marketRunning = true;
       marketPaused = false;
+      marketPhase = 'xepa';
+      vendorMood = 'xepa';
+      resetShoutState(true);
 
       const stage = document.getElementById('plaza-stage');
       stage.classList.remove('calorao-sky', 'chuva-sky');
       stage.classList.add('xepa-sky');
       document.getElementById('market-topbar').classList.add('xepa-mode');
-      document.getElementById('market-bg-svg').innerHTML = getPlazaSceneSVG('xepa', gameState.todayEvent === 'festa');
+      document.getElementById('market-bg-svg').innerHTML = getPlazaSceneSVG('xepa', gameState.todayEvent === 'festa', 'market', 0);
       document.getElementById('market-phase-badge').textContent = '🔥 Hora da Xepa';
       document.getElementById('market-phase-badge').classList.add('xepa');
       document.getElementById('soldout-banner').classList.remove('show');
 
       renderMarketStall();
-      updateLivePanel('Hora da Xepa aberta! Fregueses aproveitando as ofertas!');
+      updateShoutUI(true);
+      updateLivePanel('Hora da Xepa aberta! Use 📣 Xepa da Hora! para atrair caçadores de oferta!');
       showScreen('screen-market');
 
       const xepaCustomers = 8;
@@ -3911,6 +5561,7 @@
         const m = totalMins % 60;
         document.getElementById('market-clock').textContent = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
         document.getElementById('market-time-bar').style.width = `${Math.min(100, progress * 100)}%`;
+        updatePlazaDaylight(progress, 'xepa');
       }
       updateXepaClock(0);
 
@@ -3921,6 +5572,8 @@
         if (perishLeft.length === 0) {
           document.getElementById('soldout-banner').classList.add('show');
           SoundEngine.playSuccess();
+          spawnConfetti(24);
+          setVendorMood('celebrate', 1400);
           updateLivePanel('Todos os frescos vendidos na Xepa! Zero desperdício!');
           scheduleMarketStep(() => finishDayToSummary(), 1400);
           return;
@@ -3937,8 +5590,23 @@
         updateXepaClock(idx / xepaCustomers);
         gameState.dayStats.visitors++;
 
-        const product = perishLeft[Math.floor(Math.random() * perishLeft.length)];
+        // Grito "Xepa da Hora!" puxa clientes diretamente para o item anunciado!
+        let product = null;
+        let attractedByShout = false;
+        if (shoutBoost && shoutBoost.remaining > 0 && (gameState.stock[shoutBoost.productId] || 0) > 0) {
+          product = perishLeft.find(p => p.id === shoutBoost.productId) || null;
+          if (product) {
+            shoutBoost.remaining--;
+            attractedByShout = true;
+            if (shoutBoost.remaining <= 0) shoutBoost = null;
+          }
+        }
+        if (!product) {
+          product = perishLeft[Math.floor(Math.random() * perishLeft.length)];
+        }
+
         const profile = CUSTOMER_PROFILES[Math.floor(Math.random() * CUSTOMER_PROFILES.length)];
+        const loyal = isLoyalCustomer(profile.id);
         const xepaPrice = gameState.xepaPrices[product.id];
         const ratio = xepaPrice / product.suggested;
 
@@ -3947,12 +5615,16 @@
         let phrase = '';
 
         if (ratio <= 0.72) {
-          buyQty = Math.min(gameState.stock[product.id], 2 + Math.floor(Math.random() * 2));
-          phrase = `Oba, precinho de xepa! Levo ${buyQty}!`;
+          buyQty = Math.min(gameState.stock[product.id], 2 + Math.floor(Math.random() * 2) + (attractedByShout ? 1 : 0) + (loyal ? 1 : 0));
+          phrase = attractedByShout
+            ? `Ouvi a Xepa da Hora! Levo ${buyQty}!`
+            : `Oba, precinho de xepa! Levo ${buyQty}!`;
         } else if (ratio <= 0.92) {
-          if (Math.random() < 0.78) {
-            buyQty = Math.min(gameState.stock[product.id], 2);
-            phrase = `Boa oferta! Vou levar ${buyQty}.`;
+          if (Math.random() < (attractedByShout ? 0.95 : 0.78)) {
+            buyQty = Math.min(gameState.stock[product.id], 2 + (attractedByShout ? 1 : 0));
+            phrase = attractedByShout
+              ? `Vim correndo pela Xepa! Levo ${buyQty}.`
+              : `Boa oferta! Vou levar ${buyQty}.`;
           } else {
             mood = 'thinking';
             phrase = 'Queria um descontão maior...';
@@ -3962,18 +5634,19 @@
           phrase = 'Ainda tá caro pra xepa!';
         }
 
-        animateCustomerVisit(profile, product, mood, phrase, buyQty, xepaPrice, true, nextXepaCustomer);
+        animateCustomerVisit(profile, product, mood, phrase, buyQty, xepaPrice, true, nextXepaCustomer, { isLoyal: loyal, lovedPrice: buyQty > 0 && ratio <= 0.75 });
       }
 
       nextXepaCustomer();
     }
 
     /* ============================================================
-       11. FASE 5 — FECHAMENTO DO CAIXA E CONSERVAÇÃO
+       11. FASE 5 — FECHAMENTO DO CAIXA, CARIMBOS E ALIMENTOS SALVOS
        ============================================================ */
     function finishDayToSummary() {
       marketRunning = false;
       clearTimeout(marketTimer);
+      clearInterval(shoutCooldownInterval);
       document.body.classList.remove('xepa-theme');
       renderSummaryPhase();
       showScreen('screen-summary');
@@ -3983,7 +5656,6 @@
     function renderSummaryPhase() {
       const s = gameState.dayStats;
       const totalRevenue = roundCents(s.revenueNormal + s.revenueXepa);
-      const profit = roundCents(totalRevenue - s.spent);
 
       // Calcula itens conservados (não perecíveis + Caixa Térmica) e itens que estragaram
       let coolerSlotsLeft = getCoolerCapacity();
@@ -4028,6 +5700,17 @@
       gameState.carriedStock = nextCarriedStock;
       gameState.carriedCosts = nextCarriedCosts;
 
+      // Avalia Missão do Dia de "Zero Desperdício" no fechamento
+      const mission = gameState.dailyMission;
+      if (mission && mission.id === 'zero_waste' && !mission.completed && totalWaste === 0) {
+        completeDailyMission(false);
+        SoundEngine.playMissionComplete();
+        spawnConfetti(22);
+      }
+
+      const missionBonusToday = (mission && mission.completed && mission.day === gameState.day) ? mission.reward : 0;
+      const profit = roundCents(totalRevenue + missionBonusToday - s.spent);
+
       // Calcula mudança de Reputação
       let repDelta = 0;
       const reasons = [];
@@ -4061,15 +5744,68 @@
         reasons.push({ text: '− Desperdício', up: false });
       }
 
+      const xepaSavedToday = s.xepaSavedUnits || 0;
+      const savedTodayTotal = totalKept + xepaSavedToday;
+
       const oldRep = s.repBefore;
       const newRep = Number(clamp(oldRep + repDelta, 1.0, 5.0).toFixed(1));
       gameState.reputation = newRep;
       gameState.stats.totalDays += 1;
       gameState.stats.totalProfit = roundCents(gameState.stats.totalProfit + profit);
-      gameState.stats.totalSaved += totalKept;
+      gameState.stats.totalSaved = (gameState.stats.totalSaved || 0) + totalKept;
+      gameState.stats.totalXepaSaved = (gameState.stats.totalXepaSaved || 0) + xepaSavedToday;
+
+      const totalSavedCareer = (gameState.stats.totalSaved || 0) + (gameState.stats.totalXepaSaved || 0);
+
+      // Carimbos artesanais na caderneta
+      const stampsEl = document.getElementById('sum-stamps');
+      if (stampsEl) {
+        const stamps = [];
+        if (profit > 0) stamps.push(`<span class="rubber-stamp green">✅ Dia no Azul!</span>`);
+        if (totalWaste === 0) stamps.push(`<span class="rubber-stamp teal">🌱 Zero Desperdício!</span>`);
+        if (mission && mission.completed) stamps.push(`<span class="rubber-stamp gold">🎯 Missão Cumprida!</span>`);
+        if (stamps.length > 0) {
+          stampsEl.innerHTML = stamps.join('');
+          stampsEl.style.display = 'flex';
+        } else {
+          stampsEl.style.display = 'none';
+        }
+      }
+
+      // Destaque da Missão do Dia na caderneta
+      const missionCard = document.getElementById('sum-mission-card');
+      if (missionCard) {
+        if (mission) {
+          missionCard.classList.toggle('done', !!mission.completed);
+          missionCard.innerHTML = mission.completed
+            ? `<span>🎯 <strong>Missão do Dia concluída!</strong> ${escapeHtml(mission.title)}</span><span>Prêmio: +${formatBRL(mission.reward)}</span>`
+            : `<span>🎯 <strong>Missão do Dia:</strong> ${escapeHtml(mission.title)}</span><span>Quase lá! Tente amanhã</span>`;
+          missionCard.style.display = 'flex';
+        } else {
+          missionCard.style.display = 'none';
+        }
+      }
+
+      // Contador celebratório de Alimentos Salvos do Desperdício
+      const savedCard = document.getElementById('sum-saved-food-card');
+      if (savedCard) {
+        if (savedTodayTotal > 0 || totalSavedCareer > 0) {
+          const detailParts = [];
+          if (xepaSavedToday > 0) detailParts.push(`${xepaSavedToday} na Xepa`);
+          if (totalKept > 0) detailParts.push(`${totalKept} guardados`);
+          const detailStr = detailParts.length > 0 ? ` (${detailParts.join(' + ')})` : '';
+          savedCard.innerHTML = `
+            <span>🌱 <strong>Alimentos salvos hoje:</strong> ${savedTodayTotal} ${savedTodayTotal === 1 ? 'unidade' : 'unidades'}${detailStr}</span>
+            <span>🏆 Total acumulado: <strong>${totalSavedCareer} un.</strong></span>
+          `;
+          savedCard.style.display = 'flex';
+        } else {
+          savedCard.style.display = 'none';
+        }
+      }
 
       // Preenche caderneta
-      document.getElementById('summary-title').textContent = `📒 Fechamento do Dia ${gameState.day} (${getWeekdayName(gameState.day)})`;
+      document.getElementById('summary-title').textContent = `📒 ${getStallDisplayName()} — Dia ${gameState.day} (${getWeekdayName(gameState.day)})`;
       document.getElementById('sum-spent').textContent = formatBRL(s.spent);
       document.getElementById('sum-revenue').textContent = formatBRL(totalRevenue);
       document.getElementById('sum-balance').textContent = formatBRL(gameState.money);
@@ -4100,15 +5836,15 @@
       checkAndUnlockBadges({ profit, totalWaste });
 
       // Dica encorajadora da caderneta
-      let tip = '🌟 Bom trabalho hoje! Continue observando o clima e os preços justos para sua barraca crescer.';
+      let tip = '🌟 Bom trabalho hoje! Continue observando o clima, usando o Grito de Feira e cuidando da freguesia.';
       if (profit > 0 && totalWaste === 0) {
-        tip = '🎉 Dia perfeito! Você lucrou e não desperdiçou nenhum alimento. Os fregueses vão voltar amanhã!';
+        tip = '🎉 Dia perfeito! Você lucrou e não desperdiçou nenhum alimento. Os fregueses fiéis vão voltar amanhã!';
       } else if (totalWaste >= 5 && !gameState.upgrades.cooler1) {
         tip = '💡 Dica: a Caixa Térmica com Gelo nas Melhorias ajuda a conservar as sobras frescas para o dia seguinte!';
       } else if (profit < 0 && totalKept > 0) {
         tip = '💡 Calma! Saiu mais dinheiro hoje porque você guardou mercadoria para amanhã. Amanhã ela vira lucro sem gastar de novo!';
       } else if (s.expensiveReactions >= 4) {
-        tip = '💡 Dica: alguns fregueses acharam o preço salgado. Experimente deixar mais perto do "Preço justo" para vender mais rápido!';
+        tip = '💡 Dica: se algum preço espantar clientes, use o botão 🪧 Mudar Preços durante a feira para ajustar na hora!';
       }
       document.getElementById('sum-coach-tip').textContent = tip;
 
@@ -4178,6 +5914,7 @@
       window.DiaDeFeiraStorage.save(gameState);
 
       SoundEngine.playSuccess();
+      spawnConfetti(18);
       showToast(`🎉 ${up.name} instalada na sua barraca!`);
       renderShopScreen();
       updateHUD();
@@ -4197,6 +5934,7 @@
       window.DiaDeFeiraStorage.save(gameState);
 
       SoundEngine.playSuccess();
+      spawnConfetti(16);
       showToast(`✨ ${prod.name} liberado para vender amanhã!`);
       renderShopScreen();
       updateHUD();
@@ -4204,7 +5942,12 @@
 
     function renderShopScreen() {
       document.getElementById('shop-cash-pill').textContent = `💰 ${formatBRL(gameState.money)}`;
-      document.getElementById('shop-stall-preview').innerHTML = getDynamicStallSVG(gameState, gameState.carriedStock, true);
+      document.getElementById('shop-stall-preview').innerHTML = getDynamicStallSVG(
+        gameState,
+        gameState.carriedStock,
+        true,
+        { uid: 'shop', vendorMood: 'celebrate', isFesta: gameState.todayEvent === 'festa' }
+      );
       document.getElementById('btn-shop-next-day').textContent = `Ir para o Dia ${gameState.day + 1} ☀️`;
 
       const grid = document.getElementById('shop-grid');
@@ -4277,13 +6020,23 @@
       const saved = window.DiaDeFeiraStorage.load();
       const startBtn = document.getElementById('btn-start-game');
       const newBtn = document.getElementById('btn-new-game');
+      const stallPill = document.getElementById('title-stall-pill');
+      const custBtn = document.getElementById('btn-title-customize');
 
       if (saved && saved.day >= 1) {
         startBtn.textContent = `Continuar (Dia ${saved.day})`;
         newBtn.style.display = 'inline-block';
+        if (custBtn) custBtn.style.display = 'inline-block';
+        if (stallPill) {
+          const sName = getStallDisplayName(saved);
+          stallPill.textContent = `🎪 ${sName}`;
+          stallPill.style.display = sName !== 'Dia de Feira' ? 'inline-block' : 'none';
+        }
       } else {
         startBtn.textContent = 'Começar a Feira';
         newBtn.style.display = 'none';
+        if (custBtn) custBtn.style.display = 'none';
+        if (stallPill) stallPill.style.display = 'none';
       }
     }
 
@@ -4293,6 +6046,7 @@
       gameState.todayWeather = forecast.weatherId;
       gameState.todayEvent = forecast.eventId;
       gameState.nextForecast = generateForecastForDay(gameState.day + 1);
+      gameState.dailyMission = null;
       window.DiaDeFeiraStorage.save(gameState);
       prepareMorningDay();
     }
@@ -4310,11 +6064,26 @@
       rainLayer.innerHTML = html;
     }
 
+    function buildPetals() {
+      const layer = document.getElementById('petal-layer');
+      if (!layer) return;
+      let html = '';
+      for (let i = 0; i < 14; i++) {
+        const isYellow = i % 2 === 0;
+        const left = isYellow ? (4 + (i * 4.2) % 34) : (64 + (i * 4.7) % 33);
+        const dur = (6.8 + (i % 5) * 1.3).toFixed(2);
+        const delay = ((i % 7) * 1.1).toFixed(2);
+        html += `<span class="ipe-petal ${isYellow ? 'yellow' : 'pink'}" style="left:${left}%; animation-duration:${dur}s; animation-delay:-${delay}s;"></span>`;
+      }
+      layer.innerHTML = html;
+    }
+
     window.onload = function () {
       SoundEngine.init();
-      document.getElementById('title-bg-svg').innerHTML = getPlazaSceneSVG('agradavel', false);
-      document.getElementById('market-bg-svg').innerHTML = getPlazaSceneSVG('agradavel', false);
+      document.getElementById('title-bg-svg').innerHTML = getPlazaSceneSVG('agradavel', true, 'title', 0.35);
+      document.getElementById('market-bg-svg').innerHTML = getPlazaSceneSVG('agradavel', false, 'market', 0.1);
       buildRainDrops();
+      buildPetals();
       initTitleScreen();
       window.DiaDeFeiraStorage.updateStatusBadge();
 
@@ -4345,25 +6114,27 @@
         });
       }
 
-      // Alterna o personagem que passeia ao fundo da praça a cada travessia
-      const passerEl = document.getElementById('bg-passerby');
-      if (passerEl) {
-        passerEl.addEventListener('animationiteration', () => {
-          const nextPasser = CUSTOMER_PROFILES[Math.floor(Math.random() * CUSTOMER_PROFILES.length)];
-          passerEl.innerHTML = getCustomerSVG(nextPasser, 'happy', 70, gameState.todayWeather);
-        });
-      }
+      // Alterna os personagens que passeiam ao fundo da praça a cada travessia
+      ['bg-passerby', 'bg-passerby-2'].forEach((id, idx) => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.addEventListener('animationiteration', () => {
+            const nextPasser = CUSTOMER_PROFILES[Math.floor(Math.random() * CUSTOMER_PROFILES.length)];
+            el.innerHTML = getCustomerSVG(nextPasser, 'happy', idx === 0 ? 70 : 64, gameState.todayWeather);
+          });
+        }
+      });
 
+      const PAUSE_MODALS = ['modal-guide', 'modal-menu', 'modal-quick-prices', 'modal-customize'];
       const toggleModal = (id, open) => {
         document.getElementById(id).classList.toggle('open', open);
-        if (id === 'modal-guide' || id === 'modal-menu') {
+        if (PAUSE_MODALS.includes(id)) {
           if (open && marketRunning && !marketPaused) {
             marketPaused = true;
             autoPausedByModal = true;
             document.getElementById('btn-pause-toggle').textContent = '▶ Continuar';
           } else if (!open && autoPausedByModal) {
-            const anyOpen = document.getElementById('modal-guide').classList.contains('open') ||
-                            document.getElementById('modal-menu').classList.contains('open');
+            const anyOpen = PAUSE_MODALS.some(mId => document.getElementById(mId).classList.contains('open'));
             if (!anyOpen) {
               autoPausedByModal = false;
               marketPaused = false;
@@ -4387,7 +6158,18 @@
         SoundEngine.playClick();
         const saved = window.DiaDeFeiraStorage.load();
         gameState = (saved && saved.day >= 1) ? saved : createFreshState();
-        prepareMorningDay();
+        if (!gameState.customized) {
+          openCustomizeModal(() => prepareMorningDay());
+        } else {
+          prepareMorningDay();
+        }
+      });
+
+      document.getElementById('btn-title-customize').addEventListener('click', () => {
+        SoundEngine.playClick();
+        const saved = window.DiaDeFeiraStorage.load();
+        gameState = (saved && saved.day >= 1) ? saved : createFreshState();
+        openCustomizeModal(() => initTitleScreen());
       });
 
       document.getElementById('btn-new-game').addEventListener('click', () => toggleModal('modal-confirm-new', true));
@@ -4397,8 +6179,41 @@
         toggleModal('modal-confirm-new', false);
         window.DiaDeFeiraStorage.clearLocal();
         gameState = createFreshState();
-        prepareMorningDay();
+        openCustomizeModal(() => prepareMorningDay());
       });
+
+      // Personalização da Barraca e Avental
+      const stallInput = document.getElementById('input-stall-name');
+      if (stallInput) {
+        stallInput.addEventListener('input', () => renderCustomizePreview());
+      }
+      document.querySelectorAll('#apron-swatches .apron-swatch').forEach(btn => {
+        btn.addEventListener('click', () => {
+          draftApronColor = btn.dataset.apron || 'green';
+          SoundEngine.playClick();
+          renderCustomizePreview();
+        });
+      });
+      const finishCustomize = (saveChanges) => {
+        if (saveChanges) {
+          const val = (stallInput ? stallInput.value.trim() : '').slice(0, 20);
+          gameState.stallName = val || 'Dia de Feira';
+          gameState.apronColor = APRON_THEMES[draftApronColor] ? draftApronColor : 'green';
+          gameState.customized = true;
+          window.DiaDeFeiraStorage.save(gameState);
+          SoundEngine.playSuccess();
+          if (marketRunning) renderMarketStall();
+          showToast(`🎨 ${getStallDisplayName()} pronta pra brilhar!`);
+        } else if (pendingAfterCustomize && !gameState.customized) {
+          gameState.customized = true;
+        }
+        toggleModal('modal-customize', false);
+        const nextCb = pendingAfterCustomize;
+        pendingAfterCustomize = null;
+        if (typeof nextCb === 'function') nextCb();
+      };
+      document.getElementById('btn-save-customize').addEventListener('click', () => finishCustomize(true));
+      document.getElementById('btn-close-customize').addEventListener('click', () => finishCustomize(false));
 
       // Guia "Como jogar"
       document.getElementById('btn-open-guide').addEventListener('click', () => toggleModal('modal-guide', true));
@@ -4410,16 +6225,22 @@
       document.getElementById('btn-hud-menu').addEventListener('click', () => {
         document.getElementById('stat-days').textContent = gameState.stats.totalDays || 0;
         document.getElementById('stat-profit').textContent = formatBRL(gameState.stats.totalProfit || 0);
-        document.getElementById('stat-saved').textContent = `${gameState.stats.totalSaved || 0} un.`;
+        const totalSavedMenu = (gameState.stats.totalSaved || 0) + (gameState.stats.totalXepaSaved || 0);
+        document.getElementById('stat-saved').textContent = `${totalSavedMenu} un.`;
         renderMenuBadges();
         window.DiaDeFeiraStorage.updateStatusBadge();
         toggleModal('modal-menu', true);
       });
       document.getElementById('btn-close-menu').addEventListener('click', () => toggleModal('modal-menu', false));
       document.getElementById('btn-menu-resume').addEventListener('click', () => toggleModal('modal-menu', false));
+      document.getElementById('btn-menu-customize').addEventListener('click', () => {
+        toggleModal('modal-menu', false);
+        openCustomizeModal(null);
+      });
       document.getElementById('btn-menu-title').addEventListener('click', () => {
         marketRunning = false;
         clearTimeout(marketTimer);
+        clearInterval(shoutCooldownInterval);
         toggleModal('modal-menu', false);
         initTitleScreen();
         showScreen('screen-title');
@@ -4452,7 +6273,18 @@
 
       document.getElementById('btn-open-stall').addEventListener('click', () => startMarketDay());
 
-      // Controles da feira
+      // Controles da feira (Grito de Feira, Ajuste Rápido de Preços, Pausa, Velocidade)
+      document.getElementById('btn-market-shout').addEventListener('click', () => triggerMarketShout());
+
+      document.getElementById('btn-quick-prices').addEventListener('click', () => {
+        if (!marketRunning) return;
+        SoundEngine.playClick();
+        renderQuickPricesList();
+        toggleModal('modal-quick-prices', true);
+      });
+      document.getElementById('btn-close-quick-prices').addEventListener('click', () => toggleModal('modal-quick-prices', false));
+      document.getElementById('btn-done-quick-prices').addEventListener('click', () => toggleModal('modal-quick-prices', false));
+
       document.getElementById('btn-pause-toggle').addEventListener('click', (e) => {
         autoPausedByModal = false;
         marketPaused = !marketPaused;
@@ -4469,9 +6301,10 @@
         e.target.textContent = `Velocidade: ${marketSpeed}x`;
       });
 
-      // Negociações
-      document.getElementById('btn-deal-accept').addEventListener('click', () => resolveDeal(true));
-      document.getElementById('btn-deal-refuse').addEventListener('click', () => resolveDeal(false));
+      // Negociações (Aceitar, Recusar e Contraproposta)
+      document.getElementById('btn-deal-accept').addEventListener('click', () => resolveDeal('accept'));
+      document.getElementById('btn-deal-counter').addEventListener('click', () => resolveDeal('counter'));
+      document.getElementById('btn-deal-refuse').addEventListener('click', () => resolveDeal('refuse'));
 
       // Hora da Xepa
       document.getElementById('btn-start-xepa').addEventListener('click', () => startXepaWave());
