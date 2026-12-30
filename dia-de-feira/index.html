@@ -1,0 +1,4492 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dia de Feira — Travessia Educação</title>
+  <link rel="icon" type="image/png" href="/favicon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* ============================================================
+       DESIGN TOKENS E ESTILOS GERAIS — DIA DE FEIRA (VERSÃO FINAL)
+       ============================================================ */
+    :root {
+      --sky-top: #60c5f7;
+      --sky-bottom: #e0f4ff;
+      --xepa-sky-top: #f97316;
+      --xepa-sky-mid: #fdba74;
+      --xepa-sky-bottom: #fef08a;
+      --sidewalk: #f5efe6;
+      --chalkboard: #1f3a34;
+      --chalkboard-border: #9a5b25;
+
+      --primary: #16a34a;
+      --secondary: #f59e0b;
+      --accent-blue: #0284c7;
+      --danger: #dc2626;
+      --surface: #ffffff;
+      --surface-soft: #fffdf8;
+      --text-main: #292524;
+      --text-muted: #57534e;
+
+      --radius-md: 16px;
+      --radius-lg: 24px;
+      --shadow-sm: 0 3px 0 rgba(0, 0, 0, 0.08);
+      --shadow-md: 0 8px 24px rgba(41, 37, 36, 0.12);
+      --shadow-lg: 0 16px 40px rgba(41, 37, 36, 0.2);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Nunito', 'Segoe UI', 'Trebuchet MS', system-ui, -apple-system, sans-serif;
+      color: var(--text-main);
+      background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-bottom) 58%, var(--sidewalk) 100%);
+      min-height: 100vh;
+      overflow-x: hidden;
+      line-height: 1.45;
+      transition: background 0.6s ease;
+    }
+
+    body.xepa-theme {
+      background: linear-gradient(180deg, var(--xepa-sky-top) 0%, var(--xepa-sky-bottom) 58%, var(--sidewalk) 100%);
+    }
+    body.weather-calorao {
+      background: linear-gradient(180deg, #38bdf8 0%, #fef08a 58%, var(--sidewalk) 100%);
+    }
+    body.weather-chuva {
+      background: linear-gradient(180deg, #64748b 0%, #cbd5e1 58%, #e2e8f0 100%);
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: 'Fredoka', 'Nunito', 'Segoe UI', system-ui, sans-serif;
+      letter-spacing: 0.01em;
+    }
+
+    button {
+      font-family: 'Fredoka', 'Nunito', 'Segoe UI', system-ui, sans-serif;
+      cursor: pointer;
+      border: none;
+      outline: none;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease, opacity 0.15s ease;
+    }
+
+    button:active:not(:disabled) {
+      transform: translateY(2px) scale(0.98);
+    }
+
+    button:focus-visible {
+      outline: 3px solid #0284c7;
+      outline-offset: 2px;
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* Botões */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 22px;
+      border-radius: 999px;
+      font-size: 1rem;
+      font-weight: 700;
+      user-select: none;
+      position: relative;
+    }
+
+    .btn-primary {
+      background: linear-gradient(180deg, #22c55e 0%, #16a34a 100%);
+      color: #fff;
+      box-shadow: 0 4px 0 #15803d, 0 8px 18px rgba(22, 163, 74, 0.25);
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: linear-gradient(180deg, #2bd469 0%, #16a34a 100%);
+    }
+
+    .btn-secondary {
+      background: linear-gradient(180deg, #fbbf24 0%, #f59e0b 100%);
+      color: #451a03;
+      box-shadow: 0 4px 0 #b45309, 0 8px 16px rgba(245, 158, 11, 0.24);
+    }
+    .btn-secondary:hover:not(:disabled) {
+      background: linear-gradient(180deg, #fcd34d 0%, #f59e0b 100%);
+    }
+
+    .btn-xepa {
+      background: linear-gradient(180deg, #fb923c 0%, #ea580c 100%);
+      color: #ffffff;
+      box-shadow: 0 4px 0 #9a3412, 0 8px 18px rgba(234, 88, 12, 0.3);
+    }
+
+    .btn-purple {
+      background: linear-gradient(180deg, #a855f7 0%, #7e22ce 100%);
+      color: #ffffff;
+      box-shadow: 0 4px 0 #581c87, 0 8px 18px rgba(126, 34, 206, 0.26);
+    }
+
+    .btn-danger {
+      background: linear-gradient(180deg, #ef4444 0%, #dc2626 100%);
+      color: #ffffff;
+      box-shadow: 0 4px 0 #991b1b;
+    }
+
+    .btn-outline {
+      background: #ffffff;
+      color: var(--text-main);
+      border: 2px solid #d6d3d1;
+      box-shadow: 0 3px 0 #d6d3d1;
+    }
+    .btn-outline:hover:not(:disabled) {
+      background: #fafaf9;
+    }
+
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.9);
+      color: var(--text-main);
+      border: 2px solid rgba(41, 37, 36, 0.14);
+      padding: 7px 14px;
+      font-size: 0.9rem;
+    }
+
+    .btn-icon {
+      width: 38px;
+      height: 38px;
+      padding: 0;
+      border-radius: 50%;
+      background: #ffffff;
+      color: var(--text-main);
+      border: 2px solid #e7e5e4;
+      box-shadow: 0 3px 0 #d6d3d1;
+      font-size: 1.05rem;
+      font-weight: 800;
+    }
+
+    .notify-badge {
+      position: absolute;
+      top: -8px;
+      right: -6px;
+      background: #ef4444;
+      color: #ffffff;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 2px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+      animation: pulseBadge 1.5s infinite;
+    }
+
+    @keyframes pulseBadge {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+    }
+
+    /* ============================================================
+       HUD SUPERIOR
+       ============================================================ */
+    #app {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    .hud {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 253, 248, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 3px solid #fed7aa;
+      padding: 10px 14px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+    }
+
+    .hud.visible { display: flex; }
+
+    .hud-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .hud-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #fff;
+      border: 2px solid #e7e5e4;
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-weight: 800;
+      font-size: 0.9rem;
+      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.05);
+    }
+
+    .hud-pill.day   { background: #fef3c7; border-color: #fcd34d; color: #92400e; }
+    .hud-pill.money { background: #dcfce7; border-color: #86efac; color: #166534; }
+    .hud-pill.space { background: #e0f2fe; border-color: #7dd3fc; color: #075985; }
+    .hud-pill.rep   { background: #fef9c3; border-color: #facc15; color: #854d0e; }
+    .hud-pill.weather { background: #f1f5f9; border-color: #cbd5e1; color: #334155; }
+
+    .hud-pill.money.pulse-cash {
+      animation: cashPop 0.45s ease;
+    }
+    @keyframes cashPop {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.12); background: #bbf7d0; }
+      100% { transform: scale(1); }
+    }
+
+    .sound-btn-float {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      z-index: 10;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: rgba(255, 253, 248, 0.94);
+      border: 2px solid #fed7aa;
+      box-shadow: var(--shadow-sm);
+      font-size: 1.2rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .btn-icon.muted, .sound-btn-float.muted {
+      background: #f5f5f4;
+      color: #78716c;
+      border-color: #d6d3d1;
+    }
+
+    .career-stats-box {
+      background: #fffbeb;
+      border: 2px solid #fde68a;
+      border-radius: 16px;
+      padding: 12px;
+      margin-bottom: 14px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      text-align: center;
+    }
+    .career-stat small {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: #78716c;
+      text-transform: uppercase;
+    }
+    .career-stat strong {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.05rem;
+      color: #9a3412;
+    }
+
+    .badges-section {
+      margin-bottom: 14px;
+      text-align: left;
+    }
+    .badges-section h3 {
+      font-size: 0.96rem;
+      color: #9a3412;
+      margin-bottom: 8px;
+      text-align: center;
+    }
+    .badges-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    .badge-card {
+      background: #f5f5f4;
+      border: 2px solid #e7e5e4;
+      border-radius: 14px;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      opacity: 0.62;
+      filter: grayscale(0.8);
+    }
+    .badge-card.unlocked {
+      background: #fefce8;
+      border-color: #facc15;
+      opacity: 1;
+      filter: none;
+    }
+    .badge-icon {
+      font-size: 1.35rem;
+      flex-shrink: 0;
+    }
+    .badge-info strong {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--text-main);
+      line-height: 1.15;
+    }
+    .badge-info small {
+      display: block;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      font-weight: 700;
+      line-height: 1.2;
+      margin-top: 2px;
+    }
+
+    .kept-value-note {
+      background: #ecfeff;
+      border: 2px solid #67e8f9;
+      border-radius: 14px;
+      padding: 10px 14px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #155e75;
+    }
+
+    .save-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: #f0fdf4;
+      border: 2px solid #bbf7d0;
+      color: #166534;
+      font-size: 0.82rem;
+      font-weight: 800;
+      margin-bottom: 14px;
+    }
+    .save-status-pill.cloud {
+      background: #e0f2fe;
+      border-color: #7dd3fc;
+      color: #075985;
+    }
+
+    /* ============================================================
+       AJUSTES FINOS DE RESPONSIVIDADE (CELULAR E TABLET)
+       ============================================================ */
+    @media (max-width: 640px) {
+      .hud {
+        padding: 8px 10px;
+        gap: 6px;
+      }
+      .hud-pill {
+        padding: 4px 9px;
+        font-size: 0.8rem;
+      }
+      .btn {
+        min-height: 44px;
+        padding: 10px 18px;
+        font-size: 0.95rem;
+      }
+      .qty-btn {
+        min-width: 42px;
+        height: 42px;
+      }
+      .price-step-btn {
+        width: 46px;
+        height: 46px;
+      }
+      .plaza-stage {
+        height: clamp(310px, 48vh, 390px);
+      }
+      .phase-footer {
+        flex-direction: column;
+        align-items: stretch;
+        text-align: center;
+      }
+      .phase-footer .btn {
+        width: 100%;
+      }
+      .summary-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .breakdown-table {
+        font-size: 0.82rem;
+      }
+    }
+
+    /* ============================================================
+       TELAS E CENÁRIO INICIAL
+       ============================================================ */
+    .screen {
+      display: none;
+      flex: 1;
+      width: 100%;
+    }
+    .screen.active {
+      display: flex;
+      flex-direction: column;
+    }
+
+    #screen-title {
+      position: relative;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+      overflow: hidden;
+      min-height: 100vh;
+    }
+
+    .title-bg-scene {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .title-card {
+      position: relative;
+      z-index: 2;
+      background: rgba(255, 253, 248, 0.95);
+      backdrop-filter: blur(6px);
+      border: 4px solid #fed7aa;
+      border-radius: 30px;
+      padding: 28px 24px 24px;
+      max-width: 470px;
+      width: 100%;
+      text-align: center;
+      box-shadow: var(--shadow-lg);
+      animation: popIn 0.4s ease;
+    }
+
+    .title-badge {
+      display: inline-block;
+      background: #fef3c7;
+      color: #b45309;
+      border: 2px solid #fde68a;
+      border-radius: 999px;
+      padding: 4px 14px;
+      font-size: 0.85rem;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+
+    .title-card h1 {
+      font-size: clamp(2.2rem, 6vw, 3rem);
+      color: #c2410c;
+      text-shadow: 0 3px 0 #ffedd5;
+      line-height: 1.05;
+      margin-bottom: 8px;
+    }
+
+    .title-card p {
+      color: var(--text-muted);
+      font-size: 1.02rem;
+      font-weight: 600;
+      margin-bottom: 20px;
+    }
+
+    .title-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      align-items: center;
+    }
+    .title-actions .btn {
+      width: 100%;
+      max-width: 300px;
+    }
+
+    .btn-link-subtle {
+      background: transparent;
+      color: #78716c;
+      font-size: 0.9rem;
+      font-weight: 700;
+      padding: 6px 12px;
+      text-decoration: underline;
+    }
+    .btn-link-subtle:hover { color: #dc2626; }
+
+    @keyframes floatCloud {
+      0% { transform: translateX(-6%); }
+      50% { transform: translateX(6%); }
+      100% { transform: translateX(-6%); }
+    }
+    .cloud-anim-1 { animation: floatCloud 24s ease-in-out infinite; }
+    .cloud-anim-2 { animation: floatCloud 32s ease-in-out infinite reverse; }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.95) translateY(8px); }
+      to   { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    /* ============================================================
+       CONTEÚDO DAS FASES
+       ============================================================ */
+    .phase-container {
+      width: 100%;
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 16px 14px 36px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .phase-header {
+      background: var(--surface-soft);
+      border: 3px solid #fde68a;
+      border-radius: var(--radius-lg);
+      padding: 15px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .phase-header.xepa-header {
+      background: linear-gradient(135deg, #fff7ed 0%, #fef3c7 100%);
+      border-color: #fb923c;
+    }
+
+    .phase-header.shop-header {
+      background: linear-gradient(135deg, #f5f3ff 0%, #fef3c7 100%);
+      border-color: #c084fc;
+    }
+
+    .phase-header h2 {
+      font-size: clamp(1.25rem, 3.2vw, 1.65rem);
+      color: #9a3412;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .phase-header p {
+      color: var(--text-muted);
+      font-size: 0.94rem;
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    .info-banner {
+      border-radius: 18px;
+      padding: 12px 16px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .info-banner.kept {
+      background: #ecfeff;
+      border: 2px solid #67e8f9;
+      color: #155e75;
+    }
+
+    .info-banner.coop {
+      background: #fdf2f8;
+      border: 3px solid #f9a8d4;
+      color: #831843;
+    }
+
+    /* Cartão de Clima e Novidade do Bairro (Topo das fases e Previsão) */
+    .weather-event-bar {
+      background: linear-gradient(135deg, #f0f9ff 0%, #fefce8 100%);
+      border: 3px solid #7dd3fc;
+      border-radius: 20px;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      box-shadow: var(--shadow-sm);
+    }
+    .weather-event-bar.calorao {
+      background: linear-gradient(135deg, #fffbeb 0%, #ffedd5 100%);
+      border-color: #fb923c;
+    }
+    .weather-event-bar.chuva {
+      background: linear-gradient(135deg, #f1f5f9 0%, #e0f2fe 100%);
+      border-color: #94a3b8;
+    }
+    .weather-event-bar.festa {
+      background: linear-gradient(135deg, #fdf4ff 0%, #fef9c3 100%);
+      border-color: #e879f9;
+    }
+
+    .we-badges {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .we-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #ffffff;
+      border: 2px solid rgba(41, 37, 36, 0.12);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-weight: 800;
+      font-size: 0.88rem;
+      color: var(--text-main);
+    }
+    .we-tip {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #334155;
+      flex: 1;
+      min-width: 200px;
+    }
+
+    .forecast-card {
+      background: linear-gradient(135deg, #eff6ff 0%, #fefce8 100%);
+      border: 3px solid #60a5fa;
+      border-radius: 20px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .forecast-card h3 {
+      font-size: 1.08rem;
+      color: #1e3a8a;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Barra de espaço da barraca */
+    .space-meter {
+      background: #fff;
+      border: 2px solid #e7e5e4;
+      border-radius: var(--radius-md);
+      padding: 12px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .space-meter-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 800;
+      font-size: 0.94rem;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 14px;
+      background: #f1f5f9;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid #cbd5e1;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #38bdf8, #0284c7);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+    .progress-fill.full {
+      background: linear-gradient(90deg, #fb923c, #ea580c);
+    }
+
+    /* Grade de produtos (Compras) */
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(225px, 1fr));
+      gap: 14px;
+    }
+
+    .product-card {
+      background: #ffffff;
+      border: 3px solid #f5f5f4;
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: var(--shadow-sm);
+      transition: border-color 0.2s ease;
+    }
+    .product-card.selected {
+      border-color: #86efac;
+      background: #f7fee7;
+    }
+
+    .product-top {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .product-icon-box {
+      width: 60px;
+      height: 60px;
+      border-radius: 16px;
+      border: 2px solid #fde68a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .product-info h3 { font-size: 1.06rem; color: var(--text-main); line-height: 1.2; }
+    .product-price-today { font-size: 1.02rem; font-weight: 800; color: #15803d; margin-top: 2px; }
+
+    .tags-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 4px;
+    }
+
+    .mini-tag {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .mini-tag.offer { background: #dcfce7; color: #166534; }
+    .mini-tag.high  { background: #ffedd5; color: #9a3412; }
+    .mini-tag.hot   { background: #fef08a; color: #854d0e; border: 1px solid #eab308; }
+    .mini-tag.nonperish { background: #d1fae5; color: #065f46; border: 1px solid #34d399; }
+    .mini-tag.perish { background: #f5f5f4; color: #57534e; }
+    .mini-tag.kept-pill { background: #cffafe; color: #155e75; }
+
+    .qty-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-top: auto;
+      padding-top: 8px;
+      border-top: 2px dashed #e7e5e4;
+    }
+
+    .qty-btn {
+      min-width: 38px;
+      height: 38px;
+      padding: 0 10px;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 0.92rem;
+      background: #f5f5f4;
+      color: var(--text-main);
+      border: 2px solid #d6d3d1;
+    }
+    .qty-btn.plus  { background: #dcfce7; border-color: #86efac; color: #166534; }
+    .qty-btn.plus5 { background: #fef3c7; border-color: #fcd34d; color: #92400e; }
+
+    .qty-value {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.24rem;
+      font-weight: 700;
+      min-width: 30px;
+      text-align: center;
+    }
+
+    .phase-footer {
+      background: #ffffff;
+      border: 3px solid #e7e5e4;
+      border-radius: var(--radius-lg);
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* ============================================================
+       FASE 2 — LOUSA DE PREÇOS
+       ============================================================ */
+    .rep-forecast-bar {
+      background: #fefce8;
+      border: 2px solid #facc15;
+      border-radius: 16px;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-weight: 700;
+      color: #854d0e;
+      font-size: 0.92rem;
+    }
+
+    .chalkboard {
+      background: var(--chalkboard);
+      border: 10px solid var(--chalkboard-border);
+      border-radius: 24px;
+      padding: 18px;
+      color: #f8fafc;
+      box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.35), var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .chalkboard-title {
+      text-align: center;
+      font-size: 1.35rem;
+      color: #fef08a;
+      border-bottom: 2px dashed rgba(255, 255, 255, 0.25);
+      padding-bottom: 10px;
+    }
+
+    .price-row {
+      background: rgba(255, 255, 255, 0.08);
+      border: 2px solid rgba(255, 255, 255, 0.14);
+      border-radius: 16px;
+      padding: 12px 14px;
+      display: grid;
+      grid-template-columns: minmax(170px, 1.3fr) auto minmax(150px, 1fr);
+      align-items: center;
+      gap: 12px;
+    }
+
+    @media (max-width: 720px) {
+      .price-row {
+        grid-template-columns: 1fr;
+        text-align: center;
+      }
+      .price-item-left, .price-controls { justify-content: center; }
+      .price-feedback { align-items: center !important; }
+    }
+
+    .price-item-left { display: flex; align-items: center; gap: 12px; }
+    .price-item-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.95);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .price-item-meta h3 { font-size: 1.08rem; color: #fff; }
+    .price-item-meta small { display: block; color: #cbd5e1; font-size: 0.84rem; font-weight: 700; }
+
+    .price-controls { display: flex; align-items: center; gap: 10px; }
+    .price-step-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      font-size: 1.3rem;
+      font-weight: 800;
+      background: #fef3c7;
+      color: #78350f;
+      box-shadow: 0 3px 0 #d97706;
+    }
+
+    .price-display {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.38rem;
+      font-weight: 700;
+      min-width: 102px;
+      text-align: center;
+      color: #fde047;
+      background: rgba(0, 0, 0, 0.28);
+      padding: 6px 12px;
+      border-radius: 12px;
+    }
+
+    .price-feedback {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 4px;
+    }
+
+    .tag-pill {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 800;
+    }
+    .tag-cheap     { background: #38bdf8; color: #082f49; }
+    .tag-fair      { background: #4ade80; color: #052e16; }
+    .tag-pricey    { background: #fbbf24; color: #451a03; }
+    .tag-expensive { background: #f87171; color: #450a0a; }
+
+    .profit-hint { font-size: 0.84rem; font-weight: 800; }
+    .profit-hint.pos { color: #86efac; }
+    .profit-hint.neg { color: #fca5a5; }
+    .profit-hint.zero { color: #e2e8f0; }
+
+    /* ============================================================
+       FASE 3 & 4 — PALCO DA PRAÇA (BARRACA DINÂMICA SVG)
+       ============================================================ */
+    #screen-market {
+      flex: 1;
+      padding: 12px 14px 24px;
+      max-width: 1040px;
+      width: 100%;
+      margin: 0 auto;
+      gap: 12px;
+    }
+
+    .market-topbar {
+      background: #fffdf8;
+      border: 3px solid #fde68a;
+      border-radius: 20px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .market-topbar.xepa-mode {
+      background: #fff7ed;
+      border-color: #fb923c;
+    }
+
+    .clock-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      min-width: 190px;
+    }
+
+    .clock-time {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: #9a3412;
+      min-width: 60px;
+    }
+
+    .phase-badge-live {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 0.82rem;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: #fef3c7;
+      color: #92400e;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .phase-badge-live.xepa {
+      background: #ffedd5;
+      color: #c2410c;
+    }
+
+    .time-bar-track {
+      flex: 1;
+      height: 14px;
+      background: #fef3c7;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 2px solid #fcd34d;
+    }
+
+    .time-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #f59e0b, #ef4444);
+      border-radius: 999px;
+      transition: width 0.2s linear;
+    }
+
+    .plaza-stage {
+      position: relative;
+      width: 100%;
+      height: clamp(360px, 54vh, 470px);
+      border-radius: 26px;
+      overflow: hidden;
+      border: 4px solid #fed7aa;
+      box-shadow: var(--shadow-md);
+      background: linear-gradient(180deg, #60c5f7 0%, #bae6fd 52%, #86efac 52%, #86efac 68%, #f5efe6 68%, #ede4d3 100%);
+      transition: background 0.8s ease, border-color 0.6s ease;
+    }
+
+    .plaza-stage.xepa-sky {
+      border-color: #fb923c;
+      background: linear-gradient(180deg, #f97316 0%, #fdba74 34%, #fef08a 52%, #86efac 52%, #86efac 68%, #f5efe6 68%, #e7dcc8 100%);
+    }
+    .plaza-stage.calorao-sky {
+      border-color: #f59e0b;
+      background: linear-gradient(180deg, #0ea5e9 0%, #7dd3fc 32%, #fef08a 52%, #86efac 52%, #86efac 68%, #f5efe6 68%, #ede4d3 100%);
+    }
+    .plaza-stage.chuva-sky {
+      border-color: #64748b;
+      background: linear-gradient(180deg, #475569 0%, #94a3b8 52%, #6ee7b7 52%, #6ee7b7 68%, #e2e8f0 68%, #cbd5e1 100%);
+    }
+
+    /* Animações vivas da praça (chuva, sol, música, passantes) */
+    .rain-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 16;
+      overflow: hidden;
+      display: none;
+    }
+    .plaza-stage.chuva-sky .rain-layer { display: block; }
+    .rain-drop {
+      position: absolute;
+      top: -20px;
+      width: 2.5px;
+      height: 16px;
+      background: rgba(224, 242, 254, 0.78);
+      border-radius: 999px;
+      animation: rainFall linear infinite;
+    }
+    @keyframes rainFall {
+      0% { transform: translateY(-20px) translateX(0); opacity: 0.9; }
+      100% { transform: translateY(490px) translateX(-28px); opacity: 0.2; }
+    }
+
+    .music-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 14;
+      overflow: hidden;
+      display: none;
+    }
+    .plaza-stage.festa-active .music-layer { display: block; }
+    .music-note {
+      position: absolute;
+      font-size: 1.35rem;
+      opacity: 0;
+      animation: floatNote 4.5s ease-in-out infinite;
+    }
+    @keyframes floatNote {
+      0%   { transform: translateY(20px) scale(0.8); opacity: 0; }
+      25%  { opacity: 0.9; }
+      80%  { opacity: 0.7; }
+      100% { transform: translateY(-70px) translateX(18px) scale(1.1); opacity: 0; }
+    }
+
+    @keyframes sunPulse {
+      0%, 100% { transform: scale(1); opacity: 0.35; }
+      50% { transform: scale(1.18); opacity: 0.65; }
+    }
+    .sun-glow-anim {
+      transform-origin: 880px 70px;
+      animation: sunPulse 2.6s ease-in-out infinite;
+    }
+
+    @keyframes birdFly {
+      0% { transform: translateX(-80px) translateY(0px); }
+      50% { transform: translateX(520px) translateY(-14px); }
+      100% { transform: translateX(1080px) translateY(4px); }
+    }
+    .bird-anim {
+      animation: birdFly 22s linear infinite;
+    }
+
+    /* Passante de fundo para dar vida à praça */
+    .bg-passerby {
+      position: absolute;
+      bottom: 24%;
+      left: -80px;
+      z-index: 3;
+      opacity: 0.75;
+      transform: scale(0.68);
+      pointer-events: none;
+      animation: walkAcross 13s linear infinite;
+    }
+    @keyframes walkAcross {
+      0% { left: -90px; }
+      100% { left: 108%; }
+    }
+
+    .plaza-svg-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    /* Container da Barraca SVG no palco */
+    .stall-stage-holder {
+      position: absolute;
+      left: 50%;
+      bottom: 18%;
+      transform: translateX(-50%);
+      width: min(490px, 94%);
+      z-index: 5;
+      pointer-events: none;
+    }
+
+    /* Cliente animado */
+    .customer-actor {
+      position: absolute;
+      bottom: 3%;
+      left: -130px;
+      z-index: 12;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      pointer-events: none;
+    }
+    .customer-actor.at-stall {
+      left: 50%;
+      transform: translateX(-50%);
+    }
+    .customer-actor.leaving-right {
+      left: 114%;
+      transform: translateX(0);
+    }
+
+    .speech-bubble {
+      background: #ffffff;
+      border: 3px solid #292524;
+      border-radius: 18px;
+      padding: 8px 14px;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.16);
+      max-width: 280px;
+      opacity: 0;
+      transform: translateY(8px) scale(0.9);
+      transition: opacity 0.22s ease, transform 0.22s ease;
+      position: relative;
+    }
+    .speech-bubble.show {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+    .speech-bubble::after {
+      content: '';
+      position: absolute;
+      bottom: -10px;
+      left: 50%;
+      transform: translateX(-50%);
+      border-width: 10px 8px 0 8px;
+      border-style: solid;
+      border-color: #292524 transparent transparent transparent;
+    }
+    .speech-text {
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: var(--text-main);
+      line-height: 1.25;
+    }
+
+    .floating-coin {
+      position: absolute;
+      left: 50%;
+      bottom: 44%;
+      transform: translateX(-50%);
+      z-index: 20;
+      background: #dcfce7;
+      color: #15803d;
+      border: 3px solid #22c55e;
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.15rem;
+      font-weight: 700;
+      box-shadow: 0 6px 14px rgba(22, 163, 74, 0.25);
+      pointer-events: none;
+      animation: floatUpFade 1.15s ease-out forwards;
+    }
+    @keyframes floatUpFade {
+      0%   { opacity: 0; transform: translate(-50%, 10px) scale(0.8); }
+      20%  { opacity: 1; transform: translate(-50%, -12px) scale(1.08); }
+      100% { opacity: 0; transform: translate(-50%, -72px) scale(0.95); }
+    }
+
+    .soldout-banner {
+      position: absolute;
+      inset: 0;
+      background: rgba(255, 251, 235, 0.92);
+      z-index: 25;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px;
+      animation: popIn 0.35s ease;
+    }
+    .soldout-banner.show { display: flex; }
+    .soldout-banner h3 { font-size: 1.9rem; color: #15803d; }
+
+    .market-live-panel {
+      background: #ffffff;
+      border: 3px solid #e7e5e4;
+      border-radius: 20px;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .live-stats {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      font-weight: 800;
+      font-size: 0.92rem;
+    }
+    .live-stat-item span { color: var(--text-muted); font-weight: 700; }
+
+    /* ============================================================
+       CARTÃO DE NEGOCIAÇÃO (PECHINCHA & PEDIDO ESPECIAL)
+       ============================================================ */
+    .deal-card {
+      background: #fffdf8;
+      border: 4px solid #f59e0b;
+      border-radius: 26px;
+      padding: 20px;
+      max-width: 500px;
+      width: 100%;
+      box-shadow: var(--shadow-lg);
+      animation: popIn 0.25s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .deal-card.special {
+      border-color: #8b5cf6;
+      background: #faf5ff;
+    }
+
+    .deal-header { display: flex; align-items: center; gap: 12px; }
+    .deal-badge {
+      display: inline-block;
+      padding: 3px 11px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      background: #fef3c7;
+      color: #b45309;
+      margin-bottom: 4px;
+    }
+    .deal-card.special .deal-badge { background: #ede9fe; color: #6d28d9; }
+
+    .deal-quote {
+      background: #ffffff;
+      border: 2px solid #e7e5e4;
+      border-radius: 16px;
+      padding: 12px 14px;
+      font-weight: 700;
+      font-size: 0.96rem;
+    }
+
+    .deal-math-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .deal-math-box {
+      background: #ffffff;
+      border: 2px solid #e7e5e4;
+      border-radius: 14px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .deal-math-box small { font-size: 0.76rem; color: var(--text-muted); font-weight: 800; text-transform: uppercase; }
+    .deal-math-box strong { font-family: 'Fredoka', sans-serif; font-size: 1.18rem; }
+    .deal-math-box.profit-ok { background: #dcfce7; border-color: #86efac; color: #166534; }
+    .deal-math-box.profit-bad { background: #fee2e2; border-color: #fca5a5; color: #991b1b; }
+
+    .deal-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    .deal-actions .btn { flex: 1; min-width: 150px; }
+
+    /* ============================================================
+       FASE 4 — HORA DA XEPA
+       ============================================================ */
+    .xepa-shortcuts {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      background: #fff7ed;
+      border: 2px solid #fdba74;
+      border-radius: 18px;
+      padding: 12px 16px;
+    }
+
+    .xepa-shortcut-btn {
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: #ffffff;
+      border: 2px solid #fb923c;
+      color: #c2410c;
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+    .xepa-shortcut-btn:hover { background: #ffedd5; }
+
+    /* ============================================================
+       FASE 5 — FECHAMENTO DO CAIXA (CADERNETA)
+       ============================================================ */
+    .notebook-card {
+      background: #fffdf5;
+      border: 3px solid #fcd34d;
+      border-radius: 26px;
+      padding: 20px;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+      gap: 10px;
+    }
+
+    .summary-box {
+      background: #ffffff;
+      border: 2px solid #e7e5e4;
+      border-radius: 16px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .summary-box small { color: var(--text-muted); font-weight: 800; font-size: 0.78rem; text-transform: uppercase; }
+    .summary-box strong { font-family: 'Fredoka', sans-serif; font-size: 1.38rem; }
+    .summary-box.profit-pos { background: #dcfce7; border-color: #86efac; color: #166534; }
+    .summary-box.profit-neg { background: #ffedd5; border-color: #fdba74; color: #9a3412; }
+
+    .rep-panel {
+      background: #fefce8;
+      border: 3px solid #fde047;
+      border-radius: 20px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .rep-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .rep-stars-big {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.32rem;
+      color: #a16207;
+    }
+
+    .rep-level-pill {
+      background: #fef08a;
+      border: 2px solid #eab308;
+      color: #854d0e;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.85rem;
+    }
+
+    .rep-reasons { display: flex; flex-wrap: wrap; gap: 6px; }
+    .rep-tag { padding: 4px 10px; border-radius: 999px; font-size: 0.82rem; font-weight: 800; }
+    .rep-tag.up   { background: #dcfce7; color: #166534; }
+    .rep-tag.down { background: #fee2e2; color: #991b1b; }
+
+    .coach-tip {
+      background: #e0f2fe;
+      border: 2px solid #7dd3fc;
+      border-radius: 16px;
+      padding: 12px 15px;
+      font-weight: 700;
+      color: #0c4a6e;
+      font-size: 0.94rem;
+    }
+
+    .breakdown-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+    .breakdown-table th {
+      text-align: left;
+      padding: 8px 8px;
+      border-bottom: 2px solid #e7e5e4;
+      color: var(--text-muted);
+      font-weight: 800;
+    }
+    .breakdown-table td {
+      padding: 8px 8px;
+      border-bottom: 1px dashed #e7e5e4;
+      font-weight: 700;
+    }
+
+    /* ============================================================
+       TELA DE MELHORIAS DA BARRACA E NOVOS PRODUTOS (ETAPA 3)
+       ============================================================ */
+    .stall-preview-stage {
+      position: relative;
+      width: 100%;
+      height: 230px;
+      border-radius: 22px;
+      overflow: hidden;
+      border: 3px solid #fed7aa;
+      background: linear-gradient(180deg, #7dd3fc 0%, #e0f2fe 58%, #86efac 58%, #86efac 74%, #f5efe6 74%, #ede4d3 100%);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding-bottom: 10px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .stall-preview-holder {
+      width: min(410px, 92%);
+      position: relative;
+      z-index: 2;
+    }
+
+    .shop-tabs {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .shop-tab {
+      flex: 1;
+      min-width: 170px;
+      padding: 12px 16px;
+      border-radius: 16px;
+      background: #ffffff;
+      border: 3px solid #e7e5e4;
+      color: var(--text-muted);
+      font-size: 1rem;
+      font-weight: 800;
+    }
+    .shop-tab.active {
+      background: #fef3c7;
+      border-color: #f59e0b;
+      color: #92400e;
+      box-shadow: 0 3px 0 #d97706;
+    }
+
+    .shop-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+    }
+
+    .shop-card {
+      background: #ffffff;
+      border: 3px solid #e7e5e4;
+      border-radius: 22px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: var(--shadow-sm);
+    }
+    .shop-card.owned {
+      background: #f0fdf4;
+      border-color: #86efac;
+    }
+
+    .shop-card-top {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .shop-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 16px;
+      background: #fef9c3;
+      border: 2px solid #fde047;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.7rem;
+      flex-shrink: 0;
+    }
+
+    .shop-card h3 { font-size: 1.1rem; color: var(--text-main); }
+    .shop-card p { font-size: 0.9rem; color: var(--text-muted); font-weight: 600; flex: 1; }
+
+    .shop-card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 8px;
+      border-top: 2px dashed #e7e5e4;
+    }
+
+    .shop-price {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: #15803d;
+    }
+
+    .owned-pill {
+      background: #dcfce7;
+      color: #166534;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 800;
+    }
+
+    /* ============================================================
+       MODAIS & TOAST
+       ============================================================ */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(28, 25, 23, 0.58);
+      backdrop-filter: blur(4px);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal-box {
+      background: #fffdf8;
+      border: 4px solid #fed7aa;
+      border-radius: 26px;
+      padding: 22px;
+      max-width: 650px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: var(--shadow-lg);
+      animation: popIn 0.25s ease;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .modal-header h2 { color: #9a3412; font-size: 1.4rem; }
+
+    .guide-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .guide-card {
+      background: #ffffff;
+      border: 2px solid #e7e5e4;
+      border-radius: 18px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .guide-step {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: #fef3c7;
+      color: #b45309;
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 700;
+    }
+    .guide-card h3 { font-size: 1rem; }
+    .guide-card p { font-size: 0.87rem; color: var(--text-muted); font-weight: 600; }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #292524;
+      color: #ffffff;
+      padding: 10px 20px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.94rem;
+      z-index: 120;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      text-align: center;
+      max-width: 90vw;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <!-- ============================================================
+         BARRA SUPERIOR (HUD)
+         ============================================================ -->
+    <header id="hud" class="hud" aria-label="Informações da feira">
+      <div class="hud-group">
+        <div class="hud-pill day" id="hud-day">☀️ Dia 1 • Quarta</div>
+        <div class="hud-pill weather" id="hud-weather">🌤️ Agradável</div>
+        <div class="hud-pill money" id="hud-money">💰 R$ 60,00</div>
+        <div class="hud-pill rep" id="hud-rep">⭐ 3,0</div>
+        <div class="hud-pill space" id="hud-space">📦 0 / 20</div>
+      </div>
+      <div class="hud-group">
+        <button class="btn-icon" id="btn-hud-sound" title="Ligar ou silenciar sons" aria-label="Ligar ou silenciar sons">🔊</button>
+        <button class="btn-icon" id="btn-hud-help" title="Como jogar" aria-label="Como jogar">?</button>
+        <button class="btn btn-ghost" id="btn-hud-menu">Menu</button>
+        <a href="/" class="btn-icon" title="Voltar ao Portal de Jogos" aria-label="Voltar ao Portal de Jogos" style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none;">🏠</a>
+      </div>
+    </header>
+
+    <!-- ============================================================
+         TELA INICIAL
+         ============================================================ -->
+    <section id="screen-title" class="screen active">
+      <button class="sound-btn-float" id="btn-title-sound" title="Ligar ou silenciar sons" aria-label="Ligar ou silenciar sons">🔊</button>
+      <div class="title-bg-scene" id="title-bg-svg"></div>
+
+      <div class="title-card">
+        <span class="title-badge">🌳 Travessia Educação</span>
+        <h1>Dia de Feira</h1>
+        <p>Monte sua barraquinha, negocie com os fregueses, evite desperdício e faça sua feira crescer!</p>
+        <div class="title-actions">
+          <button class="btn btn-primary" id="btn-start-game">Começar a Feira</button>
+          <button class="btn btn-secondary" id="btn-open-guide">Como jogar</button>
+          <button class="btn-link-subtle" id="btn-new-game" style="display:none;">Começar um Novo Jogo</button>
+          <a href="/" class="btn-link-subtle" style="text-decoration:none;text-align:center;">← Voltar para Jogos Travessia</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         FASE 1 — COMPRAS DA MANHÃ
+         ============================================================ -->
+    <section id="screen-buy" class="screen">
+      <div class="phase-container">
+        <div class="phase-header">
+          <div>
+            <h2>🌅 Compras da Manhã</h2>
+            <p>Escolha o que vai levar do produtor local observando o clima e as novidades de hoje.</p>
+          </div>
+          <div class="hud-pill money" id="buy-available-cash">Sobra no caixa: R$ 60,00</div>
+        </div>
+
+        <!-- Resumo de Clima e Novidade do Bairro -->
+        <div class="weather-event-bar" id="buy-weather-bar"></div>
+
+        <!-- Aviso de itens conservados do dia anterior -->
+        <div class="info-banner kept" id="buy-kept-banner" style="display:none;"></div>
+
+        <!-- Apoio da Cooperativa -->
+        <div class="info-banner coop" id="coop-banner" style="display:none;">
+          <div>
+            <strong>💛 Apoio da Cooperativa da Praça</strong>
+            <p style="font-size:0.88rem; font-weight:600;">Seu caixa ficou baixinho e sem estoque. A cooperativa dá uma força para você continuar!</p>
+          </div>
+          <button class="btn btn-secondary" id="btn-coop-help">Receber Apoio (+R$ 25,00)</button>
+        </div>
+
+        <div class="space-meter">
+          <div class="space-meter-top">
+            <span>📦 Espaço na barraca</span>
+            <div style="display:flex; align-items:center; gap:10px;">
+              <span id="buy-space-text">0 / 20 unidades</span>
+              <button class="btn-ghost" id="btn-clear-cart" style="padding:4px 10px; font-size:0.8rem; border-radius:999px;">Limpar compras</button>
+            </div>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="buy-space-bar" style="width: 0%;"></div>
+          </div>
+        </div>
+
+        <div class="products-grid" id="buy-products-grid"></div>
+
+        <div class="phase-footer">
+          <div style="display:flex; flex-direction:column; gap:2px;">
+            <strong id="buy-total-spent" style="font-size:1.1rem; color:#9a3412;">Gasto da manhã: R$ 0,00</strong>
+            <span id="buy-footer-hint" style="font-size:0.88rem; color:#57534e; font-weight:600;">Escolha pelo menos 1 produto para abrir a barraca.</span>
+          </div>
+          <button class="btn btn-primary" id="btn-go-prices" disabled>Montar Placa de Preços ➜</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         FASE 2 — PREÇOS NA PLACA
+         ============================================================ -->
+    <section id="screen-prices" class="screen">
+      <div class="phase-container">
+        <div class="phase-header">
+          <div>
+            <h2>🪧 Preços na Placa</h2>
+            <p>Defina o preço de cada item em estoque. Itens em alta hoje vendem bem mais rápido!</p>
+          </div>
+        </div>
+
+        <div class="weather-event-bar" id="prices-weather-bar"></div>
+        <div class="rep-forecast-bar" id="prices-rep-forecast"></div>
+
+        <div class="chalkboard">
+          <div class="chalkboard-title font-display">✨ OFERTAS DE HOJE NA BARRACA ✨</div>
+          <div id="prices-list"></div>
+        </div>
+
+        <div class="phase-footer">
+          <button class="btn btn-outline" id="btn-back-buy">⬅ Voltar às Compras</button>
+          <button class="btn btn-primary" id="btn-open-stall">Abrir a Feira! 🎪</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         FASE 3 (FEIRA) & FASE 4 (XEPA) — PALCO DA PRAÇA
+         ============================================================ -->
+    <section id="screen-market" class="screen">
+      <div class="market-topbar" id="market-topbar">
+        <div class="clock-box">
+          <span class="clock-time" id="market-clock">08:00</span>
+          <span class="phase-badge-live" id="market-phase-badge">Feira Aberta</span>
+          <div class="time-bar-track">
+            <div class="time-bar-fill" id="market-time-bar"></div>
+          </div>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-outline" id="btn-pause-toggle" style="padding: 8px 14px; font-size: 0.88rem;">⏸ Pausar</button>
+          <button class="btn btn-outline" id="btn-speed-toggle" style="padding: 8px 14px; font-size: 0.88rem;">Velocidade: 1x</button>
+        </div>
+      </div>
+
+      <div class="plaza-stage" id="plaza-stage">
+        <div class="plaza-svg-bg" id="market-bg-svg"></div>
+
+        <!-- Camadas vivas: Passante, Chuva e Música de Festa -->
+        <div class="bg-passerby" id="bg-passerby"></div>
+        <div class="rain-layer" id="rain-layer"></div>
+        <div class="music-layer" id="music-layer">
+          <span class="music-note" style="left:16%; top:34%; animation-delay:0s;">🎵</span>
+          <span class="music-note" style="left:36%; top:24%; animation-delay:1.2s;">🎶</span>
+          <span class="music-note" style="left:66%; top:28%; animation-delay:2.1s;">🎵</span>
+          <span class="music-note" style="left:82%; top:36%; animation-delay:0.7s;">🎶</span>
+        </div>
+
+        <!-- Barraca SVG Dinâmica -->
+        <div class="stall-stage-holder" id="market-stall-holder"></div>
+
+        <!-- Cliente animado -->
+        <div class="customer-actor" id="customer-actor">
+          <div class="speech-bubble" id="customer-bubble">
+            <span id="bubble-icon"></span>
+            <span class="speech-text" id="bubble-text"></span>
+          </div>
+          <div id="customer-svg"></div>
+        </div>
+
+        <!-- Banner de tudo vendido -->
+        <div class="soldout-banner" id="soldout-banner">
+          <h3>🎉 Estoque Zerado!</h3>
+          <p style="font-weight: 700; color: #57534e; margin-top: 6px;">Tudo vendido sem nenhum desperdício! Bônus de reputação garantido.</p>
+        </div>
+      </div>
+
+      <div class="market-live-panel">
+        <div class="live-stats">
+          <div class="live-stat-item"><span>Fregueses:</span> <strong id="live-visitors">0</strong></div>
+          <div class="live-stat-item"><span>Vendas:</span> <strong id="live-sales-count">0</strong></div>
+          <div class="live-stat-item"><span>Recebido:</span> <strong id="live-revenue" style="color:#15803d;">R$ 0,00</strong></div>
+        </div>
+        <div style="font-size: 0.88rem; font-weight: 700; color: #57534e;" id="live-status-msg">
+          A praça está abrindo...
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         FASE 4 — PREPARO DA HORA DA XEPA (13:00 - 14:30)
+         ============================================================ -->
+    <section id="screen-xepa" class="screen">
+      <div class="phase-container">
+        <div class="phase-header xepa-header">
+          <div>
+            <h2>🌇 Hora da Xepa! (13:00 – 14:30)</h2>
+            <p>Baixe o preço dos produtos frescos para vender o resto antes de fechar a barraca!</p>
+          </div>
+        </div>
+
+        <div class="info-banner kept" id="xepa-protection-info"></div>
+
+        <div class="xepa-shortcuts">
+          <strong style="color:#9a3412;">Atalhos de desconto:</strong>
+          <button class="xepa-shortcut-btn" onclick="applyXepaDiscount(0.25)">-25% em tudo</button>
+          <button class="xepa-shortcut-btn" onclick="applyXepaDiscount(0.40)">-40% em tudo</button>
+          <button class="xepa-shortcut-btn" onclick="applyXepaDiscount(0.50)">-50% em tudo</button>
+        </div>
+
+        <div class="chalkboard">
+          <div class="chalkboard-title font-display">🔥 PREÇOS DA XEPA — ÚLTIMA CHANCE! 🔥</div>
+          <div id="xepa-prices-list"></div>
+        </div>
+
+        <div class="phase-footer">
+          <button class="btn btn-outline" id="btn-skip-xepa">Encerrar sem xepa</button>
+          <button class="btn btn-xepa" id="btn-start-xepa">Começar Xepa! 📣</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         FASE 5 — FECHAMENTO DO CAIXA (CADERNETA)
+         ============================================================ -->
+    <section id="screen-summary" class="screen">
+      <div class="phase-container">
+        <div class="phase-header">
+          <div>
+            <h2 id="summary-title">📒 Fechamento do Dia 1</h2>
+            <p>Veja o resumo das suas vendas, itens conservados e sua reputação na praça.</p>
+          </div>
+        </div>
+
+        <div class="notebook-card">
+          <div class="summary-grid">
+            <div class="summary-box">
+              <small>Gasto da manhã</small>
+              <strong id="sum-spent" style="color:#b45309;">R$ 0,00</strong>
+            </div>
+            <div class="summary-box">
+              <small>Total vendido</small>
+              <strong id="sum-revenue" style="color:#0284c7;">R$ 0,00</strong>
+            </div>
+            <div class="summary-box" id="sum-profit-box">
+              <small id="sum-profit-label">Lucro do dia</small>
+              <strong id="sum-profit">R$ 0,00</strong>
+            </div>
+            <div class="summary-box">
+              <small>Saldo no caixa</small>
+              <strong id="sum-balance" style="color:#15803d;">R$ 0,00</strong>
+            </div>
+            <div class="summary-box">
+              <small>Conservados</small>
+              <strong id="sum-kept" style="color:#0891b2;">0 un.</strong>
+            </div>
+            <div class="summary-box">
+              <small>Estragaram</small>
+              <strong id="sum-waste" style="color:#dc2626;">0 un.</strong>
+            </div>
+          </div>
+
+          <div class="kept-value-note" id="sum-kept-note" style="display:none;"></div>
+
+          <div class="rep-panel">
+            <div class="rep-top">
+              <div class="rep-stars-big" id="sum-rep-stars">⭐ 3,0 → 3,3</div>
+              <span class="rep-level-pill" id="sum-rep-level">Queridinha da Praça</span>
+            </div>
+            <div class="rep-reasons" id="sum-rep-reasons"></div>
+          </div>
+
+          <div class="coach-tip" id="sum-coach-tip"></div>
+
+          <!-- Previsão do Tempo e Novidade para Amanhã -->
+          <div class="forecast-card" id="sum-forecast-card"></div>
+
+          <div style="overflow-x:auto;">
+            <table class="breakdown-table">
+              <thead>
+                <tr>
+                  <th>Produto</th>
+                  <th>Estoque</th>
+                  <th>Vendido</th>
+                  <th>Guardado</th>
+                  <th>Estragou</th>
+                </tr>
+              </thead>
+              <tbody id="sum-breakdown-body"></tbody>
+            </table>
+          </div>
+
+          <div style="display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap;">
+            <button class="btn btn-purple" id="btn-open-shop">
+              🛠️ Melhorias e Produtos
+              <span class="notify-badge" id="shop-afford-badge" style="display:none;">Novo!</span>
+            </button>
+            <button class="btn btn-primary" id="btn-next-day">Ir para o Dia 2 ☀️</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         TELA DE MELHORIAS DA BARRACA E NOVOS PRODUTOS (ETAPA 3)
+         ============================================================ -->
+    <section id="screen-shop" class="screen">
+      <div class="phase-container">
+        <div class="phase-header shop-header">
+          <div>
+            <h2>🛠️ Melhorias da Barraca</h2>
+            <p>Invista seu lucro para deixar a barraca mais bonita, aumentar o espaço e liberar novos produtos!</p>
+          </div>
+          <div class="hud-pill money" id="shop-cash-pill">💰 R$ 60,00</div>
+        </div>
+
+        <!-- Prévia da barraca atualizada ao vivo -->
+        <div class="stall-preview-stage">
+          <div class="stall-preview-holder" id="shop-stall-preview"></div>
+        </div>
+
+        <!-- Abas -->
+        <div class="shop-tabs">
+          <button class="shop-tab active" id="tab-upgrades" onclick="switchShopTab('upgrades')">🎪 Melhorias da Barraca</button>
+          <button class="shop-tab" id="tab-products" onclick="switchShopTab('products')">🍯 Novos Produtos</button>
+        </div>
+
+        <div class="shop-grid" id="shop-grid"></div>
+
+        <div class="phase-footer">
+          <button class="btn btn-outline" id="btn-shop-back">⬅ Voltar ao Resumo</button>
+          <button class="btn btn-primary" id="btn-shop-next-day">Ir para o Próximo Dia ☀️</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         MODAL: NEGOCIAÇÃO (PECHINCHA OU PEDIDO ESPECIAL)
+         ============================================================ -->
+    <div class="modal-backdrop" id="modal-deal" role="dialog" aria-modal="true">
+      <div class="deal-card" id="deal-card-box">
+        <div class="deal-header">
+          <div id="deal-customer-svg" style="flex-shrink:0;"></div>
+          <div>
+            <span class="deal-badge" id="deal-badge">💬 Hora da Pechincha</span>
+            <h2 id="deal-title" style="font-size:1.3rem; color:#292524;">Proposta!</h2>
+          </div>
+        </div>
+
+        <div class="deal-quote" id="deal-quote"></div>
+        <div class="deal-math-grid" id="deal-math-grid"></div>
+
+        <div class="deal-actions">
+          <button class="btn btn-outline" id="btn-deal-refuse">Recusar</button>
+          <button class="btn btn-primary" id="btn-deal-accept">Aceitar oferta</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================================================
+         MODAL: GUIA RÁPIDO "COMO JOGAR"
+         ============================================================ -->
+    <div class="modal-backdrop" id="modal-guide" role="dialog" aria-modal="true">
+      <div class="modal-box">
+        <div class="modal-header">
+          <h2>📖 Como jogar Dia de Feira</h2>
+          <button class="btn-icon" id="btn-close-guide" aria-label="Fechar">✕</button>
+        </div>
+        <div class="guide-grid">
+          <div class="guide-card">
+            <span class="guide-step">1</span>
+            <h3>🌅 Compras da manhã</h3>
+            <p>Escolha seus produtos observando o preço do produtor e o espaço disponível na barraca.</p>
+          </div>
+          <div class="guide-card">
+            <span class="guide-step">2</span>
+            <h3>🪧 Preços na placa</h3>
+            <p>Defina o preço de venda. Preço justo vende bem e aumenta suas estrelas na praça.</p>
+          </div>
+          <div class="guide-card">
+            <span class="guide-step">3</span>
+            <h3>💬 Pechincha e Especiais</h3>
+            <p>Negocie descontos comparando sempre com o custo e atenda pedidos especiais com +25% de bônus!</p>
+          </div>
+          <div class="guide-card">
+            <span class="guide-step">4</span>
+            <h3>🌇 Hora da Xepa e Gelo</h3>
+            <p>Baixe os preços no fim do dia para não desperdiçar. A Caixa Térmica salva sobras para o dia seguinte!</p>
+          </div>
+          <div class="guide-card">
+            <span class="guide-step">5</span>
+            <h3>🛠️ Melhorias e Produtos</h3>
+            <p>Compre toldo colorido, placa caprichada, caixotes extras e libere temperos, sucos, água de coco, mel puro e flores!</p>
+          </div>
+          <div class="guide-card">
+            <span class="guide-step">6</span>
+            <h3>🌤️ Clima e Novidades</h3>
+            <p>Fique de olho na Previsão para Amanhã! Calorão puxa frutas e bebidas; chuva valoriza o Toldo Colorido e Mel; Domingo tem Festa na Praça!</p>
+          </div>
+        </div>
+        <div style="text-align:center;">
+          <button class="btn btn-primary" id="btn-ok-guide">Entendi, vamos lá!</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================================================
+         MODAL: CONFIRMAR NOVO JOGO
+         ============================================================ -->
+    <div class="modal-backdrop" id="modal-confirm-new" role="dialog" aria-modal="true">
+      <div class="modal-box" style="max-width: 400px; text-align:center;">
+        <div class="modal-header">
+          <h2>🔄 Novo Jogo</h2>
+          <button class="btn-icon" id="btn-close-confirm-new" aria-label="Fechar">✕</button>
+        </div>
+        <p style="color:#57534e; font-weight:600; margin-bottom:18px;">
+          Tem certeza que deseja começar do Dia 1? Seu progresso atual salvo neste aparelho será apagado.
+        </p>
+        <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+          <button class="btn btn-outline" id="btn-cancel-new">Cancelar</button>
+          <button class="btn btn-danger" id="btn-confirm-new">Sim, começar do zero</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================================================
+         MODAL: MENU RÁPIDO
+         ============================================================ -->
+    <div class="modal-backdrop" id="modal-menu" role="dialog" aria-modal="true">
+      <div class="modal-box" style="max-width: 460px; text-align:center;">
+        <div class="modal-header">
+          <h2>🎪 Menu da Feira</h2>
+          <button class="btn-icon" id="btn-close-menu" aria-label="Fechar">✕</button>
+        </div>
+        <div class="save-status-pill" id="save-status-pill">💾 Salvo neste aparelho</div>
+        <div class="career-stats-box" id="menu-career-stats">
+          <div class="career-stat"><small>Dias</small><strong id="stat-days">0</strong></div>
+          <div class="career-stat"><small>Lucro total</small><strong id="stat-profit">R$ 0</strong></div>
+          <div class="career-stat"><small>Salvos</small><strong id="stat-saved">0 un.</strong></div>
+        </div>
+        <div class="badges-section">
+          <h3 id="menu-badges-title">🏅 Selos da Feira (0/6)</h3>
+          <div class="badges-grid" id="menu-badges-grid"></div>
+        </div>
+        <p style="color:#57534e; font-weight:600; font-size:0.9rem; margin-bottom:16px;">
+          Seu progresso é guardado automaticamente para continuar quando quiser.
+        </p>
+        <div style="display:flex; flex-direction:column; gap:10px;">
+          <button class="btn btn-primary" id="btn-menu-resume">Continuar jogando</button>
+          <button class="btn btn-outline" id="btn-menu-title">Voltar para a Tela Inicial</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+  </div>
+
+  <script>
+    /* ============================================================
+       0. MOTOR DE SONS LEVES (WEB AUDIO API — SEM ARQUIVOS EXTERNOS)
+       ============================================================ */
+    const SoundEngine = {
+      ctx: null,
+      muted: false,
+      MUTE_KEY: 'dia_de_feira_muted_v1',
+
+      init() {
+        try {
+          this.muted = localStorage.getItem(this.MUTE_KEY) === 'true';
+        } catch (e) {
+          this.muted = false;
+        }
+        this.updateButtons();
+      },
+
+      ensureContext() {
+        if (this.muted) return null;
+        try {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (!AudioCtx) return null;
+            this.ctx = new AudioCtx();
+          }
+          if (this.ctx.state === 'suspended') {
+            this.ctx.resume().catch(() => {});
+          }
+          return this.ctx;
+        } catch (e) {
+          return null;
+        }
+      },
+
+      toggleMute() {
+        this.muted = !this.muted;
+        try {
+          localStorage.setItem(this.MUTE_KEY, String(this.muted));
+        } catch (e) {}
+        this.updateButtons();
+        if (!this.muted) {
+          this.playClick();
+          showToast('🔊 Sons ativados!');
+        } else {
+          showToast('🔇 Sons silenciados.');
+        }
+      },
+
+      updateButtons() {
+        const icon = this.muted ? '🔇' : '🔊';
+        const label = this.muted ? 'Ativar sons' : 'Silenciar sons';
+        ['btn-hud-sound', 'btn-title-sound'].forEach(id => {
+          const btn = document.getElementById(id);
+          if (!btn) return;
+          btn.textContent = icon;
+          btn.setAttribute('aria-label', label);
+          btn.classList.toggle('muted', this.muted);
+        });
+      },
+
+      tone(freq, duration = 0.12, type = 'sine', volume = 0.08, delay = 0) {
+        const ctx = this.ensureContext();
+        if (!ctx) return;
+        try {
+          const now = ctx.currentTime + delay;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.exponentialRampToValueAtTime(volume, now + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + duration + 0.02);
+        } catch (e) {}
+      },
+
+      playClick() {
+        this.tone(520, 0.055, 'triangle', 0.05);
+      },
+
+      playBell() {
+        // Sininho suave de cliente chegando
+        this.tone(1046, 0.14, 'sine', 0.045, 0);
+        this.tone(1318, 0.22, 'sine', 0.04, 0.07);
+      },
+
+      playCoin() {
+        // Moedinhas alegres na venda
+        this.tone(987, 0.08, 'sine', 0.07, 0);
+        this.tone(1318, 0.18, 'sine', 0.075, 0.075);
+      },
+
+      playDeal() {
+        // Atenção amigável para Pechincha / Pedido Especial
+        this.tone(587, 0.10, 'triangle', 0.07, 0);
+        this.tone(784, 0.10, 'triangle', 0.07, 0.09);
+        this.tone(987, 0.16, 'triangle', 0.07, 0.18);
+      },
+
+      playSuccess() {
+        // Acorde alegre para melhorias, produtos e conquistas
+        this.tone(523, 0.11, 'triangle', 0.07, 0);
+        this.tone(659, 0.11, 'triangle', 0.07, 0.08);
+        this.tone(784, 0.11, 'triangle', 0.07, 0.16);
+        this.tone(1046, 0.26, 'sine', 0.08, 0.24);
+      },
+
+      playXepa() {
+        // Alerta caloroso da Hora da Xepa
+        this.tone(659, 0.12, 'triangle', 0.075, 0);
+        this.tone(587, 0.12, 'triangle', 0.075, 0.11);
+        this.tone(784, 0.24, 'triangle', 0.08, 0.22);
+      },
+
+      playMarketOpen() {
+        // Abertura da manhã na praça
+        this.tone(440, 0.10, 'sine', 0.06, 0);
+        this.tone(554, 0.10, 'sine', 0.06, 0.08);
+        this.tone(659, 0.20, 'sine', 0.065, 0.16);
+      },
+
+      playSad() {
+        // Notinha leve quando cliente acha muito caro
+        this.tone(360, 0.11, 'sine', 0.045, 0);
+        this.tone(290, 0.16, 'sine', 0.04, 0.09);
+      },
+
+      playDayEnd() {
+        // Encerramento acolhedor do caixa
+        this.tone(523, 0.12, 'sine', 0.06, 0);
+        this.tone(659, 0.12, 'sine', 0.06, 0.11);
+        this.tone(784, 0.26, 'sine', 0.07, 0.22);
+      }
+    };
+
+    /* ============================================================
+       1. DADOS DE PRODUTOS, MELHORIAS, CLIMAS, EVENTOS E CLIENTES
+       ============================================================ */
+    const WEEKDAYS = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado', 'Domingo'];
+
+    const WEATHERS = {
+      agradavel: {
+        id: 'agradavel',
+        name: 'Dia Agradável',
+        icon: '🌤️',
+        short: 'Agradável',
+        tip: 'Clima gostoso na praça! Movimento equilibrado para todos os produtos.',
+        hotProducts: []
+      },
+      calorao: {
+        id: 'calorao',
+        name: 'Calorão',
+        icon: '☀️',
+        short: 'Calorão',
+        tip: 'Sol forte! Frutas, Suco Natural e Água de Coco estão super em alta. O Toldo Colorido dá sombra!',
+        hotProducts: ['banana', 'maca', 'suco', 'coco']
+      },
+      chuva: {
+        id: 'chuva',
+        name: 'Dia de Chuva',
+        icon: '🌧️',
+        short: 'Chuva',
+        tip: 'Chuva reduz o movimento sem toldo, mas aumenta procura por Mel, Temperos e Tomate.',
+        hotProducts: ['mel', 'temperos', 'tomate']
+      }
+    };
+
+    const NEIGHBORHOOD_EVENTS = {
+      festa: {
+        id: 'festa',
+        name: 'Domingo de Festa na Praça',
+        icon: '🎉',
+        tip: 'Música e praça lotada (+45% fregueses)! Capriche em Suco, Água de Coco, Frutas e Flores!',
+        hotProducts: ['suco', 'coco', 'banana', 'maca', 'flores']
+      },
+      mutirao: {
+        id: 'mutirao',
+        name: 'Mutirão Saudável',
+        icon: '🥗',
+        tip: 'Vizinhos buscando comida fresca (+35% procura em Alface, Tomate, Temperos e Frutas)!',
+        hotProducts: ['alface', 'tomate', 'temperos', 'banana', 'maca']
+      },
+      presentes: {
+        id: 'presentes',
+        name: 'Dia de Presentes no Bairro',
+        icon: '🎁',
+        tip: 'Muita procura por Flores da Praça e Mel Puro para presentear!',
+        hotProducts: ['flores', 'mel']
+      },
+      colheita: {
+        id: 'colheita',
+        name: 'Colheita Farta',
+        icon: '🧺',
+        tip: 'O produtor local trouxe descontos especiais em vários produtos hoje de manhã!',
+        hotProducts: []
+      },
+      tranquilo: {
+        id: 'tranquilo',
+        name: 'Dia Tranquilo na Praça',
+        icon: '🌳',
+        tip: 'Movimento normal de bairro. Ótimo dia para testar preços justos.',
+        hotProducts: []
+      }
+    };
+
+    const PRODUCTS = [
+      // 4 Iniciais
+      { id: 'banana',   name: 'Banana Prata',     shortName: 'banana',   perishable: true,  baseCost: 3.00,  suggested: 5.50,  unlockCost: 0,   bg: '#fef9c3', demandWeight: 1.1,  repBonus: false, desc: 'Fruta queridinha de todo dia.' },
+      { id: 'maca',     name: 'Maçã Vermelha',    shortName: 'maçã',     perishable: true,  baseCost: 4.00,  suggested: 7.00,  unlockCost: 0,   bg: '#fee2e2', demandWeight: 1.0,  repBonus: false, desc: 'Doce, crocante e sempre procurada.' },
+      { id: 'tomate',   name: 'Tomate Maduro',    shortName: 'tomate',   perishable: true,  baseCost: 3.50,  suggested: 6.50,  unlockCost: 0,   bg: '#ffedd5', demandWeight: 1.0,  repBonus: false, desc: 'Essencial na cozinha da vizinhança.' },
+      { id: 'alface',   name: 'Alface Fresquinha',shortName: 'alface',   perishable: true,  baseCost: 2.50,  suggested: 5.00,  unlockCost: 0,   bg: '#dcfce7', demandWeight: 1.0,  repBonus: false, desc: 'Baratinha e muito boa para começar.' },
+      // 5 Desbloqueáveis
+      { id: 'temperos', name: 'Temperos Frescos', shortName: 'tempero',  perishable: true,  baseCost: 3.50,  suggested: 7.50,  unlockCost: 30,  bg: '#d1fae5', demandWeight: 1.3,  repBonus: false, desc: 'Cheiro-verde e manjericão — muita procura!' },
+      { id: 'suco',     name: 'Suco Natural',     shortName: 'suco',     perishable: true,  baseCost: 5.50,  suggested: 11.00, unlockCost: 45,  bg: '#ffedd5', demandWeight: 1.2,  repBonus: false, desc: 'Refrescante e com ótimo lucro no calor!' },
+      { id: 'coco',     name: 'Água de Coco',     shortName: 'água de coco', perishable: true, baseCost: 5.00, suggested: 10.50, unlockCost: 55, bg: '#ecfccb', demandWeight: 1.2,  repBonus: false, desc: 'Geladinha! Campeã absoluta no Calorão e na Festa!' },
+      { id: 'mel',      name: 'Mel Puro',         shortName: 'mel',      perishable: false, baseCost: 11.00, suggested: 20.00, unlockCost: 75,  bg: '#fef3c7', demandWeight: 0.9,  repBonus: false, desc: 'NÃO ESTRAGA de um dia para o outro e vale muito!' },
+      { id: 'flores',   name: 'Flores da Praça',  shortName: 'flores',   perishable: true,  baseCost: 9.00,  suggested: 18.00, unlockCost: 95,  bg: '#fce7f3', demandWeight: 0.95, repBonus: true,  desc: 'Dá bônus extra de reputação vendida a preço justo!' }
+    ];
+
+    const UPGRADES = [
+      { id: 'awning',  name: 'Toldo Colorido',            cost: 65, icon: '🎪', desc: 'Toldo listrado alegre com bandeirolas! Protege da chuva e do sol forte e dá bônus de reputação.', requires: null },
+      { id: 'sign',    name: 'Placa Caprichada',          cost: 50, icon: '🪧', desc: 'Lousa decorada com flores ao lado da barraca. Atrai +25% mais clientes todo dia!', requires: null },
+      { id: 'crates1', name: 'Caixotes Extras (Nível 1)', cost: 45, icon: '📦', desc: 'Aumenta o espaço máximo da barraca de 20 para 32 itens com caixotes extras na bancada.', requires: null },
+      { id: 'crates2', name: 'Caixotes Extras (Nível 2)', cost: 90, icon: '🪜', desc: 'Aumenta o espaço máximo de 32 para 45 itens com prateleira lateral reforçada!', requires: 'crates1' },
+      { id: 'cooler1', name: 'Caixa Térmica com Gelo',    cost: 80, icon: '🧊', desc: 'Conserva até 8 itens frescos que sobrarem no fim do dia para o dia seguinte!', requires: null }
+    ];
+
+    const ACHIEVEMENTS = [
+      { id: 'first_profit',   icon: '🪙', title: 'Primeiro Lucro',     desc: 'Fechar um dia no azul.' },
+      { id: 'zero_waste',     icon: '🌱', title: 'Zero Desperdício',   desc: 'Terminar o dia sem estragar nada.' },
+      { id: 'master_haggler', icon: '🤝', title: 'Mestre da Pechincha', desc: 'Fechar 3 pechinchas ou especiais.' },
+      { id: 'five_stars',     icon: '⭐', title: 'Barraca 5 Estrelas', desc: 'Alcançar a nota máxima 5,0.' },
+      { id: 'full_stall',     icon: '🎪', title: 'Barraca Completa',   desc: 'Instalar todas as 5 melhorias.' },
+      { id: 'all_products',   icon: '🍯', title: 'Catálogo Completo',  desc: 'Liberar todos os 9 produtos.' }
+    ];
+
+    const CUSTOMER_PROFILES = [
+      { id: 'cida',    name: 'Dona Cida',     skin: '#d99b66', hair: '#4b5563', shirt: '#ec4899', hairStyle: 'bun',        umbrella: '#ec4899' },
+      { id: 'ze',      name: 'Seu Zé',        skin: '#c68642', hair: '#9ca3af', shirt: '#2563eb', hairStyle: 'bald_sides', umbrella: '#2563eb' },
+      { id: 'leo',     name: 'Léo',           skin: '#ffdbac', hair: '#78350f', shirt: '#16a34a', hairStyle: 'headband',   umbrella: '#16a34a' },
+      { id: 'chef',    name: 'Chef Marina',   skin: '#8d5524', hair: '#1f2937', shirt: '#ffffff', hairStyle: 'chef',       umbrella: '#f59e0b' },
+      { id: 'antonio', name: 'Vovô Antônio',  skin: '#a5694f', hair: '#e5e7eb', shirt: '#0d9488', hairStyle: 'bald_sides', umbrella: '#0d9488' },
+      { id: 'bia',     name: 'Profa. Bia',    skin: '#f1c27d', hair: '#7c2d12', shirt: '#8b5cf6', hairStyle: 'bob',        umbrella: '#8b5cf6' },
+      { id: 'rafa',    name: 'Rafa Ciclista', skin: '#e0ac69', hair: '#1c1917', shirt: '#f97316', hairStyle: 'headband',   umbrella: '#f97316' },
+      { id: 'caio',    name: 'Caio Artista',  skin: '#c68642', hair: '#451a03', shirt: '#eab308', hairStyle: 'curly',      umbrella: '#eab308' },
+      { id: 'sofia',   name: 'Sofia',         skin: '#ffdbac', hair: '#92400e', shirt: '#f43f5e', hairStyle: 'pigtails',   umbrella: '#f43f5e' },
+      { id: 'lucas',   name: 'Lucas',         skin: '#8d5524', hair: '#111827', shirt: '#0284c7', hairStyle: 'short',      umbrella: '#0284c7' }
+    ];
+
+    function getWeekdayIndex(dayNumber) {
+      // Começa na Quarta-feira (índice 2) para o primeiro Domingo de Festa chegar logo no Dia 5!
+      return (dayNumber + 1) % 7;
+    }
+    function getWeekdayName(dayNumber) {
+      return WEEKDAYS[getWeekdayIndex(dayNumber)];
+    }
+
+    function generateForecastForDay(dayNumber) {
+      const weekdayIdx = getWeekdayIndex(dayNumber);
+      const isSunday = weekdayIdx === 6;
+
+      // Clima: no Dia 1 é sempre Agradável; no Domingo de Festa nunca chove pesado
+      let weatherId = 'agradavel';
+      if (dayNumber > 1) {
+        const r = Math.random();
+        if (isSunday) {
+          weatherId = r < 0.55 ? 'agradavel' : 'calorao';
+        } else {
+          if (r < 0.42) weatherId = 'agradavel';
+          else if (r < 0.74) weatherId = 'calorao';
+          else weatherId = 'chuva';
+        }
+      }
+
+      // Evento do bairro
+      let eventId = 'tranquilo';
+      if (isSunday) {
+        eventId = 'festa';
+      } else if (dayNumber > 1) {
+        const r = Math.random();
+        if (r < 0.25) eventId = 'mutirao';
+        else if (r < 0.45) eventId = 'presentes';
+        else if (r < 0.68) eventId = 'colheita';
+        else eventId = 'tranquilo';
+      }
+
+      return { weatherId, eventId };
+    }
+
+    function getHotProductIdsForToday() {
+      const w = WEATHERS[gameState.todayWeather] || WEATHERS.agradavel;
+      const e = NEIGHBORHOOD_EVENTS[gameState.todayEvent] || NEIGHBORHOOD_EVENTS.tranquilo;
+      return new Set([...w.hotProducts, ...e.hotProducts]);
+    }
+    function roundCents(v) {
+      return Math.round(v * 100) / 100;
+    }
+    function roundHalf(v) {
+      return Math.round(v * 2) / 2;
+    }
+    function clamp(val, min, max) {
+      return Math.max(min, Math.min(max, val));
+    }
+    function formatBRL(value) {
+      return 'R$ ' + roundCents(value).toFixed(2).replace('.', ',');
+    }
+    function formatStar(value) {
+      return Number(value).toFixed(1).replace('.', ',');
+    }
+    function getReputationLevel(rep) {
+      if (rep >= 4.5) return '🏆 Estrela da Feira';
+      if (rep >= 3.8) return '🌟 Famosa no Bairro';
+      if (rep >= 3.0) return '💛 Queridinha da Praça';
+      if (rep >= 2.2) return '🌱 Barraca em Crescimento';
+      return '🪵 Barraca Iniciante';
+    }
+
+    /* ============================================================
+       2. ILUSTRAÇÕES SVG (PRAÇA, BARRACA DINÂMICA, PRODUTOS E CLIENTES)
+       ============================================================ */
+    function getPlazaSceneSVG(mode = 'agradavel', isFesta = false) {
+      const isXepa = mode === 'xepa';
+      const isCalor = mode === 'calorao';
+      const isChuva = mode === 'chuva';
+
+      const sunColor = isXepa ? '#fb923c' : (isCalor ? '#facc15' : '#fde047');
+      const sunY = isXepa ? '136' : '70';
+      const cloudFill = isChuva ? '#64748b' : '#ffffff';
+      const grassFill = isChuva ? '#6ee7b7' : '#86efac';
+
+      const sunSVG = isChuva ? '' : `
+        <circle cx="880" cy="${sunY}" r="${isCalor ? 46 : 38}" fill="${sunColor}" />
+        <circle cx="880" cy="${sunY}" r="${isCalor ? 68 : 54}" fill="${sunColor}" opacity="0.32" class="${isCalor ? 'sun-glow-anim' : ''}" />
+      `;
+
+      const festaBanners = isFesta ? `
+        <g>
+          <path d="M 0 118 Q 250 162 500 118 Q 750 162 1000 118" stroke="#78350f" stroke-width="2.5" fill="none" />
+          <polygon points="90,132 114,136 100,158" fill="#ef4444" />
+          <polygon points="180,141 204,142 192,164" fill="#facc15" />
+          <polygon points="280,141 304,139 293,161" fill="#22c55e" />
+          <polygon points="380,132 404,129 394,151" fill="#3b82f6" />
+          <polygon points="590,132 614,136 600,158" fill="#ec4899" />
+          <polygon points="690,141 714,142 702,164" fill="#f59e0b" />
+          <polygon points="790,141 814,139 803,161" fill="#8b5cf6" />
+          <polygon points="890,132 914,129 904,151" fill="#22c55e" />
+        </g>
+      ` : '';
+
+      const birdsSVG = isChuva ? '' : `
+        <g class="bird-anim" stroke="#334155" stroke-width="2.5" fill="none" stroke-linecap="round">
+          <path d="M 20 90 Q 26 84 32 90 Q 38 84 44 90" />
+          <path d="M 52 78 Q 57 73 62 78 Q 67 73 72 78" />
+        </g>
+      `;
+
+      return `
+        <svg viewBox="0 0 1000 460" preserveAspectRatio="xMidYMax slice" style="width:100%;height:100%;display:block;">
+          ${sunSVG}
+          ${birdsSVG}
+
+          <g class="cloud-anim-1" fill="${cloudFill}" opacity="${isChuva ? '0.88' : (isXepa ? '0.78' : '0.92')}">
+            <ellipse cx="160" cy="75" rx="52" ry="22" />
+            <ellipse cx="198" cy="64" rx="38" ry="24" />
+            <ellipse cx="124" cy="72" rx="32" ry="18" />
+          </g>
+          <g class="cloud-anim-2" fill="${cloudFill}" opacity="${isChuva ? '0.92' : (isXepa ? '0.75' : '0.88')}">
+            <ellipse cx="620" cy="92" rx="58" ry="22" />
+            <ellipse cx="664" cy="80" rx="40" ry="24" />
+            <ellipse cx="582" cy="89" rx="34" ry="17" />
+          </g>
+
+          ${festaBanners}
+
+          <!-- Gramado -->
+          <rect x="0" y="232" width="1000" height="86" fill="${grassFill}" />
+          <ellipse cx="210" cy="242" rx="220" ry="22" fill="#4ade80" opacity="0.4" />
+          <ellipse cx="810" cy="244" rx="240" ry="24" fill="#4ade80" opacity="0.4" />
+
+          <!-- Barracas de fundo suaves -->
+          <g opacity="0.55">
+            <rect x="165" y="220" width="76" height="44" rx="4" fill="#fed7aa" stroke="#9a3412" stroke-width="2"/>
+            <rect x="159" y="205" width="88" height="18" rx="5" fill="#0ea5e9" stroke="#0369a1" stroke-width="2"/>
+            <rect x="760" y="220" width="76" height="44" rx="4" fill="#fde68a" stroke="#92400e" stroke-width="2"/>
+            <rect x="754" y="205" width="88" height="18" rx="5" fill="#16a34a" stroke="#166534" stroke-width="2"/>
+          </g>
+
+          <!-- Árvores copadas -->
+          <g>
+            <rect x="72" y="185" width="22" height="72" rx="6" fill="#92400e" />
+            <circle cx="83" cy="155" r="46" fill="#22c55e" />
+            <circle cx="54" cy="172" r="32" fill="#16a34a" />
+            <circle cx="112" cy="172" r="34" fill="#16a34a" />
+          </g>
+          <g>
+            <rect x="900" y="180" width="24" height="76" rx="6" fill="#92400e" />
+            <circle cx="912" cy="148" r="48" fill="#22c55e" />
+            <circle cx="881" cy="168" r="34" fill="#16a34a" />
+            <circle cx="941" cy="168" r="32" fill="#16a34a" />
+          </g>
+
+          <!-- Calçadão brasileiro com pedrinhas -->
+          <rect x="0" y="310" width="1000" height="150" fill="${isChuva ? '#e2e8f0' : '#f5efe6'}" />
+          <line x1="0" y1="312" x2="1000" y2="312" stroke="#cbd5e1" stroke-width="5" />
+          <g fill="#cbd5e1" opacity="0.65">
+            <ellipse cx="120" cy="350" rx="14" ry="5" />
+            <ellipse cx="290" cy="388" rx="16" ry="5" />
+            <ellipse cx="510" cy="360" rx="12" ry="4" />
+            <ellipse cx="720" cy="395" rx="18" ry="5" />
+            <ellipse cx="870" cy="355" rx="14" ry="5" />
+          </g>
+        </svg>
+      `;
+    }
+
+    function getProductSVG(productId, size = 44) {
+      const svgs = {
+        banana: `<svg width="${size}" height="${size}" viewBox="0 0 64 64"><path d="M16 42 C24 52, 46 48, 52 24 C53 20, 49 17, 46 21 C41 34, 28 38, 19 35 C15 34, 13 38, 16 42 Z" fill="#facc15" stroke="#a16207" stroke-width="3" stroke-linejoin="round"/><path d="M22 36 C30 43, 44 39, 49 22" fill="none" stroke="#fef08a" stroke-width="3" stroke-linecap="round"/><rect x="46" y="14" width="6" height="8" rx="2" transform="rotate(15 46 14)" fill="#854d0e"/></svg>`,
+        maca: `<svg width="${size}" height="${size}" viewBox="0 0 64 64"><path d="M32 20 C22 14, 12 24, 14 37 C16 49, 25 54, 32 51 C39 54, 48 49, 50 37 C52 24, 42 14, 32 20 Z" fill="#ef4444" stroke="#991b1b" stroke-width="3"/><path d="M32 20 Q34 11 40 10" fill="none" stroke="#78350f" stroke-width="3.5" stroke-linecap="round"/><ellipse cx="41" cy="14" rx="7" ry="4" transform="rotate(-20 41 14)" fill="#22c55e" stroke="#166534" stroke-width="2"/><ellipse cx="23" cy="29" rx="3.5" ry="6" transform="rotate(-15 23 29)" fill="#ffffff" opacity="0.45"/></svg>`,
+        tomate: `<svg width="${size}" height="${size}" viewBox="0 0 64 64"><ellipse cx="32" cy="36" rx="20" ry="17" fill="#ef4444" stroke="#991b1b" stroke-width="3"/><path d="M32 19 L27 13 M32 19 L37 13 M32 19 L23 21 M32 19 L41 21" stroke="#15803d" stroke-width="3.5" stroke-linecap="round"/><circle cx="24" cy="31" r="3" fill="#ffffff" opacity="0.45"/></svg>`,
+        alface: `<svg width="${size}" height="${size}" viewBox="0 0 64 64"><circle cx="24" cy="34" r="14" fill="#4ade80" stroke="#166534" stroke-width="3"/><circle cx="40" cy="34" r="14" fill="#4ade80" stroke="#166534" stroke-width="3"/><circle cx="32" cy="25" r="14" fill="#86efac" stroke="#166534" stroke-width="3"/><circle cx="32" cy="37" r="13" fill="#22c55e" stroke="#166534" stroke-width="3"/></svg>`,
+        temperos: `<svg width="${size}" height="${size}" viewBox="0 0 64 64"><path d="M32 54 L32 26 M32 48 L22 30 M32 48 L42 30" stroke="#15803d" stroke-width="3.5" stroke-linecap="round"/><ellipse cx="22" cy="26" rx="7" ry="11" transform="rotate(-20 22 26)" fill="#22c55e" stroke="#166534" stroke-width="2.5"/><ellipse cx="42" cy="26" rx="7" ry="11" transform="rotate(20 42 26)" fill="#22c55e" stroke="#166534" stroke-width="2.5"/><ellipse cx="32" cy="20" rx="7" ry="11" fill="#4ade80" stroke="#166534" stroke-width="2.5"/><rect x="25" y="42" width="14" height="5" rx="2" fill="#f59e0b" stroke="#92400e" stroke-width="2"/></svg>`,
+        suco: `<svg width="${size}" height="${size}" viewBox="0 0 64 64"><rect x="22" y="20" width="20" height="34" rx="6" fill="#fb923c" stroke="#9a3412" stroke-width="3"/><rect x="26" y="12" width="12" height="8" rx="2" fill="#fef3c7" stroke="#9a3412" stroke-width="2.5"/><rect x="25" y="10" width="14" height="4" rx="2" fill="#16a34a"/><rect x="25" y="30" width="14" height="12" rx="3" fill="#fef08a"/><circle cx="32" cy="36" r="3.5" fill="#f97316"/></svg>`,
+        coco: `<svg width="${size}" height="${size}" viewBox="0 0 64 64"><circle cx="32" cy="38" r="19" fill="#65a30d" stroke="#365314" stroke-width="3"/><ellipse cx="32" cy="24" rx="11" ry="5" fill="#fef9c3" stroke="#365314" stroke-width="2.5"/><path d="M35 24 L42 10 L50 11" fill="none" stroke="#ef4444" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="37" r="3" fill="#bef264" opacity="0.5"/></svg>`,
+        mel: `<svg width="${size}" height="${size}" viewBox="0 0 64 64"><rect x="18" y="22" width="28" height="30" rx="10" fill="#f59e0b" stroke="#92400e" stroke-width="3"/><rect x="21" y="14" width="22" height="9" rx="3" fill="#fef3c7" stroke="#92400e" stroke-width="2.5"/><path d="M19 26 Q25 32 32 26 Q39 32 45 26" fill="none" stroke="#fde047" stroke-width="3"/><rect x="23" y="33" width="18" height="10" rx="3" fill="#fffbeb"/><circle cx="32" cy="38" r="2.5" fill="#b45309"/></svg>`,
+        flores: `<svg width="${size}" height="${size}" viewBox="0 0 64 64"><path d="M32 56 L32 34 M32 48 L22 40 M32 48 L42 40" stroke="#15803d" stroke-width="3.5" stroke-linecap="round"/><circle cx="32" cy="18" r="6" fill="#facc15"/><circle cx="42" cy="24" r="6" fill="#facc15"/><circle cx="40" cy="34" r="6" fill="#facc15"/><circle cx="24" cy="34" r="6" fill="#facc15"/><circle cx="22" cy="24" r="6" fill="#facc15"/><circle cx="32" cy="27" r="8" fill="#78350f" stroke="#451a03" stroke-width="2"/></svg>`
+      };
+      return svgs[productId] || '';
+    }
+
+    function getDynamicStallSVG(state, stockMap = {}, showRep = true) {
+      const hasAwning = !!state.upgrades.awning;
+      const hasSign = !!state.upgrades.sign;
+      const hasCrates1 = !!state.upgrades.crates1;
+      const hasCrates2 = !!state.upgrades.crates2;
+      const hasCooler = !!state.upgrades.cooler1;
+
+      const itemsOnCounter = PRODUCTS.filter(p => (stockMap[p.id] || 0) > 0).slice(0, 6);
+
+      // Toldo: simples bege no começo, ou colorido listrado com bandeirolas após melhoria
+      let awningSVG = `
+        <rect x="86" y="42" width="328" height="40" rx="10" fill="#fef3c7" stroke="#92400e" stroke-width="3.5" />
+        <line x1="86" y1="68" x2="414" y2="68" stroke="#d97706" stroke-width="2.5" stroke-dasharray="10 8" />
+      `;
+      if (hasAwning) {
+        let stripes = '';
+        let scallops = '';
+        const stripeW = 28;
+        for (let i = 0; i < 12; i++) {
+          const x = 82 + i * stripeW;
+          const color = i % 2 === 0 ? '#ef4444' : '#ffffff';
+          stripes += `<rect x="${x}" y="38" width="${stripeW}" height="46" fill="${color}" />`;
+          scallops += `<circle cx="${x + stripeW / 2}" cy="84" r="14" fill="${color}" stroke="#991b1b" stroke-width="2.5" />`;
+        }
+        awningSVG = `
+          <!-- Bandeirolas de festa -->
+          <path d="M 86 38 Q 250 10 414 38" stroke="#78350f" stroke-width="2" fill="none" />
+          <polygon points="130,27 146,24 139,40" fill="#ef4444" />
+          <polygon points="180,20 196,19 189,35" fill="#facc15" />
+          <polygon points="235,17 251,17 243,33" fill="#22c55e" />
+          <polygon points="290,19 306,20 297,36" fill="#3b82f6" />
+          <polygon points="345,24 361,27 352,42" fill="#ec4899" />
+          <clipPath id="awningClip"><rect x="82" y="38" width="336" height="46" rx="12" /></clipPath>
+          <g clip-path="url(#awningClip)">${stripes}</g>
+          ${scallops}
+          <rect x="82" y="38" width="336" height="46" rx="12" fill="none" stroke="#991b1b" stroke-width="3.5" />
+        `;
+      }
+
+      // Prateleira lateral e caixotes extras (Nível 1 e 2)
+      let extraCratesSVG = '';
+      if (hasCrates1) {
+        extraCratesSVG += `
+          <rect x="34" y="162" width="52" height="36" rx="6" fill="#d99b52" stroke="#7c4a1d" stroke-width="3" />
+          <line x1="34" y1="174" x2="86" y2="174" stroke="#7c4a1d" stroke-width="2" />
+          <line x1="34" y1="186" x2="86" y2="186" stroke="#7c4a1d" stroke-width="2" />
+        `;
+      }
+      if (hasCrates2) {
+        extraCratesSVG += `
+          <rect x="38" y="128" width="44" height="34" rx="6" fill="#e5b16d" stroke="#7c4a1d" stroke-width="3" />
+          <line x1="38" y1="145" x2="82" y2="145" stroke="#7c4a1d" stroke-width="2" />
+        `;
+      }
+
+      // Caixa Térmica com Gelo ao lado direito
+      let coolerSVG = '';
+      if (hasCooler) {
+        coolerSVG = `
+          <g transform="translate(414, 146)">
+            <rect x="0" y="10" width="60" height="42" rx="8" fill="#38bdf8" stroke="#0c4a6e" stroke-width="3" />
+            <rect x="-3" y="4" width="66" height="12" rx="5" fill="#ffffff" stroke="#0c4a6e" stroke-width="3" />
+            <rect x="20" y="22" width="20" height="14" rx="3" fill="#e0f2fe" />
+            <text x="30" y="33" text-anchor="middle" font-size="12">❄️</text>
+          </g>
+        `;
+      }
+
+      // Placa Caprichada (cavalete na frente)
+      let signSVG = '';
+      if (hasSign) {
+        signSVG = `
+          <g transform="translate(10, 152)">
+            <rect x="4" y="0" width="68" height="48" rx="8" fill="#1f3a34" stroke="#9a5b25" stroke-width="4" />
+            <text x="38" y="21" text-anchor="middle" fill="#fef08a" font-size="9.5" font-weight="800" font-family="sans-serif">DIA DE</text>
+            <text x="38" y="34" text-anchor="middle" fill="#4ade80" font-size="10.5" font-weight="800" font-family="sans-serif">FEIRA!</text>
+            <circle cx="12" cy="10" r="3.5" fill="#f472b6" />
+            <circle cx="64" cy="39" r="3.5" fill="#facc15" />
+          </g>
+        `;
+      }
+
+      // Itens sobre a bancada
+      let counterItemsSVG = '';
+      if (itemsOnCounter.length === 0) {
+        counterItemsSVG = `
+          <rect x="130" y="122" width="104" height="30" rx="6" fill="#fef3c7" stroke="#b45309" stroke-width="2.5" />
+          <rect x="266" y="122" width="104" height="30" rx="6" fill="#fef3c7" stroke="#b45309" stroke-width="2.5" />
+        `;
+      } else {
+        const count = itemsOnCounter.length;
+        const startX = 250 - (count * 48) / 2;
+        itemsOnCounter.forEach((p, idx) => {
+          const x = startX + idx * 48;
+          const qty = stockMap[p.id] || 0;
+          counterItemsSVG += `
+            <g transform="translate(${x}, 110)">
+              <rect x="2" y="16" width="42" height="28" rx="6" fill="#fef3c7" stroke="#b45309" stroke-width="2" />
+              <g transform="translate(8, 2) scale(0.48)">${getProductSVG(p.id, 64)}</g>
+              <rect x="10" y="33" width="26" height="12" rx="6" fill="#ffffff" stroke="#b45309" stroke-width="1.5" />
+              <text x="23" y="42" text-anchor="middle" font-size="8.5" font-weight="800" fill="#78350f" font-family="sans-serif">${qty}</text>
+            </g>
+          `;
+        });
+      }
+
+      const repBadge = showRep ? `
+        <g transform="translate(362, 14)">
+          <rect x="0" y="0" width="66" height="24" rx="12" fill="#fef9c3" stroke="#eab308" stroke-width="2.5" />
+          <text x="33" y="16" text-anchor="middle" font-size="12" font-weight="800" fill="#854d0e" font-family="sans-serif">⭐ ${formatStar(state.reputation)}</text>
+        </g>
+      ` : '';
+
+      return `
+        <svg viewBox="0 0 500 220" style="width:100%;height:auto;display:block;filter:drop-shadow(0 6px 10px rgba(0,0,0,0.14));">
+          <!-- Postes de madeira -->
+          <rect x="100" y="76" width="14" height="124" fill="#7c4a1d" />
+          <rect x="386" y="76" width="14" height="124" fill="#7c4a1d" />
+
+          <!-- Plaquinha modesta no alto -->
+          <rect x="184" y="88" width="132" height="24" rx="8" fill="#1f3a34" stroke="#9a5b25" stroke-width="3" />
+          <text x="250" y="104" text-anchor="middle" fill="#fef08a" font-size="11" font-weight="800" font-family="sans-serif">DIA DE FEIRA</text>
+
+          <!-- Caixotes extras e Caixa Térmica -->
+          ${extraCratesSVG}
+          ${coolerSVG}
+
+          <!-- Balcão principal -->
+          <rect x="88" y="148" width="324" height="54" rx="10" fill="#d99b52" stroke="#7c4a1d" stroke-width="3.5" />
+          <rect x="82" y="142" width="336" height="14" rx="6" fill="#b47232" stroke="#7c4a1d" stroke-width="3" />
+          <line x1="150" y1="156" x2="150" y2="200" stroke="#7c4a1d" stroke-width="2" opacity="0.45" />
+          <line x1="250" y1="156" x2="250" y2="200" stroke="#7c4a1d" stroke-width="2" opacity="0.45" />
+          <line x1="350" y1="156" x2="350" y2="200" stroke="#7c4a1d" stroke-width="2" opacity="0.45" />
+
+          <!-- Itens na bancada -->
+          ${counterItemsSVG}
+
+          <!-- Toldo -->
+          ${awningSVG}
+
+          <!-- Placa Caprichada na frente -->
+          ${signSVG}
+
+          <!-- Selo de reputação -->
+          ${repBadge}
+        </svg>
+      `;
+    }
+
+    function getCustomerSVG(profile, mood = 'happy', size = 80, weather = 'agradavel') {
+      let eyes = `<circle cx="34" cy="36" r="2.6" fill="#1c1917"/><circle cx="46" cy="36" r="2.6" fill="#1c1917"/>`;
+      let mouth = `<path d="M34 44 Q40 50 46 44" fill="none" stroke="#1c1917" stroke-width="2.6" stroke-linecap="round"/>`;
+
+      if (mood === 'excited') {
+        eyes = `<text x="29" y="39" font-size="10">⭐</text><text x="42" y="39" font-size="10">⭐</text>`;
+        mouth = `<path d="M33 43 Q40 53 47 43 Z" fill="#dc2626" stroke="#1c1917" stroke-width="2"/>`;
+      } else if (mood === 'thinking') {
+        mouth = `<line x1="35" y1="45" x2="45" y2="44" stroke="#1c1917" stroke-width="2.6" stroke-linecap="round"/>`;
+      } else if (mood === 'sad') {
+        mouth = `<path d="M34 48 Q40 42 46 48" fill="none" stroke="#1c1917" stroke-width="2.6" stroke-linecap="round"/>`;
+      } else if (mood === 'shocked') {
+        eyes = `<circle cx="34" cy="36" r="3.5" fill="#fff" stroke="#1c1917" stroke-width="2"/><circle cx="34" cy="36" r="1.4" fill="#1c1917"/><circle cx="46" cy="36" r="3.5" fill="#fff" stroke="#1c1917" stroke-width="2"/><circle cx="46" cy="36" r="1.4" fill="#1c1917"/>`;
+        mouth = `<ellipse cx="40" cy="46" rx="4" ry="5" fill="#1c1917"/>`;
+      }
+
+      let hairSVG = `<path d="M22 33 C22 16, 58 16, 58 33 C52 25, 28 25, 22 33 Z" fill="${profile.hair}"/>`;
+      if (profile.hairStyle === 'bun') {
+        hairSVG = `<circle cx="40" cy="14" r="9" fill="${profile.hair}"/>` + hairSVG;
+      } else if (profile.hairStyle === 'pigtails') {
+        hairSVG = `<circle cx="19" cy="30" r="8" fill="${profile.hair}"/><circle cx="61" cy="30" r="8" fill="${profile.hair}"/>` + hairSVG;
+      } else if (profile.hairStyle === 'chef') {
+        hairSVG = `<rect x="26" y="13" width="28" height="14" rx="4" fill="#ffffff" stroke="#1c1917" stroke-width="2.5"/><circle cx="32" cy="12" r="8" fill="#ffffff" stroke="#1c1917" stroke-width="2"/><circle cx="48" cy="12" r="8" fill="#ffffff" stroke="#1c1917" stroke-width="2"/><circle cx="40" cy="10" r="9" fill="#ffffff" stroke="#1c1917" stroke-width="2"/>`;
+      } else if (profile.hairStyle === 'headband') {
+        hairSVG = hairSVG + `<rect x="22" y="25" width="36" height="5" rx="2" fill="#ef4444"/>`;
+      } else if (profile.hairStyle === 'bald_sides') {
+        hairSVG = `<circle cx="22" cy="33" r="5" fill="${profile.hair}"/><circle cx="58" cy="33" r="5" fill="${profile.hair}"/>`;
+      } else if (profile.hairStyle === 'curly') {
+        hairSVG = `<circle cx="26" cy="23" r="7" fill="${profile.hair}"/><circle cx="40" cy="19" r="8" fill="${profile.hair}"/><circle cx="54" cy="23" r="7" fill="${profile.hair}"/>`;
+      }
+
+      // Acessórios reativos ao clima
+      let weatherAcc = '';
+      if (weather === 'chuva') {
+        const uCol = profile.umbrella || '#0284c7';
+        weatherAcc = `
+          <line x1="60" y1="68" x2="60" y2="12" stroke="#334155" stroke-width="3" />
+          <path d="M 16 14 Q 40 -8 68 14 Z" fill="${uCol}" stroke="#1c1917" stroke-width="2.5" />
+        `;
+      } else if (weather === 'calorao' && mood !== 'excited') {
+        weatherAcc = `
+          <rect x="28" y="32" width="11" height="7" rx="2" fill="#1c1917" />
+          <rect x="41" y="32" width="11" height="7" rx="2" fill="#1c1917" />
+          <line x1="39" y1="35" x2="41" y2="35" stroke="#1c1917" stroke-width="2" />
+        `;
+      }
+
+      const h = Math.round(size * 1.24);
+      return `
+        <svg width="${size}" height="${h}" viewBox="0 0 80 100" style="overflow:visible;">
+          <path d="M20 96 C20 68, 60 68, 60 96 Z" fill="${profile.shirt}" stroke="#1c1917" stroke-width="3"/>
+          <rect x="35" y="56" width="10" height="12" fill="${profile.skin}"/>
+          <circle cx="40" cy="38" r="19" fill="${profile.skin}" stroke="#1c1917" stroke-width="3"/>
+          ${hairSVG}
+          ${eyes}
+          ${mouth}
+          ${weatherAcc}
+        </svg>
+      `;
+    }
+
+    /* ============================================================
+       3. SALVAMENTO LOCAL (v5) + CONEXÃO PRONTA PARA CLOUDSYNC
+       ============================================================ */
+    window.DiaDeFeiraStorage = {
+      GAME_ID: 'dia_de_feira',
+      KEY: 'dia_de_feira_save_v5',
+      LEGACY_KEYS: ['dia_de_feira_save_v4', 'dia_de_feira_save_v3', 'travessia_dia_de_feira_v2', 'travessia_dia_de_feira_v1'],
+      syncAdapter: null,
+      onSave: null,
+      cloudConnected: false,
+
+      exportData(state = gameState) {
+        return {
+          version: 5,
+          updatedAt: Date.now(),
+          day: state.day,
+          money: roundCents(state.money),
+          reputation: Number(state.reputation),
+          upgrades: { ...state.upgrades },
+          unlockedProducts: [...state.unlockedProducts],
+          carriedStock: { ...state.carriedStock },
+          carriedCosts: { ...state.carriedCosts },
+          todayWeather: state.todayWeather,
+          todayEvent: state.todayEvent,
+          nextForecast: state.nextForecast ? { ...state.nextForecast } : null,
+          badges: Array.isArray(state.badges) ? [...state.badges] : [],
+          stats: { ...state.stats }
+        };
+      },
+
+      importData(raw) {
+        if (!raw || typeof raw !== 'object') return null;
+        const fresh = createFreshState();
+        const rep = raw.reputation > 5 ? 3.0 : clamp(Number(raw.reputation || 3.0), 1.0, 5.0);
+        const day = Math.max(1, Number(raw.day || 1));
+        const fallbackForecast = generateForecastForDay(day);
+        return {
+          ...fresh,
+          updatedAt: Number(raw.updatedAt || 0),
+          day,
+          money: roundCents(raw.money ?? 60.0),
+          reputation: Number(rep.toFixed(1)),
+          upgrades: { ...fresh.upgrades, ...(raw.upgrades || {}) },
+          unlockedProducts: Array.isArray(raw.unlockedProducts) && raw.unlockedProducts.length >= 4
+            ? raw.unlockedProducts
+            : fresh.unlockedProducts,
+          carriedStock: raw.carriedStock || {},
+          carriedCosts: raw.carriedCosts || {},
+          todayWeather: raw.todayWeather || fallbackForecast.weatherId,
+          todayEvent: raw.todayEvent || fallbackForecast.eventId,
+          nextForecast: raw.nextForecast || generateForecastForDay(day + 1),
+          badges: Array.isArray(raw.badges) ? [...raw.badges] : [],
+          stats: { ...fresh.stats, ...(raw.stats || {}) }
+        };
+      },
+
+      save(state = gameState) {
+        try {
+          const payload = this.exportData(state);
+          localStorage.setItem(this.KEY, JSON.stringify(payload));
+          if (typeof this.onSave === 'function') this.onSave(payload);
+          if (this.syncAdapter && typeof this.syncAdapter.save === 'function') {
+            Promise.resolve(this.syncAdapter.save(this.GAME_ID, payload)).catch(() => {});
+          }
+          this.updateStatusBadge();
+        } catch (e) {}
+      },
+
+      load() {
+        try {
+          let raw = localStorage.getItem(this.KEY);
+          if (!raw) {
+            for (const k of this.LEGACY_KEYS) {
+              raw = localStorage.getItem(k);
+              if (raw) break;
+            }
+          }
+          if (!raw) return null;
+          return this.importData(JSON.parse(raw));
+        } catch (e) {
+          return null;
+        }
+      },
+
+      /**
+       * Ponto único de integração com o CloudSync do portal jogos.travessiaeducacao.com.br
+       * Exemplo de uso pelo portal:
+       *   window.DiaDeFeiraStorage.connectCloudSync({
+       *     load: async (gameId) => ...,
+       *     save: async (gameId, payload) => ...
+       *   });
+       */
+      async connectCloudSync(adapter) {
+        if (!adapter || typeof adapter.save !== 'function') return false;
+        this.syncAdapter = adapter;
+        this.cloudConnected = true;
+        this.updateStatusBadge();
+        return this.syncFromCloud();
+      },
+
+      async syncFromCloud() {
+        if (!this.syncAdapter || typeof this.syncAdapter.load !== 'function') return false;
+        try {
+          const cloudRaw = await this.syncAdapter.load(this.GAME_ID);
+          const cloudData = this.importData(cloudRaw);
+          const localData = this.load();
+
+          if (cloudData && (!localData || cloudData.updatedAt > localData.updatedAt || cloudData.day > localData.day)) {
+            localStorage.setItem(this.KEY, JSON.stringify(this.exportData(cloudData)));
+            if (document.getElementById('screen-title').classList.contains('active')) {
+              initTitleScreen();
+            }
+            return true;
+          } else if (localData) {
+            await Promise.resolve(this.syncAdapter.save(this.GAME_ID, this.exportData(localData)));
+          }
+          return true;
+        } catch (e) {
+          return false;
+        }
+      },
+
+      updateStatusBadge() {
+        const el = document.getElementById('save-status-pill');
+        if (!el) return;
+        if (this.cloudConnected) {
+          el.textContent = '☁️ Sincronizado com sua conta';
+          el.classList.add('cloud');
+        } else {
+          el.textContent = '💾 Salvo neste aparelho';
+          el.classList.remove('cloud');
+        }
+      },
+
+      clearLocal() {
+        try {
+          localStorage.removeItem(this.KEY);
+          this.LEGACY_KEYS.forEach(k => localStorage.removeItem(k));
+        } catch (e) {}
+      }
+    };
+
+    /* ============================================================
+       4. ESTADO DO JOGO
+       ============================================================ */
+    function createFreshState() {
+      const f1 = generateForecastForDay(1);
+      const f2 = generateForecastForDay(2);
+      return {
+        day: 1,
+        money: 60.00,
+        reputation: 3.0,
+        upgrades: {
+          crates1: false,
+          crates2: false,
+          sign: false,
+          cooler1: false,
+          awning: false
+        },
+        unlockedProducts: ['banana', 'maca', 'tomate', 'alface'],
+        carriedStock: {},
+        carriedCosts: {},
+        todayWeather: f1.weatherId,
+        todayEvent: f1.eventId,
+        nextForecast: f2,
+        badges: [],
+        stats: { totalDays: 0, totalProfit: 0, totalSaved: 0, totalDeals: 0 },
+
+        dailyCosts: {},
+        cart: {},
+        stock: {},
+        avgCosts: {},
+        sellPrices: {},
+        xepaPrices: {},
+        dayStats: {}
+      };
+    }
+
+    let gameState = createFreshState();
+    let currentShopTab = 'upgrades';
+
+    let marketTimer = null;
+    let marketSpeed = 1;
+    let marketRunning = false;
+    let marketPaused = false;
+    let autoPausedByModal = false;
+    let pendingResumeCallback = null;
+    let activeDeal = null;
+
+    function getMaxSpace() {
+      if (gameState.upgrades.crates2) return 45;
+      if (gameState.upgrades.crates1) return 32;
+      return 20;
+    }
+
+    function getCoolerCapacity() {
+      return gameState.upgrades.cooler1 ? 8 : 0;
+    }
+
+    function getUnlockedProductsList() {
+      return PRODUCTS.filter(p => gameState.unlockedProducts.includes(p.id));
+    }
+
+    function getTotalCarriedCount() {
+      return Object.values(gameState.carriedStock).reduce((a, b) => a + (b || 0), 0);
+    }
+
+    function canAffordAnyShopItem() {
+      for (const u of UPGRADES) {
+        if (!gameState.upgrades[u.id] && (!u.requires || gameState.upgrades[u.requires]) && gameState.money >= u.cost) {
+          return true;
+        }
+      }
+      for (const p of PRODUCTS) {
+        if (p.unlockCost > 0 && !gameState.unlockedProducts.includes(p.id) && gameState.money >= p.unlockCost) {
+          return true;
+        }
+      }
+      return false;
+    }
+
+    function unlockBadge(badgeId) {
+      if (!Array.isArray(gameState.badges)) gameState.badges = [];
+      if (gameState.badges.includes(badgeId)) return false;
+      gameState.badges.push(badgeId);
+      const info = ACHIEVEMENTS.find(a => a.id === badgeId);
+      if (info) {
+        SoundEngine.playSuccess();
+        showToast(`🏅 Novo Selo: ${info.icon} ${info.title}!`);
+      }
+      return true;
+    }
+
+    function checkAndUnlockBadges(context = {}) {
+      if (context.profit > 0) unlockBadge('first_profit');
+      if (context.totalWaste === 0) unlockBadge('zero_waste');
+      if ((gameState.stats.totalDeals || 0) >= 3) unlockBadge('master_haggler');
+      if (gameState.reputation >= 5.0) unlockBadge('five_stars');
+      if (UPGRADES.every(u => !!gameState.upgrades[u.id])) unlockBadge('full_stall');
+      if (gameState.unlockedProducts.length >= PRODUCTS.length) unlockBadge('all_products');
+    }
+
+    function renderMenuBadges() {
+      const unlocked = Array.isArray(gameState.badges) ? gameState.badges : [];
+      document.getElementById('menu-badges-title').textContent = `🏅 Selos da Feira (${unlocked.length}/${ACHIEVEMENTS.length})`;
+      document.getElementById('menu-badges-grid').innerHTML = ACHIEVEMENTS.map(a => {
+        const isUnlocked = unlocked.includes(a.id);
+        return `
+          <div class="badge-card ${isUnlocked ? 'unlocked' : ''}">
+            <span class="badge-icon">${a.icon}</span>
+            <div class="badge-info">
+              <strong>${a.title}</strong>
+              <small>${a.desc}</small>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    /* ============================================================
+       5. NAVEGAÇÃO, HUD E AVISOS (TOAST)
+       ============================================================ */
+    let lastHudMoney = null;
+    let toastTimer = null;
+
+    function showToast(message) {
+      const el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = message;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+    }
+
+    function showScreen(screenId) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      const target = document.getElementById(screenId);
+      if (target) target.classList.add('active');
+
+      const hud = document.getElementById('hud');
+      if (hud) hud.classList.toggle('visible', screenId !== 'screen-title');
+
+      document.body.classList.remove('weather-calorao', 'weather-chuva');
+      if (screenId !== 'screen-title' && screenId !== 'screen-xepa') {
+        if (gameState.todayWeather === 'calorao') document.body.classList.add('weather-calorao');
+        if (gameState.todayWeather === 'chuva') document.body.classList.add('weather-chuva');
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      updateHUD();
+    }
+
+    function updateHUD() {
+      const w = WEATHERS[gameState.todayWeather] || WEATHERS.agradavel;
+      const dayEl = document.getElementById('hud-day');
+      const weatherEl = document.getElementById('hud-weather');
+      const moneyEl = document.getElementById('hud-money');
+      const repEl = document.getElementById('hud-rep');
+      const spaceEl = document.getElementById('hud-space');
+
+      if (dayEl) dayEl.textContent = `☀️ Dia ${gameState.day} • ${getWeekdayName(gameState.day)}`;
+      if (weatherEl) weatherEl.textContent = `${w.icon} ${w.short}`;
+      if (repEl) repEl.textContent = `⭐ ${formatStar(gameState.reputation)}`;
+
+      if (moneyEl) {
+        const isBuyScreen = document.getElementById('screen-buy').classList.contains('active');
+        const displayMoney = isBuyScreen
+          ? roundCents(gameState.money - getCartTotals().totalCost)
+          : gameState.money;
+        moneyEl.textContent = `💰 ${formatBRL(displayMoney)}`;
+
+        if (lastHudMoney !== null && displayMoney > lastHudMoney) {
+          moneyEl.classList.remove('pulse-cash');
+          void moneyEl.offsetWidth;
+          moneyEl.classList.add('pulse-cash');
+        }
+        lastHudMoney = displayMoney;
+      }
+
+      if (spaceEl) {
+        const isBuyScreen = document.getElementById('screen-buy').classList.contains('active');
+        const used = isBuyScreen
+          ? getTotalCarriedCount() + getCartTotals().totalUnits
+          : Object.values(gameState.stock).reduce((a, b) => a + (b || 0), 0);
+        spaceEl.textContent = `📦 ${used} / ${getMaxSpace()}`;
+      }
+    }
+
+    /* ============================================================
+       6. FASE 1 — COMPRAS DA MANHÃ
+       ============================================================ */
+    function renderWeatherEventBar(containerId) {
+      const bar = document.getElementById(containerId);
+      if (!bar) return;
+      const w = WEATHERS[gameState.todayWeather] || WEATHERS.agradavel;
+      const e = NEIGHBORHOOD_EVENTS[gameState.todayEvent] || NEIGHBORHOOD_EVENTS.tranquilo;
+
+      bar.className = 'weather-event-bar';
+      if (e.id === 'festa') bar.classList.add('festa');
+      else if (w.id === 'calorao') bar.classList.add('calorao');
+      else if (w.id === 'chuva') bar.classList.add('chuva');
+
+      const tipText = e.id !== 'tranquilo' ? e.tip : w.tip;
+      bar.innerHTML = `
+        <div class="we-badges">
+          <span class="we-pill">${w.icon} ${w.name}</span>
+          <span class="we-pill">${e.icon} ${e.name}</span>
+        </div>
+        <div class="we-tip">💡 ${tipText}</div>
+      `;
+    }
+
+    function getCartTotals() {
+      let totalUnits = 0;
+      let totalCost = 0;
+      PRODUCTS.forEach(p => {
+        const qty = gameState.cart[p.id] || 0;
+        totalUnits += qty;
+        totalCost = roundCents(totalCost + qty * (gameState.dailyCosts[p.id] || p.baseCost));
+      });
+      return { totalUnits, totalCost };
+    }
+
+    function prepareMorningDay() {
+      const isColheita = gameState.todayEvent === 'colheita';
+      gameState.cart = {};
+      gameState.dailyCosts = {};
+
+      PRODUCTS.forEach(p => {
+        gameState.cart[p.id] = 0;
+        let factor = 1.0;
+        if (gameState.day === 1) {
+          factor = 0.9 + Math.random() * 0.1; // Dia 1 mais acolhedor
+        } else if (isColheita) {
+          factor = 0.72 + Math.random() * 0.18;
+        } else {
+          factor = 0.82 + Math.random() * 0.36;
+        }
+        gameState.dailyCosts[p.id] = Math.max(1.0, roundHalf(p.baseCost * factor));
+        if (!gameState.sellPrices[p.id]) {
+          gameState.sellPrices[p.id] = p.suggested;
+        }
+      });
+
+      renderBuyPhase();
+      showScreen('screen-buy');
+    }
+
+    function changeCartQty(productId, delta) {
+      const current = gameState.cart[productId] || 0;
+      const maxSpace = getMaxSpace();
+      const usedSpace = getTotalCarriedCount() + getCartTotals().totalUnits;
+      const unitCost = gameState.dailyCosts[productId] || 1;
+      const remainingCash = roundCents(gameState.money - getCartTotals().totalCost);
+
+      if (delta > 0) {
+        const maxBySpace = Math.max(0, maxSpace - usedSpace);
+        const maxByCash = Math.floor((remainingCash + 0.001) / unitCost);
+        const canAdd = Math.min(delta, maxBySpace, maxByCash);
+        if (canAdd <= 0) {
+          showToast(maxBySpace <= 0 ? '📦 A barraca já está cheia!' : '💰 Dinheiro insuficiente no caixa!');
+          return;
+        }
+        gameState.cart[productId] = current + canAdd;
+      } else {
+        gameState.cart[productId] = Math.max(0, current + delta);
+      }
+
+      SoundEngine.playClick();
+      renderBuyPhase();
+      updateHUD();
+    }
+
+    function renderBuyPhase() {
+      renderWeatherEventBar('buy-weather-bar');
+
+      const { totalUnits, totalCost } = getCartTotals();
+      const carriedCount = getTotalCarriedCount();
+      const usedSpace = carriedCount + totalUnits;
+      const maxSpace = getMaxSpace();
+      const remainingCash = roundCents(gameState.money - totalCost);
+      const hotSet = getHotProductIdsForToday();
+
+      document.getElementById('buy-available-cash').textContent = `Sobra no caixa: ${formatBRL(remainingCash)}`;
+
+      // Banner de itens conservados do dia anterior
+      const keptBanner = document.getElementById('buy-kept-banner');
+      if (carriedCount > 0) {
+        const keptDesc = PRODUCTS
+          .filter(p => (gameState.carriedStock[p.id] || 0) > 0)
+          .map(p => `${gameState.carriedStock[p.id]} ${p.shortName}`)
+          .join(', ');
+        keptBanner.innerHTML = `<span>❄️ <strong>Itens guardados de ontem já na barraca:</strong> ${keptDesc} (${carriedCount} un. sem custo hoje!).</span>`;
+        keptBanner.style.display = 'flex';
+      } else {
+        keptBanner.style.display = 'none';
+      }
+
+      // Apoio da Cooperativa se o jogador ficar sem dinheiro e sem estoque
+      const coopBanner = document.getElementById('coop-banner');
+      coopBanner.style.display = (gameState.money < 15 && carriedCount === 0 && totalUnits === 0) ? 'flex' : 'none';
+
+      // Barra de espaço
+      document.getElementById('buy-space-text').textContent = `${usedSpace} / ${maxSpace} unidades`;
+      const pct = Math.min(100, (usedSpace / maxSpace) * 100);
+      const barEl = document.getElementById('buy-space-bar');
+      barEl.style.width = `${pct}%`;
+      barEl.classList.toggle('full', usedSpace >= maxSpace);
+
+      // Grade de produtos
+      const grid = document.getElementById('buy-products-grid');
+      const unlocked = getUnlockedProductsList();
+
+      grid.innerHTML = unlocked.map(p => {
+        const costToday = gameState.dailyCosts[p.id];
+        const qty = gameState.cart[p.id] || 0;
+        const kept = gameState.carriedStock[p.id] || 0;
+        const isHot = hotSet.has(p.id);
+
+        const tags = [];
+        if (costToday <= p.baseCost * 0.9) tags.push(`<span class="mini-tag offer">⬇ Em oferta</span>`);
+        else if (costToday >= p.baseCost * 1.12) tags.push(`<span class="mini-tag high">⬆ Mais caro hoje</span>`);
+        if (isHot) tags.push(`<span class="mini-tag hot">🔥 Em alta!</span>`);
+        if (!p.perishable) tags.push(`<span class="mini-tag nonperish">✓ Não estraga</span>`);
+        if (kept > 0) tags.push(`<span class="mini-tag kept-pill">❄️ +${kept} guardado</span>`);
+
+        const canAdd1 = usedSpace < maxSpace && remainingCash >= costToday;
+
+        return `
+          <div class="product-card ${qty > 0 || kept > 0 ? 'selected' : ''}">
+            <div class="product-top">
+              <div class="product-icon-box" style="background:${p.bg};">${getProductSVG(p.id, 44)}</div>
+              <div class="product-info">
+                <h3>${p.name}</h3>
+                <div class="product-price-today">${formatBRL(costToday)} <small style="font-weight:700; color:#57534e;">/ un.</small></div>
+                <div class="tags-row">${tags.join('')}</div>
+              </div>
+            </div>
+            <div class="qty-controls">
+              <button class="qty-btn" onclick="changeCartQty('${p.id}', -1)" ${qty <= 0 ? 'disabled' : ''}>−1</button>
+              <span class="qty-value">${qty}</span>
+              <div style="display:flex; gap:6px;">
+                <button class="qty-btn plus" onclick="changeCartQty('${p.id}', 1)" ${canAdd1 ? '' : 'disabled'}>+1</button>
+                <button class="qty-btn plus5" onclick="changeCartQty('${p.id}', 5)" ${canAdd1 ? '' : 'disabled'}>+5</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('buy-total-spent').textContent = `Gasto da manhã: ${formatBRL(totalCost)}`;
+      const goBtn = document.getElementById('btn-go-prices');
+      goBtn.disabled = usedSpace <= 0;
+      document.getElementById('buy-footer-hint').textContent = usedSpace > 0
+        ? `Você vai abrir a barraca com ${usedSpace} ${usedSpace === 1 ? 'unidade' : 'unidades'}.`
+        : 'Escolha pelo menos 1 produto para abrir a barraca.';
+    }
+
+    /* ============================================================
+       7. FASE 2 — PREÇOS NA PLACA
+       ============================================================ */
+    function buildCombinedStockAndAvgCosts() {
+      gameState.stock = {};
+      gameState.avgCosts = {};
+      PRODUCTS.forEach(p => {
+        const kept = gameState.carriedStock[p.id] || 0;
+        const bought = gameState.cart[p.id] || 0;
+        const total = kept + bought;
+        gameState.stock[p.id] = total;
+        if (total > 0) {
+          const keptVal = kept * (gameState.carriedCosts[p.id] || p.baseCost);
+          const boughtVal = bought * gameState.dailyCosts[p.id];
+          gameState.avgCosts[p.id] = roundCents((keptVal + boughtVal) / total);
+        } else {
+          gameState.avgCosts[p.id] = gameState.dailyCosts[p.id];
+        }
+      });
+    }
+
+    function getPriceCategory(product, sellPrice) {
+      const ratio = sellPrice / product.suggested;
+      if (ratio <= 0.85) return { key: 'cheap', label: 'Baratinho', cls: 'tag-cheap' };
+      if (ratio <= 1.15) return { key: 'fair', label: 'Preço justo', cls: 'tag-fair' };
+      if (ratio <= 1.38) return { key: 'pricey', label: 'Carinho', cls: 'tag-pricey' };
+      return { key: 'expensive', label: 'Muito caro', cls: 'tag-expensive' };
+    }
+
+    function changeSellPrice(productId, delta) {
+      const current = gameState.sellPrices[productId] || 1.0;
+      gameState.sellPrices[productId] = clamp(roundHalf(current + delta), 0.5, 45.0);
+      SoundEngine.playClick();
+      renderPricesPhase();
+    }
+
+    function getExpectedCustomersCount() {
+      let base = 10 + gameState.reputation * 3.0;
+      if (gameState.upgrades.sign) base *= 1.25;
+      if (gameState.upgrades.awning) base *= 1.12;
+
+      // Efeito do Clima e Novidade do Bairro
+      if (gameState.todayWeather === 'chuva') {
+        base *= gameState.upgrades.awning ? 0.95 : 0.70;
+      }
+      if (gameState.todayEvent === 'festa') {
+        base *= 1.45;
+      } else if (gameState.todayEvent === 'mutirao') {
+        base *= 1.15;
+      }
+      return Math.max(7, Math.round(base));
+    }
+
+    function renderPricesPhase() {
+      buildCombinedStockAndAvgCosts();
+      renderWeatherEventBar('prices-weather-bar');
+      const expected = getExpectedCustomersCount();
+      const hotSet = getHotProductIdsForToday();
+
+      document.getElementById('prices-rep-forecast').innerHTML = `
+        <span>⭐ Reputação: <strong>${formatStar(gameState.reputation)}</strong> (${getReputationLevel(gameState.reputation)})</span>
+        <span>🚶 Movimento previsto: cerca de <strong>${expected} fregueses</strong> hoje</span>
+      `;
+
+      const list = document.getElementById('prices-list');
+      const activeProducts = PRODUCTS.filter(p => (gameState.stock[p.id] || 0) > 0);
+
+      list.innerHTML = activeProducts.map(p => {
+        const qty = gameState.stock[p.id];
+        const cost = gameState.avgCosts[p.id];
+        const sell = gameState.sellPrices[p.id];
+        const unitProfit = roundCents(sell - cost);
+        const cat = getPriceCategory(p, sell);
+        const isHot = hotSet.has(p.id);
+
+        const profitCls = unitProfit > 0 ? 'pos' : unitProfit < 0 ? 'neg' : 'zero';
+        const profitText = unitProfit > 0
+          ? `Lucro: +${formatBRL(unitProfit)} por un.`
+          : unitProfit === 0
+            ? 'Empate (sem lucro)'
+            : `Prejuízo: -${formatBRL(Math.abs(unitProfit))} por un.`;
+
+        return `
+          <div class="price-row">
+            <div class="price-item-left">
+              <div class="price-item-icon">${getProductSVG(p.id, 36)}</div>
+              <div class="price-item-meta">
+                <h3>${p.name} ${isHot ? '<span class="mini-tag hot" style="vertical-align:middle;">🔥 Em alta!</span>' : ''}</h3>
+                <small>Estoque: ${qty} un. • Custo médio: ${formatBRL(cost)}</small>
+              </div>
+            </div>
+
+            <div class="price-controls">
+              <button class="price-step-btn" onclick="changeSellPrice('${p.id}', -0.5)">−</button>
+              <div class="price-display">${formatBRL(sell)}</div>
+              <button class="price-step-btn" onclick="changeSellPrice('${p.id}', 0.5)">+</button>
+            </div>
+
+            <div class="price-feedback">
+              <span class="tag-pill ${cat.cls}">${cat.label}</span>
+              <span class="profit-hint ${profitCls}">${profitText}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    /* ============================================================
+       8. FASE 3 — MOVIMENTO DA FEIRA (08:00 - 13:00)
+       ============================================================ */
+    function startMarketDay() {
+      const { totalCost } = getCartTotals();
+      buildCombinedStockAndAvgCosts();
+
+      gameState.money = roundCents(gameState.money - totalCost);
+      // Salva o estoque inicial total do dia para o relatório
+      const initialStockSnapshot = { ...gameState.stock };
+
+      gameState.dayStats = {
+        spent: totalCost,
+        initialStock: initialStockSnapshot,
+        revenueNormal: 0,
+        revenueXepa: 0,
+        visitors: 0,
+        salesCount: 0,
+        soldByProduct: {},
+        expensiveReactions: 0,
+        fairSales: 0,
+        flowerFairSales: 0,
+        hagglesAccepted: 0,
+        specialsCompleted: 0,
+        repBefore: gameState.reputation
+      };
+      PRODUCTS.forEach(p => { gameState.dayStats.soldByProduct[p.id] = 0; });
+
+      marketPaused = false;
+      const stage = document.getElementById('plaza-stage');
+      stage.classList.remove('xepa-sky', 'calorao-sky', 'chuva-sky', 'festa-active');
+      if (gameState.todayWeather === 'calorao') stage.classList.add('calorao-sky');
+      if (gameState.todayWeather === 'chuva') stage.classList.add('chuva-sky');
+      if (gameState.todayEvent === 'festa') stage.classList.add('festa-active');
+
+      document.body.classList.remove('xepa-theme');
+      document.getElementById('market-topbar').classList.remove('xepa-mode');
+      document.getElementById('market-bg-svg').innerHTML = getPlazaSceneSVG(gameState.todayWeather, gameState.todayEvent === 'festa');
+      document.getElementById('market-phase-badge').textContent = gameState.todayEvent === 'festa' ? '🎉 Domingo de Festa' : 'Feira Aberta';
+      document.getElementById('market-phase-badge').classList.remove('xepa');
+      document.getElementById('btn-pause-toggle').textContent = '⏸ Pausar';
+      document.getElementById('soldout-banner').classList.remove('show');
+
+      // Passante de fundo aleatório
+      const passer = CUSTOMER_PROFILES[Math.floor(Math.random() * CUSTOMER_PROFILES.length)];
+      document.getElementById('bg-passerby').innerHTML = getCustomerSVG(passer, 'happy', 70, gameState.todayWeather);
+
+      renderMarketStall();
+      updateLivePanel('A feira começou! Os fregueses estão chegando na praça.');
+      showScreen('screen-market');
+      SoundEngine.playMarketOpen();
+
+      runNormalMarketSimulation();
+    }
+
+    function renderMarketStall() {
+      document.getElementById('market-stall-holder').innerHTML = getDynamicStallSVG(gameState, gameState.stock, true);
+    }
+
+    function updateLivePanel(statusMsg) {
+      document.getElementById('live-visitors').textContent = gameState.dayStats.visitors;
+      document.getElementById('live-sales-count').textContent = gameState.dayStats.salesCount;
+      const totalRev = roundCents(gameState.dayStats.revenueNormal + gameState.dayStats.revenueXepa);
+      document.getElementById('live-revenue').textContent = formatBRL(totalRev);
+      if (statusMsg) document.getElementById('live-status-msg').textContent = statusMsg;
+      updateHUD();
+    }
+
+    function spawnFloatingCoin(amount) {
+      const stage = document.getElementById('plaza-stage');
+      const el = document.createElement('div');
+      el.className = 'floating-coin';
+      el.textContent = `+${formatBRL(amount)}`;
+      stage.appendChild(el);
+      setTimeout(() => el.remove(), 1200);
+    }
+
+    function scheduleMarketStep(fn, delayMs) {
+      clearTimeout(marketTimer);
+      marketTimer = setTimeout(() => {
+        if (!marketRunning) return;
+        if (marketPaused) {
+          pendingResumeCallback = fn;
+          return;
+        }
+        fn();
+      }, delayMs / marketSpeed);
+    }
+
+    function pickWeightedProduct(list) {
+      const hotSet = getHotProductIdsForToday();
+      const totalW = list.reduce((acc, p) => acc + (p.demandWeight || 1) * (hotSet.has(p.id) ? 1.8 : 1), 0);
+      let r = Math.random() * totalW;
+      for (const p of list) {
+        r -= (p.demandWeight || 1) * (hotSet.has(p.id) ? 1.8 : 1);
+        if (r <= 0) return p;
+      }
+      return list[0];
+    }
+
+    function runNormalMarketSimulation() {
+      marketRunning = true;
+      const totalCustomers = getExpectedCustomersCount();
+      const hotSet = getHotProductIdsForToday();
+      let currentIdx = 0;
+
+      const haggleSlots = new Set([Math.floor(totalCustomers * 0.28), Math.floor(totalCustomers * 0.72)]);
+      const specialSlots = new Set([Math.floor(totalCustomers * 0.50)]);
+
+      function updateClock(progress) {
+        const totalMins = Math.round(progress * 360); // 07:00 às 13:00
+        const h = 7 + Math.floor(totalMins / 60);
+        const m = totalMins % 60;
+        document.getElementById('market-clock').textContent = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+        document.getElementById('market-time-bar').style.width = `${Math.min(100, progress * 100)}%`;
+      }
+      updateClock(0);
+
+      function nextCustomer() {
+        if (!marketRunning) return;
+
+        const remainingTotal = Object.values(gameState.stock).reduce((a, b) => a + (b || 0), 0);
+        if (remainingTotal <= 0) {
+          document.getElementById('soldout-banner').classList.add('show');
+          SoundEngine.playSuccess();
+          updateLivePanel('Estoque zerado antes do fim da feira!');
+          scheduleMarketStep(() => finishDayToSummary(), 1700);
+          return;
+        }
+
+        if (currentIdx >= totalCustomers) {
+          updateClock(1);
+          const perishableLeft = PRODUCTS.some(p => p.perishable && (gameState.stock[p.id] || 0) > 0);
+          if (perishableLeft) {
+            updateLivePanel('13:00! Sobraram produtos frescos — hora da Xepa!');
+            scheduleMarketStep(() => openXepaPrepScreen(), 950);
+          } else {
+            updateLivePanel('13:00! Tudo seguro na barraca. Vamos fechar o caixa!');
+            scheduleMarketStep(() => finishDayToSummary(), 950);
+          }
+          return;
+        }
+
+        currentIdx++;
+        updateClock(currentIdx / totalCustomers);
+        gameState.dayStats.visitors++;
+
+        if (specialSlots.has(currentIdx)) {
+          const specialDeal = buildSpecialOrderDeal();
+          if (specialDeal) {
+            triggerDealModal(specialDeal, nextCustomer);
+            return;
+          }
+        }
+        if (haggleSlots.has(currentIdx)) {
+          const haggleDeal = buildHaggleDeal();
+          if (haggleDeal) {
+            triggerDealModal(haggleDeal, nextCustomer);
+            return;
+          }
+        }
+
+        const profile = CUSTOMER_PROFILES[Math.floor(Math.random() * CUSTOMER_PROFILES.length)];
+        const inStockList = PRODUCTS.filter(p => (gameState.stock[p.id] || 0) > 0);
+        const unlocked = getUnlockedProductsList();
+        const wantedProduct = (inStockList.length > 0 && Math.random() < 0.85)
+          ? pickWeightedProduct(inStockList)
+          : pickWeightedProduct(unlocked);
+
+        const available = gameState.stock[wantedProduct.id] || 0;
+        let mood = 'happy';
+        let phrase = '';
+        let buyQty = 0;
+
+        if (available <= 0) {
+          mood = 'sad';
+          phrase = `Poxa, acabou ${wantedProduct.shortName}...`;
+        } else {
+          const sellPrice = gameState.sellPrices[wantedProduct.id];
+          const cat = getPriceCategory(wantedProduct, sellPrice);
+          const isHot = hotSet.has(wantedProduct.id);
+
+          // Calorão sem toldo faz alguns clientes desistirem pelo sol forte
+          if (gameState.todayWeather === 'calorao' && !gameState.upgrades.awning && Math.random() < 0.22) {
+            mood = 'thinking';
+            phrase = 'Nossa, que sol forte aqui sem sombra!';
+          } else if (cat.key === 'cheap') {
+            mood = 'excited';
+            buyQty = Math.min(available, (isHot ? 3 : 2) + Math.floor(Math.random() * 2));
+            phrase = isHot ? `Que barato no dia certo! Quero ${buyQty}!` : `Que barato! Quero ${buyQty}!`;
+            gameState.dayStats.fairSales++;
+            if (wantedProduct.repBonus) gameState.dayStats.flowerFairSales++;
+          } else if (cat.key === 'fair') {
+            if (Math.random() < (isHot ? 0.94 : 0.86)) {
+              mood = 'happy';
+              buyQty = Math.min(available, (isHot || Math.random() < 0.35) ? 2 : 1);
+              if (gameState.todayWeather === 'chuva' && gameState.upgrades.awning && Math.random() < 0.35) {
+                phrase = `Que toldo ótimo na chuva! Levo ${buyQty}.`;
+              } else if (gameState.todayWeather === 'calorao' && gameState.upgrades.awning && Math.random() < 0.35) {
+                phrase = `Adorei a sombra! Vou levar ${buyQty}.`;
+              } else if (gameState.todayEvent === 'festa' && Math.random() < 0.35) {
+                phrase = `Viva a festa na praça! Levo ${buyQty}!`;
+              } else {
+                phrase = `Preço justo! Vou levar ${buyQty}.`;
+              }
+              gameState.dayStats.fairSales++;
+              if (wantedProduct.repBonus) gameState.dayStats.flowerFairSales++;
+            } else {
+              mood = 'thinking';
+              phrase = `Vou dar uma voltinha antes.`;
+            }
+          } else if (cat.key === 'pricey') {
+            mood = 'thinking';
+            if (Math.random() < (isHot ? 0.65 : 0.44)) {
+              buyQty = 1;
+              phrase = isHot ? `Tô precisando muito hoje, levo 1!` : `Tá salgadinho, mas levo 1.`;
+            } else {
+              phrase = `Hmm, tá meio caro...`;
+              gameState.dayStats.expensiveReactions++;
+            }
+          } else {
+            mood = 'shocked';
+            phrase = `Ui, caro demais!`;
+            gameState.dayStats.expensiveReactions++;
+          }
+        }
+
+        animateCustomerVisit(profile, wantedProduct, mood, phrase, buyQty, gameState.sellPrices[wantedProduct.id], false, nextCustomer);
+      }
+
+      nextCustomer();
+    }
+
+    function animateCustomerVisit(profile, product, mood, phrase, buyQty, unitPrice, isXepaSale, onDone) {
+      const actor = document.getElementById('customer-actor');
+      const bubble = document.getElementById('customer-bubble');
+      const svgBox = document.getElementById('customer-svg');
+
+      bubble.classList.remove('show');
+      actor.style.transition = 'none';
+      actor.className = 'customer-actor';
+      svgBox.innerHTML = getCustomerSVG(profile, 'happy', 80, gameState.todayWeather);
+
+      void actor.offsetWidth;
+      actor.style.transition = `left ${0.5 / marketSpeed}s cubic-bezier(0.25, 0.8, 0.25, 1)`;
+      actor.classList.add('at-stall');
+
+      scheduleMarketStep(() => {
+        SoundEngine.playBell();
+        svgBox.innerHTML = getCustomerSVG(profile, mood, 80, gameState.todayWeather);
+        document.getElementById('bubble-icon').innerHTML = getProductSVG(product.id, 26);
+        document.getElementById('bubble-text').textContent = phrase;
+        bubble.classList.add('show');
+
+        if (buyQty > 0) {
+          const saleValue = roundCents(buyQty * unitPrice);
+          gameState.stock[product.id] -= buyQty;
+          gameState.money = roundCents(gameState.money + saleValue);
+          gameState.dayStats.salesCount++;
+          gameState.dayStats.soldByProduct[product.id] += buyQty;
+
+          if (isXepaSale) {
+            gameState.dayStats.revenueXepa = roundCents(gameState.dayStats.revenueXepa + saleValue);
+            updateLivePanel(`🔥 ${profile.name} salvou ${buyQty} ${product.shortName} na Xepa!`);
+          } else {
+            gameState.dayStats.revenueNormal = roundCents(gameState.dayStats.revenueNormal + saleValue);
+            updateLivePanel(`${profile.name} comprou ${buyQty} ${product.shortName}!`);
+          }
+
+          renderMarketStall();
+          spawnFloatingCoin(saleValue);
+          SoundEngine.playCoin();
+        } else {
+          if (mood === 'shocked' || mood === 'sad') SoundEngine.playSad();
+          updateLivePanel(`${profile.name} olhou a barraca e seguiu passeando.`);
+        }
+
+        scheduleMarketStep(() => {
+          bubble.classList.remove('show');
+          actor.classList.remove('at-stall');
+          actor.classList.add('leaving-right');
+          scheduleMarketStep(onDone, 420);
+        }, 880);
+      }, 510);
+    }
+
+    /* ============================================================
+       9. PECHINCHA E PEDIDOS ESPECIAIS
+       ============================================================ */
+    function buildHaggleDeal() {
+      const available = PRODUCTS.filter(p => (gameState.stock[p.id] || 0) >= 2);
+      if (available.length === 0) return null;
+
+      const product = available[Math.floor(Math.random() * available.length)];
+      const qty = Math.min(gameState.stock[product.id], Math.random() < 0.5 ? 2 : 3);
+      const normalTotal = roundCents(qty * gameState.sellPrices[product.id]);
+      const costTotal = roundCents(qty * gameState.avgCosts[product.id]);
+
+      const discountFactor = Math.random() < 0.65 ? 0.82 : 0.62;
+      const offerTotal = Math.max(0.5, roundHalf(normalTotal * discountFactor));
+      const profit = roundCents(offerTotal - costTotal);
+      const profile = CUSTOMER_PROFILES[Math.floor(Math.random() * CUSTOMER_PROFILES.length)];
+
+      return {
+        type: 'haggle',
+        profile,
+        items: [{ product, qty }],
+        normalTotal,
+        offerTotal,
+        costTotal,
+        profit,
+        quote: `"Oi! Se eu levar ${qty} ${product.shortName}s agora, você faz tudo por ${formatBRL(offerTotal)}?"`
+      };
+    }
+
+    function buildSpecialOrderDeal() {
+      const available = PRODUCTS.filter(p => (gameState.stock[p.id] || 0) >= 1);
+      if (available.length === 0) return null;
+
+      const chefProfile = CUSTOMER_PROFILES.find(c => c.id === 'chef') || CUSTOMER_PROFILES[0];
+      const p1 = available[Math.floor(Math.random() * available.length)];
+      const qty1 = Math.min(gameState.stock[p1.id], 2);
+
+      const items = [{ product: p1, qty: qty1 }];
+      const others = available.filter(p => p.id !== p1.id);
+      if (others.length > 0) {
+        const p2 = others[Math.floor(Math.random() * others.length)];
+        items.push({ product: p2, qty: 1 });
+      }
+
+      let normalTotal = 0;
+      let costTotal = 0;
+      items.forEach(it => {
+        normalTotal = roundCents(normalTotal + it.qty * gameState.sellPrices[it.product.id]);
+        costTotal = roundCents(costTotal + it.qty * gameState.avgCosts[it.product.id]);
+      });
+
+      const bonusTotal = roundHalf(normalTotal * 1.25);
+      const profit = roundCents(bonusTotal - costTotal);
+      const desc = items.map(it => `${it.qty} ${it.product.shortName}`).join(' e ');
+
+      return {
+        type: 'special',
+        profile: chefProfile,
+        items,
+        normalTotal,
+        offerTotal: bonusTotal,
+        costTotal,
+        profit,
+        quote: `"Estou preparando um almoço especial! Preciso de ${desc}. Pago ${formatBRL(bonusTotal)} (+25% de bônus)!"`
+      };
+    }
+
+    function triggerDealModal(deal, onResume) {
+      activeDeal = { deal, onResume };
+      const card = document.getElementById('deal-card-box');
+      card.classList.toggle('special', deal.type === 'special');
+
+      document.getElementById('deal-customer-svg').innerHTML = getCustomerSVG(deal.profile, deal.type === 'special' ? 'excited' : 'thinking', 66);
+      document.getElementById('deal-badge').textContent = deal.type === 'special' ? '⭐ Pedido Especial (+25%)' : '💬 Hora da Pechincha';
+      document.getElementById('deal-title').textContent = deal.type === 'special'
+        ? `${deal.profile.name} fez um pedido especial!`
+        : `${deal.profile.name} pediu um desconto!`;
+      document.getElementById('deal-quote').textContent = deal.quote;
+
+      const profitCls = deal.profit > 0 ? 'profit-ok' : 'profit-bad';
+      const profitLabel = deal.profit >= 0 ? 'Lucro real' : 'Atenção: Prejuízo!';
+
+      document.getElementById('deal-math-grid').innerHTML = `
+        <div class="deal-math-box">
+          <small>Preço na placa</small>
+          <strong>${formatBRL(deal.normalTotal)}</strong>
+        </div>
+        <div class="deal-math-box">
+          <small>Oferta do cliente</small>
+          <strong style="color:#0284c7;">${formatBRL(deal.offerTotal)}</strong>
+        </div>
+        <div class="deal-math-box">
+          <small>Quanto você pagou</small>
+          <strong style="color:#b45309;">${formatBRL(deal.costTotal)}</strong>
+        </div>
+        <div class="deal-math-box ${profitCls}">
+          <small>${profitLabel}</small>
+          <strong>${deal.profit >= 0 ? '+' : '-'}${formatBRL(Math.abs(deal.profit))}</strong>
+        </div>
+      `;
+
+      document.getElementById('btn-deal-accept').textContent = deal.type === 'special' ? 'Atender Pedido ⭐' : 'Aceitar oferta';
+      document.getElementById('modal-deal').classList.add('open');
+      SoundEngine.playDeal();
+    }
+
+    function resolveDeal(accepted) {
+      if (!activeDeal) return;
+      const { deal, onResume } = activeDeal;
+      activeDeal = null;
+      document.getElementById('modal-deal').classList.remove('open');
+
+      if (accepted) {
+        deal.items.forEach(it => {
+          gameState.stock[it.product.id] -= it.qty;
+          gameState.dayStats.soldByProduct[it.product.id] += it.qty;
+        });
+        gameState.money = roundCents(gameState.money + deal.offerTotal);
+        gameState.dayStats.revenueNormal = roundCents(gameState.dayStats.revenueNormal + deal.offerTotal);
+        gameState.dayStats.salesCount++;
+
+        if (deal.type === 'special') {
+          gameState.dayStats.specialsCompleted++;
+          showToast(`⭐ Pedido especial atendido! +${formatBRL(deal.offerTotal)}`);
+        } else {
+          gameState.dayStats.hagglesAccepted++;
+          showToast(`🤝 Pechincha fechada! +${formatBRL(deal.offerTotal)}`);
+        }
+        gameState.stats.totalDeals = (gameState.stats.totalDeals || 0) + 1;
+        checkAndUnlockBadges();
+
+        renderMarketStall();
+        spawnFloatingCoin(deal.offerTotal);
+        SoundEngine.playSuccess();
+        updateLivePanel(`${deal.profile.name} saiu super feliz com o negócio!`);
+      } else {
+        SoundEngine.playClick();
+        showToast(deal.type === 'haggle' && deal.profit <= 0
+          ? '👏 Boa decisão! Recusar prejuízo protege o seu caixa.'
+          : 'Você recusou com educação.');
+        updateLivePanel(`${deal.profile.name} agradeceu e seguiu passeando.`);
+      }
+
+      scheduleMarketStep(onResume, 450);
+    }
+
+    /* ============================================================
+       10. FASE 4 — HORA DA XEPA (13:00 - 14:30)
+       ============================================================ */
+    function openXepaPrepScreen() {
+      marketRunning = false;
+      clearTimeout(marketTimer);
+      document.body.classList.add('xepa-theme');
+
+      const coolerCap = getCoolerCapacity();
+      const nonPerishLeft = PRODUCTS
+        .filter(p => !p.perishable && (gameState.stock[p.id] || 0) > 0)
+        .reduce((acc, p) => acc + gameState.stock[p.id], 0);
+
+      let infoMsg = coolerCap > 0
+        ? `🧊 Sua Caixa Térmica vai salvar automaticamente até <strong>${coolerCap} itens frescos</strong> no fim do dia.`
+        : `⚠️ Você ainda não tem Caixa Térmica: os itens frescos abaixo vão estragar se sobrarem.`;
+      if (nonPerishLeft > 0) {
+        infoMsg += ` 🍯 Seus ${nonPerishLeft} itens que não estragam continuam seguros!`;
+      }
+      document.getElementById('xepa-protection-info').innerHTML = `<span>${infoMsg}</span>`;
+
+      PRODUCTS.forEach(p => {
+        if (p.perishable && (gameState.stock[p.id] || 0) > 0) {
+          gameState.xepaPrices[p.id] = Math.max(0.5, roundHalf(gameState.sellPrices[p.id] * 0.7));
+        }
+      });
+
+      renderXepaPricesList();
+      showScreen('screen-xepa');
+      SoundEngine.playXepa();
+    }
+
+    function applyXepaDiscount(pct) {
+      PRODUCTS.forEach(p => {
+        if (p.perishable && (gameState.stock[p.id] || 0) > 0) {
+          gameState.xepaPrices[p.id] = Math.max(0.5, roundHalf(gameState.sellPrices[p.id] * (1 - pct)));
+        }
+      });
+      SoundEngine.playClick();
+      renderXepaPricesList();
+      showToast(`Desconto de -${Math.round(pct * 100)}% aplicado na Xepa!`);
+    }
+
+    function changeXepaPrice(productId, delta) {
+      const current = gameState.xepaPrices[productId] || 0.5;
+      gameState.xepaPrices[productId] = clamp(roundHalf(current + delta), 0.5, gameState.sellPrices[productId]);
+      SoundEngine.playClick();
+      renderXepaPricesList();
+    }
+
+    function renderXepaPricesList() {
+      const list = document.getElementById('xepa-prices-list');
+      const perishLeft = PRODUCTS.filter(p => p.perishable && (gameState.stock[p.id] || 0) > 0);
+
+      list.innerHTML = perishLeft.map(p => {
+        const qty = gameState.stock[p.id];
+        const cost = gameState.avgCosts[p.id];
+        const xepaPrice = gameState.xepaPrices[p.id];
+        const diff = roundCents(xepaPrice - cost);
+
+        return `
+          <div class="price-row">
+            <div class="price-item-left">
+              <div class="price-item-icon">${getProductSVG(p.id, 36)}</div>
+              <div class="price-item-meta">
+                <h3>${p.name}</h3>
+                <small>Sobraram: ${qty} un. • Custo: ${formatBRL(cost)}</small>
+              </div>
+            </div>
+
+            <div class="price-controls">
+              <button class="price-step-btn" onclick="changeXepaPrice('${p.id}', -0.5)">−</button>
+              <div class="price-display">${formatBRL(xepaPrice)}</div>
+              <button class="price-step-btn" onclick="changeXepaPrice('${p.id}', 0.5)">+</button>
+            </div>
+
+            <div class="price-feedback">
+              <span class="tag-pill tag-cheap">Preço de Xepa</span>
+              <span class="profit-hint ${diff >= 0 ? 'pos' : 'zero'}">
+                ${diff >= 0 ? `Ainda lucra +${formatBRL(diff)}/un.` : `Recupera ${formatBRL(xepaPrice)}/un.`}
+              </span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function startXepaWave() {
+      marketRunning = true;
+      marketPaused = false;
+
+      const stage = document.getElementById('plaza-stage');
+      stage.classList.remove('calorao-sky', 'chuva-sky');
+      stage.classList.add('xepa-sky');
+      document.getElementById('market-topbar').classList.add('xepa-mode');
+      document.getElementById('market-bg-svg').innerHTML = getPlazaSceneSVG('xepa', gameState.todayEvent === 'festa');
+      document.getElementById('market-phase-badge').textContent = '🔥 Hora da Xepa';
+      document.getElementById('market-phase-badge').classList.add('xepa');
+      document.getElementById('soldout-banner').classList.remove('show');
+
+      renderMarketStall();
+      updateLivePanel('Hora da Xepa aberta! Fregueses aproveitando as ofertas!');
+      showScreen('screen-market');
+
+      const xepaCustomers = 8;
+      let idx = 0;
+
+      function updateXepaClock(progress) {
+        const totalMins = Math.round(progress * 90); // 13:00 às 14:30
+        const h = 13 + Math.floor(totalMins / 60);
+        const m = totalMins % 60;
+        document.getElementById('market-clock').textContent = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+        document.getElementById('market-time-bar').style.width = `${Math.min(100, progress * 100)}%`;
+      }
+      updateXepaClock(0);
+
+      function nextXepaCustomer() {
+        if (!marketRunning) return;
+
+        const perishLeft = PRODUCTS.filter(p => p.perishable && (gameState.stock[p.id] || 0) > 0);
+        if (perishLeft.length === 0) {
+          document.getElementById('soldout-banner').classList.add('show');
+          SoundEngine.playSuccess();
+          updateLivePanel('Todos os frescos vendidos na Xepa! Zero desperdício!');
+          scheduleMarketStep(() => finishDayToSummary(), 1400);
+          return;
+        }
+
+        if (idx >= xepaCustomers) {
+          updateXepaClock(1);
+          updateLivePanel('14:30! Fim da Xepa. Vamos fechar o caixa.');
+          scheduleMarketStep(() => finishDayToSummary(), 850);
+          return;
+        }
+
+        idx++;
+        updateXepaClock(idx / xepaCustomers);
+        gameState.dayStats.visitors++;
+
+        const product = perishLeft[Math.floor(Math.random() * perishLeft.length)];
+        const profile = CUSTOMER_PROFILES[Math.floor(Math.random() * CUSTOMER_PROFILES.length)];
+        const xepaPrice = gameState.xepaPrices[product.id];
+        const ratio = xepaPrice / product.suggested;
+
+        let buyQty = 0;
+        let mood = 'excited';
+        let phrase = '';
+
+        if (ratio <= 0.72) {
+          buyQty = Math.min(gameState.stock[product.id], 2 + Math.floor(Math.random() * 2));
+          phrase = `Oba, precinho de xepa! Levo ${buyQty}!`;
+        } else if (ratio <= 0.92) {
+          if (Math.random() < 0.78) {
+            buyQty = Math.min(gameState.stock[product.id], 2);
+            phrase = `Boa oferta! Vou levar ${buyQty}.`;
+          } else {
+            mood = 'thinking';
+            phrase = 'Queria um descontão maior...';
+          }
+        } else {
+          mood = 'thinking';
+          phrase = 'Ainda tá caro pra xepa!';
+        }
+
+        animateCustomerVisit(profile, product, mood, phrase, buyQty, xepaPrice, true, nextXepaCustomer);
+      }
+
+      nextXepaCustomer();
+    }
+
+    /* ============================================================
+       11. FASE 5 — FECHAMENTO DO CAIXA E CONSERVAÇÃO
+       ============================================================ */
+    function finishDayToSummary() {
+      marketRunning = false;
+      clearTimeout(marketTimer);
+      document.body.classList.remove('xepa-theme');
+      renderSummaryPhase();
+      showScreen('screen-summary');
+      SoundEngine.playDayEnd();
+    }
+
+    function renderSummaryPhase() {
+      const s = gameState.dayStats;
+      const totalRevenue = roundCents(s.revenueNormal + s.revenueXepa);
+      const profit = roundCents(totalRevenue - s.spent);
+
+      // Calcula itens conservados (não perecíveis + Caixa Térmica) e itens que estragaram
+      let coolerSlotsLeft = getCoolerCapacity();
+      const nextCarriedStock = {};
+      const nextCarriedCosts = {};
+      let totalKept = 0;
+      let keptValue = 0;
+      let totalWaste = 0;
+
+      // Prioriza salvar perecíveis mais caros na Caixa Térmica
+      const activeProducts = PRODUCTS.filter(p => (s.initialStock[p.id] || 0) > 0);
+      const sortedForCooler = [...activeProducts].sort((a, b) => b.baseCost - a.baseCost);
+      const keptByProduct = {};
+      const wasteByProduct = {};
+
+      sortedForCooler.forEach(p => {
+        const left = gameState.stock[p.id] || 0;
+        if (left <= 0) {
+          keptByProduct[p.id] = 0;
+          wasteByProduct[p.id] = 0;
+          return;
+        }
+        if (!p.perishable) {
+          keptByProduct[p.id] = left;
+          wasteByProduct[p.id] = 0;
+        } else {
+          const saved = Math.min(left, coolerSlotsLeft);
+          coolerSlotsLeft -= saved;
+          keptByProduct[p.id] = saved;
+          wasteByProduct[p.id] = left - saved;
+        }
+
+        if (keptByProduct[p.id] > 0) {
+          nextCarriedStock[p.id] = keptByProduct[p.id];
+          nextCarriedCosts[p.id] = gameState.avgCosts[p.id];
+          totalKept += keptByProduct[p.id];
+          keptValue = roundCents(keptValue + keptByProduct[p.id] * gameState.avgCosts[p.id]);
+        }
+        totalWaste += wasteByProduct[p.id];
+      });
+
+      gameState.carriedStock = nextCarriedStock;
+      gameState.carriedCosts = nextCarriedCosts;
+
+      // Calcula mudança de Reputação
+      let repDelta = 0;
+      const reasons = [];
+
+      if (s.fairSales >= 5) {
+        repDelta += 0.2;
+        reasons.push({ text: '+ Preço justo', up: true });
+      }
+      if (s.hagglesAccepted > 0 || s.specialsCompleted > 0) {
+        repDelta += 0.2;
+        reasons.push({ text: '+ Bom atendimento', up: true });
+      }
+      if (s.flowerFairSales > 0) {
+        repDelta += 0.15;
+        reasons.push({ text: '+ Flores da Praça', up: true });
+      }
+      if (gameState.upgrades.awning && (gameState.todayWeather === 'calorao' || gameState.todayWeather === 'chuva')) {
+        repDelta += 0.2;
+        reasons.push({ text: '+ Toldo protegeu no clima forte', up: true });
+      }
+      if (totalWaste === 0) {
+        repDelta += 0.2;
+        reasons.push({ text: '+ Zero desperdício', up: true });
+      }
+      if (s.expensiveReactions >= 4) {
+        repDelta -= 0.3;
+        reasons.push({ text: '− Preço muito alto', up: false });
+      }
+      if (totalWaste >= 6) {
+        repDelta -= 0.1;
+        reasons.push({ text: '− Desperdício', up: false });
+      }
+
+      const oldRep = s.repBefore;
+      const newRep = Number(clamp(oldRep + repDelta, 1.0, 5.0).toFixed(1));
+      gameState.reputation = newRep;
+      gameState.stats.totalDays += 1;
+      gameState.stats.totalProfit = roundCents(gameState.stats.totalProfit + profit);
+      gameState.stats.totalSaved += totalKept;
+
+      // Preenche caderneta
+      document.getElementById('summary-title').textContent = `📒 Fechamento do Dia ${gameState.day} (${getWeekdayName(gameState.day)})`;
+      document.getElementById('sum-spent').textContent = formatBRL(s.spent);
+      document.getElementById('sum-revenue').textContent = formatBRL(totalRevenue);
+      document.getElementById('sum-balance').textContent = formatBRL(gameState.money);
+      document.getElementById('sum-kept').textContent = `${totalKept} un.`;
+      document.getElementById('sum-waste').textContent = `${totalWaste} un.`;
+
+      const profitBox = document.getElementById('sum-profit-box');
+      profitBox.classList.remove('profit-pos', 'profit-neg');
+      profitBox.classList.add(profit >= 0 ? 'profit-pos' : 'profit-neg');
+      document.getElementById('sum-profit-label').textContent = profit >= 0 ? 'Saldo do dia (Lucro)' : 'Saldo do dia (Saiu mais)';
+      document.getElementById('sum-profit').textContent = `${profit >= 0 ? '+' : '-'}${formatBRL(Math.abs(profit))}`;
+
+      const keptNoteEl = document.getElementById('sum-kept-note');
+      if (totalKept > 0) {
+        keptNoteEl.innerHTML = `📦 <strong>Estoque guardado para amanhã:</strong> você conservou <strong>${totalKept} ${totalKept === 1 ? 'item' : 'itens'}</strong> (valor de compra de <strong>${formatBRL(keptValue)}</strong>), que já voltam para a barraca sem custo amanhã!`;
+        keptNoteEl.style.display = 'block';
+      } else {
+        keptNoteEl.style.display = 'none';
+      }
+
+      // Painel de reputação
+      document.getElementById('sum-rep-stars').textContent = `⭐ ${formatStar(oldRep)} → ${formatStar(newRep)}`;
+      document.getElementById('sum-rep-level').textContent = getReputationLevel(newRep);
+      document.getElementById('sum-rep-reasons').innerHTML = reasons.length > 0
+        ? reasons.map(r => `<span class="rep-tag ${r.up ? 'up' : 'down'}">${r.text}</span>`).join('')
+        : `<span class="rep-tag up">Reputação estável na praça</span>`;
+
+      checkAndUnlockBadges({ profit, totalWaste });
+
+      // Dica encorajadora da caderneta
+      let tip = '🌟 Bom trabalho hoje! Continue observando o clima e os preços justos para sua barraca crescer.';
+      if (profit > 0 && totalWaste === 0) {
+        tip = '🎉 Dia perfeito! Você lucrou e não desperdiçou nenhum alimento. Os fregueses vão voltar amanhã!';
+      } else if (totalWaste >= 5 && !gameState.upgrades.cooler1) {
+        tip = '💡 Dica: a Caixa Térmica com Gelo nas Melhorias ajuda a conservar as sobras frescas para o dia seguinte!';
+      } else if (profit < 0 && totalKept > 0) {
+        tip = '💡 Calma! Saiu mais dinheiro hoje porque você guardou mercadoria para amanhã. Amanhã ela vira lucro sem gastar de novo!';
+      } else if (s.expensiveReactions >= 4) {
+        tip = '💡 Dica: alguns fregueses acharam o preço salgado. Experimente deixar mais perto do "Preço justo" para vender mais rápido!';
+      }
+      document.getElementById('sum-coach-tip').textContent = tip;
+
+      // Gera e exibe a Previsão para Amanhã
+      gameState.nextForecast = generateForecastForDay(gameState.day + 1);
+      const nw = WEATHERS[gameState.nextForecast.weatherId];
+      const ne = NEIGHBORHOOD_EVENTS[gameState.nextForecast.eventId];
+      document.getElementById('sum-forecast-card').innerHTML = `
+        <h3>🔮 Previsão para Amanhã — Dia ${gameState.day + 1} (${getWeekdayName(gameState.day + 1)})</h3>
+        <div class="we-badges">
+          <span class="we-pill">${nw.icon} ${nw.name}</span>
+          <span class="we-pill">${ne.icon} ${ne.name}</span>
+        </div>
+        <p style="font-size:0.9rem; font-weight:700; color:#334155;">💡 ${ne.id !== 'tranquilo' ? ne.tip : nw.tip}</p>
+      `;
+
+      document.getElementById('sum-breakdown-body').innerHTML = activeProducts.map(p => {
+        const initQty = s.initialStock[p.id] || 0;
+        const sold = s.soldByProduct[p.id] || 0;
+        const kept = keptByProduct[p.id] || 0;
+        const waste = wasteByProduct[p.id] || 0;
+        return `
+          <tr>
+            <td style="display:flex;align-items:center;gap:8px;">${getProductSVG(p.id, 22)} ${p.name}</td>
+            <td>${initQty}</td>
+            <td style="color:#0284c7;">${sold}</td>
+            <td style="color:#0891b2;">${kept}</td>
+            <td style="color:${waste > 0 ? '#dc2626' : '#15803d'};">${waste}</td>
+          </tr>
+        `;
+      }).join('');
+
+      document.getElementById('btn-next-day').textContent = `Ir para o Dia ${gameState.day + 1} (${getWeekdayName(gameState.day + 1)}) ☀️`;
+      document.getElementById('shop-afford-badge').style.display = canAffordAnyShopItem() ? 'inline-block' : 'none';
+
+      window.DiaDeFeiraStorage.save(gameState);
+      updateHUD();
+    }
+
+    /* ============================================================
+       12. TELA DE MELHORIAS DA BARRACA E NOVOS PRODUTOS (ETAPA 3)
+       ============================================================ */
+    function openShopScreen() {
+      renderShopScreen();
+      showScreen('screen-shop');
+    }
+
+    function switchShopTab(tab) {
+      currentShopTab = tab;
+      document.getElementById('tab-upgrades').classList.toggle('active', tab === 'upgrades');
+      document.getElementById('tab-products').classList.toggle('active', tab === 'products');
+      renderShopScreen();
+    }
+
+    function buyUpgrade(upgradeId) {
+      const up = UPGRADES.find(u => u.id === upgradeId);
+      if (!up || gameState.upgrades[upgradeId]) return;
+      if (up.requires && !gameState.upgrades[up.requires]) return;
+      if (gameState.money < up.cost) {
+        showToast('Dinheiro insuficiente no caixa.');
+        return;
+      }
+
+      gameState.money = roundCents(gameState.money - up.cost);
+      gameState.upgrades[upgradeId] = true;
+      checkAndUnlockBadges();
+      window.DiaDeFeiraStorage.save(gameState);
+
+      SoundEngine.playSuccess();
+      showToast(`🎉 ${up.name} instalada na sua barraca!`);
+      renderShopScreen();
+      updateHUD();
+    }
+
+    function unlockProduct(productId) {
+      const prod = PRODUCTS.find(p => p.id === productId);
+      if (!prod || gameState.unlockedProducts.includes(productId)) return;
+      if (gameState.money < prod.unlockCost) {
+        showToast('Dinheiro insuficiente no caixa.');
+        return;
+      }
+
+      gameState.money = roundCents(gameState.money - prod.unlockCost);
+      gameState.unlockedProducts.push(productId);
+      checkAndUnlockBadges();
+      window.DiaDeFeiraStorage.save(gameState);
+
+      SoundEngine.playSuccess();
+      showToast(`✨ ${prod.name} liberado para vender amanhã!`);
+      renderShopScreen();
+      updateHUD();
+    }
+
+    function renderShopScreen() {
+      document.getElementById('shop-cash-pill').textContent = `💰 ${formatBRL(gameState.money)}`;
+      document.getElementById('shop-stall-preview').innerHTML = getDynamicStallSVG(gameState, gameState.carriedStock, true);
+      document.getElementById('btn-shop-next-day').textContent = `Ir para o Dia ${gameState.day + 1} ☀️`;
+
+      const grid = document.getElementById('shop-grid');
+
+      if (currentShopTab === 'upgrades') {
+        grid.innerHTML = UPGRADES.map(u => {
+          const owned = !!gameState.upgrades[u.id];
+          const lockedByReq = u.requires && !gameState.upgrades[u.requires];
+          const canBuy = !owned && !lockedByReq && gameState.money >= u.cost;
+
+          let actionHTML = '';
+          if (owned) {
+            actionHTML = `<span class="owned-pill">✓ Instalada</span>`;
+          } else if (lockedByReq) {
+            actionHTML = `<button class="btn btn-outline" disabled style="padding:8px 14px; font-size:0.86rem;">Requer Nível 1</button>`;
+          } else {
+            actionHTML = `<button class="btn btn-primary" onclick="buyUpgrade('${u.id}')" ${canBuy ? '' : 'disabled'} style="padding:8px 16px; font-size:0.9rem;">Comprar</button>`;
+          }
+
+          return `
+            <div class="shop-card ${owned ? 'owned' : ''}">
+              <div class="shop-card-top">
+                <div class="shop-icon">${u.icon}</div>
+                <h3>${u.name}</h3>
+              </div>
+              <p>${u.desc}</p>
+              <div class="shop-card-footer">
+                <span class="shop-price">${owned ? 'Conquistada' : formatBRL(u.cost)}</span>
+                ${actionHTML}
+              </div>
+            </div>
+          `;
+        }).join('');
+      } else {
+        const unlockables = PRODUCTS.filter(p => p.unlockCost > 0);
+        grid.innerHTML = unlockables.map(p => {
+          const owned = gameState.unlockedProducts.includes(p.id);
+          const canBuy = !owned && gameState.money >= p.unlockCost;
+          const badge = p.perishable
+            ? `<span class="mini-tag perish">Fresco</span>`
+            : `<span class="mini-tag nonperish">✓ Não estraga</span>`;
+
+          return `
+            <div class="shop-card ${owned ? 'owned' : ''}">
+              <div class="shop-card-top">
+                <div class="product-icon-box" style="background:${p.bg}; width:56px; height:56px;">${getProductSVG(p.id, 40)}</div>
+                <div>
+                  <h3>${p.name}</h3>
+                  <div class="tags-row">${badge}</div>
+                </div>
+              </div>
+              <p>${p.desc}<br><small style="color:#57534e;">Custo médio: ${formatBRL(p.baseCost)} • Sugerido: ${formatBRL(p.suggested)}</small></p>
+              <div class="shop-card-footer">
+                <span class="shop-price">${owned ? 'Liberado' : formatBRL(p.unlockCost)}</span>
+                ${owned
+                  ? `<span class="owned-pill">✓ Liberado</span>`
+                  : `<button class="btn btn-primary" onclick="unlockProduct('${p.id}')" ${canBuy ? '' : 'disabled'} style="padding:8px 16px; font-size:0.9rem;">Desbloquear</button>`
+                }
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    /* ============================================================
+       13. INICIALIZAÇÃO E EVENTOS
+       ============================================================ */
+    function initTitleScreen() {
+      const saved = window.DiaDeFeiraStorage.load();
+      const startBtn = document.getElementById('btn-start-game');
+      const newBtn = document.getElementById('btn-new-game');
+
+      if (saved && saved.day >= 1) {
+        startBtn.textContent = `Continuar (Dia ${saved.day})`;
+        newBtn.style.display = 'inline-block';
+      } else {
+        startBtn.textContent = 'Começar a Feira';
+        newBtn.style.display = 'none';
+      }
+    }
+
+    function advanceToNextDay() {
+      gameState.day += 1;
+      const forecast = gameState.nextForecast || generateForecastForDay(gameState.day);
+      gameState.todayWeather = forecast.weatherId;
+      gameState.todayEvent = forecast.eventId;
+      gameState.nextForecast = generateForecastForDay(gameState.day + 1);
+      window.DiaDeFeiraStorage.save(gameState);
+      prepareMorningDay();
+    }
+
+    function buildRainDrops() {
+      const rainLayer = document.getElementById('rain-layer');
+      if (!rainLayer) return;
+      let html = '';
+      for (let i = 0; i < 34; i++) {
+        const left = (i * 3.1) % 100;
+        const dur = (0.7 + (i % 5) * 0.14).toFixed(2);
+        const delay = ((i % 7) * 0.18).toFixed(2);
+        html += `<div class="rain-drop" style="left:${left}%; animation-duration:${dur}s; animation-delay:-${delay}s;"></div>`;
+      }
+      rainLayer.innerHTML = html;
+    }
+
+    window.onload = function () {
+      SoundEngine.init();
+      document.getElementById('title-bg-svg').innerHTML = getPlazaSceneSVG('agradavel', false);
+      document.getElementById('market-bg-svg').innerHTML = getPlazaSceneSVG('agradavel', false);
+      buildRainDrops();
+      initTitleScreen();
+      window.DiaDeFeiraStorage.updateStatusBadge();
+
+      // Detecta automaticamente se o portal já disponibilizou um CloudSync global
+      if (window.CloudSync && typeof window.CloudSync.save === 'function') {
+        window.DiaDeFeiraStorage.connectCloudSync(window.CloudSync);
+      } else {
+        window.DiaDeFeiraStorage.connectCloudSync({
+          async load(gameId) {
+            const res = await fetch('/api/saves?game=' + encodeURIComponent(gameId), { credentials: 'include' });
+            if (!res.ok) return null;
+            const json = await res.json();
+            if (!json || !json.data) return null;
+            return { ...json.data, updatedAt: json.updatedAt || json.data.updatedAt || 0 };
+          },
+          async save(gameId, payload) {
+            await fetch('/api/saves', {
+              method: 'PUT',
+              credentials: 'include',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                game: gameId,
+                updatedAt: (payload && payload.updatedAt) || Date.now(),
+                data: payload
+              })
+            });
+          }
+        });
+      }
+
+      // Alterna o personagem que passeia ao fundo da praça a cada travessia
+      const passerEl = document.getElementById('bg-passerby');
+      if (passerEl) {
+        passerEl.addEventListener('animationiteration', () => {
+          const nextPasser = CUSTOMER_PROFILES[Math.floor(Math.random() * CUSTOMER_PROFILES.length)];
+          passerEl.innerHTML = getCustomerSVG(nextPasser, 'happy', 70, gameState.todayWeather);
+        });
+      }
+
+      const toggleModal = (id, open) => {
+        document.getElementById(id).classList.toggle('open', open);
+        if (id === 'modal-guide' || id === 'modal-menu') {
+          if (open && marketRunning && !marketPaused) {
+            marketPaused = true;
+            autoPausedByModal = true;
+            document.getElementById('btn-pause-toggle').textContent = '▶ Continuar';
+          } else if (!open && autoPausedByModal) {
+            const anyOpen = document.getElementById('modal-guide').classList.contains('open') ||
+                            document.getElementById('modal-menu').classList.contains('open');
+            if (!anyOpen) {
+              autoPausedByModal = false;
+              marketPaused = false;
+              document.getElementById('btn-pause-toggle').textContent = '⏸ Pausar';
+              if (pendingResumeCallback) {
+                const cb = pendingResumeCallback;
+                pendingResumeCallback = null;
+                cb();
+              }
+            }
+          }
+        }
+      };
+
+      // Botões de som (Tela inicial e HUD)
+      document.getElementById('btn-hud-sound').addEventListener('click', () => SoundEngine.toggleMute());
+      document.getElementById('btn-title-sound').addEventListener('click', () => SoundEngine.toggleMute());
+
+      // Tela inicial
+      document.getElementById('btn-start-game').addEventListener('click', () => {
+        SoundEngine.playClick();
+        const saved = window.DiaDeFeiraStorage.load();
+        gameState = (saved && saved.day >= 1) ? saved : createFreshState();
+        prepareMorningDay();
+      });
+
+      document.getElementById('btn-new-game').addEventListener('click', () => toggleModal('modal-confirm-new', true));
+      document.getElementById('btn-close-confirm-new').addEventListener('click', () => toggleModal('modal-confirm-new', false));
+      document.getElementById('btn-cancel-new').addEventListener('click', () => toggleModal('modal-confirm-new', false));
+      document.getElementById('btn-confirm-new').addEventListener('click', () => {
+        toggleModal('modal-confirm-new', false);
+        window.DiaDeFeiraStorage.clearLocal();
+        gameState = createFreshState();
+        prepareMorningDay();
+      });
+
+      // Guia "Como jogar"
+      document.getElementById('btn-open-guide').addEventListener('click', () => toggleModal('modal-guide', true));
+      document.getElementById('btn-hud-help').addEventListener('click', () => toggleModal('modal-guide', true));
+      document.getElementById('btn-close-guide').addEventListener('click', () => toggleModal('modal-guide', false));
+      document.getElementById('btn-ok-guide').addEventListener('click', () => toggleModal('modal-guide', false));
+
+      // Menu
+      document.getElementById('btn-hud-menu').addEventListener('click', () => {
+        document.getElementById('stat-days').textContent = gameState.stats.totalDays || 0;
+        document.getElementById('stat-profit').textContent = formatBRL(gameState.stats.totalProfit || 0);
+        document.getElementById('stat-saved').textContent = `${gameState.stats.totalSaved || 0} un.`;
+        renderMenuBadges();
+        window.DiaDeFeiraStorage.updateStatusBadge();
+        toggleModal('modal-menu', true);
+      });
+      document.getElementById('btn-close-menu').addEventListener('click', () => toggleModal('modal-menu', false));
+      document.getElementById('btn-menu-resume').addEventListener('click', () => toggleModal('modal-menu', false));
+      document.getElementById('btn-menu-title').addEventListener('click', () => {
+        marketRunning = false;
+        clearTimeout(marketTimer);
+        toggleModal('modal-menu', false);
+        initTitleScreen();
+        showScreen('screen-title');
+      });
+
+      // Compras
+      document.getElementById('btn-clear-cart').addEventListener('click', () => {
+        PRODUCTS.forEach(p => { gameState.cart[p.id] = 0; });
+        renderBuyPhase();
+        updateHUD();
+      });
+
+      document.getElementById('btn-coop-help').addEventListener('click', () => {
+        gameState.money = roundCents(gameState.money + 25);
+        window.DiaDeFeiraStorage.save(gameState);
+        renderBuyPhase();
+        updateHUD();
+        showToast('💛 A Cooperativa da Praça ajudou com +R$ 25,00!');
+      });
+
+      document.getElementById('btn-go-prices').addEventListener('click', () => {
+        renderPricesPhase();
+        showScreen('screen-prices');
+      });
+
+      document.getElementById('btn-back-buy').addEventListener('click', () => {
+        renderBuyPhase();
+        showScreen('screen-buy');
+      });
+
+      document.getElementById('btn-open-stall').addEventListener('click', () => startMarketDay());
+
+      // Controles da feira
+      document.getElementById('btn-pause-toggle').addEventListener('click', (e) => {
+        autoPausedByModal = false;
+        marketPaused = !marketPaused;
+        e.target.textContent = marketPaused ? '▶ Continuar' : '⏸ Pausar';
+        if (!marketPaused && pendingResumeCallback) {
+          const cb = pendingResumeCallback;
+          pendingResumeCallback = null;
+          cb();
+        }
+      });
+
+      document.getElementById('btn-speed-toggle').addEventListener('click', (e) => {
+        marketSpeed = marketSpeed === 1 ? 2 : (marketSpeed === 2 ? 3 : 1);
+        e.target.textContent = `Velocidade: ${marketSpeed}x`;
+      });
+
+      // Negociações
+      document.getElementById('btn-deal-accept').addEventListener('click', () => resolveDeal(true));
+      document.getElementById('btn-deal-refuse').addEventListener('click', () => resolveDeal(false));
+
+      // Hora da Xepa
+      document.getElementById('btn-start-xepa').addEventListener('click', () => startXepaWave());
+      document.getElementById('btn-skip-xepa').addEventListener('click', () => finishDayToSummary());
+
+      // Fechamento e Melhorias
+      document.getElementById('btn-open-shop').addEventListener('click', () => openShopScreen());
+      document.getElementById('btn-next-day').addEventListener('click', () => advanceToNextDay());
+      document.getElementById('btn-shop-back').addEventListener('click', () => {
+        document.getElementById('sum-balance').textContent = formatBRL(gameState.money);
+        document.getElementById('shop-afford-badge').style.display = canAffordAnyShopItem() ? 'inline-block' : 'none';
+        showScreen('screen-summary');
+      });
+      document.getElementById('btn-shop-next-day').addEventListener('click', () => advanceToNextDay());
+    };
+  </script>
+</body>
+</html>

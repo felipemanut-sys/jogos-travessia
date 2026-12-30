@@ -467,6 +467,19 @@
           screenAlt: 'Tela de jogo do Carga Certa — Logística pelo Brasil'
         },
         {
+          id: 'dia-de-feira',
+          title: 'Dia de Feira',
+          category: 'gestao',
+          categoryLabel: 'Economia e Gestão • Fundamental 1 e 2',
+          dailyTag: false,
+          desc: 'Gerencie sua barraquinha na praça, negocie com os fregueses, evite desperdício na Hora da Xepa e faça sua feira crescer!',
+          defaultBadge: 'Feira na Praça',
+          status: 'live',
+          route: '/dia-de-feira/',
+          screenImg: "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 360'%3E%3Cdefs%3E%3ClinearGradient id='sky' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%2360c5f7'/%3E%3Cstop offset='100%25' stop-color='%23e0f4ff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='640' height='360' fill='url(%23sky)'/%3E%3Ccircle cx='545' cy='68' r='34' fill='%23fde047'/%3E%3Crect x='0' y='255' width='640' height='105' fill='%23f5efe6'/%3E%3Crect x='110' y='135' width='420' height='165' rx='10' fill='%2378350f'/%3E%3Crect x='128' y='195' width='384' height='92' rx='8' fill='%23b45309'/%3E%3Cg%3E%3Cpath d='M92,138 L548,138 L532,90 L108,90 Z' fill='%23dc2626'/%3E%3Crect x='144' y='90' width='44' height='48' fill='%23ffffff'/%3E%3Crect x='232' y='90' width='44' height='48' fill='%23ffffff'/%3E%3Crect x='320' y='90' width='44' height='48' fill='%23ffffff'/%3E%3Crect x='408' y='90' width='44' height='48' fill='%23ffffff'/%3E%3Crect x='496' y='90' width='36' height='48' fill='%23ffffff'/%3E%3C/g%3E%3Ccircle cx='182' cy='228' r='16' fill='%23ef4444'/%3E%3Ccircle cx='216' cy='230' r='16' fill='%2322c55e'/%3E%3Ccircle cx='252' cy='228' r='16' fill='%23f59e0b'/%3E%3Ccircle cx='288' cy='230' r='16' fill='%23eab308'/%3E%3Crect x='338' y='204' width='154' height='68' rx='8' fill='%231f3a34' stroke='%239a5b25' stroke-width='4'/%3E%3Ctext x='415' y='234' text-anchor='middle' fill='%23fde047' font-family='sans-serif' font-size='20' font-weight='800'%3EDia de Feira%3C/text%3E%3Ctext x='415' y='256' text-anchor='middle' fill='%23f5efe6' font-family='sans-serif' font-size='12' font-weight='700'%3EEconomia %26 Gest%C3%A3o%3C/text%3E%3C/svg%3E",
+          screenAlt: 'Tela de jogo do Dia de Feira — Economia e Gestão'
+        },
+        {
           id: 'sentinela',
           title: 'Sentinela',
           category: 'estrategia',
@@ -503,7 +516,8 @@
         'super-fight': null,
         'rota-fenicia': null,
         'terra-mansa': null,
-        'carga-certa': null
+        'carga-certa': null,
+        'dia-de-feira': null
       };
 
       function escapeHtml(value) {
@@ -730,6 +744,22 @@
         };
       }
 
+      function summarizeDiaDeFeira(local) {
+        if (!local || typeof local.day !== 'number') return null;
+        const day = Math.max(1, Number(local.day || 1));
+        const money = Number(local.money ?? 0);
+        const rep = Number(local.reputation ?? 3).toFixed(1).replace('.', ',');
+        const moneyFmt = money.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+        return {
+          hasProgress: true,
+          updatedAt: Number(local.updatedAt || 1),
+          badge: `Dia ${day}`,
+          progressText: `Dia ${day} • ${moneyFmt} • ⭐ ${rep}`,
+          heroTitle: 'Volte para sua barraquinha no Dia de Feira.',
+          heroSummary: `Você está no Dia ${day} com ${moneyFmt} em caixa e reputação ${rep} na praça.`
+        };
+      }
+
       function readLocalProgress() {
         const portal = safeReadJson('travessia_portal_v1') || {};
         const bioLocal = safeReadJson('travessia_biosfera_v4');
@@ -740,6 +770,7 @@
         const rfLocal = safeReadJson('rota_fenicia_cap1_v4');
         const tmLocal = safeReadJson('terra_mansa_save_v1');
         const ccLocal = safeReadJson('carga_certa_save_v5');
+        const dfLocal = safeReadJson('dia_de_feira_save_v5');
 
         progressMap.biosfera = summarizeBiosfera(bioLocal, portal.biosfera);
         progressMap.gridzero = summarizeGridZero(gzLocal);
@@ -748,18 +779,20 @@
         progressMap['rota-fenicia'] = summarizeRotaFenicia(rfLocal);
         progressMap['terra-mansa'] = summarizeTerraMansa(tmLocal);
         progressMap['carga-certa'] = summarizeCargaCerta(ccLocal);
+        progressMap['dia-de-feira'] = summarizeDiaDeFeira(dfLocal);
       }
 
       async function fetchCloudProgress() {
         if (!currentUser) return;
         const portal = safeReadJson('travessia_portal_v1') || {};
 
-        const [bioRes, gzRes, atRes, tmRes, ccRes] = await Promise.allSettled([
+        const [bioRes, gzRes, atRes, tmRes, ccRes, dfRes] = await Promise.allSettled([
           fetch('/api/saves?game=biosfera', { credentials: 'include' }).then(r => r.ok ? r.json() : null),
           fetch('/api/saves?game=gridzero', { credentials: 'include' }).then(r => r.ok ? r.json() : null),
           fetch('/api/games/area-tecnica/progress', { credentials: 'include' }).then(r => r.ok ? r.json() : null),
           fetch('/api/saves?game=terra-mansa', { credentials: 'include' }).then(r => r.ok ? r.json() : null),
-          fetch('/api/saves?game=carga-certa', { credentials: 'include' }).then(r => r.ok ? r.json() : null)
+          fetch('/api/saves?game=carga-certa', { credentials: 'include' }).then(r => r.ok ? r.json() : null),
+          fetch('/api/saves?game=dia_de_feira', { credentials: 'include' }).then(r => r.ok ? r.json() : null)
         ]);
 
         if (bioRes.status === 'fulfilled' && bioRes.value && bioRes.value.data) {
@@ -804,10 +837,18 @@
             progressMap['carga-certa'] = summary;
           }
         }
+
+        if (dfRes.status === 'fulfilled' && dfRes.value && dfRes.value.data) {
+          const remoteDf = { ...dfRes.value.data, updatedAt: dfRes.value.updatedAt || dfRes.value.data.updatedAt };
+          const summary = summarizeDiaDeFeira(remoteDf);
+          if (summary && (!progressMap['dia-de-feira'] || summary.updatedAt >= progressMap['dia-de-feira'].updatedAt)) {
+            progressMap['dia-de-feira'] = summary;
+          }
+        }
       }
 
       function getLastPlayedGame() {
-        const liveIds = ['biosfera', 'gridzero', 'area-tecnica', 'super-fight', 'rota-fenicia', 'terra-mansa', 'carga-certa'];
+        const liveIds = ['biosfera', 'gridzero', 'area-tecnica', 'super-fight', 'rota-fenicia', 'terra-mansa', 'carga-certa', 'dia-de-feira'];
         let lastId = null;
         let lastTs = -1;
 
