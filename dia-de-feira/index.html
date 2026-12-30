@@ -1169,6 +1169,63 @@
       pointer-events: none;
     }
 
+    .plaza-scenario-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center bottom;
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0;
+      transition: opacity 0.45s ease;
+    }
+    .plaza-scenario-img.loaded {
+      opacity: 1;
+    }
+
+    /* Spritesheets 3x3 (produtos, melhorias e selos) com fallback automático */
+    .sprite-cell {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background-repeat: no-repeat;
+      background-size: 300% 300%;
+      background-color: #ffffff;
+      border-radius: 10px;
+      overflow: hidden;
+      flex-shrink: 0;
+      vertical-align: middle;
+    }
+    .sprite-prod {
+      background-image: url('./assets/grade-produtos-3x3.webp');
+    }
+    .sprite-upg {
+      background-image: url('./assets/grade-melhorias-selos.webp');
+    }
+    .sprite-cell .sprite-fallback {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 100%;
+    }
+    body.no-sprite-prod .sprite-prod {
+      background-image: none;
+      background-color: transparent;
+    }
+    body.no-sprite-prod .sprite-prod .sprite-fallback {
+      display: inline-flex;
+    }
+    body.no-sprite-upg .sprite-upg {
+      background-image: none;
+      background-color: transparent;
+    }
+    body.no-sprite-upg .sprite-upg .sprite-fallback {
+      display: inline-flex;
+    }
+
     /* Container da Barraca SVG no palco */
     .stall-stage-holder {
       position: absolute;
@@ -3415,6 +3472,51 @@
       return svgs[productId] || '';
     }
 
+    // Posições exatas nas grades 3x3 (colunas/linhas: 0%, 50%, 100%)
+    const PRODUCT_SPRITE_POS = {
+      banana:   '0% 0%',
+      maca:     '50% 0%',
+      tomate:   '100% 0%',
+      alface:   '0% 50%',
+      temperos: '50% 50%',
+      suco:     '100% 50%',
+      coco:     '0% 100%',
+      mel:      '50% 100%',
+      flores:   '100% 100%'
+    };
+    const UPGRADE_SPRITE_POS = {
+      awning:  '0% 0%',
+      sign:    '50% 0%',
+      crates1: '100% 0%',
+      crates2: '0% 50%',
+      cooler1: '50% 50%'
+    };
+    const BADGE_SPRITE_POS = {
+      five_stars:   '100% 50%',
+      first_profit: '0% 100%',
+      zero_waste:   '50% 100%',
+      full_stall:   '100% 100%'
+    };
+
+    function getProductIconHTML(productId, size = 44) {
+      const pos = PRODUCT_SPRITE_POS[productId];
+      const fallback = getProductSVG(productId, size);
+      if (!pos) return fallback;
+      return `<span class="sprite-cell sprite-prod" style="width:${size}px;height:${size}px;background-position:${pos};" aria-hidden="true"><span class="sprite-fallback">${fallback}</span></span>`;
+    }
+
+    function getUpgradeIconHTML(upgradeId, fallbackEmoji, size = 46) {
+      const pos = UPGRADE_SPRITE_POS[upgradeId];
+      if (!pos) return fallbackEmoji;
+      return `<span class="sprite-cell sprite-upg" style="width:${size}px;height:${size}px;background-position:${pos};" aria-hidden="true"><span class="sprite-fallback">${fallbackEmoji}</span></span>`;
+    }
+
+    function getBadgeIconHTML(badgeId, fallbackEmoji, size = 36) {
+      const pos = BADGE_SPRITE_POS[badgeId];
+      if (!pos) return fallbackEmoji;
+      return `<span class="sprite-cell sprite-upg" style="width:${size}px;height:${size}px;background-position:${pos};" aria-hidden="true"><span class="sprite-fallback">${fallbackEmoji}</span></span>`;
+    }
+
     function getVendorSVG(apronKey = 'green', mood = 'idle', weather = 'agradavel', hasAwning = false) {
       const theme = APRON_THEMES[apronKey] || APRON_THEMES.green;
       const effectiveMood = (mood === 'idle' && weather === 'calorao' && !hasAwning) ? 'sweat' : mood;
@@ -4281,7 +4383,7 @@
         const isUnlocked = unlocked.includes(a.id);
         return `
           <div class="badge-card ${isUnlocked ? 'unlocked' : ''}">
-            <span class="badge-icon">${a.icon}</span>
+            <span class="badge-icon">${getBadgeIconHTML(a.id, a.icon, 36)}</span>
             <div class="badge-info">
               <strong>${a.title}</strong>
               <small>${a.desc}</small>
@@ -4552,7 +4654,7 @@
         return `
           <div class="product-card ${qty > 0 || kept > 0 ? 'selected' : ''}">
             <div class="product-top">
-              <div class="product-icon-box" style="background:${p.bg};">${getProductSVG(p.id, 44)}</div>
+              <div class="product-icon-box" style="background:${p.bg};">${getProductIconHTML(p.id, 48)}</div>
               <div class="product-info">
                 <h3>${p.name}</h3>
                 <div class="product-price-today">${formatBRL(costToday)} <small style="font-weight:700; color:#57534e;">/ un.</small></div>
@@ -4670,7 +4772,7 @@
         return `
           <div class="price-row">
             <div class="price-item-left">
-              <div class="price-item-icon">${getProductSVG(p.id, 36)}</div>
+              <div class="price-item-icon">${getProductIconHTML(p.id, 40)}</div>
               <div class="price-item-meta">
                 <h3>${p.name} ${isHot ? '<span class="mini-tag hot" style="vertical-align:middle;">🔥 Em alta!</span>' : ''}</h3>
                 <small>Estoque: ${qty} un. • Custo médio: ${formatBRL(cost)}</small>
@@ -4851,7 +4953,7 @@
         return `
           <div class="price-row">
             <div class="price-item-left">
-              <div class="price-item-icon">${getProductSVG(p.id, 34)}</div>
+              <div class="price-item-icon">${getProductIconHTML(p.id, 38)}</div>
               <div class="price-item-meta">
                 <h3>${p.name}</h3>
                 <small>Restam ${qty} un. • Custo ${formatBRL(cost)}</small>
@@ -5201,7 +5303,7 @@
         actor.classList.remove('walking');
         SoundEngine.playBell();
         svgBox.innerHTML = getCustomerSVG(profile, mood, 80, gameState.todayWeather, { hasBag: buyQty > 0, isLoyal: loyal });
-        document.getElementById('bubble-icon').innerHTML = getProductSVG(product.id, 26);
+        document.getElementById('bubble-icon').innerHTML = getProductIconHTML(product.id, 28);
         document.getElementById('bubble-text').textContent = phrase;
         bubble.classList.add('show');
 
@@ -5551,7 +5653,7 @@
         return `
           <div class="price-row">
             <div class="price-item-left">
-              <div class="price-item-icon">${getProductSVG(p.id, 36)}</div>
+              <div class="price-item-icon">${getProductIconHTML(p.id, 40)}</div>
               <div class="price-item-meta">
                 <h3>${p.name}</h3>
                 <small>Sobraram: ${qty} un. • Custo: ${formatBRL(cost)}</small>
@@ -5913,7 +6015,7 @@
         const waste = wasteByProduct[p.id] || 0;
         return `
           <tr>
-            <td style="display:flex;align-items:center;gap:8px;">${getProductSVG(p.id, 22)} ${p.name}</td>
+            <td style="display:flex;align-items:center;gap:8px;">${getProductIconHTML(p.id, 26)} ${p.name}</td>
             <td>${initQty}</td>
             <td style="color:#0284c7;">${sold}</td>
             <td style="color:#0891b2;">${kept}</td>
@@ -6015,7 +6117,7 @@
           return `
             <div class="shop-card ${owned ? 'owned' : ''}">
               <div class="shop-card-top">
-                <div class="shop-icon">${u.icon}</div>
+                <div class="shop-icon">${getUpgradeIconHTML(u.id, u.icon, 48)}</div>
                 <h3>${u.name}</h3>
               </div>
               <p>${u.desc}</p>
@@ -6038,7 +6140,7 @@
           return `
             <div class="shop-card ${owned ? 'owned' : ''}">
               <div class="shop-card-top">
-                <div class="product-icon-box" style="background:${p.bg}; width:56px; height:56px;">${getProductSVG(p.id, 40)}</div>
+                <div class="product-icon-box" style="background:${p.bg}; width:56px; height:56px;">${getProductIconHTML(p.id, 46)}</div>
                 <div>
                   <h3>${p.name}</h3>
                   <div class="tags-row">${badge}</div>
@@ -6129,6 +6231,7 @@
       document.getElementById('market-bg-svg').innerHTML = getPlazaSceneSVG('agradavel', false, 'market', 0.1);
       buildRainDrops();
       buildPetals();
+      [{src:'./assets/grade-produtos-3x3.webp',cls:'no-sprite-prod'},{src:'./assets/grade-melhorias-selos.webp',cls:'no-sprite-upg'}].forEach(s=>{const im=new Image();im.onerror=()=>document.body.classList.add(s.cls);im.src=s.src;});
       initTitleScreen();
       window.DiaDeFeiraStorage.updateStatusBadge();
 
