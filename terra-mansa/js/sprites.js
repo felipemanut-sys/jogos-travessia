@@ -109,6 +109,235 @@ export const SPRITE_MANIFEST = {
     shadowRx: 27,
     shadowRy: 13,
     shadowOffY: 2
+  },
+  // Lote Final — Árvore Nativa
+  'arvore-nativa': {
+    src: './assets/sprites/arvore-nativa.webp',
+    widthScale: 0.82,
+    anchorY: 0.93,
+    shadowRx: 21,
+    shadowRy: 10.5,
+    shadowOffY: 2
+  },
+  // Lote Final — Plantações
+  lavoura_graos: {
+    src: './assets/sprites/milho-trigo.webp',
+    widthScale: 1.09,
+    anchorY: 0.88,
+    shadowRx: 30,
+    shadowRy: 14.5,
+    shadowOffY: 1
+  },
+  pomar: {
+    src: './assets/sprites/pomar.webp',
+    widthScale: 1.09,
+    anchorY: 0.88,
+    shadowRx: 30,
+    shadowRy: 14.5,
+    shadowOffY: 1
+  },
+  vinhedo: {
+    src: './assets/sprites/vinhedo.webp',
+    widthScale: 1.09,
+    anchorY: 0.88,
+    shadowRx: 30,
+    shadowRy: 14.5,
+    shadowOffY: 1
+  },
+  cafezal: {
+    src: './assets/sprites/cafezal.webp',
+    widthScale: 1.09,
+    anchorY: 0.88,
+    shadowRx: 30,
+    shadowRy: 14.5,
+    shadowOffY: 1
+  },
+  campo_girassol: {
+    src: './assets/sprites/girassois.webp',
+    widthScale: 1.09,
+    anchorY: 0.88,
+    shadowRx: 30,
+    shadowRy: 14.5,
+    shadowOffY: 1
+  },
+  estufa: {
+    src: './assets/sprites/estufa.webp',
+    widthScale: 1.06,
+    anchorY: 0.92,
+    shadowRx: 28,
+    shadowRy: 14,
+    shadowOffY: 2
+  },
+  apiario: {
+    src: './assets/sprites/apiario.webp',
+    widthScale: 1.08,
+    anchorY: 0.88,
+    shadowRx: 29,
+    shadowRy: 14,
+    shadowOffY: 1
+  },
+  // Lote Final — Animais
+  galinheiro: {
+    src: './assets/sprites/galinheiro.webp',
+    widthScale: 1.09,
+    anchorY: 0.89,
+    shadowRx: 30,
+    shadowRy: 14.5,
+    shadowOffY: 1
+  },
+  pasto_vacas: {
+    src: './assets/sprites/pasto-vacas.webp',
+    widthScale: 1.09,
+    anchorY: 0.88,
+    shadowRx: 30,
+    shadowRy: 14.5,
+    shadowOffY: 1
+  },
+  aprisco: {
+    src: './assets/sprites/aprisco.webp',
+    widthScale: 1.09,
+    anchorY: 0.88,
+    shadowRx: 30,
+    shadowRy: 14.5,
+    shadowOffY: 1
+  },
+  cabras: {
+    src: './assets/sprites/capril.webp',
+    widthScale: 1.09,
+    anchorY: 0.88,
+    shadowRx: 30,
+    shadowRy: 14.5,
+    shadowOffY: 1
+  },
+  haras: {
+    src: './assets/sprites/haras.webp',
+    widthScale: 1.09,
+    anchorY: 0.89,
+    shadowRx: 30,
+    shadowRy: 14.5,
+    shadowOffY: 1
+  },
+  piscicultura: {
+    src: './assets/sprites/tanque-peixes.webp',
+    widthScale: 1.09,
+    anchorY: 0.88,
+    shadowRx: 30,
+    shadowRy: 14.5,
+    shadowOffY: 1
+  },
+  // Lote Final — Oficinas & Feira
+  moinho: {
+    src: './assets/sprites/moinho.webp',
+    widthScale: 1.04,
+    anchorY: 0.94,
+    shadowRx: 28,
+    shadowRy: 14,
+    shadowOffY: 2
+  },
+  queijaria: {
+    src: './assets/sprites/queijaria.webp',
+    widthScale: 1.07,
+    anchorY: 0.93,
+    shadowRx: 29,
+    shadowRy: 14.5,
+    shadowOffY: 2
+  },
+  tecelagem: {
+    src: './assets/sprites/tecelagem.webp',
+    widthScale: 1.07,
+    anchorY: 0.93,
+    shadowRx: 29,
+    shadowRy: 14.5,
+    shadowOffY: 2
+  },
+  cafeteria: {
+    src: './assets/sprites/torrefacao.webp',
+    widthScale: 1.07,
+    anchorY: 0.93,
+    shadowRx: 29,
+    shadowRy: 14.5,
+    shadowOffY: 2
+  },
+  armazem: {
+    src: './assets/sprites/paiol.webp',
+    widthScale: 1.08,
+    anchorY: 0.93,
+    shadowRx: 29,
+    shadowRy: 14.5,
+    shadowOffY: 2
+  },
+  feira: {
+    src: './assets/sprites/feira.webp',
+    widthScale: 1.09,
+    anchorY: 0.89,
+    shadowRx: 30,
+    shadowRy: 14.5,
+    shadowOffY: 1
+  },
+  // Lote Final — Infraestrutura & Destaques
+  poco: {
+    src: './assets/sprites/poco.webp',
+    widthScale: 0.96,
+    anchorY: 0.93,
+    shadowRx: 24,
+    shadowRy: 12,
+    shadowOffY: 2
+  },
+  roda_agua: {
+    src: './assets/sprites/roda-dagua.webp',
+    widthScale: 1.06,
+    anchorY: 0.92,
+    shadowRx: 28,
+    shadowRy: 14,
+    shadowOffY: 2
+  },
+  solar: {
+    src: './assets/sprites/painel-solar.webp',
+    widthScale: 1.04,
+    anchorY: 0.89,
+    shadowRx: 27,
+    shadowRy: 13.5,
+    shadowOffY: 1
+  },
+  eolica: {
+    src: './assets/sprites/catavento.webp',
+    widthScale: 0.72,
+    anchorY: 0.96,
+    shadowRx: 17,
+    shadowRy: 8.5,
+    shadowOffY: 2
+  },
+  biodigestor: {
+    src: './assets/sprites/biodigestor.webp',
+    widthScale: 1.04,
+    anchorY: 0.89,
+    shadowRx: 27,
+    shadowRy: 13.5,
+    shadowOffY: 1
+  },
+  poste_solar: {
+    src: './assets/sprites/poste-solar.webp',
+    widthScale: 0.44,
+    anchorY: 0.96,
+    shadowRx: 10,
+    shadowRy: 5,
+    shadowOffY: 2
+  },
+  anfiteatro: {
+    src: './assets/sprites/anfiteatro.webp',
+    widthScale: 1.09,
+    anchorY: 0.89,
+    shadowRx: 30,
+    shadowRy: 14.5,
+    shadowOffY: 1
+  },
+  mirante: {
+    src: './assets/sprites/mirante.webp',
+    widthScale: 1.08,
+    anchorY: 0.93,
+    shadowRx: 29,
+    shadowRy: 14.5,
+    shadowOffY: 2
   }
 };
 
@@ -177,5 +406,6 @@ export class SpriteLoader {
 export function getTreeSpriteKey(kind) {
   if (kind === 1) return 'araucaria';
   if (kind === 2) return 'ipe';
+  if (kind === 3) return 'arvore-nativa';
   return null;
 }
