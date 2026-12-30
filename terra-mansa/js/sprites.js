@@ -92,7 +92,31 @@ export const SPRITE_MANIFEST = {
     shadowRx: 27,
     shadowRy: 13.5,
     shadowOffY: 2
+  },
+  // Rochas de cenário
+  'rocha-1': {
+    src: './assets/sprites/rocha-1.webp',
+    widthScale: 0.62,
+    anchorY: 0.9,
+    shadowRx: 17,
+    shadowRy: 8,
+    shadowOffY: 2
+  },
+  'rocha-2': {
+    src: './assets/sprites/rocha-2.webp',
+    widthScale: 0.66,
+    anchorY: 0.92,
+    shadowRx: 18,
+    shadowRy: 8.5,
+    shadowOffY: 2
   }
+};
+
+export const BACKGROUND_MANIFEST = {
+  amanhecer: { src: './assets/backgrounds/fundo-amanhecer.webp' },
+  meioDia:   { src: './assets/backgrounds/fundo-meio-dia.webp' },
+  porDoSol:  { src: './assets/backgrounds/fundo-por-do-sol.webp' },
+  noite:     { src: './assets/backgrounds/fundo-noite.webp' }
 };
 
 export class SpriteLoader {
