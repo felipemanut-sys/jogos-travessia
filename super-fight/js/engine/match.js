@@ -665,6 +665,22 @@ export function updateMatch(rawDt) {
 
   updateProjectiles(dt);
   tickEffects(rawDt);
+
+  // Sincroniza brilho reativo do botão SUPER no celular (apenas quando o estado muda)
+  const supBtn = document.getElementById('btnTouchSuper');
+  if (supBtn && f1) {
+    const finNow = game.phase === 'finishWindow' && !!(game.finisher && game.finisher.winner === f1);
+    const readyNow = finNow || f1.superMeter >= MAX_SUPER;
+    if (supBtn.dataset.ready !== String(readyNow)) {
+      supBtn.dataset.ready = String(readyNow);
+      supBtn.classList.toggle('super-ready', readyNow);
+    }
+    if (supBtn.dataset.fin !== String(finNow)) {
+      supBtn.dataset.fin = String(finNow);
+      supBtn.classList.toggle('finalize-now', finNow);
+      supBtn.textContent = finNow ? 'FINALIZE!' : 'SUPER';
+    }
+  }
 }
 
 registerFighterCallbacks({ onKO: handleKO });

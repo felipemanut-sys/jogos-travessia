@@ -44,8 +44,10 @@ export const keysJust = new Set();
 export const touchDown = new Set();
 export const touchJust = new Set();
 export const doubleTap = new Set();
+export const touchDoubleTap = new Set();
 
 const lastTap = {};
+const lastTouchDirTap = { left: 0, right: 0 };
 
 export function getP1Keys() {
   return p1Keys;
@@ -113,15 +115,33 @@ export function clearFrameInputs() {
   keysJust.clear();
   touchJust.clear();
   doubleTap.clear();
+  touchDoubleTap.clear();
 }
 
 const activePointers = new Map();
+const stickActs = new Set();
+let stickPointerId = null;
+let stickElRef = null;
+let stickKnobRef = null;
 
 function syncTouchDown() {
   touchDown.clear();
+  for (const act of stickActs) touchDown.add(act);
   for (const entry of activePointers.values()) {
     for (const act of entry.acts) touchDown.add(act);
   }
+}
+
+function resetStick() {
+  stickPointerId = null;
+  stickActs.clear();
+  if (stickElRef) {
+    stickElRef.classList.remove('active', 'dir-left', 'dir-right', 'dir-up', 'dir-down');
+  }
+  if (stickKnobRef) {
+    stickKnobRef.style.transform = 'translate(0px, 0px)';
+  }
+  syncTouchDown();
 }
 
 function clearAllInputs() {
@@ -130,10 +150,97 @@ function clearAllInputs() {
     entry.btn.classList.remove('pressed');
   }
   activePointers.clear();
-  touchDown.clear();
+  resetStick();
 }
 
 export function initTouchControls({ onFirstTouch } = {}) {
+  const stick = document.getElementById('touchStick');
+  const knob = document.getElementById('touchStickKnob');
+  stickElRef = stick;
+  stickKnobRef = knob;
+
+  if (stick && knob) {
+    const updateStickFromPoint = (clientX, clientY, isInitial = false) => {
+      const rect = stick.getBoundingClientRect();
+      const cx = rect.left + rect.width * 0.5;
+      const cy = rect.top + rect.height * 0.5;
+      const maxR = rect.width * 0.34;
+      const dead = 12;
+
+      let dx = clientX - cx;
+      let dy = clientY - cy;
+      const dist = Math.hypot(dx, dy);
+      if (dist > maxR && dist > 0) {
+        dx = (dx / dist) * maxR;
+        dy = (dy / dist) * maxR;
+      }
+      knob.style.transform = `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px)`;
+
+      const next = new Set();
+      if (dist >= dead) {
+        const ang = Math.atan2(dy, dx);
+        const deg = (ang * 180) / Math.PI;
+        if (deg > -67.5 && deg < 67.5) next.add('right');
+        if (deg > 112.5 || deg < -112.5) next.add('left');
+        if (deg < -22.5 && deg > -157.5) next.add('up');
+        if (deg > 22.5 && deg < 157.5) next.add('down');
+      }
+
+      // Detecta toque duplo para Dash (esquerda/direita) e registra transições em touchJust
+      const now = performance.now();
+      for (const dir of next) {
+        if (!stickActs.has(dir)) {
+          touchJust.add(dir);
+          if (isInitial && (dir === 'left' || dir === 'right')) {
+            if (lastTouchDirTap[dir] && now - lastTouchDirTap[dir] < 270) {
+              touchDoubleTap.add(dir);
+              lastTouchDirTap[dir] = 0;
+            } else {
+              lastTouchDirTap[dir] = now;
+            }
+          }
+        }
+      }
+
+      stickActs.clear();
+      for (const dir of next) stickActs.add(dir);
+
+      stick.classList.toggle('dir-left', stickActs.has('left'));
+      stick.classList.toggle('dir-right', stickActs.has('right'));
+      stick.classList.toggle('dir-up', stickActs.has('up'));
+      stick.classList.toggle('dir-down', stickActs.has('down'));
+      syncTouchDown();
+    };
+
+    stick.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      if (onFirstTouch) onFirstTouch();
+      stickPointerId = e.pointerId;
+      stick.classList.add('active');
+      try {
+        stick.setPointerCapture(e.pointerId);
+      } catch {
+        // Ignora captura não suportada
+      }
+      updateStickFromPoint(e.clientX, e.clientY, true);
+    });
+
+    stick.addEventListener('pointermove', (e) => {
+      if (e.pointerId !== stickPointerId) return;
+      e.preventDefault();
+      updateStickFromPoint(e.clientX, e.clientY, false);
+    });
+
+    const releaseStick = (e) => {
+      if (e.pointerId !== stickPointerId) return;
+      resetStick();
+    };
+    stick.addEventListener('pointerup', releaseStick);
+    stick.addEventListener('pointercancel', releaseStick);
+    stick.addEventListener('lostpointercapture', releaseStick);
+    stick.addEventListener('contextmenu', (e) => e.preventDefault());
+  }
+
   const buttons = document.querySelectorAll('.touch-btn');
   buttons.forEach((btn) => {
     const rawAct = btn.dataset.act || '';

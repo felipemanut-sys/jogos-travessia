@@ -4,7 +4,7 @@ import { HERO_SPECS, AI_PROFILES } from '../data/roster.js';
 import { getFighterSpec } from '../data/alt-costumes.js';
 import { SFX } from '../audio/sfx.js';
 import { getRecords, saveRecords, unlockMedal, triggerHaptic } from '../storage/persistence.js';
-import { getP1Keys, keysDown, keysJust, touchDown, touchJust, doubleTap } from '../input/controls.js';
+import { getP1Keys, keysDown, keysJust, touchDown, touchJust, doubleTap, touchDoubleTap } from '../input/controls.js';
 import { spawnComicImpact, spawnDust, spawnSparks, spawnArc, spawnBlockShield, spawnCrack, spawnThemeFx } from './combat.js';
 import { updateFighterAI } from './ai.js';
 
@@ -150,8 +150,8 @@ export class Fighter {
     }
 
     const k = getP1Keys();
-    const dL = doubleTap.has(k.left);
-    const dR = doubleTap.has(k.right);
+    const dL = doubleTap.has(k.left) || touchDoubleTap.has('left');
+    const dR = doubleTap.has(k.right) || touchDoubleTap.has('right');
     return {
       left: keysDown.has(k.left) || touchDown.has('left'),
       right: keysDown.has(k.right) || touchDown.has('right'),

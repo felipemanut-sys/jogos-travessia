@@ -302,23 +302,19 @@
   <footer id="controlsFooter" class="controls-footer"></footer>
 
   <div class="touch-controls" id="touchControls" aria-label="Controles de toque">
-    <div class="touch-dpad" aria-label="Direcional">
-      <button class="touch-btn diag" data-act="up-left" type="button" aria-label="Pular para esquerda">↖</button>
-      <button class="touch-btn dir" data-act="up" type="button" aria-label="Pular">▲</button>
-      <button class="touch-btn diag" data-act="up-right" type="button" aria-label="Pular para direita">↗</button>
-      <button class="touch-btn dir" data-act="left" type="button" aria-label="Esquerda">◀</button>
-      <span class="dpad-hub" aria-hidden="true"></span>
-      <button class="touch-btn dir" data-act="right" type="button" aria-label="Direita">▶</button>
-      <button class="touch-btn diag" data-act="down-left" type="button" aria-label="Agachar esquerda">↙</button>
-      <button class="touch-btn dir" data-act="down" type="button" aria-label="Agachar">▼</button>
-      <button class="touch-btn diag" data-act="down-right" type="button" aria-label="Agachar direita">↘</button>
+    <div class="touch-stick" id="touchStick" role="application" aria-label="Direcional analógico 8 direções">
+      <span class="stick-arrow up" aria-hidden="true">▲</span>
+      <span class="stick-arrow down" aria-hidden="true">▼</span>
+      <span class="stick-arrow left" aria-hidden="true">◀</span>
+      <span class="stick-arrow right" aria-hidden="true">▶</span>
+      <span class="stick-knob" id="touchStickKnob" aria-hidden="true"></span>
     </div>
     <div class="touch-actions" aria-label="Botões de ação">
-      <button class="touch-btn grab" data-act="grab" type="button">AGARRAR</button>
-      <button class="touch-btn sup" data-act="super" type="button">SUPER</button>
-      <button class="touch-btn atk" data-act="punch" type="button">SOCO</button>
-      <button class="touch-btn atk" data-act="kick" type="button">CHUTE</button>
+      <button class="touch-btn sup" id="btnTouchSuper" data-act="super" type="button">SUPER</button>
       <button class="touch-btn esp" data-act="special" type="button">ESP</button>
+      <button class="touch-btn grab" data-act="grab" type="button">AGARRAR</button>
+      <button class="touch-btn atk punch" data-act="punch" type="button">SOCO</button>
+      <button class="touch-btn atk kick" data-act="kick" type="button">CHUTE</button>
     </div>
   </div>
 
