@@ -1704,68 +1704,95 @@ export class IsometricRenderer {
     }
 
     if (isBridge) {
-      // Sombra da ponte projetada sobre o espelho do rio
-      ctx.fillStyle = 'rgba(12, 34, 48, 0.36)';
-      ctx.beginPath();
-      ctx.ellipse(sx, sy + 5 * z, 22 * z, 10 * z, 0, 0, Math.PI * 2);
-      ctx.fill();
-
       // Direção principal da ponte
       const first = connected[0] || { mx: TILE_W * 0.25 * z, my: TILE_H * 0.25 * z };
       const ang = Math.atan2(first.my, first.mx);
-      const len = 18 * z;
+      const len = 19 * z;
       const dx = Math.cos(ang) * len;
       const dy = Math.sin(ang) * len;
-      const px = -Math.sin(ang) * 8.5 * z;
-      const py = Math.cos(ang) * 8.5 * z;
+      const px = -Math.sin(ang) * 9.0 * z;
+      const py = Math.cos(ang) * 9.0 * z;
+      const deckY = -2.2 * z;
 
-      // Tabuleiro de madeira
-      ctx.fillStyle = '#9c683a';
+      // Sombra sutil projetada na água abaixo do tabuleiro
+      ctx.fillStyle = 'rgba(10, 32, 46, 0.34)';
       ctx.beginPath();
-      ctx.moveTo(sx - dx - px, sy - dy - py - 2 * z);
-      ctx.lineTo(sx + dx - px, sy + dy - py - 2 * z);
-      ctx.lineTo(sx + dx + px, sy + dy + py - 2 * z);
-      ctx.lineTo(sx - dx + px, sy - dy + py - 2 * z);
+      ctx.moveTo(sx - dx - px, sy - dy - py + 5.2 * z);
+      ctx.lineTo(sx + dx - px, sy + dy - py + 5.2 * z);
+      ctx.lineTo(sx + dx + px, sy + dy + py + 5.2 * z);
+      ctx.lineTo(sx - dx + px, sy - dy + py + 5.2 * z);
       ctx.closePath();
       ctx.fill();
 
-      // Tábuas transversais
-      ctx.strokeStyle = 'rgba(72, 42, 18, 0.55)';
-      ctx.lineWidth = Math.max(0.9, 1.2 * z);
-      for (let k = -3; k <= 3; k++) {
-        const f = k / 3.4;
+      // Longarinas laterais escuras sob o tabuleiro (espessura)
+      ctx.fillStyle = '#5e391c';
+      ctx.beginPath();
+      ctx.moveTo(sx - dx + px, sy - dy + py + deckY);
+      ctx.lineTo(sx + dx + px, sy + dy + py + deckY);
+      ctx.lineTo(sx + dx + px, sy + dy + py + deckY + 2.8 * z);
+      ctx.lineTo(sx - dx + px, sy - dy + py + deckY + 2.8 * z);
+      ctx.closePath();
+      ctx.fill();
+
+      // Tabuleiro de madeira quente
+      ctx.fillStyle = '#a36e3e';
+      ctx.beginPath();
+      ctx.moveTo(sx - dx - px, sy - dy - py + deckY);
+      ctx.lineTo(sx + dx - px, sy + dy - py + deckY);
+      ctx.lineTo(sx + dx + px, sy + dy + py + deckY);
+      ctx.lineTo(sx - dx + px, sy - dy + py + deckY);
+      ctx.closePath();
+      ctx.fill();
+
+      // Tábuas transversais marcadas com leve variação de tom
+      for (let k = -4; k <= 4; k++) {
+        const f = k / 4.4;
+        const plankShade = tileHash(tile.x + k, tile.y, 149) > 0.5 ? 'rgba(218, 174, 120, 0.22)' : 'rgba(68, 38, 16, 0.52)';
+        ctx.strokeStyle = plankShade;
+        ctx.lineWidth = Math.max(0.9, 1.3 * z);
         ctx.beginPath();
-        ctx.moveTo(sx + dx * f - px, sy + dy * f - py - 2 * z);
-        ctx.lineTo(sx + dx * f + px, sy + dy * f + py - 2 * z);
+        ctx.moveTo(sx + dx * f - px, sy + dy * f - py + deckY);
+        ctx.lineTo(sx + dx * f + px, sy + dy * f + py + deckY);
         ctx.stroke();
       }
 
-      // Guarda-corpos laterais com mourões
-      ctx.strokeStyle = '#6c4221';
-      ctx.lineWidth = Math.max(1.3, 1.8 * z);
+      // Postes e guarda-corpos laterais em madeira
       for (const side of [-1, 1]) {
         const ox = px * side;
         const oy = py * side;
-        ctx.beginPath();
-        ctx.moveTo(sx - dx + ox, sy - dy + oy - 7 * z);
-        ctx.lineTo(sx + dx + ox, sy + dy + oy - 7 * z);
-        ctx.stroke();
-        for (const f of [-0.85, 0, 0.85]) {
+        ctx.strokeStyle = '#5a3519';
+        ctx.lineWidth = Math.max(1.5, 2.2 * z);
+        ctx.lineCap = 'round';
+        for (const f of [-0.9, -0.3, 0.3, 0.9]) {
           ctx.beginPath();
-          ctx.moveTo(sx + dx * f + ox, sy + dy * f + oy - 2 * z);
-          ctx.lineTo(sx + dx * f + ox, sy + dy * f + oy - 8 * z);
+          ctx.moveTo(sx + dx * f + ox, sy + dy * f + oy + deckY + 0.5 * z);
+          ctx.lineTo(sx + dx * f + ox, sy + dy * f + oy + deckY - 6.8 * z);
           ctx.stroke();
         }
+        ctx.strokeStyle = '#7c4c26';
+        ctx.lineWidth = Math.max(1.3, 1.9 * z);
+        ctx.beginPath();
+        ctx.moveTo(sx - dx * 0.94 + ox, sy - dy * 0.94 + oy + deckY - 5.6 * z);
+        ctx.lineTo(sx + dx * 0.94 + ox, sy + dy * 0.94 + oy + deckY - 5.6 * z);
+        ctx.stroke();
+        ctx.strokeStyle = 'rgba(224, 184, 134, 0.36)';
+        ctx.lineWidth = Math.max(0.7, 0.9 * z);
+        ctx.beginPath();
+        ctx.moveTo(sx - dx * 0.94 + ox, sy - dy * 0.94 + oy + deckY - 6.2 * z);
+        ctx.lineTo(sx + dx * 0.94 + ox, sy + dy * 0.94 + oy + deckY - 6.2 * z);
+        ctx.stroke();
       }
       return;
     }
 
-    // Estradas de terra e pedra em perspectiva 2:1 verdadeira (sem pontas arredondadas gordas!)
-    const roadW = (isDirt ? 14.5 : 14) * z;
-    const vergeW = roadW + (isDirt ? 5.2 : 3.6) * z;
-    const vergeColor = isDirt ? 'rgba(136, 108, 66, 0.34)' : 'rgba(84, 92, 96, 0.42)';
-    const bedColor = isDirt ? '#c8a36c' : '#a4acb0';
-    const crownColor = isDirt ? 'rgba(226, 200, 150, 0.42)' : 'rgba(224, 230, 234, 0.36)';
+    // Estradas de terra e pedra em perspectiva 2:1 verdadeira
+    const hRoad = tileHash(tile.x, tile.y, 47);
+    const roadW = (isDirt ? 14.5 + (hRoad - 0.5) * 1.4 : 14) * z;
+    const vergeW = roadW + (isDirt ? 5.8 : 3.6) * z;
+    const dirtTone = Math.round((hRoad - 0.5) * 14);
+    const vergeColor = isDirt ? 'rgba(116, 86, 52, 0.30)' : 'rgba(84, 92, 96, 0.42)';
+    const bedColor = isDirt ? shadeHex('#b88d5c', dirtTone) : '#a4acb0';
+    const crownColor = isDirt ? 'rgba(216, 184, 132, 0.34)' : 'rgba(224, 230, 234, 0.36)';
 
     ctx.save();
     ctx.translate(sx, sy);
@@ -1791,53 +1818,87 @@ export class IsometricRenderer {
         ctx.lineTo(tx, ty);
         ctx.stroke();
       }
-      // Para pontas soltas (1 conexão), afunila suavemente para dentro da grama
       if (connected.length === 1) {
         const c = connected[0];
         ctx.beginPath();
         ctx.moveTo(0, 0);
-        ctx.lineTo(-c.mx * 0.22, -c.my * 2 * 0.22);
+        ctx.lineTo(-c.mx * 0.24, -c.my * 2 * 0.24);
         ctx.lineWidth = width * 0.62;
         ctx.stroke();
       } else {
         ctx.fillStyle = strokeCol;
         ctx.beginPath();
-        ctx.arc(0, 0, width * 0.48, 0, Math.PI * 2);
+        ctx.arc(0, 0, width * 0.49, 0, Math.PI * 2);
         ctx.fill();
       }
     };
 
     // 1. Acostamento orgânico suave
-    drawRibbon(vergeColor, vergeW, 1.03);
+    drawRibbon(vergeColor, vergeW, 1.04);
     // 2. Leito principal
-    drawRibbon(bedColor, roadW, 1.03);
+    drawRibbon(bedColor, roadW, 1.04);
     // 3. Coroa central levemente iluminada pelo sol
-    drawRibbon(crownColor, roadW * 0.42, 0.96);
+    drawRibbon(crownColor, roadW * 0.40, 0.96);
 
-    // 4. Trilhos sutis de carroça na estrada de terra ou paralelepípedos na estrada de pedra
+    // 4. Detalhes de superfície: trilhos/tufos/pedrinhas (terra) ou paralelepípedos (pedra)
     if (isDirt) {
-      ctx.strokeStyle = 'rgba(130, 94, 52, 0.22)';
-      ctx.lineWidth = Math.max(1.1, 1.6 * z);
+      // Manchas irregulares de terra batida mais úmida para quebrar a aparência lisa
+      ctx.fillStyle = 'rgba(132, 94, 54, 0.18)';
+      for (let k = 0; k < 2; k++) {
+        const ox = (tileHash(tile.x, tile.y, 121 + k) - 0.5) * 14 * z;
+        const oy = (tileHash(tile.x, tile.y, 127 + k) - 0.5) * 14 * z;
+        ctx.beginPath();
+        ctx.ellipse(ox, oy, (4.0 + k * 1.4) * z, (2.8 + k) * z, tileHash(tile.x, tile.y, 131 + k) * Math.PI, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Dois trilhos sutis de roda acompanhando as conexões reais (N/S/L/O)
+      ctx.strokeStyle = 'rgba(116, 78, 42, 0.28)';
+      ctx.lineWidth = Math.max(1.0, 1.5 * z);
       for (const c of connected) {
         const vx = c.mx;
         const vy = c.my * 2;
         const len = Math.hypot(vx, vy) || 1;
-        const nx = (-vy / len) * 3.4 * z;
-        const ny = (vx / len) * 3.4 * z;
+        const nx = (-vy / len) * 3.3 * z;
+        const ny = (vx / len) * 3.3 * z;
         ctx.beginPath();
-        ctx.moveTo(nx, ny);
+        ctx.moveTo(nx * 0.85, ny * 0.85);
         ctx.lineTo(vx + nx, vy + ny);
-        ctx.moveTo(-nx, -ny);
+        ctx.moveTo(-nx * 0.85, -ny * 0.85);
         ctx.lineTo(vx - nx, vy - ny);
         ctx.stroke();
       }
-      // Pedrinhas delicadas nas bordas
-      ctx.fillStyle = 'rgba(124, 96, 58, 0.42)';
-      for (let k = 0; k < 3; k++) {
-        const px = (tileHash(tile.x, tile.y, 61 + k) - 0.5) * 18 * z;
-        const py = (tileHash(tile.x, tile.y, 71 + k) - 0.5) * 18 * z;
+
+      // Pedrinhas e tufos de grama no acostamento para fundir com o gramado
+      ctx.fillStyle = 'rgba(112, 86, 56, 0.45)';
+      for (let k = 0; k < 4; k++) {
+        const ang = tileHash(tile.x, tile.y, 61 + k) * Math.PI * 2;
+        const dist = (7.2 + tileHash(tile.x, tile.y, 71 + k) * 4.5) * z;
         ctx.beginPath();
-        ctx.arc(px, py, 1.4 * z, 0, Math.PI * 2);
+        ctx.arc(Math.cos(ang) * dist, Math.sin(ang) * dist, (1.1 + (k % 2) * 0.5) * z, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Pequenos tufos de grama encostando nas bordas externas não conectadas
+      const connectedDirs = new Set();
+      for (let i = 0; i < 4; i++) {
+        const d = CARDINAL_DIRS[i];
+        const nt = this.sim.tiles[tile.y + d.dy]?.[tile.x + d.dx];
+        if (nt && nt.building && BUILDINGS[nt.building.type]?.isRoad) connectedDirs.add(i);
+      }
+      ctx.fillStyle = 'rgba(84, 128, 52, 0.55)';
+      for (let i = 0; i < 4; i++) {
+        if (connectedDirs.has(i)) continue;
+        const d = CARDINAL_DIRS[i];
+        const npos = this.tileToScreen(tile.x + d.dx, tile.y + d.dy, tile.elev);
+        const mx = (npos.sx - sx) * 0.5;
+        const my = (npos.sy - sy) * 0.5;
+        const len = Math.hypot(mx, my * 2) || 1;
+        const bx = (mx / len) * (roadW * 0.56);
+        const by = ((my * 2) / len) * (roadW * 0.56);
+        const sway = (tileHash(tile.x, tile.y, 137 + i) - 0.5) * 4 * z;
+        ctx.beginPath();
+        ctx.ellipse(bx + sway, by, 2.8 * z, 2.0 * z, i * 0.8, 0, Math.PI * 2);
         ctx.fill();
       }
     } else if (isStone) {
@@ -2660,25 +2721,105 @@ export class IsometricRenderer {
     const list = this.sim?.carts;
     if (!Array.isArray(list) || list.length === 0) return;
     const z = this.zoom;
-    for (const c of list) {
+    for (let i = 0; i < list.length; i++) {
+      const c = list[i];
       const tx = Math.max(0, Math.min(GRID_SIZE - 1, Math.floor(c.x)));
       const ty = Math.max(0, Math.min(GRID_SIZE - 1, Math.floor(c.y)));
       const tile = this.sim.tiles[ty]?.[tx];
       if (!tile) continue;
       const { sx, sy } = this.tileToScreen(c.x - 0.5, c.y - 0.5, tile.elev);
-      ctx.fillStyle = 'rgba(0,0,0,0.22)';
+
+      // Determina a direção real do movimento em espaço de tela isométrico
+      let vx = (c.targetX !== undefined ? c.targetX + 0.5 : c.x) - c.x;
+      let vy = (c.targetY !== undefined ? c.targetY + 0.5 : c.y) - c.y;
+      if (Math.hypot(vx, vy) < 0.04 && c.prevX !== undefined && c.prevY !== undefined) {
+        vx = (c.targetX ?? c.tx ?? tx) - c.prevX;
+        vy = (c.targetY ?? c.ty ?? ty) - c.prevY;
+      }
+      const p0 = this.tileToScreen(0, 0, 0);
+      const p1 = this.tileToScreen(vx || 1, vy || 0, 0);
+      const dirX = p1.sx - p0.sx;
+      const dirY = p1.sy - p0.sy;
+      const facingRight = dirX >= 0;
+      const bob = Math.abs(Math.sin((c.phase || 0) * 0.9)) * 0.55 * z;
+      const cargoKind = ((c.id ?? i) + (tileHash(i, 7, 307) > 0.5 ? 1 : 0)) % 2;
+
+      ctx.save();
+      ctx.translate(sx, sy);
+
+      // Sombra suave no chão acompanhando a direção da carroça
+      ctx.fillStyle = 'rgba(20, 32, 18, 0.26)';
       ctx.beginPath();
-      ctx.ellipse(sx, sy + 1 * z, 6.5 * z, 3.2 * z, 0, 0, Math.PI * 2);
+      ctx.ellipse(0.5 * z, 1.4 * z, 8.2 * z, 3.6 * z, (dirY / Math.max(1, Math.hypot(dirX, dirY))) * 0.35, 0, Math.PI * 2);
       ctx.fill();
-      ctx.fillStyle = '#7c4a26';
-      ctx.fillRect(sx - 5 * z, sy - 5.5 * z, 10 * z, 4.8 * z);
-      ctx.fillStyle = '#4a2b14';
+
+      if (!facingRight) ctx.scale(-1, 1);
+
+      // Varal dianteiro em madeira apontando para frente
+      ctx.strokeStyle = '#5c381c';
+      ctx.lineWidth = Math.max(1.0, 1.4 * z);
+      ctx.lineCap = 'round';
       ctx.beginPath();
-      ctx.arc(sx - 3 * z, sy - 0.8 * z, 1.7 * z, 0, Math.PI * 2);
-      ctx.arc(sx + 3 * z, sy - 0.8 * z, 1.7 * z, 0, Math.PI * 2);
+      ctx.moveTo(5.0 * z, -2.6 * z - bob);
+      ctx.lineTo(10.0 * z, -1.6 * z - bob * 0.4);
+      ctx.stroke();
+
+      // Roda traseira (ligeiramente mais escura para dar volume)
+      ctx.fillStyle = '#3c2412';
+      ctx.beginPath();
+      ctx.arc(-3.6 * z, -1.6 * z, 2.2 * z, 0, Math.PI * 2);
       ctx.fill();
-      ctx.fillStyle = c.cargoColor;
-      ctx.fillRect(sx - 3.6 * z, sy - 8 * z, 7.2 * z, 3.2 * z);
+
+      // Caixa/carroceria de madeira marrom quente
+      ctx.fillStyle = '#8b572d';
+      ctx.fillRect(-6.0 * z, -6.2 * z - bob, 11.4 * z, 4.8 * z);
+      ctx.fillStyle = '#6e4220';
+      ctx.fillRect(-6.0 * z, -2.8 * z - bob, 11.4 * z, 1.4 * z);
+      // Ripas laterais sutis
+      ctx.strokeStyle = '#543218';
+      ctx.lineWidth = Math.max(0.6, 0.85 * z);
+      ctx.beginPath();
+      ctx.moveTo(-6.0 * z, -4.2 * z - bob);
+      ctx.lineTo(5.4 * z, -4.2 * z - bob);
+      ctx.stroke();
+
+      // Carga pequena: sacos bege de grãos ou caixotes de colheita
+      if (cargoKind === 0) {
+        ctx.fillStyle = '#d8c398';
+        ctx.beginPath();
+        ctx.ellipse(-2.0 * z, -6.8 * z - bob, 2.8 * z, 2.0 * z, -0.1, 0, Math.PI * 2);
+        ctx.ellipse(2.0 * z, -6.6 * z - bob, 2.6 * z, 1.9 * z, 0.12, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#ede0c0';
+        ctx.beginPath();
+        ctx.ellipse(-2.4 * z, -7.2 * z - bob, 1.5 * z, 0.9 * z, 0, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        ctx.fillStyle = '#b9834b';
+        ctx.fillRect(-4.2 * z, -8.8 * z - bob, 4.2 * z, 3.0 * z);
+        ctx.fillStyle = '#c9965c';
+        ctx.fillRect(0.2 * z, -8.4 * z - bob, 3.8 * z, 2.6 * z);
+        ctx.strokeStyle = '#6c4220';
+        ctx.lineWidth = Math.max(0.5, 0.7 * z);
+        ctx.strokeRect(-4.2 * z, -8.8 * z - bob, 4.2 * z, 3.0 * z);
+        ctx.strokeRect(0.2 * z, -8.4 * z - bob, 3.8 * z, 2.6 * z);
+      }
+
+      // Roda dianteira escura com cubo central claro
+      ctx.fillStyle = '#472a14';
+      ctx.beginPath();
+      ctx.arc(3.0 * z, -1.2 * z, 2.4 * z, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#a07246';
+      ctx.beginPath();
+      ctx.arc(3.0 * z, -1.2 * z, 0.8 * z, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#8f6239';
+      ctx.beginPath();
+      ctx.arc(-3.6 * z, -1.6 * z, 0.7 * z, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
     }
   }
 
@@ -2686,28 +2827,68 @@ export class IsometricRenderer {
     const list = this.sim?.citizens;
     if (!Array.isArray(list) || list.length === 0) return;
     const z = this.zoom;
-    for (const c of list) {
+    const outfits = ['#c89b3c', '#b66144', '#6b7e48', '#4d6f8a', '#dfd4bc', '#8f6848'];
+    const pants = ['#5c4a38', '#415568', '#685947', '#4e5840'];
+
+    for (let i = 0; i < list.length; i++) {
+      const c = list[i];
       const tx = Math.max(0, Math.min(GRID_SIZE - 1, Math.floor(c.x)));
       const ty = Math.max(0, Math.min(GRID_SIZE - 1, Math.floor(c.y)));
       const tile = this.sim.tiles[ty]?.[tx];
       if (!tile) continue;
       const { sx, sy } = this.tileToScreen(c.x - 0.5, c.y - 0.5, tile.elev);
-      const bob = Math.abs(Math.sin(c.phase)) * 1.6 * z;
-      ctx.fillStyle = 'rgba(0,0,0,0.22)';
+
+      const seed = Number.isFinite(c.id) ? c.id : i;
+      const moving = c.targetX !== undefined && c.targetY !== undefined
+        ? Math.hypot(c.targetX + 0.5 - c.x, c.targetY + 0.5 - c.y) > 0.04
+        : true;
+      const phase = c.phase || 0;
+      const step = moving ? Math.sin(phase) : 0;
+      const bob = moving ? Math.abs(step) * 0.95 * z : 0;
+
+      const tunicColor = outfits[Math.floor(tileHash(seed, 3, 401) * outfits.length)];
+      const legColor = pants[Math.floor(tileHash(seed, 5, 409) * pants.length)];
+      const hasStrawHat = tileHash(seed, 9, 419) < 0.55;
+
+      // Sombra elíptica suave no chão
+      ctx.fillStyle = 'rgba(20, 32, 18, 0.25)';
       ctx.beginPath();
-      ctx.ellipse(sx, sy + 1 * z, 3.2 * z, 1.5 * z, 0, 0, Math.PI * 2);
+      ctx.ellipse(sx, sy + 0.9 * z, 2.8 * z, 1.3 * z, 0, 0, Math.PI * 2);
       ctx.fill();
 
-      ctx.fillStyle = c.shirt;
-      ctx.fillRect(sx - 2 * z, sy - 6 * z - bob, 4 * z, 5.5 * z);
-      ctx.fillStyle = '#f3d0b5';
+      // Perninhas compactas alternando quando em movimento
+      ctx.fillStyle = legColor;
+      ctx.fillRect(sx - 1.35 * z, sy - 2.3 * z + step * 0.65 * z, 1.05 * z, 2.4 * z);
+      ctx.fillRect(sx + 0.3 * z, sy - 2.3 * z - step * 0.65 * z, 1.05 * z, 2.4 * z);
+
+      // Tronco compacto em paleta rural natural
+      ctx.fillStyle = tunicColor;
       ctx.beginPath();
-      ctx.arc(sx, sy - 8 * z - bob, 2.2 * z, 0, Math.PI * 2);
+      ctx.ellipse(sx, sy - 3.9 * z - bob, 1.95 * z, 2.15 * z, 0, 0, Math.PI * 2);
       ctx.fill();
-      ctx.fillStyle = '#d9b574';
+
+      // Cabeça proporcional
+      ctx.fillStyle = '#efc8a6';
       ctx.beginPath();
-      ctx.ellipse(sx, sy - 9.6 * z - bob, 3.0 * z, 1.1 * z, 0, 0, Math.PI * 2);
+      ctx.arc(sx, sy - 6.7 * z - bob, 1.55 * z, 0, Math.PI * 2);
       ctx.fill();
+
+      // Chapéu de palha ou cabelo escuro (variação determinística)
+      if (hasStrawHat) {
+        ctx.fillStyle = '#d9b96f';
+        ctx.beginPath();
+        ctx.ellipse(sx, sy - 7.7 * z - bob, 2.75 * z, 0.95 * z, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#c4a154';
+        ctx.beginPath();
+        ctx.ellipse(sx, sy - 8.1 * z - bob, 1.45 * z, 0.85 * z, 0, Math.PI, 0);
+        ctx.fill();
+      } else {
+        ctx.fillStyle = '#3b2b20';
+        ctx.beginPath();
+        ctx.arc(sx, sy - 7.15 * z - bob, 1.55 * z, Math.PI * 0.95, Math.PI * 0.05);
+        ctx.fill();
+      }
     }
   }
 
