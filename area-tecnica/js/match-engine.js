@@ -37,7 +37,9 @@ import {
   getMatchImportance,
   updateCareerRecordsAfterMatch,
   advanceCalendarAfterMyMatch,
-  maybeTriggerBetweenRoundEvent
+  maybeTriggerBetweenRoundEvent,
+  recordH2H,
+  checkAchievements
 } from './season.js';
 import {
   renderSubModalHTML,
@@ -612,7 +614,7 @@ const MatchEngine = (() => {
     crisisTimer = setTimeout(() => {
       crisisTimer = null;
       if (st && st.period !== 'Fim de Jogo') {
-        openSubs(crisisObj);
+        if (!st._fastSim) openSubs(crisisObj);
       }
     }, 550);
   }
@@ -963,12 +965,26 @@ const MatchEngine = (() => {
 
     const others = advanceCalendarAfterMyMatch(st.ctx, { hg: st.hg, ag: st.ag, penH, penA });
     updateBoardConfidenceAfterMatch(s, st.ctx, win, draw, st.userIsHome, imp);
+    recordH2H(s, oppClub.id, myG, oppG);
     updateCareerRecordsAfterMatch(s, {
       myClub, oppClub, myG, oppG, win, draw,
       isHome: st.userIsHome, fans: homeFans, rev: homeRev,
       matchScorers: Object.values(st.userMatchScorers || {}),
       year: s.season.year
     });
+    const newAchs = checkAchievements(s, { myG, oppG, win, draw });
+    const achHtml = newAchs.length ? newAchs.map(a =>
+      `<div style="margin-top:8px;padding:7px 10px;border-radius:8px;background:rgba(229,185,76,0.18);border:1px solid rgba(229,185,76,0.45);font-size:0.78rem;">🎖️ <strong>Conquista:</strong> ${a.icon} ${a.name} (+50 XP)</div>`
+    ).join('') : '';
+    const pressHtml = `
+      <div class="post-press-box" id="postPressBox">
+        <div class="kicker" style="margin-bottom:6px;">🎙️ Coletiva Pós-Jogo (1 clique)</div>
+        <div class="post-press-btns">
+          <button type="button" class="btn btn-secondary btn-sm" data-action="post-press" data-val="praise">👏 Elogiar grupo</button>
+          <button type="button" class="btn btn-secondary btn-sm" data-action="post-press" data-val="focus">🔥 Cobrar foco</button>
+          <button type="button" class="btn btn-secondary btn-sm" data-action="post-press" data-val="fans">🏟️ Valorizar torcida</button>
+        </div>
+      </div>`;
     CloudSync.save(s);
     const tot = st.possH + st.possA, hp = Math.round(st.possH / tot * 100);
 
@@ -1048,7 +1064,8 @@ const MatchEngine = (() => {
         <div style="display:flex;justify-content:space-between;"><strong>${st.foulsH}</strong><span style="color:var(--muted);">Faltas</span><strong>${st.foulsA}</strong></div>
       </div>
       ${mvpHtml}${ratingsHtml}
-      ${ticketHtml}${bonusHtml}${xpHtml}
+      ${pressHtml}
+      ${ticketHtml}${bonusHtml}${xpHtml}${achHtml}
       ${others.length ? `<div style="margin-top:10px;font-size:0.75rem;color:var(--muted);"><strong>Outros resultados:</strong> ${others.join(' • ')}</div>` : ''}
       <button class="btn btn-primary" style="width:100%;margin-top:14px;" data-action="ft-done">Continuar Temporada</button>
     `);
@@ -1125,6 +1142,28 @@ const MatchEngine = (() => {
       }
       updateUI();
       ensureLoop();
+    },
+    simulateToEnd: () => {
+      if (!st || st.period === 'Fim de Jogo') return;
+      st._fastSim = true;
+      st._inSubs = false;
+      closeSubModalDOM();
+      const htBar = document.getElementById('halftimeBar');
+      if (htBar) htBar.classList.add('hidden');
+      if (st.period === 'Intervalo') st.period = '2º Tempo';
+      const endMin = 90 + (st.extra || 3);
+      while (st.min < endMin) {
+        st.min += 1;
+        if (st.period === '1º Tempo' && st.min >= 45) {
+          st.period = '2º Tempo';
+        }
+        simMinute();
+      }
+      st.period = 'Fim de Jogo';
+      st.speed = 0;
+      st._fastSim = false;
+      updateUI();
+      endMatch();
     },
     setSpeed: v => {
       if (!st) return;

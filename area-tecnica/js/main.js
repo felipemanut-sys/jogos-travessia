@@ -32,6 +32,7 @@ import {
   updateScoutFilter,
   runScoutReport,
   signPreContract,
+  checkAchievements,
   registerSeasonHooks
 } from './season.js';
 import { MatchEngine, registerMatchHooks } from './match-engine.js';
@@ -413,6 +414,7 @@ document.addEventListener('click', e => {
     case 'sign-pre-contract': {
       const res = signPreContract(App.save, el.dataset.pid, el.dataset.cid);
       if (!res.ok) { showToast(res.msg); break; }
+      checkAchievements(App.save);
       CloudSync.save(App.save);
       closeModal();
       renderMarket();
@@ -432,6 +434,7 @@ document.addEventListener('click', e => {
     case 'hire-scout': {
       const res = hireScout(App.save, el.dataset.tier);
       if (!res.ok) { showToast(res.msg); break; }
+      checkAchievements(App.save);
       CloudSync.save(App.save);
       showToast(`🔭 ${res.scout.name} contratado! Relatório inicial pronto.`);
       renderHub();
@@ -470,22 +473,31 @@ document.addEventListener('click', e => {
     }
     case 'open-nego': openNegotiation(el.dataset.pid, el.dataset.cid); break;
     case 'do-buy': {
-      const amt = Number(el.dataset.amt), ch = Number(el.dataset.chance), { pid, cid } = App._nego;
+      const amt = Number(el.dataset.amt), baseCh = Number(el.dataset.chance), { pid, cid } = App._nego;
       const win = getTransferWindowStatus(App.save.season.date);
       if (cid !== 'FA' && !win.open) { closeModal(); showToast(win.label); return; }
       if (App.save.cash < amt) return;
+      const yearsEl = document.getElementById('negoYears');
+      const salEl = document.getElementById('negoSalaryMult');
+      const years = yearsEl ? Math.max(1, Math.min(4, Number(yearsEl.value) || 3)) : 3;
+      const salMult = salEl ? (Number(salEl.value) || 1) : 1;
+      const salBonus = salMult > 1 ? 0.12 : salMult < 1 ? -0.10 : 0;
+      const ch = baseCh >= 1 ? 1 : Math.max(0.1, Math.min(0.98, baseCh + salBonus));
       if (Math.random() <= ch) {
         const src = cid === 'FA' ? App.save.freeAgents : App.save.squads[cid];
         const idx = src.findIndex(x => x.id === pid);
         if (idx >= 0) {
           const [p] = src.splice(idx, 1);
           p.num = 21 + Math.floor(Math.random() * 70);
+          p.contract = years;
+          const baseSal = p.salary || Math.max(15000, Math.round((p.ovr - 50) * 6500));
+          p.salary = Math.round(baseSal * salMult);
           App.save.squads[App.save.myClubId].push(p);
           if (amt > 0) addLedger(`Contratação de ${p.short}`, -amt);
-          CloudSync.save(App.save); closeModal(); renderMarket(); showToast(`${p.short} contratado!`);
+          CloudSync.save(App.save); closeModal(); renderMarket(); showToast(`${p.name} contratado (${years}a • ${fmtMoney(p.salary)}/mês)!`);
         }
       } else {
-        closeModal(); showToast('Proposta recusada pelo clube!');
+        closeModal(); showToast('Proposta recusada pelo clube/empresário!');
       }
       break;
     }
@@ -594,13 +606,58 @@ document.addEventListener('click', e => {
         App.save.squads[o.buyerId].push(p);
         addLedger(`Venda de ${p.short} para ${getClub(o.buyerId).name}`, o.offer);
         if (o.offer > App.save.career.biggestSale.val) App.save.career.biggestSale = { val: o.offer, txt: `${p.short} (${fmtMoney(o.offer)})` };
+        checkAchievements(App.save);
         CloudSync.save(App.save); showToast(`Venda concluída: ${fmtMoney(o.offer)}!`);
       }
       closeModal(); renderHub();
       break;
     }
+    case 'counter-ai-offer': {
+      const o = App._aiOffer;
+      if (!o) { closeModal(); break; }
+      const negLvl = (App.save.manager && App.save.manager.skills && App.save.manager.skills.negociacao) || 1;
+      const chance = Math.min(0.85, 0.52 + (negLvl - 1) * 0.06);
+      if (Math.random() <= chance) {
+        const sq = App.save.squads[App.save.myClubId];
+        const idx = sq.findIndex(p => p.id === o.playerId);
+        if (idx >= 0) {
+          const [p] = sq.splice(idx, 1);
+          const finalAmt = o.counterOffer || Math.round(o.offer * 1.2);
+          App.save.squads[o.buyerId].push(p);
+          addLedger(`Venda de ${p.short} para ${getClub(o.buyerId).name} (+20%)`, finalAmt);
+          if (finalAmt > App.save.career.biggestSale.val) App.save.career.biggestSale = { val: finalAmt, txt: `${p.short} (${fmtMoney(finalAmt)})` };
+          checkAchievements(App.save);
+          CloudSync.save(App.save); showToast(`💬 Contraproposta aceita! Vendido por ${fmtMoney(finalAmt)}!`);
+        }
+      } else {
+        showToast(`${getClub(o.buyerId).name} recusou a contraproposta e desistiu do negócio.`);
+      }
+      closeModal(); renderHub();
+      break;
+    }
+    case 'post-press': {
+      const s = App.save;
+      const val = el.dataset.val;
+      const mySq = (s.squads && s.squads[s.myClubId]) || [];
+      let headline = '';
+      if (val === 'praise') {
+        mySq.forEach(p => { p.moral = Math.min(100, (p.moral || 75) + 3); });
+        headline = '👏 "Orgulho deste grupo!" — Moral do elenco +3';
+      } else if (val === 'focus') {
+        if (s.board) s.board.confidence = Math.min(100, (s.board.confidence || 68) + 3);
+        headline = '🔥 "Temos que manter o foco total." — Confiança da Diretoria +3%';
+      } else {
+        s.fansSupport = Math.min(100, (s.fansSupport || 70) + 4);
+        headline = '🏟️ "A torcida foi o 12º jogador!" — Apoio da Torcida +4%';
+      }
+      const box = document.getElementById('postPressBox');
+      if (box) box.innerHTML = `<div class="kicker" style="margin-bottom:4px;">🎙️ Coletiva Pós-Jogo</div><div style="font-size:0.78rem;color:var(--emerald);font-weight:700;">${headline}</div>`;
+      CloudSync.save(s);
+      break;
+    }
     // Controles da partida
     case 'm-speed': MatchEngine.setSpeed(Number(el.dataset.val)); break;
+    case 'm-sim-end': MatchEngine.simulateToEnd(); break;
     case 'm-posture': MatchEngine.setPosture(el.dataset.val); break;
     case 'm-style': MatchEngine.setStyle(el.dataset.val); break;
     case 'm-timeline-tip': MatchEngine.showTimelineTip(el.dataset.tip); break;

@@ -43,7 +43,8 @@ import {
   sortTable,
   SCOUT_TIERS,
   ensureScoutingState,
-  findMarketPlayer
+  findMarketPlayer,
+  ACHIEVEMENTS
 } from './season.js';
 
 const DOW_SHORT = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
@@ -332,6 +333,7 @@ function renderCentral() {
         </div>
       </div>
       <div class="rival-report-mini">
+        ${rep.h2h ? `<div class="rr-row tabular"><span>⚔️ <strong>Confronto Direto (H2H):</strong> ${rep.h2h.w}V ${rep.h2h.d}E ${rep.h2h.l}D • Último: <strong>${rep.h2h.last}</strong></span></div>` : ''}
         <div class="rr-row">
           <span><strong>${rep.formation}</strong> • ${rep.postureLbl} (${rep.styleLbl})</span>
           <span class="tabular" style="color:var(--gold);font-weight:800;">⭐ ${rep.star.name} (${rep.star.pos} ${rep.star.ovr})</span>
@@ -830,6 +832,7 @@ function renderTacticsBoard() {
           <div class="rr-row"><span><strong>Formação / Estilo:</strong> ${rep.formation} • ${rep.postureLbl} (${rep.styleLbl})</span></div>
           <div class="rr-row"><span><strong>Principal Destaque:</strong> ⭐ ${rep.star.name} (${rep.star.pos} • OVR ${rep.star.ovr})</span></div>
           <div class="rr-row"><span><strong>Situação:</strong> ${rep.pos ? `${rep.pos}º na Série ${rep.div} (${rep.pts} pts)` : `Série ${rep.div}`}</span><div class="form-pills">${fHtml}</div></div>
+          <div class="rr-row"><span><strong>⚔️ Histórico (H2H):</strong> ${rep.h2h ? `${rep.h2h.w}V ${rep.h2h.d}E ${rep.h2h.l}D • Último: ${rep.h2h.last}` : 'Primeiro confronto na carreira'}</span></div>
           <div class="rr-tip">💡 ${rep.tip}</div>
         </div>
       `;
@@ -2033,13 +2036,31 @@ function openNegotiation(pid, cid) {
   const disc = Math.max(0.82, 1 - (negLvl - 1) * 0.04);
   const low = Math.round(p.value * 0.85 * disc), fair = Math.round(p.value * disc), high = Math.round(p.value * 1.18 * disc);
   const loanFee = Math.max(40000, Math.round(p.value * 0.12 * disc));
+  const baseSal = p.salary || Math.max(15000, Math.round((p.ovr - 50) * 6500));
   openModal(`
     <span class="kicker">Negociação de Transferência</span>
     <h3 style="margin:6px 0;">${p.name} (${p.pos} • OVR ${p.ovr})</h3>
-    <p style="font-size:0.82rem;color:var(--muted);margin-bottom:14px;">
+    <p style="font-size:0.82rem;color:var(--muted);margin-bottom:10px;">
       Clube atual: ${cid === 'FA' ? 'Agente Livre' : getClub(cid).name} • Seu caixa: <strong style="color:var(--gold);">${fmtMoney(s.cash)}</strong>
     </p>
-    <div style="display:flex;flex-direction:column;gap:8px;">
+    <div class="nego-terms-grid">
+      <label>Duração do Contrato
+        <select id="negoYears">
+          <option value="1">1 temporada</option>
+          <option value="2">2 temporadas</option>
+          <option value="3" selected>3 temporadas</option>
+          <option value="4">4 temporadas</option>
+        </select>
+      </label>
+      <label>Proposta Salarial/mês
+        <select id="negoSalaryMult">
+          <option value="0.9">Econômico (${fmtMoney(Math.round(baseSal * 0.9))}) • -10% aceite</option>
+          <option value="1" selected>Padrão (${fmtMoney(baseSal)})</option>
+          <option value="1.15">Generoso (${fmtMoney(Math.round(baseSal * 1.15))}) • +12% aceite</option>
+        </select>
+      </label>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:8px;margin-top:10px;">
       ${p.value === 0 ? `<button class="btn btn-primary" data-action="do-buy" data-amt="0" data-chance="1">Assinar Contrato Gratuito</button>` : `
         <button class="btn btn-secondary" data-action="do-buy" data-amt="${low}" data-chance="0.35" ${s.cash < low ? 'disabled' : ''}>Oferta Abaixo — ${fmtMoney(low)} (35% chance)</button>
         <button class="btn btn-primary" data-action="do-buy" data-amt="${fair}" data-chance="0.78" ${s.cash < fair ? 'disabled' : ''}>Oferta Justa — ${fmtMoney(fair)} (78% chance)</button>
@@ -2324,6 +2345,24 @@ function renderCareer() {
         </div>
       </div>
     ` : ''}
+    <div style="margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,0.08);">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <span class="kicker">🎖️ Conquistas do Técnico</span>
+        <span class="tabular" style="font-size:0.72rem;color:var(--gold);font-weight:800;">${(c.achievements || []).length}/${ACHIEVEMENTS.length}</span>
+      </div>
+      <div class="ach-grid">
+        ${ACHIEVEMENTS.map(a => {
+          const got = Array.isArray(c.achievements) && c.achievements.includes(a.id);
+          return `<div class="ach-tile ${got ? 'unlocked' : ''}">
+            <span class="ach-ico">${a.icon}</span>
+            <div>
+              <strong>${a.name}</strong>
+              <div style="font-size:0.68rem;color:var(--muted);">${a.desc}</div>
+            </div>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>
   `;
   document.getElementById('careerHistory').innerHTML = c.history.length ? `
     <table><thead><tr><th>Ano</th><th>Clube</th><th>Divisão</th><th>Pos.</th></tr></thead><tbody>

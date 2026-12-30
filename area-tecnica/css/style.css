@@ -2110,3 +2110,78 @@ body.has-sidebar #appHeader { display: none; }
   gap: 3px;
 }
 .award-row strong { color: var(--gold); font-size: 0.78rem; }
+
+/* === NEGOCIAÇÃO DE CONTRATO & SALÁRIO === */
+.nego-terms-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  background: rgba(15, 23, 42, 0.5);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 8px;
+  padding: 8px 10px;
+}
+@media (max-width: 520px) {
+  .nego-terms-grid { grid-template-columns: 1fr; }
+}
+.nego-terms-grid label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.7rem;
+  color: var(--muted);
+}
+.nego-terms-grid select {
+  font-size: 0.76rem;
+  padding: 5px 7px;
+}
+
+/* === COLETIVA PÓS-JOGO === */
+.post-press-box {
+  margin-top: 10px;
+  padding: 9px 10px;
+  border-radius: 8px;
+  background: rgba(15, 23, 42, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+.post-press-btns {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+@media (max-width: 520px) {
+  .post-press-btns { grid-template-columns: 1fr; }
+}
+
+/* === CONQUISTAS DO TÉCNICO === */
+.ach-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+@media (max-width: 640px) {
+  .ach-grid { grid-template-columns: 1fr; }
+}
+.ach-tile {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  opacity: 0.55;
+  font-size: 0.76rem;
+}
+.ach-tile.unlocked {
+  opacity: 1;
+  background: rgba(229, 185, 76, 0.1);
+  border-color: rgba(229, 185, 76, 0.35);
+}
+.ach-tile.unlocked strong {
+  color: var(--gold);
+}
+.ach-ico {
+  font-size: 1.25rem;
+  flex-shrink: 0;
+}

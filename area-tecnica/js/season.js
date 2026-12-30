@@ -826,7 +826,8 @@ function getOpponentReport(save, oppId) {
     pts,
     games,
     form,
-    tip
+    tip,
+    h2h: (save && save.career && save.career.h2h && save.career.h2h[oppId]) || null
   };
 }
 
@@ -1938,21 +1939,25 @@ function triggerDilemmaModal() {
 function triggerAiOfferModal() {
   const s = App.save;
   const sq = s.squads[s.myClubId];
-  const target = sq.find(p => p.forSale) || sq[Math.floor(Math.random() * 11)];
+  const forSaleP = sq.find(p => p.forSale);
+  const hotP = [...sq].sort((a, b) => ((b.goals || 0) * 3 + b.ovr) - ((a.goals || 0) * 3 + a.ovr))[0];
+  const target = forSaleP || (Math.random() < 0.55 && hotP ? hotP : sq[Math.floor(Math.random() * Math.min(11, sq.length))]);
   const buyer = CLUBS.filter(c => c.id !== s.myClubId)[Math.floor(Math.random() * 25)];
   const negLvl = (s.manager && s.manager.skills && s.manager.skills.negociacao) || 1;
   const offer = Math.round(target.value * (1.05 + Math.random() * 0.35) * (1 + (negLvl - 1) * 0.04));
-  App._aiOffer = { playerId: target.id, buyerId: buyer.id, offer };
+  const counterOffer = Math.round(offer * 1.2);
+  App._aiOffer = { playerId: target.id, buyerId: buyer.id, offer, counterOffer, countered: false };
   openModal(`
     <span class="kicker">📩 Proposta Oficial Recebida</span>
     <h3 style="margin:6px 0 8px;">${buyer.name} quer ${target.name}</h3>
     <p style="font-size:0.86rem;color:var(--muted);margin-bottom:14px;">
-      Posição: <strong>${target.pos}</strong> • OVR <strong>${target.ovr}</strong> • Idade ${target.age} anos.<br/>
+      Posição: <strong>${target.pos}</strong> • OVR <strong>${target.ovr}</strong> • Idade ${target.age} anos${target.goals ? ` • ${target.goals} gols` : ''}.<br/>
       Valor ofertado: <strong style="color:var(--gold);font-size:1rem;">${fmtMoney(offer)}</strong>
     </p>
-    <div style="display:flex;gap:10px;justify-content:flex-end;">
-      <button class="btn btn-secondary" data-action="close-modal">Recusar</button>
-      <button class="btn btn-primary" data-action="accept-ai-offer">Aceitar Venda</button>
+    <div style="display:flex;flex-direction:column;gap:8px;">
+      <button class="btn btn-primary" data-action="accept-ai-offer">✅ Aceitar Venda (${fmtMoney(offer)})</button>
+      <button class="btn btn-gold" data-action="counter-ai-offer">💬 Pedir +20% (${fmtMoney(counterOffer)})</button>
+      <button class="btn btn-secondary btn-sm" data-action="close-modal">Recusar</button>
     </div>
   `);
 }
@@ -2301,6 +2306,8 @@ function ensureScoutingState(save) {
   if (!Array.isArray(save.preContracts)) save.preContracts = [];
   if (save.preContracts.length > 15) save.preContracts.length = 15;
   if (save.career && !Array.isArray(save.career.seasonAwards)) save.career.seasonAwards = [];
+  if (save.career && (!save.career.h2h || typeof save.career.h2h !== 'object')) save.career.h2h = {};
+  if (save.career && !Array.isArray(save.career.achievements)) save.career.achievements = [];
 }
 
 function toggleWatchlist(save, pid) {
@@ -2537,7 +2544,69 @@ function computeSeasonAwards(save) {
   return record;
 }
 
+const ACHIEVEMENTS = [
+  { id: 'first_win', icon: '🎯', name: 'Primeira Vitória', desc: 'Conquiste sua primeira vitória na carreira.' },
+  { id: 'streak_5', icon: '🔥', name: 'Embalado (5V)', desc: 'Vença 5 partidas consecutivas.' },
+  { id: 'streak_10', icon: '⚡', name: 'Imparável (10V)', desc: 'Vença 10 partidas consecutivas.' },
+  { id: 'goleada_4', icon: '💥', name: 'Show de Bola', desc: 'Vença uma partida por 4 ou mais gols de diferença.' },
+  { id: 'clean_sheet_5', icon: '🧤', name: 'Muralha', desc: 'Alcance 5 vitórias sem sofrer gols na carreira.' },
+  { id: 'big_sale', icon: '💎', name: 'Negociador Nato', desc: 'Venda um jogador por R$ 5M ou mais.' },
+  { id: 'bosman', icon: '✍️', name: 'Olho no Mercado', desc: 'Assine seu primeiro pré-contrato (Lei Bosman).' },
+  { id: 'scouts_3', icon: '🔭', name: 'Rede Completa', desc: 'Mantenha 3 olheiros ativos simultaneamente.' },
+  { id: 'copa_title', icon: '🏆', name: 'Rei do Mata-Mata', desc: 'Conquiste o título da Copa do Brasil.' },
+  { id: 'league_title', icon: '👑', name: 'Campeão Nacional', desc: 'Conquiste o título de qualquer Série do Brasileirão.' }
+];
+
+function recordH2H(save, oppId, myG, oppG) {
+  if (!save || !oppId) return null;
+  ensureScoutingState(save);
+  const map = save.career.h2h;
+  const cur = map[oppId] || { w: 0, d: 0, l: 0, last: '' };
+  if (myG > oppG) cur.w++;
+  else if (myG < oppG) cur.l++;
+  else cur.d++;
+  cur.last = `${myG}×${oppG}`;
+  map[oppId] = cur;
+  return cur;
+}
+
+function checkAchievements(save, ctx = {}) {
+  if (!save || !save.career) return [];
+  ensureScoutingState(save);
+  const unlocked = new Set(save.career.achievements);
+  const newly = [];
+  const grant = id => {
+    if (unlocked.has(id)) return;
+    const def = ACHIEVEMENTS.find(a => a.id === id);
+    if (!def) return;
+    unlocked.add(id);
+    save.career.achievements.push(id);
+    newly.push(def);
+    grantManagerXp(save, 50, `Conquista: ${def.name}`);
+    pushNews(save, `🎖️ Conquista desbloqueada: ${def.icon} ${def.name} (+50 XP)!`);
+  };
+
+  if ((save.career.wins || 0) >= 1) grant('first_win');
+  if ((save.career.bestStreak || 0) >= 5) grant('streak_5');
+  if ((save.career.bestStreak || 0) >= 10) grant('streak_10');
+  if (ctx.myG !== undefined && ctx.oppG !== undefined && (ctx.myG - ctx.oppG) >= 4) grant('goleada_4');
+  if (ctx.win && ctx.oppG === 0) {
+    save.career.cleanSheets = (Number(save.career.cleanSheets) || 0) + 1;
+  }
+  if ((save.career.cleanSheets || 0) >= 5) grant('clean_sheet_5');
+  if (save.career.biggestSale && save.career.biggestSale.val >= 5_000_000) grant('big_sale');
+  if (Array.isArray(save.preContracts) && save.preContracts.length > 0) grant('bosman');
+  if (Array.isArray(save.scouts) && save.scouts.length >= 3) grant('scouts_3');
+  const trophies = Array.isArray(save.career.trophies) ? save.career.trophies : [];
+  if (trophies.some(t => /Copa do Brasil/i.test(t.title || ''))) grant('copa_title');
+  if (trophies.some(t => /Brasileirão/i.test(t.title || ''))) grant('league_title');
+  return newly;
+}
+
 export {
+  ACHIEVEMENTS,
+  recordH2H,
+  checkAchievements,
   SCOUT_TIERS,
   ensureScoutingState,
   toggleWatchlist,
