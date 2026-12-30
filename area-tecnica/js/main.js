@@ -676,6 +676,7 @@ window.addEventListener('resize', () => MatchEngine.resize());
 
 // Inicialização segura para script type="module"
 async function boot() {
+  renderHome();
   const loaded = await CloudSync.load();
   if (loaded && loaded.myClubId && loaded.season) {
     App.save = migrateSave(loaded);
