@@ -26,6 +26,11 @@ import {
   buyLoanedPlayer,
   TACTIC_PRESETS,
   restTiredSquad,
+  toggleWatchlist,
+  hireScout,
+  fireScout,
+  updateScoutFilter,
+  runScoutReport,
   registerSeasonHooks
 } from './season.js';
 import { MatchEngine, registerMatchHooks } from './match-engine.js';
@@ -44,6 +49,7 @@ import {
   openPlayerModal,
   renderComps,
   renderMarket,
+  openMarketPlayerModal,
   openNegotiation,
   renderYouth,
   renderFinance,
@@ -398,7 +404,46 @@ document.addEventListener('click', e => {
       break;
     }
     case 'set-comp-view': App.compView = el.dataset.val; renderComps(); break;
+    case 'set-mkt-subtab': App.mktSubTab = el.dataset.sub; renderMarket(); break;
     case 'set-mkt-mode': App.mktMode = el.dataset.val; renderMarket(); break;
+    case 'open-mkt-player': openMarketPlayerModal(el.dataset.pid, el.dataset.cid); break;
+    case 'toggle-watch': {
+      const added = toggleWatchlist(App.save, el.dataset.pid);
+      CloudSync.save(App.save);
+      showToast(added ? '⭐ Adicionado à lista de observação' : 'Removido dos observados');
+      if (el.dataset.refreshModal !== undefined) {
+        openMarketPlayerModal(el.dataset.pid, el.dataset.refreshModal);
+      }
+      renderMarket();
+      break;
+    }
+    case 'hire-scout': {
+      const res = hireScout(App.save, el.dataset.tier);
+      if (!res.ok) { showToast(res.msg); break; }
+      CloudSync.save(App.save);
+      showToast(`🔭 ${res.scout.name} contratado! Relatório inicial pronto.`);
+      renderHub();
+      renderMarket();
+      break;
+    }
+    case 'fire-scout': {
+      if (fireScout(App.save, el.dataset.sid)) {
+        CloudSync.save(App.save);
+        showToast('Olheiro dispensado.');
+        renderMarket();
+      }
+      break;
+    }
+    case 'refresh-scout': {
+      const sc = (App.save.scouts || []).find(x => x.id === el.dataset.sid);
+      if (sc) {
+        runScoutReport(App.save, sc);
+        CloudSync.save(App.save);
+        showToast(`📋 Lista de ${sc.name} atualizada (${sc.reports.length} atletas).`);
+        renderMarket();
+      }
+      break;
+    }
     case 'clear-mkt-filters': {
       const sEl = document.getElementById('mktSearch'); if (sEl) sEl.value = '';
       const pEl = document.getElementById('mktPos'); if (pEl) pEl.value = 'ALL';
@@ -597,6 +642,14 @@ const mktSearchEl = document.getElementById('mktSearch');
 if (mktSearchEl) mktSearchEl.addEventListener('input', renderMarket);
 const mktSortEl = document.getElementById('mktSort');
 if (mktSortEl) mktSortEl.addEventListener('change', e => { App.mktSort = e.target.value; renderMarket(); });
+document.addEventListener('change', e => {
+  const el = e.target;
+  if (!el || !el.dataset || !el.dataset.scoutFilter || !el.dataset.sid) return;
+  const key = el.dataset.scoutFilter;
+  const val = (key === 'maxAge' || key === 'minOvr') ? Number(el.value) : el.value;
+  updateScoutFilter(App.save, el.dataset.sid, { [key]: val });
+  CloudSync.save(App.save);
+});
 const squadSortEl = document.getElementById('squadSortSelect');
 if (squadSortEl) squadSortEl.addEventListener('change', e => { App.squadSort = e.target.value; renderSquadFull(); });
 document.getElementById('clubSearch').addEventListener('input', renderClubSelect);

@@ -1819,3 +1819,148 @@ body.has-sidebar #appHeader { display: none; }
 .cb-trophy { font-size: 2rem; line-height: 1; }
 .cb-champ-card strong { font-size: 0.84rem; color: var(--gold); }
 .cb-champ-card span { font-size: 0.68rem; color: var(--muted); }
+
+/* === CENTRAL DE MERCADO & OLHEIROS === */
+.subtab-badge {
+  display: inline-block;
+  margin-left: 4px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 0.66rem;
+  font-weight: 800;
+  background: rgba(255, 255, 255, 0.12);
+  color: var(--gold);
+}
+.mkt-player-link {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: var(--text, #f8fafc);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.mkt-player-link:hover strong {
+  color: var(--gold);
+  text-decoration: underline;
+}
+.btn-star {
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 6px;
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1;
+  padding: 4px 7px;
+  cursor: pointer;
+  margin-right: 4px;
+  vertical-align: middle;
+}
+.btn-star.active {
+  color: var(--gold);
+  border-color: rgba(251, 191, 36, 0.45);
+  background: rgba(251, 191, 36, 0.12);
+}
+.exp-badge {
+  display: inline-block;
+  margin-left: 4px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-size: 0.64rem;
+  font-weight: 700;
+  background: rgba(245, 158, 11, 0.18);
+  color: #fbbf24;
+  border: 1px solid rgba(245, 158, 11, 0.35);
+}
+.scout-tiers-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+@media (max-width: 767px) {
+  .scout-tiers-grid { grid-template-columns: 1fr; }
+}
+.scout-tier-card {
+  background: rgba(15, 23, 42, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 10px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.scout-tier-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.scout-tier-ico {
+  font-size: 1.35rem;
+}
+.scout-active-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.scout-filter-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  background: rgba(15, 23, 42, 0.4);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 8px;
+  padding: 8px;
+}
+@media (max-width: 640px) {
+  .scout-filter-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.scout-filter-row label {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 0.68rem;
+  color: var(--muted);
+}
+.scout-filter-row select {
+  font-size: 0.76rem;
+  padding: 5px 6px;
+}
+.scout-tag {
+  display: inline-block;
+  padding: 2px 6px;
+  border-radius: 999px;
+  font-size: 0.66rem;
+  font-weight: 700;
+  background: rgba(56, 189, 248, 0.14);
+  color: #7dd3fc;
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  white-space: nowrap;
+}
+.mkt-profile-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 12px;
+  background: rgba(15, 23, 42, 0.5);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 8px;
+  padding: 8px 10px;
+}
+@media (max-width: 540px) {
+  .mkt-profile-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.mkt-profile-stats > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.mkt-profile-stats span {
+  font-size: 0.66rem;
+  color: var(--muted);
+}
+.mkt-profile-stats strong {
+  font-size: 0.82rem;
+}

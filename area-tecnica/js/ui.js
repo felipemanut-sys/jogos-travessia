@@ -40,7 +40,10 @@ import {
   getDaysToNextMatch,
   getMonthEvents,
   getWeekEvents,
-  sortTable
+  sortTable,
+  SCOUT_TIERS,
+  ensureScoutingState,
+  findMarketPlayer
 } from './season.js';
 
 const DOW_SHORT = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
@@ -1490,7 +1493,35 @@ function buildTableHTML(rows, myId, topCut, botStart) {
 
 function renderMarket() {
   const s = App.save;
+  ensureScoutingState(s);
   const win = getTransferWindowStatus(s.season.date);
+  const sub = App.mktSubTab || 'search';
+
+  // Atualiza barra de sub-abas
+  document.querySelectorAll('#mktSubtabBar .subtab-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.sub === sub);
+  });
+  const scoutBadge = document.getElementById('mktScoutCountBadge');
+  if (scoutBadge) scoutBadge.textContent = `${s.scouts.length}/3`;
+  const watchBadge = document.getElementById('mktWatchCountBadge');
+  if (watchBadge) watchBadge.textContent = `${s.watchlist.length}`;
+
+  const elSearch = document.getElementById('mktSubSearch');
+  const elScouts = document.getElementById('mktSubScouts');
+  const elWatch = document.getElementById('mktSubWatch');
+  if (elSearch) elSearch.classList.toggle('hidden', sub !== 'search');
+  if (elScouts) elScouts.classList.toggle('hidden', sub !== 'scouts');
+  if (elWatch) elWatch.classList.toggle('hidden', sub !== 'watch');
+
+  if (sub === 'scouts') {
+    renderScoutsHub();
+    return;
+  }
+  if (sub === 'watch') {
+    renderWatchlistAndLeague(win);
+    return;
+  }
+
   const banner = document.getElementById('marketWindowBanner');
   if (banner) {
     banner.className = `window-banner ${win.open ? 'open' : 'closed'}`;
@@ -1514,23 +1545,18 @@ function renderMarket() {
   const priceVal = document.getElementById('mktPrice').value;
   const maxP = priceVal === 'ALL' ? Infinity : (priceVal === 'CASH' ? s.cash : Number(priceVal));
 
-  // Monta pool amplo: todos os agentes livres + top 6 e todos os transferíveis dos outros clubes
+  // Pesquisa ampliada: todos os agentes livres + TODOS os jogadores dos 63 clubes rivais
   const pool = [];
-  s.freeAgents.forEach(p => pool.push({ p, cid: 'FA' }));
-  Object.entries(s.squads).forEach(([cid, sq]) => {
+  (s.freeAgents || []).forEach(p => pool.push({ p, cid: 'FA' }));
+  Object.entries(s.squads || {}).forEach(([cid, sq]) => {
     if (cid === s.myClubId) return;
-    const seen = new Set();
-    sq.slice(0, 6).forEach(p => {
-      if (!seen.has(p.id)) { seen.add(p.id); pool.push({ p, cid }); }
-    });
-    sq.forEach(p => {
-      if (p.forSale && !seen.has(p.id)) { seen.add(p.id); pool.push({ p, cid }); }
-    });
+    sq.forEach(p => pool.push({ p, cid }));
   });
 
   const list = pool.filter(({ p, cid }) => {
     if (mode === 'fa' && cid !== 'FA') return false;
     if (mode === 'sale' && !p.forSale) return false;
+    if (mode === 'expiring' && (cid === 'FA' || (p.contract || 2) > 1)) return false;
     if (pos !== 'ALL' && p.pos !== pos) return false;
     if (ageVal === '30+' && p.age < 30) return false;
     if (ageVal !== 'ALL' && ageVal !== '30+' && p.age > Number(ageVal)) return false;
@@ -1538,7 +1564,7 @@ function renderMarket() {
     if (p.value > maxP) return false;
     if (q) {
       const club = cid === 'FA' ? null : getClub(cid);
-      const hay = `${p.name} ${p.short} ${club ? `${club.name} ${club.name}` : 'agente livre'}`.toLowerCase();
+      const hay = `${p.name} ${p.short} ${club ? club.name : 'agente livre'}`.toLowerCase();
       if (!hay.includes(q)) return false;
     }
     return true;
@@ -1547,29 +1573,198 @@ function renderMarket() {
   list.sort((a, b) => {
     if (sortBy === 'price') return a.p.value - b.p.value || b.p.ovr - a.p.ovr;
     if (sortBy === 'age') return a.p.age - b.p.age || b.p.ovr - a.p.ovr;
+    if (sortBy === 'salary') return (a.p.salary || 0) - (b.p.salary || 0) || b.p.ovr - a.p.ovr;
     return b.p.ovr - a.p.ovr || a.p.value - b.p.value;
   });
 
   const countEl = document.getElementById('mktResultCount');
   if (countEl) countEl.textContent = `${list.length} jogador${list.length === 1 ? '' : 'es'} encontrado${list.length === 1 ? '' : 's'}`;
 
+  const watchSet = new Set(s.watchlist);
   const shown = list.slice(0, 60);
   document.getElementById('marketList').innerHTML = `
-    <table class="tabular"><thead><tr><th>Pos</th><th>Jogador</th><th>Clube</th><th>Ida</th><th>OVR</th><th>Preço</th><th></th></tr></thead><tbody>
+    <table class="tabular"><thead><tr><th>Pos</th><th>Jogador</th><th>Clube</th><th>Ida</th><th>OVR</th><th>Salário</th><th>Contr.</th><th>Preço</th><th></th></tr></thead><tbody>
     ${shown.map(x => {
       const locked = x.cid !== 'FA' && !win.open;
       const saleTag = x.p.forSale ? ` <span class="sale-badge">À venda</span>` : '';
+      const expTag = (x.cid !== 'FA' && (x.p.contract || 2) <= 1) ? ` <span class="exp-badge">Fim</span>` : '';
+      const isFav = watchSet.has(x.p.id);
+      const clubName = x.cid === 'FA' ? '<span style="color:#6ee7b7;">Agente Livre</span>' : getClub(x.cid).name;
       return `
       <tr>
         <td><span class="pos-b pos-${x.p.pos}">${x.p.pos}</span></td>
-        <td><strong>${x.p.short}</strong> ${x.p.trait ? TRAITS[x.p.trait].icon : ''}${saleTag}</td>
-        <td>${x.cid === 'FA' ? '<span style="color:#6ee7b7;">Livre</span>' : getClub(x.cid).name}</td>
-        <td>${x.p.age}</td><td><strong style="color:var(--gold);">${x.p.ovr}</strong></td>
+        <td>
+          <button type="button" class="mkt-player-link" data-action="open-mkt-player" data-pid="${x.p.id}" data-cid="${x.cid}">
+            <strong>${x.p.name}</strong>
+          </button> ${x.p.trait ? TRAITS[x.p.trait].icon : ''}${saleTag}${expTag}
+        </td>
+        <td>${clubName}</td>
+        <td>${x.p.age}</td>
+        <td><strong style="color:var(--gold);">${x.p.ovr}</strong></td>
+        <td style="font-size:0.74rem;color:var(--muted);">${x.p.salary ? fmtMoney(x.p.salary) : '—'}</td>
+        <td style="font-size:0.74rem;">${x.cid === 'FA' ? '—' : `${x.p.contract || 2}a`}</td>
         <td>${x.p.value === 0 ? 'Grátis' : fmtMoney(x.p.value)}</td>
-        <td><button class="btn ${locked ? 'btn-secondary' : 'btn-primary'} btn-sm" data-action="open-nego" data-pid="${x.p.id}" data-cid="${x.cid}" ${locked ? 'disabled' : ''}>${locked ? '🔒 Fechada' : 'Negociar'}</button></td>
+        <td style="white-space:nowrap;">
+          <button type="button" class="btn-star ${isFav ? 'active' : ''}" data-action="toggle-watch" data-pid="${x.p.id}" title="${isFav ? 'Remover dos observados' : 'Observar jogador'}">${isFav ? '★' : '☆'}</button>
+          <button class="btn ${locked ? 'btn-secondary' : 'btn-primary'} btn-sm" data-action="open-nego" data-pid="${x.p.id}" data-cid="${x.cid}" ${locked ? 'disabled' : ''}>${locked ? '🔒 Fechada' : 'Negociar'}</button>
+        </td>
       </tr>`;
-    }).join('') || '<tr><td colspan="7" style="color:var(--muted);text-align:center;padding:18px;">Nenhum atleta encontrado com esses filtros.</td></tr>'}
+    }).join('') || '<tr><td colspan="9" style="color:var(--muted);text-align:center;padding:18px;">Nenhum atleta encontrado com esses filtros.</td></tr>'}
     </tbody></table>`;
+}
+
+function renderScoutsHub() {
+  const s = App.save;
+  ensureScoutingState(s);
+  const box = document.getElementById('scoutsHubContainer');
+  if (!box) return;
+  const win = getTransferWindowStatus(s.season.date);
+  const watchSet = new Set(s.watchlist);
+
+  const hireCards = Object.values(SCOUT_TIERS).map(t => {
+    const canHire = s.scouts.length < 3 && s.cash >= t.hireCost;
+    return `
+      <div class="scout-tier-card">
+        <div class="scout-tier-head">
+          <span class="scout-tier-ico">${t.icon}</span>
+          <div>
+            <strong>${t.name}</strong>
+            <div style="font-size:0.72rem;color:var(--muted);">Salário: ${fmtMoney(t.monthlyCost)}/mês</div>
+          </div>
+        </div>
+        <p style="font-size:0.76rem;color:var(--muted);margin:6px 0 10px;">${t.desc}</p>
+        <button type="button" class="btn btn-primary btn-sm" style="width:100%;" data-action="hire-scout" data-tier="${t.key}" ${!canHire ? 'disabled' : ''}>
+          ${s.scouts.length >= 3 ? 'Limite atingido (3/3)' : `Contratar (${fmtMoney(t.hireCost)})`}
+        </button>
+      </div>`;
+  }).join('');
+
+  const activeHtml = s.scouts.length ? s.scouts.map(sc => {
+    const tier = SCOUT_TIERS[sc.tier] || SCOUT_TIERS.regional;
+    const f = sc.filter || { pos: 'ALL', maxAge: 0, minOvr: 0, mode: 'all' };
+    const reports = Array.isArray(sc.reports) ? sc.reports : [];
+    return `
+      <div class="card scout-active-card" style="margin-top:12px;">
+        <div class="scout-active-head">
+          <div>
+            <span class="kicker">${tier.icon} ${sc.name}</span>
+            <div style="font-size:0.72rem;color:var(--muted);margin-top:2px;">
+              ${fmtMoney(tier.monthlyCost)}/mês • Último relatório: ${sc.lastReportDate ? formatDayMonth(sc.lastReportDate) : '—'} • ${reports.length} indicado${reports.length === 1 ? '' : 's'}
+            </div>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-secondary btn-sm" data-action="refresh-scout" data-sid="${sc.id}">⚡ Atualizar Lista</button>
+            <button type="button" class="btn btn-danger btn-sm" data-action="fire-scout" data-sid="${sc.id}">Dispensar</button>
+          </div>
+        </div>
+
+        <div class="scout-filter-row">
+          <label>Posição
+            <select data-scout-filter="pos" data-sid="${sc.id}">
+              <option value="ALL" ${f.pos === 'ALL' ? 'selected' : ''}>Todas</option>
+              ${['GOL','ZAG','LAT','VOL','MEI','PON','ATA'].map(p => `<option value="${p}" ${f.pos === p ? 'selected' : ''}>${p}</option>`).join('')}
+            </select>
+          </label>
+          <label>Idade Máx.
+            <select data-scout-filter="maxAge" data-sid="${sc.id}">
+              <option value="0" ${!f.maxAge ? 'selected' : ''}>Qualquer</option>
+              <option value="21" ${Number(f.maxAge) === 21 ? 'selected' : ''}>Até 21</option>
+              <option value="24" ${Number(f.maxAge) === 24 ? 'selected' : ''}>Até 24</option>
+              <option value="28" ${Number(f.maxAge) === 28 ? 'selected' : ''}>Até 28</option>
+            </select>
+          </label>
+          <label>OVR Mín.
+            <select data-scout-filter="minOvr" data-sid="${sc.id}">
+              <option value="0" ${!f.minOvr ? 'selected' : ''}>Qualquer</option>
+              <option value="65" ${Number(f.minOvr) === 65 ? 'selected' : ''}>65+</option>
+              <option value="70" ${Number(f.minOvr) === 70 ? 'selected' : ''}>70+</option>
+              <option value="75" ${Number(f.minOvr) === 75 ? 'selected' : ''}>75+</option>
+            </select>
+          </label>
+          <label>Foco
+            <select data-scout-filter="mode" data-sid="${sc.id}">
+              <option value="all" ${f.mode === 'all' ? 'selected' : ''}>Todos</option>
+              <option value="fa" ${f.mode === 'fa' ? 'selected' : ''}>Agentes Livres</option>
+              <option value="sale" ${f.mode === 'sale' ? 'selected' : ''}>À Venda</option>
+              <option value="expiring" ${f.mode === 'expiring' ? 'selected' : ''}>Fim de Contrato</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="table-wrap" style="margin-top:10px;">
+          <table class="tabular"><thead><tr><th>Pos</th><th>Jogador</th><th>Selo</th><th>Clube</th><th>Ida</th><th>OVR/Pot</th><th>Preço</th><th></th></tr></thead><tbody>
+          ${reports.length ? reports.map(r => {
+            const clubName = r.cid === 'FA' ? '<span style="color:#6ee7b7;">Livre</span>' : (getClub(r.cid) ? getClub(r.cid).name : '—');
+            const isFav = watchSet.has(r.pid);
+            const locked = r.cid !== 'FA' && !win.open;
+            return `<tr>
+              <td><span class="pos-b pos-${r.pos}">${r.pos}</span></td>
+              <td><button type="button" class="mkt-player-link" data-action="open-mkt-player" data-pid="${r.pid}" data-cid="${r.cid}"><strong>${r.name}</strong></button></td>
+              <td><span class="scout-tag">${r.tag}</span></td>
+              <td>${clubName}</td>
+              <td>${r.age}</td>
+              <td><strong style="color:var(--gold);">${r.ovr}</strong><span style="color:var(--muted);font-size:0.7rem;">/${r.pot}</span></td>
+              <td>${r.value === 0 ? 'Grátis' : fmtMoney(r.value)}</td>
+              <td style="white-space:nowrap;">
+                <button type="button" class="btn-star ${isFav ? 'active' : ''}" data-action="toggle-watch" data-pid="${r.pid}">${isFav ? '★' : '☆'}</button>
+                <button class="btn ${locked ? 'btn-secondary' : 'btn-primary'} btn-sm" data-action="open-nego" data-pid="${r.pid}" data-cid="${r.cid}" ${locked ? 'disabled' : ''}>${locked ? '🔒' : 'Negociar'}</button>
+              </td>
+            </tr>`;
+          }).join('') : '<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:14px;">Nenhum jogador encontrado com este filtro. Ajuste e clique em Atualizar Lista.</td></tr>'}
+          </tbody></table>
+        </div>
+      </div>`;
+  }).join('') : `<div class="card" style="margin-top:12px;text-align:center;padding:22px;color:var(--muted);font-size:0.84rem;">Você ainda não contratou nenhum olheiro. Escolha um profissional acima para receber listas mensais de jogadores observados!</div>`;
+
+  box.innerHTML = `
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+        <div>
+          <span class="kicker">🔭 Departamento de Olheiros</span>
+          <p style="font-size:0.78rem;color:var(--muted);margin-top:2px;">Contrate até 3 olheiros. Todo fechamento de mês eles trazem uma lista filtrada automaticamente.</p>
+        </div>
+        <span class="tabular" style="font-size:0.76rem;color:var(--gold);font-weight:700;">Ativos: ${s.scouts.length}/3</span>
+      </div>
+      <div class="scout-tiers-grid">${hireCards}</div>
+    </div>
+    ${activeHtml}
+  `;
+}
+
+function renderWatchlistAndLeague(win) {
+  const s = App.save;
+  ensureScoutingState(s);
+  const wCard = document.getElementById('watchlistCard');
+  if (wCard) {
+    const items = s.watchlist.map(pid => findMarketPlayer(s, pid)).filter(Boolean);
+    wCard.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
+        <span class="kicker">⭐ Lista de Observação (Favoritos)</span>
+        <span class="tabular" style="font-size:0.72rem;color:var(--muted);">${items.length} jogador${items.length === 1 ? '' : 'es'}</span>
+      </div>
+      ${items.length ? `
+        <div class="table-wrap"><table class="tabular"><thead><tr><th>Pos</th><th>Jogador</th><th>Clube</th><th>Ida</th><th>OVR</th><th>Salário</th><th>Preço</th><th></th></tr></thead><tbody>
+        ${items.map(({ p, cid }) => {
+          const locked = cid !== 'FA' && !win.open;
+          const isMine = cid === s.myClubId;
+          return `<tr>
+            <td><span class="pos-b pos-${p.pos}">${p.pos}</span></td>
+            <td><button type="button" class="mkt-player-link" data-action="open-mkt-player" data-pid="${p.id}" data-cid="${cid}"><strong>${p.name}</strong></button></td>
+            <td>${cid === 'FA' ? '<span style="color:#6ee7b7;">Agente Livre</span>' : getClub(cid).name}</td>
+            <td>${p.age}</td>
+            <td><strong style="color:var(--gold);">${p.ovr}</strong></td>
+            <td style="font-size:0.74rem;color:var(--muted);">${p.salary ? fmtMoney(p.salary) : '—'}</td>
+            <td>${p.value === 0 ? 'Grátis' : fmtMoney(p.value)}</td>
+            <td style="white-space:nowrap;">
+              <button type="button" class="btn-star active" data-action="toggle-watch" data-pid="${p.id}" title="Remover">★</button>
+              ${isMine ? '<span style="font-size:0.72rem;color:#6ee7b7;">No elenco</span>' : `<button class="btn ${locked ? 'btn-secondary' : 'btn-primary'} btn-sm" data-action="open-nego" data-pid="${p.id}" data-cid="${cid}" ${locked ? 'disabled' : ''}>${locked ? '🔒' : 'Negociar'}</button>`}
+            </td>
+          </tr>`;
+        }).join('')}
+        </tbody></table></div>
+      ` : `<p style="font-size:0.8rem;color:var(--muted);">Clique na estrela (☆) na aba Pesquisa ou nos relatórios de Olheiros para salvar alvos aqui.</p>`}
+    `;
+  }
 
   const ltCard = document.getElementById('leagueTransfersCard');
   if (ltCard) {
@@ -1596,6 +1791,65 @@ function renderMarket() {
       </div>
     `;
   }
+}
+
+function openMarketPlayerModal(pid, cid) {
+  const s = App.save;
+  ensureScoutingState(s);
+  const found = findMarketPlayer(s, pid, cid);
+  if (!found) return;
+  const { p, cid: realCid } = found;
+  const club = realCid === 'FA' ? null : getClub(realCid);
+  const isFav = s.watchlist.includes(p.id);
+  const win = getTransferWindowStatus(s.season.date);
+  const locked = realCid !== 'FA' && !win.open;
+  const potLbl = p.pot ? `${p.pot}` : `${p.ovr}`;
+  const attrs = p.pos === 'GOL'
+    ? [['Goleiro', Math.min(99, p.def + 4)], ['Saída/Passe', p.mei], ['Físico', Math.round((p.ovr + 70) / 2)]]
+    : [['Ataque', p.atq], ['Criação/Passe', p.mei], ['Defesa', p.def], ['Físico', Math.min(99, Math.max(45, p.ovr - Math.max(0, p.age - 28) * 2))]];
+
+  openModal(`
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
+      <div>
+        <span class="kicker">Ficha de Mercado • ${club ? club.name : 'Agente Livre'}</span>
+        <h3 style="margin:4px 0 2px;">${p.name}</h3>
+        <div style="font-size:0.78rem;color:var(--muted);">
+          <span class="pos-b pos-${p.pos}">${p.pos}</span> • ${p.age} anos • Pé ${p.foot || 'Destro'}
+          ${p.trait ? ` • ${TRAITS[p.trait].icon} ${TRAITS[p.trait].label}` : ''}
+        </div>
+      </div>
+      <div style="text-align:right;">
+        <div style="font-size:1.5rem;font-weight:900;color:var(--gold);line-height:1;">${p.ovr}</div>
+        <div style="font-size:0.68rem;color:var(--muted);">Pot. ${potLbl}</div>
+      </div>
+    </div>
+
+    <div class="mkt-profile-stats tabular">
+      <div><span>Valor</span><strong>${p.value === 0 ? 'Grátis' : fmtMoney(p.value)}</strong></div>
+      <div><span>Salário/mês</span><strong>${p.salary ? fmtMoney(p.salary) : '—'}</strong></div>
+      <div><span>Contrato</span><strong>${realCid === 'FA' ? 'Sem vínculo' : `${p.contract || 2} temp.`}</strong></div>
+      <div><span>Situação</span><strong>${realCid === 'FA' ? 'Livre' : (p.forSale ? 'À Venda' : ((p.contract || 2) <= 1 ? 'Fim de contrato' : 'Vinculado'))}</strong></div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:7px;margin:12px 0;">
+      ${attrs.map(([lbl, val]) => `
+        <div style="display:grid;grid-template-columns:100px 1fr 30px;gap:8px;align-items:center;font-size:0.76rem;">
+          <span style="color:var(--muted);">${lbl}</span>
+          <div style="height:7px;background:rgba(255,255,255,0.08);border-radius:999px;overflow:hidden;"><div style="height:100%;width:${Math.max(10, Math.min(100, val))}%;background:linear-gradient(90deg,var(--accent),var(--gold));"></div></div>
+          <strong class="tabular" style="text-align:right;">${val}</strong>
+        </div>`).join('')}
+    </div>
+
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;">
+      <button type="button" class="btn btn-secondary" style="flex:1;" data-action="toggle-watch" data-pid="${p.id}" data-refresh-modal="${realCid}">
+        ${isFav ? '★ Observando' : '☆ Observar'}
+      </button>
+      <button type="button" class="btn ${locked ? 'btn-secondary' : 'btn-primary'}" style="flex:1;" data-action="open-nego" data-pid="${p.id}" data-cid="${realCid}" ${locked ? 'disabled' : ''}>
+        ${locked ? '🔒 Janela Fechada' : 'Negociar'}
+      </button>
+    </div>
+    <button type="button" class="btn btn-secondary btn-sm" style="width:100%;margin-top:8px;" data-action="close-modal">Fechar</button>
+  `);
 }
 
 function openNegotiation(pid, cid) {
@@ -2219,6 +2473,9 @@ export {
   renderComps,
   buildTableHTML,
   renderMarket,
+  renderScoutsHub,
+  renderWatchlistAndLeague,
+  openMarketPlayerModal,
   openNegotiation,
   renderYouth,
   renderFinance,

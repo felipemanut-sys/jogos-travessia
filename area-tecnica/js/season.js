@@ -453,6 +453,15 @@ function processMonthlyClosing(save, prevYM) {
     }
   });
 
+  // Olheiros: salário mensal e relatório automático
+  if (Array.isArray(save.scouts) && save.scouts.length > 0) {
+    const scoutPayroll = save.scouts.reduce((acc, sc) => acc + ((SCOUT_TIERS[sc.tier] && SCOUT_TIERS[sc.tier].monthlyCost) || 0), 0);
+    if (scoutPayroll > 0) {
+      pushTo(`Olheiros (${save.scouts.length} ativo${save.scouts.length > 1 ? 's' : ''}) • ${monthLabel}`, -scoutPayroll);
+    }
+    runMonthlyScouting(save);
+  }
+
   const sign = fc.netMonthly >= 0 ? '+' : '';
   pushNews(save, `💰 Fechamento ${monthLabel}: saldo ${sign}${fmtMoney(fc.netMonthly)} (Entradas ${fmtMoney(fc.fixedIncome)} • Saídas ${fmtMoney(fc.fixedExpense)}).`);
   return { monthLabel, net: fc.netMonthly, income: fc.fixedIncome, expense: fc.fixedExpense };
@@ -1203,6 +1212,7 @@ function migrateSave(save) {
     }
   }
   ensureCareerRecords(save);
+  ensureScoutingState(save);
   ensureValidRoles(save);
   seedAiForSale(save);
   return save;
@@ -2211,7 +2221,209 @@ function restTiredSquad(squad, formKey = '4-3-3', threshold = 65) {
   return { squad: next, count };
 }
 
+const SCOUT_TIERS = {
+  regional: {
+    key: 'regional',
+    name: 'Olheiro Regional',
+    icon: '🔍',
+    monthlyCost: 45000,
+    hireCost: 60000,
+    count: 4,
+    maxOvrCap: 76,
+    desc: 'Monitora Séries B e C e agentes livres. Traz até 4 indicações/mês.'
+  },
+  nacional: {
+    key: 'nacional',
+    name: 'Olheiro Nacional',
+    icon: '🔭',
+    monthlyCost: 95000,
+    hireCost: 140000,
+    count: 6,
+    maxOvrCap: 84,
+    desc: 'Acompanha todos os 63 clubes das Séries A, B e C. Traz até 6 indicações/mês.'
+  },
+  elite: {
+    key: 'elite',
+    name: 'Olheiro de Elite',
+    icon: '🌟',
+    monthlyCost: 160000,
+    hireCost: 260000,
+    count: 8,
+    maxOvrCap: 99,
+    desc: 'Rede completa com foco em craques, barganhas e joias jovens. Até 8 indicações/mês.'
+  }
+};
+
+function ensureScoutingState(save) {
+  if (!save) return;
+  if (!Array.isArray(save.scouts)) save.scouts = [];
+  if (!Array.isArray(save.watchlist)) save.watchlist = [];
+  if (save.watchlist.length > 40) save.watchlist.length = 40;
+}
+
+function toggleWatchlist(save, pid) {
+  if (!save || !pid) return false;
+  ensureScoutingState(save);
+  const idx = save.watchlist.indexOf(pid);
+  if (idx >= 0) {
+    save.watchlist.splice(idx, 1);
+    return false;
+  }
+  if (save.watchlist.length >= 40) save.watchlist.pop();
+  save.watchlist.unshift(pid);
+  return true;
+}
+
+function findMarketPlayer(save, pid, cid = null) {
+  if (!save || !pid) return null;
+  if (cid === 'FA') {
+    const p = (save.freeAgents || []).find(x => x.id === pid);
+    return p ? { p, cid: 'FA' } : null;
+  }
+  if (cid && save.squads && save.squads[cid]) {
+    const p = save.squads[cid].find(x => x.id === pid);
+    if (p) return { p, cid };
+  }
+  const fa = (save.freeAgents || []).find(x => x.id === pid);
+  if (fa) return { p: fa, cid: 'FA' };
+  for (const [k, sq] of Object.entries(save.squads || {})) {
+    const p = sq.find(x => x.id === pid);
+    if (p) return { p, cid: k };
+  }
+  return null;
+}
+
+function runScoutReport(save, scout) {
+  if (!save || !scout) return [];
+  const tier = SCOUT_TIERS[scout.tier] || SCOUT_TIERS.regional;
+  const f = scout.filter || {};
+  const pos = f.pos || 'ALL';
+  const maxAge = Number(f.maxAge) || 0;
+  const minOvr = Number(f.minOvr) || 0;
+  const mode = f.mode || 'all';
+  const olheiroLvl = (save.manager && save.manager.skills && save.manager.skills.olheiro) || 1;
+
+  const pool = [];
+  if (mode === 'all' || mode === 'fa') {
+    (save.freeAgents || []).forEach(p => pool.push({ p, cid: 'FA' }));
+  }
+  if (mode !== 'fa') {
+    Object.entries(save.squads || {}).forEach(([cid, sq]) => {
+      if (cid === save.myClubId) return;
+      const club = getClub(cid);
+      if (tier.key === 'regional' && club && club.div === 'A') return;
+      sq.forEach(p => {
+        if (mode === 'sale' && !p.forSale) return;
+        if (mode === 'expiring' && (p.contract || 2) > 1) return;
+        pool.push({ p, cid });
+      });
+    });
+  }
+
+  const filtered = pool.filter(({ p }) => {
+    if (p.ovr > tier.maxOvrCap) return false;
+    if (pos !== 'ALL' && p.pos !== pos) return false;
+    if (maxAge > 0 && p.age > maxAge) return false;
+    if (minOvr > 0 && p.ovr < minOvr) return false;
+    return true;
+  });
+
+  const scored = filtered.map(({ p, cid }) => {
+    const potBonus = tier.key === 'elite' ? Math.max(0, (p.pot || p.ovr) - p.ovr) * 1.4 : Math.max(0, (p.pot || p.ovr) - p.ovr) * 0.6;
+    const bargainBonus = cid === 'FA' ? 6 : (p.forSale ? 4 : ((p.contract || 2) <= 1 ? 3 : 0));
+    const ageBonus = p.age <= 22 ? 4 : (p.age <= 26 ? 2 : 0);
+    const score = p.ovr + potBonus + bargainBonus + ageBonus + olheiroLvl * 0.8 + Math.random() * 2.5;
+    let tag = 'Observado';
+    if (cid === 'FA') tag = 'Sem Contrato';
+    else if (p.age <= 21 && (p.pot || p.ovr) >= p.ovr + 4) tag = 'Joia Jovem';
+    else if (p.forSale) tag = 'À Venda';
+    else if ((p.contract || 2) <= 1) tag = 'Fim de Contrato';
+    else if (p.ovr >= 74) tag = 'Reforço Imediato';
+    else tag = 'Barganha';
+    return {
+      score,
+      item: {
+        pid: p.id,
+        cid,
+        name: p.name,
+        short: p.short,
+        pos: p.pos,
+        age: p.age,
+        ovr: p.ovr,
+        pot: p.pot || p.ovr,
+        value: p.value || 0,
+        salary: p.salary || 0,
+        contract: p.contract || 0,
+        tag
+      }
+    };
+  });
+
+  scored.sort((a, b) => b.score - a.score);
+  const picked = scored.slice(0, tier.count).map(x => x.item);
+  scout.reports = picked;
+  scout.lastReportDate = (save.season && save.season.date) || null;
+  return picked;
+}
+
+function runMonthlyScouting(save) {
+  if (!save || !Array.isArray(save.scouts) || !save.scouts.length) return 0;
+  let total = 0;
+  save.scouts.forEach(sc => {
+    total += runScoutReport(save, sc).length;
+  });
+  if (total > 0) {
+    pushNews(save, `🔭 Olheiros: ${total} jogador${total === 1 ? '' : 'es'} observado${total === 1 ? '' : 's'} no relatório mensal.`);
+  }
+  return total;
+}
+
+function hireScout(save, tierKey) {
+  ensureScoutingState(save);
+  const tier = SCOUT_TIERS[tierKey];
+  if (!tier) return { ok: false, msg: 'Especialidade inválida.' };
+  if (save.scouts.length >= 3) return { ok: false, msg: 'Limite de 3 olheiros ativos atingido.' };
+  if (save.cash < tier.hireCost) return { ok: false, msg: `Caixa insuficiente (${fmtMoney(tier.hireCost)}).` };
+  if (save === App.save) addLedger(`Contratação de ${tier.name}`, -tier.hireCost);
+  else save.cash -= tier.hireCost;
+  const scout = {
+    id: `sc_${Date.now()}_${Math.floor(Math.random() * 999)}`,
+    tier: tier.key,
+    name: `${tier.name} #${save.scouts.length + 1}`,
+    filter: { pos: 'ALL', maxAge: tier.key === 'elite' ? 24 : 0, minOvr: 0, mode: 'all' },
+    reports: [],
+    lastReportDate: null
+  };
+  runScoutReport(save, scout);
+  save.scouts.push(scout);
+  return { ok: true, scout };
+}
+
+function fireScout(save, scoutId) {
+  ensureScoutingState(save);
+  const before = save.scouts.length;
+  save.scouts = save.scouts.filter(sc => sc.id !== scoutId);
+  return save.scouts.length < before;
+}
+
+function updateScoutFilter(save, scoutId, patch = {}) {
+  ensureScoutingState(save);
+  const sc = save.scouts.find(x => x.id === scoutId);
+  if (!sc) return null;
+  sc.filter = Object.assign({ pos: 'ALL', maxAge: 0, minOvr: 0, mode: 'all' }, sc.filter || {}, patch);
+  return sc;
+}
+
 export {
+  SCOUT_TIERS,
+  ensureScoutingState,
+  toggleWatchlist,
+  findMarketPlayer,
+  runScoutReport,
+  runMonthlyScouting,
+  hireScout,
+  fireScout,
+  updateScoutFilter,
   TACTIC_PRESETS,
   restTiredSquad,
   makeISO,
