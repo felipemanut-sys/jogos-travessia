@@ -135,8 +135,10 @@
       position: fixed;
       inset: 0;
       z-index: 100;
+      min-height: 100dvh;
       background:
-        radial-gradient(circle at 78% 18%, #ffe8a3 0 7%, transparent 7.5%),
+        linear-gradient(180deg, rgba(11, 42, 30, 0.32) 0%, rgba(11, 42, 30, 0.18) 45%, rgba(11, 42, 30, 0.48) 100%),
+        url('./assets/tela-inicial-estrada.webp') center / cover no-repeat,
         linear-gradient(180deg, #f59e4b 0%, #fbbf6a 26%, #9fd8d0 60%, #5fae7e 100%);
       display: flex;
       align-items: center;
@@ -144,20 +146,33 @@
       padding: 14px;
       overflow-y: auto;
     }
-    .start-backdrop { position: absolute; inset: auto 0 0 0; height: 46%; pointer-events: none; }
+    .start-backdrop { position: absolute; inset: auto 0 0 0; height: 46%; pointer-events: none; opacity: 0.25; }
     .start-backdrop svg { width: 100%; height: 100%; display: block; }
 
     .start-card {
       position: relative;
-      background: var(--bg-card);
+      background: rgba(255, 253, 248, 0.96);
       border-radius: 24px;
-      padding: 18px 18px 16px;
+      padding: 16px 18px 14px;
       max-width: 520px;
       width: 100%;
       text-align: center;
-      box-shadow: 0 22px 50px rgba(15, 40, 30, 0.28);
+      box-shadow: 0 22px 50px rgba(15, 40, 30, 0.34);
       border: 4px solid #ffffff;
       margin: auto;
+    }
+
+    .start-logo-wrap { margin: 8px auto 4px; display: flex; justify-content: center; align-items: center; }
+    .start-logo-img {
+      display: block;
+      width: 100%;
+      max-width: 300px;
+      max-height: 120px;
+      height: auto;
+      object-fit: contain;
+    }
+    @media (max-width: 640px) {
+      .start-logo-img { max-width: 230px; max-height: 92px; }
     }
 
     .start-pill {
@@ -1159,15 +1174,27 @@
     <div class="start-card">
       <span class="start-pill">🇧🇷 Atlas Rodoviário do Brasil • Logística &amp; Geografia</span>
 
-      <div class="hw-sign">
-        <div class="hw-sign-top">
-          <span class="br-shield sm" aria-hidden="true"><span class="br-shield-top">BR</span><span class="br-shield-num">116</span></span>
-          <h1 class="start-title">CARGA <span>CERTA</span></h1>
-          <span class="br-shield sm" aria-hidden="true"><span class="br-shield-top">BR</span><span class="br-shield-num">101</span></span>
-        </div>
-        <div class="hw-sign-sub">Conecte as 5 regiões pelas estradas do Brasil</div>
+      <div class="start-logo-wrap">
+        <img
+          src="./assets/logo-carga-certa.webp"
+          alt="Carga Certa — Logística pelo Brasil"
+          class="start-logo-img"
+          decoding="async"
+          onerror="this.style.display='none'; var fb=document.getElementById('start-logo-fallback'); if(fb) fb.classList.remove('hidden');"
+        />
       </div>
-      <div class="sign-posts" aria-hidden="true"><span></span><span></span></div>
+
+      <div id="start-logo-fallback" class="hidden">
+        <div class="hw-sign">
+          <div class="hw-sign-top">
+            <span class="br-shield sm" aria-hidden="true"><span class="br-shield-top">BR</span><span class="br-shield-num">116</span></span>
+            <h1 class="start-title">CARGA <span>CERTA</span></h1>
+            <span class="br-shield sm" aria-hidden="true"><span class="br-shield-top">BR</span><span class="br-shield-num">101</span></span>
+          </div>
+          <div class="hw-sign-sub">Conecte as 5 regiões pelas estradas do Brasil</div>
+        </div>
+        <div class="sign-posts" aria-hidden="true"><span></span><span></span></div>
+      </div>
 
       <div class="start-truck-wrap" id="start-truck-wrap" aria-hidden="true"></div>
 
