@@ -431,41 +431,53 @@ export class IsometricRenderer {
     const octx = off.getContext('2d');
     if (!octx) return null;
 
-    // Rejunte terroso escuro entre pedras (harmonizando com vila-pedra.webp e poco.webp)
-    octx.fillStyle = '#5c5446';
+    // Rejunte marrom-acinzentado fino (harmonizando com vila-pedra.webp e praca.webp)
+    octx.fillStyle = '#6e6353';
     octx.fillRect(0, 0, 128, 128);
 
-    const stoneTones = ['#bfb6a0', '#b1aa96', '#c8c0ac', '#9e9b89', '#aba38d', '#b8b09c'];
-    const rows = 10;
+    // Paleta quente: bege-areia, ocre claro e cinza-pedra suave
+    const stoneTones = ['#cdbda1', '#c4b396', '#d4c6ac', '#b9ae98', '#c8b89b', '#b5aa94', '#d1c2a5'];
+    const rows = 22;
     const rowH = 128 / rows;
     for (let r = 0; r < rows; r++) {
       const y = r * rowH;
-      const offset = (r % 2) * 7 + (tileHash(r, 1, 811) - 0.5) * 3;
-      let x = -14 + offset;
+      const offset = (r % 2) * 3.1 + (tileHash(r, 1, 811) - 0.5) * 1.4;
+      let x = -8 + offset;
       let col = 0;
-      while (x < 136) {
-        const w = 10.5 + tileHash(r, col, 821) * 7.5;
-        const h = rowH - 2.1;
+      while (x < 134) {
+        const w = 4.6 + tileHash(r, col, 821) * 2.6; // ~4.6–7.2 px por pedra em 1x
+        const h = rowH - 1.05;
         const tone = stoneTones[Math.floor(tileHash(r, col, 829) * stoneTones.length)];
-        const jitterY = (tileHash(r, col, 839) - 0.5) * 1.1;
+        const jitterY = (tileHash(r, col, 839) - 0.5) * 0.45;
+        const sw = w - 0.95;
+        const sx = x + 0.45;
+        const sy = y + 0.52 + jitterY;
+        const rr = Math.min(1.25, sw * 0.28, h * 0.28);
 
-        // Pedra irregular arredondada
+        // Paralelepípedo pequeno e irregular com cantos suavemente arredondados
         octx.fillStyle = tone;
         octx.beginPath();
-        octx.ellipse(x + w * 0.5, y + rowH * 0.5 + jitterY, (w - 2.0) * 0.5, h * 0.48, (tileHash(r, col, 853) - 0.5) * 0.16, 0, Math.PI * 2);
+        octx.moveTo(sx + rr, sy);
+        octx.lineTo(sx + sw - rr, sy);
+        octx.quadraticCurveTo(sx + sw, sy, sx + sw, sy + rr);
+        octx.lineTo(sx + sw, sy + h - rr);
+        octx.quadraticCurveTo(sx + sw, sy + h, sx + sw - rr, sy + h);
+        octx.lineTo(sx + rr, sy + h);
+        octx.quadraticCurveTo(sx, sy + h, sx, sy + h - rr);
+        octx.lineTo(sx, sy + rr);
+        octx.quadraticCurveTo(sx, sy, sx + rr, sy);
+        octx.closePath();
         octx.fill();
 
-        // Brilho quente sutil na face superior-esquerda de cada pedra
-        octx.fillStyle = 'rgba(248, 242, 224, 0.22)';
-        octx.beginPath();
-        octx.ellipse(x + w * 0.42, y + rowH * 0.40 + jitterY, (w - 5.2) * 0.36, h * 0.24, 0, 0, Math.PI * 2);
-        octx.fill();
+        // Brilho quente discreto na face superior-esquerda
+        octx.fillStyle = 'rgba(255, 248, 232, 0.20)';
+        octx.fillRect(sx + 0.8, sy + 0.6, Math.max(1.2, sw * 0.55), Math.max(0.8, h * 0.28));
 
-        // Toque discreto de musgo em alguns rejuntes
-        if (tileHash(r, col, 863) > 0.78) {
-          octx.fillStyle = 'rgba(92, 126, 58, 0.42)';
+        // Micro pontinhos de musgo em alguns rejuntes
+        if (tileHash(r, col, 863) > 0.82) {
+          octx.fillStyle = 'rgba(92, 122, 58, 0.44)';
           octx.beginPath();
-          octx.arc(x + 0.8, y + 1.0, 1.4, 0, Math.PI * 2);
+          octx.arc(x + 0.35, y + 0.45, 0.85, 0, Math.PI * 2);
           octx.fill();
         }
 
@@ -1857,10 +1869,10 @@ export class IsometricRenderer {
     if (alpha < 1) ctx.globalAlpha = alpha;
     ctx.translate(sx, sy);
     ctx.scale(1, 0.5);
-    ctx.lineCap = 'round';
+    ctx.lineCap = 'butt';
     ctx.lineJoin = 'round';
 
-    // Traça exatamente os 16 estados do bitmask (0..15) sem pontas sobrando
+    // Traça exatamente os 16 estados do bitmask (0..15) sem pontas sobrando nem emendas transversais
     const strokeBitmask = (style, width) => {
       ctx.strokeStyle = style;
       ctx.fillStyle = style;
@@ -1875,18 +1887,21 @@ export class IsometricRenderer {
       }
 
       if (count === 1) {
-        // Estados 1, 2, 4, 8: 4 fins de rua com ponta orgânica arredondada
+        // Estados 1, 2, 4, 8: 4 fins de rua com ponta arredondada APENAS no extremo desconectado (0,0)
         const idx = mask === 1 ? 0 : mask === 2 ? 1 : mask === 4 ? 2 : 3;
         const p = pts[idx];
         ctx.beginPath();
         ctx.moveTo(p.x, p.y);
         ctx.lineTo(0, 0);
         ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(0, 0, width * 0.5, 0, Math.PI * 2);
+        ctx.fill();
         return;
       }
 
       if (mask === 5 || mask === 10) {
-        // Estados 5 (NE-SW) e 10 (NW-SE): 2 retas contínuas
+        // Estados 5 (NE-SW) e 10 (NW-SE): 2 retas contínuas sem borda transversal nas arestas
         const a = mask === 5 ? pts[0] : pts[1];
         const b = mask === 5 ? pts[2] : pts[3];
         ctx.beginPath();
@@ -1945,13 +1960,11 @@ export class IsometricRenderer {
 
     if (isDirt) {
       const soilDelta = Math.round((hRoad - 0.5) * 10);
-      // 1. Borda suave fundindo terra na grama
+      // Camada 1: borda suave e contorno marrom-escuro contínuo (sem fechar arestas conectadas)
       strokeBitmask('rgba(104, 82, 46, 0.22)', roadW + 4.8 * z);
-      // 2. Contorno fino marrom-escuro semi-transparente (casando com o traço dos sprites)
-      strokeBitmask('rgba(72, 48, 28, 0.45)', roadW + 1.8 * z);
-      // 3. Base quente em ocre/sienna
+      strokeBitmask('rgba(72, 48, 28, 0.42)', roadW + 1.8 * z);
+      // Camada 2: miolo contínuo em ocre/sienna + textura offscreen ancorada ao mundo
       strokeBitmask(shadeHex('#bd925d', soilDelta), roadW);
-      // 4. Textura offscreen pintada de terra batida ancorada ao mundo
       if (this.dirtPattern) {
         strokeBitmask(this.dirtPattern, roadW);
       }
