@@ -2312,6 +2312,7 @@
 
       <div class="plaza-stage" id="plaza-stage">
         <div class="plaza-svg-bg" id="market-bg-svg"></div>
+        <img class="plaza-scenario-img" id="market-scenario-img" src="./assets/cenario-manha-ensolarada.webp" alt="" aria-hidden="true" onload="this.classList.add('loaded')" onerror="this.classList.remove('loaded'); this.style.display='none';" />
 
         <!-- Camadas vivas: Pétalas de Ipê, Passantes, Chuva e Música de Festa -->
         <div class="petal-layer" id="petal-layer"></div>
@@ -4870,6 +4871,26 @@
       }).join('');
     }
 
+    function setPlazaScenarioImage(mode = 'agradavel') {
+      const img = document.getElementById('market-scenario-img');
+      if (!img) return;
+      const targetSrc = mode === 'xepa'
+        ? './assets/cenario-fim-de-tarde.webp'
+        : (mode === 'chuva'
+          ? './assets/cenario-dia-de-chuva.webp'
+          : './assets/cenario-manha-ensolarada.webp');
+      const currentAttr = img.getAttribute('src');
+      if (currentAttr !== targetSrc) {
+        img.style.display = '';
+        img.classList.remove('loaded');
+        img.setAttribute('src', targetSrc);
+      }
+      if (img.complete && img.naturalWidth > 0) {
+        img.style.display = '';
+        img.classList.add('loaded');
+      }
+    }
+
     function startMarketDay() {
       const { totalCost } = getCartTotals();
       buildCombinedStockAndAvgCosts();
@@ -4913,6 +4934,7 @@
       document.body.classList.remove('xepa-theme');
       document.getElementById('market-topbar').classList.remove('xepa-mode');
       document.getElementById('market-bg-svg').innerHTML = getPlazaSceneSVG(gameState.todayWeather, gameState.todayEvent === 'festa', 'market', 0);
+      setPlazaScenarioImage(gameState.todayWeather);
       document.getElementById('market-phase-badge').textContent = gameState.todayEvent === 'festa' ? '🎉 Domingo de Festa' : 'Feira Aberta';
       document.getElementById('market-phase-badge').classList.remove('xepa');
       document.getElementById('btn-pause-toggle').textContent = '⏸ Pausar';
@@ -5565,6 +5587,7 @@
       stage.classList.add('xepa-sky');
       document.getElementById('market-topbar').classList.add('xepa-mode');
       document.getElementById('market-bg-svg').innerHTML = getPlazaSceneSVG('xepa', gameState.todayEvent === 'festa', 'market', 0);
+      setPlazaScenarioImage('xepa');
       document.getElementById('market-phase-badge').textContent = '🔥 Hora da Xepa';
       document.getElementById('market-phase-badge').classList.add('xepa');
       document.getElementById('soldout-banner').classList.remove('show');
