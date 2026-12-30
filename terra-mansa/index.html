@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Terra Mansa — Comunidade Rural nas Montanhas | Jogos Travessia</title>
   <link rel="icon" type="image/png" href="/favicon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -43,46 +43,73 @@
   <!-- HUD EM JOGO -->
   <div id="hud" class="hud hidden">
     <header class="hud-top">
-      <div class="brand-pill">
-        <span style="font-size:20px">🏔️</span>
-        <div>
-          <strong id="hudVillageName">Terra Mansa</strong>
-          <small id="hudMilestone">Pouso na Serra</small>
+      <div class="hud-top-primary">
+        <div class="brand-pill">
+          <span class="brand-icon">🏔️</span>
+          <div>
+            <strong id="hudVillageName">Terra Mansa</strong>
+            <small id="hudMilestone">Pouso na Serra</small>
+          </div>
+        </div>
+
+        <button id="btnOpenQol" class="qol-pill" type="button" title="Ver os 7 Pilares da Qualidade de Vida, Orçamento e Despensa">
+          <span id="hudQol" class="qol-score">72</span>
+          <span class="qol-label">Qualidade<br/>de Vida</span>
+        </button>
+
+        <div class="time-box">
+          <div id="hudSeason" class="season-chip" title="Estação, clima atual e previsão">🌸 Primavera · ☀️ · Dia 1 · Ano 1</div>
+          <div class="speed-btns" role="group" aria-label="Velocidade da simulação">
+            <button class="speed-btn" data-speed="0" title="Pausar (Espaço)">⏸</button>
+            <button class="speed-btn active" data-speed="1" title="Velocidade normal">1x</button>
+            <button class="speed-btn" data-speed="2" title="Rápido">2x</button>
+            <button class="speed-btn" data-speed="3" title="Muito rápido">3x</button>
+          </div>
+        </div>
+
+        <div class="top-menu-wrap">
+          <button id="btnTopMenu" class="menu-trigger-btn" type="button" aria-expanded="false" aria-controls="topMenuDropdown" title="Menu da Comunidade">
+            <span class="menu-trigger-icon">☰</span>
+            <span class="menu-trigger-label">Menu</span>
+            <span id="topMenuBadge" class="menu-badge-dot hidden" aria-hidden="true"></span>
+          </button>
+          <div id="topMenuDropdown" class="top-menu-dropdown hidden" role="menu">
+            <button id="btnOrders" class="menu-item-btn" type="button" role="menuitem" title="Encomenda da Feira Regional">
+              <span>📦</span><span>Encomendas da Feira</span>
+            </button>
+            <button id="btnPolicies" class="menu-item-btn" type="button" role="menuitem" title="Políticas da Comunidade">
+              <span>📜</span><span>Políticas</span>
+            </button>
+            <button id="btnMilestones" class="menu-item-btn" type="button" role="menuitem" title="Marcos do Bem Viver">
+              <span>🏆</span><span>Marcos & Metas</span>
+            </button>
+            <div class="menu-divider"></div>
+            <button id="btnPhoto" class="menu-item-btn" type="button" role="menuitem" title="Modo Foto — ocultar interface (H)">
+              <span>📷</span><span>Modo Foto</span>
+            </button>
+            <button id="btnSave" class="menu-item-btn" type="button" role="menuitem" title="Salvar comunidade">
+              <span>💾</span><span>Salvar Vila</span>
+            </button>
+            <button id="btnMute" class="menu-item-btn" type="button" role="menuitem" title="Som ligado/desligado">
+              <span id="muteIcon">🔊</span><span id="muteLabel">Som: Ligado</span>
+            </button>
+            <button id="btnHelp" class="menu-item-btn" type="button" role="menuitem" title="Guia da comunidade">
+              <span>❓</span><span>Guia & Ajuda</span>
+            </button>
+            <div class="menu-divider"></div>
+            <a href="/" class="menu-item-btn menu-item-link" role="menuitem" title="Voltar ao Portal de Jogos">
+              <span>🏠</span><span>Voltar ao Portal</span>
+            </a>
+          </div>
         </div>
       </div>
 
-      <button id="btnOpenQol" class="qol-pill" type="button" title="Ver os 7 Pilares da Qualidade de Vida, Orçamento e Despensa">
-        <span id="hudQol" class="qol-score">72</span>
-        <span class="qol-label">Qualidade<br/>de Vida</span>
-      </button>
-
-      <div class="stat-group">
+      <div class="stat-group" aria-label="Recursos da comunidade">
         <div class="stat-chip" title="População / Vagas de moradia">👥 <span id="hudPop">8/8</span></div>
         <div class="stat-chip" title="Fundo comunitário e saldo diário">🪙 <span id="hudMoney">1050</span> <small id="hudIncome">+0/d</small></div>
         <div class="stat-chip" id="chipFood" title="Estoque e variedade de alimentos frescos">🧺 <span id="hudFood">64</span> <small id="hudFoodTypes">(5 tipos)</small></div>
         <div class="stat-chip" id="chipWater" title="Abastecimento de água limpa">💧 <span id="hudWater">28/8</span></div>
         <div class="stat-chip" id="chipEnergy" title="Energia limpa da comunidade">⚡ <span id="hudEnergy">0/6</span></div>
-      </div>
-
-      <div class="time-box">
-        <div id="hudSeason" class="season-chip" title="Estação, clima atual e previsão">🌸 Primavera · ☀️ · Dia 1 · Ano 1</div>
-        <div class="speed-btns" role="group" aria-label="Velocidade da simulação">
-          <button class="speed-btn" data-speed="0" title="Pausar (Espaço)">⏸</button>
-          <button class="speed-btn active" data-speed="1" title="Velocidade normal">1x</button>
-          <button class="speed-btn" data-speed="2" title="Rápido">2x</button>
-          <button class="speed-btn" data-speed="3" title="Muito rápido">3x</button>
-        </div>
-      </div>
-
-      <div class="top-actions">
-        <button id="btnOrders" class="icon-btn" title="Encomenda da Feira Regional">📦</button>
-        <button id="btnPolicies" class="icon-btn" title="Políticas da Comunidade">📜</button>
-        <button id="btnMilestones" class="icon-btn" title="Marcos do Bem Viver">🏆</button>
-        <button id="btnPhoto" class="icon-btn" title="Modo Foto — ocultar interface (H)">📷</button>
-        <button id="btnSave" class="icon-btn" title="Salvar comunidade">💾</button>
-        <button id="btnMute" class="icon-btn" title="Som ligado/desligado">🔊</button>
-        <button id="btnHelp" class="icon-btn" title="Guia da comunidade">❓</button>
-        <a href="/" class="icon-btn" title="Voltar ao Portal de Jogos">🏠</a>
       </div>
     </header>
 
@@ -91,29 +118,37 @@
 
     <!-- CONTROLES DE CAMADAS, CÂMERA E MINIMAPA -->
     <aside class="left-rail">
-      <div class="rail-card" aria-label="Camadas de visualização">
-        <div class="rail-title">Camadas</div>
-        <button class="rail-btn active" data-overlay="normal" title="Paisagem normal">🌄 <span>Normal</span></button>
-        <button class="rail-btn" data-overlay="qol" title="Mapa de Qualidade de Vida">💚 <span>Bem-Estar</span></button>
-        <button class="rail-btn" data-overlay="water" title="Cobertura de água e fertilidade">💧 <span>Água</span></button>
-        <button class="rail-btn" data-overlay="energy" title="Cobertura de energia limpa">⚡ <span>Energia</span></button>
-        <button class="rail-btn" data-overlay="nature" title="Beleza natural e sossego">🌲 <span>Natureza</span></button>
+      <div class="layers-wrap">
+        <button id="btnLayersToggle" class="rail-toggle-btn" type="button" aria-expanded="false" aria-controls="layersMenu" title="Alternar camadas de visualização">
+          <span id="activeLayerIcon">🌄</span>
+          <span class="rail-toggle-label">Camadas</span>
+        </button>
+        <div id="layersMenu" class="rail-card layers-popover hidden" aria-label="Camadas de visualização">
+          <div class="rail-title">Camadas</div>
+          <button class="rail-btn active" data-overlay="normal" data-icon="🌄" title="Paisagem normal">🌄 <span>Normal</span></button>
+          <button class="rail-btn" data-overlay="qol" data-icon="💚" title="Mapa de Qualidade de Vida">💚 <span>Bem-Estar</span></button>
+          <button class="rail-btn" data-overlay="water" data-icon="💧" title="Cobertura de água e fertilidade">💧 <span>Água</span></button>
+          <button class="rail-btn" data-overlay="energy" data-icon="⚡" title="Cobertura de energia limpa">⚡ <span>Energia</span></button>
+          <button class="rail-btn" data-overlay="nature" data-icon="🌲" title="Beleza natural e sossego">🌲 <span>Natureza</span></button>
+        </div>
       </div>
 
-      <div class="rail-card" aria-label="Controles de câmera">
-        <div class="rail-title">Câmera</div>
+      <div class="rail-card cam-card" aria-label="Controles de câmera">
         <div class="cam-row">
-          <button id="camZoomIn" class="icon-btn" title="Aproximar (+)">+</button>
-          <button id="camZoomOut" class="icon-btn" title="Afastar (-)">−</button>
+          <button id="camZoomIn" class="icon-btn" type="button" title="Aproximar (+)">+</button>
+          <button id="camZoomOut" class="icon-btn" type="button" title="Afastar (-)">−</button>
         </div>
         <div class="cam-row">
-          <button id="camRotL" class="icon-btn" title="Girar à esquerda (Q)">↺</button>
-          <button id="camRotR" class="icon-btn" title="Girar à direita (E)">↻</button>
+          <button id="camRotL" class="icon-btn" type="button" title="Girar à esquerda (Q)">↺</button>
+          <button id="camRotR" class="icon-btn" type="button" title="Girar à direita (E)">↻</button>
         </div>
-        <button id="camCenter" class="rail-btn" title="Centralizar no vale (C)">🎯 <span>Centro</span></button>
+        <div class="cam-row">
+          <button id="camCenter" class="icon-btn" type="button" title="Centralizar no vale (C)">🎯</button>
+          <button id="btnMinimapToggle" class="icon-btn minimap-toggle-btn" type="button" title="Mostrar ou ocultar minimapa">🗺️</button>
+        </div>
       </div>
 
-      <div class="rail-card minimap-card" title="Clique no mapa para ir até outra região do vale">
+      <div id="minimapCard" class="rail-card minimap-card" title="Clique no mapa para ir até outra região do vale">
         <div class="rail-title">Vale</div>
         <canvas id="minimapCanvas" width="96" height="96"></canvas>
       </div>
@@ -122,8 +157,11 @@
     <!-- PAINEL DE INSPEÇÃO DE TILE / MORADIA -->
     <aside id="inspector" class="inspector hidden">
       <div class="inspector-head">
-        <h3 id="inspTitle">Terreno</h3>
-        <button id="inspClose" class="icon-btn" style="width:28px;height:28px;font-size:13px" title="Fechar">✕</button>
+        <div class="insp-head-left">
+          <div id="inspThumb" class="insp-thumb hidden"></div>
+          <h3 id="inspTitle">Terreno</h3>
+        </div>
+        <button id="inspClose" class="icon-btn" style="width:30px;height:30px;font-size:13px" type="button" title="Fechar">✕</button>
       </div>
       <div class="inspector-scroll">
         <div id="inspBody"></div>
@@ -135,8 +173,19 @@
     <!-- NOTIFICAÇÕES -->
     <div id="toastStack" class="toast-stack"></div>
 
+    <!-- PÍLULA DE FERRAMENTA ATIVA -->
+    <div id="activeToolPill" class="active-tool-pill hidden" role="status" aria-live="polite">
+      <span id="activeToolThumb" class="active-tool-thumb"></span>
+      <span id="activeToolText" class="active-tool-text">Construindo...</span>
+      <button id="btnCancelTool" class="active-tool-cancel" type="button">✕ Inspecionar</button>
+    </div>
+
     <!-- DOCK DE CONSTRUÇÃO -->
-    <footer class="build-dock">
+    <footer id="buildDock" class="build-dock">
+      <button id="btnToggleDock" class="dock-collapse-handle" type="button" aria-expanded="true" title="Recolher ou expandir barra de construção">
+        <span id="dockToggleIcon">▾</span>
+        <span id="dockToggleLabel">Recolher</span>
+      </button>
       <div id="dockTabs" class="dock-tabs"></div>
       <div id="dockItems" class="dock-items"></div>
     </footer>

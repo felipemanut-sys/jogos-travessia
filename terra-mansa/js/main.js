@@ -16,6 +16,40 @@ import {
 import { TerraMansaSimulation, SAVE_STORAGE_KEY, evaluateNeighborSynergies } from './simulation.js';
 import { IsometricRenderer } from './renderer.js';
 import { SoundEngine } from './audio.js';
+import { SPRITE_MANIFEST } from './sprites.js';
+
+const UI_THUMB_OVERRIDES = {
+  estrada_terra: './assets/sprites/estrada-terra-ne-sw.webp',
+  estrada_pedra: './assets/sprites/estrada-pedra-reta.webp',
+  ponte: SPRITE_MANIFEST['ponte-madeira']?.src || './assets/sprites/ponte-madeira.webp',
+  reflorestamento: SPRITE_MANIFEST['araucaria']?.src || './assets/sprites/araucaria.webp'
+};
+
+function getBuildingThumbSrc(buildingId) {
+  if (!buildingId) return null;
+  return SPRITE_MANIFEST[buildingId]?.src || UI_THUMB_OVERRIDES[buildingId] || null;
+}
+
+function renderThumbHtml(buildingId, emoji = '🏡') {
+  const src = getBuildingThumbSrc(buildingId);
+  if (!src) {
+    return `<span class="thumb-fallback">${emoji}</span>`;
+  }
+  return `<img class="sprite-thumb" src="${src}" alt="" loading="lazy" decoding="async" /><span class="thumb-fallback hidden">${emoji}</span>`;
+}
+
+function bindThumbFallbacks(container) {
+  if (!container) return;
+  container.querySelectorAll('img.sprite-thumb').forEach((img) => {
+    const showFallback = () => {
+      img.classList.add('hidden');
+      const fb = img.nextElementSibling;
+      if (fb) fb.classList.remove('hidden');
+    };
+    img.addEventListener('error', showFallback, { once: true });
+    if (img.complete && img.naturalWidth === 0) showFallback();
+  });
+}
 
 const canvas = document.getElementById('gameCanvas');
 const minimapCanvas = document.getElementById('minimapCanvas');
@@ -27,6 +61,8 @@ let selectedPreset = MAP_PRESETS[0];
 let activeCategory = 'caminhos';
 let started = false;
 let photoMode = false;
+let dockCollapsed = false;
+let minimapCollapsed = window.innerWidth <= 768;
 let lastFrameTime = performance.now();
 let hudAccum = 0;
 let autoSaveAccum = 0;
@@ -37,6 +73,15 @@ let isPanning = false;
 let isPainting = false;
 let panStart = { x: 0, y: 0, camX: 0, camY: 0 };
 let lastPaintedKey = '';
+
+// Estado de toque (arraste com 1 dedo + pinça com 2 dedos)
+const TOUCH_DRAG_THRESHOLD = 10;
+const activeTouches = new Map();
+let touchPrimaryId = null;
+let touchStart = { x: 0, y: 0, camX: 0, camY: 0 };
+let touchDragged = false;
+let touchWasPinch = false;
+let pinchStart = { dist: 0, zoom: 1, midX: 0, midY: 0, camX: 0, camY: 0 };
 
 // ==================== TELA INICIAL ====================
 function renderPresets() {
@@ -98,17 +143,77 @@ document.getElementById('btnNewGame').addEventListener('click', () => {
   startGame();
 });
 
+function syncMinimapVisibility() {
+  const card = document.getElementById('minimapCard');
+  const btn = document.getElementById('btnMinimapToggle');
+  if (card) card.classList.toggle('minimap-collapsed', minimapCollapsed);
+  if (btn) btn.classList.toggle('active', !minimapCollapsed);
+  if (!minimapCollapsed && started) {
+    renderer.renderMinimap(minimapCanvas);
+  }
+}
+
+function syncDockCollapse() {
+  const dock = document.getElementById('buildDock');
+  const btn = document.getElementById('btnToggleDock');
+  const icon = document.getElementById('dockToggleIcon');
+  const label = document.getElementById('dockToggleLabel');
+  const pill = document.getElementById('activeToolPill');
+  if (dock) dock.classList.toggle('collapsed', dockCollapsed);
+  if (btn) btn.setAttribute('aria-expanded', String(!dockCollapsed));
+  if (icon) icon.textContent = dockCollapsed ? '▴' : '▾';
+  if (label) label.textContent = dockCollapsed ? 'Construir' : 'Recolher';
+  if (pill) pill.classList.toggle('dock-is-collapsed', dockCollapsed);
+}
+
+function updateActiveToolPill() {
+  const pill = document.getElementById('activeToolPill');
+  const thumbEl = document.getElementById('activeToolThumb');
+  const textEl = document.getElementById('activeToolText');
+  if (!pill || !thumbEl || !textEl) return;
+
+  const tool = renderer.activeTool;
+  if (!tool) {
+    pill.classList.add('hidden');
+    pill.classList.remove('demolish');
+    return;
+  }
+
+  pill.classList.remove('hidden');
+  pill.classList.toggle('dock-is-collapsed', dockCollapsed);
+  if (tool === 'demolir') {
+    pill.classList.add('demolish');
+    thumbEl.innerHTML = '<span class="thumb-fallback" style="font-size:16px">🪓</span>';
+    textEl.textContent = 'Modo Demolir · Toque para remover';
+    return;
+  }
+
+  pill.classList.remove('demolish');
+  const def = BUILDINGS[tool];
+  if (def) {
+    const cost = sim.getBuildingCost(def.id);
+    thumbEl.innerHTML = renderThumbHtml(def.id, def.icon);
+    bindThumbFallbacks(thumbEl);
+    textEl.textContent = `${def.name} (${cost} 🪙)`;
+  } else {
+    thumbEl.innerHTML = '';
+    textEl.textContent = 'Construindo...';
+  }
+}
+
 function startGame() {
   started = true;
   lastMilestoneCount = sim.achievedMilestones.length;
   document.getElementById('titleScreen').classList.add('hidden');
   document.getElementById('hud').classList.remove('hidden');
+  syncMinimapVisibility();
+  syncDockCollapse();
   renderDock();
   updateHud();
   renderer.resize();
   renderer.centerOnTile(sim.startX, sim.startY);
   renderer.render(0);
-  renderer.renderMinimap(minimapCanvas);
+  if (!minimapCollapsed) renderer.renderMinimap(minimapCanvas);
 }
 
 function togglePhotoMode(force) {
@@ -118,7 +223,11 @@ function togglePhotoMode(force) {
   document.getElementById('btnExitPhoto').classList.toggle('hidden', !photoMode);
 }
 
-document.getElementById('btnPhoto').addEventListener('click', () => { sound.playClick(); togglePhotoMode(true); });
+document.getElementById('btnPhoto').addEventListener('click', () => {
+  sound.playClick();
+  closeTopPopovers();
+  togglePhotoMode(true);
+});
 document.getElementById('btnExitPhoto').addEventListener('click', () => { sound.playClick(); togglePhotoMode(false); });
 
 // ==================== DOCK DE CONSTRUÇÃO ====================
@@ -129,6 +238,7 @@ function setTool(toolId) {
     document.getElementById('inspector').classList.add('hidden');
   }
   renderDock();
+  updateActiveToolPill();
 }
 
 function renderDock() {
@@ -157,6 +267,7 @@ function renderDock() {
         renderer.activeTool = first ? first.id : null;
       }
       renderDock();
+      updateActiveToolPill();
     });
   });
 
@@ -191,7 +302,7 @@ function renderDock() {
     return `
       <button type="button" class="build-card ${active ? 'active' : ''} ${cantAfford ? 'cant-afford' : ''}" data-build="${b.id}" title="${b.desc}">
         <div class="build-card-top">
-          <span class="build-card-icon">${b.icon}</span>
+          <span class="build-card-thumb">${renderThumbHtml(b.id, b.icon)}</span>
           <span class="build-card-cost">${cost} 🪙</span>
         </div>
         <div class="build-card-name">${b.name}</div>
@@ -200,6 +311,8 @@ function renderDock() {
     `;
   }).join('');
 
+  bindThumbFallbacks(itemsEl);
+
   itemsEl.querySelectorAll('[data-build]').forEach((btn) => {
     btn.addEventListener('click', () => {
       sound.playClick();
@@ -207,6 +320,8 @@ function renderDock() {
       setTool(renderer.activeTool === id ? null : id);
     });
   });
+
+  updateActiveToolPill();
 }
 
 // ==================== INSPEÇÃO DE TILE & UPGRADE NÍVEL 2 ====================
@@ -232,6 +347,7 @@ function renderConnectionsBlock(syn) {
 function showInspector(tile) {
   renderer.selectedTile = tile;
   const el = document.getElementById('inspector');
+  const thumbEl = document.getElementById('inspThumb');
   const titleEl = document.getElementById('inspTitle');
   const bodyEl = document.getElementById('inspBody');
   const connEl = document.getElementById('inspConnections');
@@ -251,7 +367,12 @@ function showInspector(tile) {
     const lv = tile.building.level || 1;
     const syn = tile.building.synergy || evaluateNeighborSynergies(sim, tile.building.type, tile.x, tile.y, tile.building.id);
 
-    titleEl.textContent = `${def.icon} ${def.name} ${lv >= 2 ? '⭐' : ''}`;
+    if (thumbEl) {
+      thumbEl.innerHTML = renderThumbHtml(def.id, def.icon);
+      bindThumbFallbacks(thumbEl);
+      thumbEl.classList.remove('hidden');
+    }
+    titleEl.textContent = `${def.name} ${lv >= 2 ? '⭐' : ''}`;
     const tags = [`<span class="tag">Nível ${lv}</span>`];
     if (def.needsRoad) tags.push(`<span class="tag ${tile.hasRoad ? 'ok' : 'bad'}">${tile.hasRoad ? '✓ Estrada' : '✕ Sem estrada'}</span>`);
     if (def.waterUse || def.housing) tags.push(`<span class="tag ${tile.hasWater ? 'ok' : 'bad'}">${tile.hasWater ? '💧 Água OK' : '💧 Sem água'}</span>`);
@@ -326,7 +447,17 @@ function showInspector(tile) {
       }
     });
   } else {
-    titleEl.textContent = tile.tree > 0 ? '🌲 Mata Nativa' : `🌿 ${terrainNames[tile.terrain]}`;
+    if (thumbEl) {
+      if (tile.tree > 0) {
+        thumbEl.innerHTML = renderThumbHtml('reflorestamento', '🌲');
+        bindThumbFallbacks(thumbEl);
+        thumbEl.classList.remove('hidden');
+      } else {
+        thumbEl.innerHTML = '';
+        thumbEl.classList.add('hidden');
+      }
+    }
+    titleEl.textContent = tile.tree > 0 ? 'Mata Nativa' : `🌿 ${terrainNames[tile.terrain]}`;
     bodyEl.innerHTML = `
       <div class="insp-tags">
         <span class="tag">Altitude: ${tile.elev}</span>
@@ -372,7 +503,7 @@ function updateHud() {
 
   const qolEl = document.getElementById('hudQol');
   qolEl.textContent = sim.qol;
-  qolEl.style.color = sim.qol >= 75 ? '#4ade80' : sim.qol >= 55 ? '#facc15' : '#f87171';
+  qolEl.style.color = sim.qol >= 75 ? '#52d681' : sim.qol >= 55 ? '#f6cf65' : '#f87171';
 
   document.getElementById('hudPop').textContent = `${sim.population}/${sim.housingCap}`;
   document.getElementById('hudMoney').textContent = Math.round(sim.money);
@@ -401,10 +532,12 @@ function updateHud() {
 
   document.getElementById('advisorBar').textContent = sim.getAdvisorTip();
 
-  // Destacar botão de Encomenda quando pronta para entregar!
+  // Destacar Encomenda (no menu e no indicador do botão Menu) quando pronta para entregar!
   const ord = sim.activeOrder;
   const orderReady = ord && Math.floor(sim.inventory[ord.resource] || 0) >= ord.qty;
   document.getElementById('btnOrders').classList.toggle('has-badge', !!orderReady);
+  const menuBadge = document.getElementById('topMenuBadge');
+  if (menuBadge) menuBadge.classList.toggle('hidden', !orderReady);
 
   if (sim.achievedMilestones.length > lastMilestoneCount) {
     lastMilestoneCount = sim.achievedMilestones.length;
@@ -416,7 +549,9 @@ function updateHud() {
   }
 
   renderToasts();
-  renderer.renderMinimap(minimapCanvas);
+  if (!minimapCollapsed) {
+    renderer.renderMinimap(minimapCanvas);
+  }
 }
 
 function showToast(text, tone = 'info') {
@@ -613,26 +748,109 @@ function openEventModal(ev) {
   document.getElementById('modalEvent').classList.remove('hidden');
 }
 
+// ==================== MENUS E POPOVERS DA HUD ====================
+function setTopMenuOpen(open) {
+  const dropdown = document.getElementById('topMenuDropdown');
+  const trigger = document.getElementById('btnTopMenu');
+  if (!dropdown || !trigger) return;
+  dropdown.classList.toggle('hidden', !open);
+  trigger.setAttribute('aria-expanded', String(open));
+}
+
+function setLayersMenuOpen(open) {
+  const menu = document.getElementById('layersMenu');
+  const trigger = document.getElementById('btnLayersToggle');
+  if (!menu || !trigger) return;
+  menu.classList.toggle('hidden', !open);
+  trigger.setAttribute('aria-expanded', String(open));
+}
+
+function closeTopPopovers() {
+  setTopMenuOpen(false);
+  setLayersMenuOpen(false);
+}
+
+function hasOpenPopover() {
+  const topMenu = document.getElementById('topMenuDropdown');
+  const layersMenu = document.getElementById('layersMenu');
+  return Boolean((topMenu && !topMenu.classList.contains('hidden')) || (layersMenu && !layersMenu.classList.contains('hidden')));
+}
+
+document.getElementById('btnTopMenu').addEventListener('click', (e) => {
+  e.stopPropagation();
+  sound.playClick();
+  const dropdown = document.getElementById('topMenuDropdown');
+  const nextOpen = dropdown.classList.contains('hidden');
+  setLayersMenuOpen(false);
+  setTopMenuOpen(nextOpen);
+});
+
+document.getElementById('btnLayersToggle').addEventListener('click', (e) => {
+  e.stopPropagation();
+  sound.playClick();
+  const menu = document.getElementById('layersMenu');
+  const nextOpen = menu.classList.contains('hidden');
+  setTopMenuOpen(false);
+  setLayersMenuOpen(nextOpen);
+});
+
+document.addEventListener('click', (e) => {
+  if (!hasOpenPopover()) return;
+  const topWrap = document.getElementById('btnTopMenu')?.closest('.top-menu-wrap');
+  const layersWrap = document.getElementById('btnLayersToggle')?.closest('.layers-wrap');
+  if (topWrap && !topWrap.contains(e.target)) setTopMenuOpen(false);
+  if (layersWrap && !layersWrap.contains(e.target)) setLayersMenuOpen(false);
+});
+
+document.getElementById('btnToggleDock').addEventListener('click', () => {
+  sound.playClick();
+  dockCollapsed = !dockCollapsed;
+  syncDockCollapse();
+});
+
+document.getElementById('btnMinimapToggle').addEventListener('click', () => {
+  sound.playClick();
+  minimapCollapsed = !minimapCollapsed;
+  syncMinimapVisibility();
+});
+
+document.getElementById('btnCancelTool').addEventListener('click', () => {
+  sound.playClick();
+  setTool(null);
+});
+
 // Bind botões da HUD
-document.getElementById('btnOpenQol').addEventListener('click', () => { sound.playClick(); openQolModal(); });
-document.getElementById('btnPolicies').addEventListener('click', () => { sound.playClick(); openPoliciesModal(); });
-document.getElementById('btnOrders').addEventListener('click', () => { sound.playClick(); openOrdersModal(); });
-document.getElementById('btnMilestones').addEventListener('click', () => { sound.playClick(); openMilestonesModal(); });
-document.getElementById('btnHelp').addEventListener('click', () => { sound.playClick(); document.getElementById('modalHelp').classList.remove('hidden'); });
+document.getElementById('btnOpenQol').addEventListener('click', () => { sound.playClick(); closeTopPopovers(); openQolModal(); });
+document.getElementById('btnPolicies').addEventListener('click', () => { sound.playClick(); closeTopPopovers(); openPoliciesModal(); });
+document.getElementById('btnOrders').addEventListener('click', () => { sound.playClick(); closeTopPopovers(); openOrdersModal(); });
+document.getElementById('btnMilestones').addEventListener('click', () => { sound.playClick(); closeTopPopovers(); openMilestonesModal(); });
+document.getElementById('btnHelp').addEventListener('click', () => { sound.playClick(); closeTopPopovers(); document.getElementById('modalHelp').classList.remove('hidden'); });
 document.getElementById('btnSave').addEventListener('click', async () => {
   sound.playClick();
+  closeTopPopovers();
   const payload = sim.saveLocal();
   await sim.saveCloud(payload);
   showToast('💾 Comunidade salva com sucesso!', 'good');
 });
-document.getElementById('btnMute').addEventListener('click', (e) => {
+document.getElementById('btnMute').addEventListener('click', () => {
   sound.muted = !sound.muted;
-  e.currentTarget.textContent = sound.muted ? '🔇' : '🔊';
+  const iconEl = document.getElementById('muteIcon');
+  const labelEl = document.getElementById('muteLabel');
+  if (iconEl) iconEl.textContent = sound.muted ? '🔇' : '🔊';
+  if (labelEl) labelEl.textContent = sound.muted ? 'Som: Mudo' : 'Som: Ligado';
 });
 
 document.querySelectorAll('.modal-close').forEach((btn) => {
   btn.addEventListener('click', () => {
     document.getElementById(btn.dataset.close).classList.add('hidden');
+  });
+});
+
+document.querySelectorAll('.modal-backdrop').forEach((backdrop) => {
+  backdrop.addEventListener('click', (e) => {
+    if (e.target === backdrop && backdrop.id !== 'modalEvent') {
+      backdrop.classList.add('hidden');
+    }
   });
 });
 
@@ -649,6 +867,9 @@ document.querySelectorAll('[data-overlay]').forEach((btn) => {
     sound.playClick();
     renderer.overlay = btn.dataset.overlay;
     document.querySelectorAll('[data-overlay]').forEach((b) => b.classList.toggle('active', b === btn));
+    const iconEl = document.getElementById('activeLayerIcon');
+    if (iconEl && btn.dataset.icon) iconEl.textContent = btn.dataset.icon;
+    setLayersMenuOpen(false);
   });
 });
 
@@ -667,7 +888,7 @@ minimapCanvas.addEventListener('click', (e) => {
   renderer.centerOnTile(tx, ty);
 });
 
-// ==================== INTERAÇÃO NO CANVAS ====================
+// ==================== INTERAÇÃO NO CANVAS (MOUSE + TOQUE) ====================
 function applyToolAt(tile) {
   if (!tile) return;
   const key = `${tile.x},${tile.y}`;
@@ -713,10 +934,45 @@ function applyToolAt(tile) {
   }
 }
 
+function beginPinchGesture() {
+  const pts = Array.from(activeTouches.values());
+  if (pts.length < 2) return;
+  const dx = pts[1].x - pts[0].x;
+  const dy = pts[1].y - pts[0].y;
+  pinchStart = {
+    dist: Math.max(12, Math.hypot(dx, dy)),
+    zoom: renderer.zoom,
+    midX: (pts[0].x + pts[1].x) * 0.5,
+    midY: (pts[0].y + pts[1].y) * 0.5,
+    camX: renderer.camX,
+    camY: renderer.camY
+  };
+  touchWasPinch = true;
+  touchDragged = true;
+}
+
 canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 
 canvas.addEventListener('pointerdown', (e) => {
   if (!started) return;
+  closeTopPopovers();
+
+  // Fluxo dedicado para toque (1 dedo arrasta ou toca com limiar; 2 dedos fazem pinça)
+  if (e.pointerType === 'touch') {
+    activeTouches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (activeTouches.size === 1) {
+      touchPrimaryId = e.pointerId;
+      touchStart = { x: e.clientX, y: e.clientY, camX: renderer.camX, camY: renderer.camY };
+      touchDragged = false;
+      touchWasPinch = false;
+      const rect = canvas.getBoundingClientRect();
+      renderer.hoverTile = renderer.pickTile(e.clientX - rect.left, e.clientY - rect.top);
+    } else if (activeTouches.size === 2) {
+      beginPinchGesture();
+    }
+    return;
+  }
+
   const rect = canvas.getBoundingClientRect();
   const sx = e.clientX - rect.left;
   const sy = e.clientY - rect.top;
@@ -740,6 +996,36 @@ canvas.addEventListener('pointerdown', (e) => {
 });
 
 canvas.addEventListener('pointermove', (e) => {
+  if (e.pointerType === 'touch') {
+    if (!started || !activeTouches.has(e.pointerId)) return;
+    activeTouches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+    if (activeTouches.size >= 2) {
+      const pts = Array.from(activeTouches.values());
+      const dist = Math.max(12, Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y));
+      const midX = (pts[0].x + pts[1].x) * 0.5;
+      const midY = (pts[0].y + pts[1].y) * 0.5;
+      const nextZoom = Math.max(0.55, Math.min(1.85, pinchStart.zoom * (dist / pinchStart.dist)));
+      renderer.zoom = nextZoom;
+      renderer.camX = pinchStart.camX - (midX - pinchStart.midX) / nextZoom;
+      renderer.camY = pinchStart.camY - (midY - pinchStart.midY) / nextZoom;
+      return;
+    }
+
+    if (e.pointerId === touchPrimaryId && !touchWasPinch) {
+      const dx = e.clientX - touchStart.x;
+      const dy = e.clientY - touchStart.y;
+      if (!touchDragged && Math.hypot(dx, dy) >= TOUCH_DRAG_THRESHOLD) {
+        touchDragged = true;
+      }
+      if (touchDragged) {
+        renderer.camX = touchStart.camX - dx / renderer.zoom;
+        renderer.camY = touchStart.camY - dy / renderer.zoom;
+      }
+    }
+    return;
+  }
+
   const rect = canvas.getBoundingClientRect();
   const sx = e.clientX - rect.left;
   const sy = e.clientY - rect.top;
@@ -756,11 +1042,38 @@ canvas.addEventListener('pointermove', (e) => {
   if (isPainting && tile) applyToolAt(tile);
 });
 
-window.addEventListener('pointerup', () => {
+function handlePointerEnd(e, cancelled = false) {
+  if (e.pointerType === 'touch') {
+    const wasTracked = activeTouches.has(e.pointerId);
+    activeTouches.delete(e.pointerId);
+
+    if (wasTracked && !cancelled && !touchDragged && !touchWasPinch && e.pointerId === touchPrimaryId && started) {
+      const rect = canvas.getBoundingClientRect();
+      const tile = renderer.pickTile(e.clientX - rect.left, e.clientY - rect.top);
+      renderer.hoverTile = tile;
+      if (tile) applyToolAt(tile);
+    }
+
+    if (activeTouches.size === 1) {
+      // Transição suave após soltar um dedo da pinça
+      const [remId, remPos] = activeTouches.entries().next().value;
+      touchPrimaryId = remId;
+      touchStart = { x: remPos.x, y: remPos.y, camX: renderer.camX, camY: renderer.camY };
+    } else if (activeTouches.size === 0) {
+      touchPrimaryId = null;
+      touchDragged = false;
+      touchWasPinch = false;
+    }
+    return;
+  }
+
   isPanning = false;
   isPainting = false;
   lastPaintedKey = '';
-});
+}
+
+window.addEventListener('pointerup', (e) => handlePointerEnd(e, false));
+window.addEventListener('pointercancel', (e) => handlePointerEnd(e, true));
 
 canvas.addEventListener('wheel', (e) => {
   if (!started) return;
@@ -775,6 +1088,15 @@ window.addEventListener('keydown', (e) => {
   const k = e.key.toLowerCase();
   keys.add(k);
   if (k === 'escape') {
+    if (hasOpenPopover()) {
+      closeTopPopovers();
+      return;
+    }
+    const openModal = Array.from(document.querySelectorAll('.modal-backdrop')).find((m) => !m.classList.contains('hidden') && m.id !== 'modalEvent');
+    if (openModal) {
+      openModal.classList.add('hidden');
+      return;
+    }
     if (photoMode) togglePhotoMode(false);
     else setTool(null);
   }
