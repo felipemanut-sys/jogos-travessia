@@ -83,6 +83,7 @@ export class IsometricRenderer {
     this.sprites = new SpriteLoader();
     this.backgrounds = new SpriteLoader(BACKGROUND_MANIFEST);
     this.brushPattern = this.buildBrushPattern();
+    this.dirtPattern = this.buildDirtPattern();
     this.synergyBursts = [];
     this._previewCache = { key: '', result: null };
 
@@ -219,11 +220,17 @@ export class IsometricRenderer {
       const weather = this.sim.getWeather();
       const light = this.getDaylight();
 
-      // Ancora textura pictórica no espaço do mundo (não desliza ao mover a câmera)
-      if (this.brushPattern && typeof this.brushPattern.setTransform === 'function' && typeof DOMMatrix === 'function') {
+      // Ancora texturas pictóricas no espaço do mundo (não deslizam ao mover a câmera)
+      if (typeof DOMMatrix === 'function') {
         const ox = this.width * 0.5 - this.camX * this.zoom;
         const oy = this.height * 0.34 - this.camY * this.zoom;
-        this.brushPattern.setTransform(new DOMMatrix().translate(ox, oy).scale(this.zoom, this.zoom));
+        const m = new DOMMatrix().translate(ox, oy).scale(this.zoom, this.zoom);
+        if (this.brushPattern && typeof this.brushPattern.setTransform === 'function') {
+          this.brushPattern.setTransform(m);
+        }
+        if (this.dirtPattern && typeof this.dirtPattern.setTransform === 'function') {
+          this.dirtPattern.setTransform(m);
+        }
       }
 
       this.drawSkyAndMountains(ctx, season, weather, light, dt);
@@ -375,6 +382,44 @@ export class IsometricRenderer {
       octx.fillStyle = light ? 'rgba(255, 252, 220, 0.052)' : 'rgba(22, 50, 18, 0.055)';
       octx.beginPath();
       octx.ellipse(rx, ry, rw * 0.5, rh * 0.5, (tileHash(i, 19, 606) - 0.5) * 0.45, 0, Math.PI * 2);
+      octx.fill();
+    }
+    return this.ctx.createPattern(off, 'repeat');
+  }
+
+  buildDirtPattern() {
+    if (typeof document === 'undefined' || !this.ctx) return null;
+    const off = document.createElement('canvas');
+    off.width = 128;
+    off.height = 128;
+    const octx = off.getContext('2d');
+    if (!octx) return null;
+
+    // Manchas amplas de terra seca / úmida
+    for (let i = 0; i < 36; i++) {
+      const rx = tileHash(i, 4, 701) * 128;
+      const ry = tileHash(i, 8, 709) * 128;
+      const rw = 10 + tileHash(i, 12, 719) * 18;
+      const rh = 6 + tileHash(i, 16, 727) * 10;
+      const light = tileHash(i, 20, 733) > 0.48;
+      octx.fillStyle = light ? 'rgba(232, 202, 152, 0.14)' : 'rgba(96, 66, 36, 0.14)';
+      octx.beginPath();
+      octx.ellipse(rx, ry, rw * 0.5, rh * 0.5, (tileHash(i, 24, 739) - 0.5) * 1.2, 0, Math.PI * 2);
+      octx.fill();
+    }
+    // Granulação fina de cascalho e areia batida
+    for (let i = 0; i < 180; i++) {
+      const rx = tileHash(i, 3, 751) * 128;
+      const ry = tileHash(i, 7, 757) * 128;
+      const rad = 0.65 + tileHash(i, 11, 761) * 1.25;
+      const tone = tileHash(i, 15, 769);
+      octx.fillStyle = tone > 0.62
+        ? 'rgba(244, 224, 186, 0.22)'
+        : tone > 0.28
+          ? 'rgba(118, 82, 46, 0.20)'
+          : 'rgba(78, 52, 28, 0.22)';
+      octx.beginPath();
+      octx.arc(rx, ry, rad, 0, Math.PI * 2);
       octx.fill();
     }
     return this.ctx.createPattern(off, 'repeat');
@@ -1787,18 +1832,209 @@ export class IsometricRenderer {
 
     // Estradas de terra e pedra em perspectiva 2:1 verdadeira
     const hRoad = tileHash(tile.x, tile.y, 47);
-    const roadW = (isDirt ? 14.5 + (hRoad - 0.5) * 1.4 : 14) * z;
-    const vergeW = roadW + (isDirt ? 5.8 : 3.6) * z;
-    const dirtTone = Math.round((hRoad - 0.5) * 14);
-    const vergeColor = isDirt ? 'rgba(116, 86, 52, 0.30)' : 'rgba(84, 92, 96, 0.42)';
-    const bedColor = isDirt ? shadeHex('#b88d5c', dirtTone) : '#a4acb0';
-    const crownColor = isDirt ? 'rgba(216, 184, 132, 0.34)' : 'rgba(224, 230, 234, 0.36)';
 
     ctx.save();
     ctx.translate(sx, sy);
     ctx.scale(1, 0.5);
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
+
+    if (isDirt) {
+      const roadW = (15.5 + (hRoad - 0.5) * 1.6) * z;
+      const hw = roadW * 0.5;
+      const soilDelta = Math.round((hRoad - 0.5) * 12);
+      const outerVergeCol = 'rgba(104, 86, 48, 0.20)';
+      const innerVergeCol = 'rgba(128, 96, 56, 0.34)';
+      const bedCol = shadeHex('#ba9160', soilDelta);
+      const centerCol = 'rgba(218, 188, 138, 0.32)';
+
+      // Arm vectors no espaço local circular (pré-escala 1, 0.5)
+      const arms = connected.map((c) => {
+        const vx = c.mx;
+        const vy = c.my * 2;
+        const len = Math.hypot(vx, vy) || 1;
+        return {
+          vx,
+          vy,
+          ux: vx / len,
+          uy: vy / len,
+          nx: -vy / len,
+          ny: vx / len,
+          len,
+          ang: Math.atan2(vy, vx),
+          stepElev: c.stepElev
+        };
+      }).sort((a, b) => a.ang - b.ang);
+
+      // Desenha uma camada orgânica da estrada: braços + junções suaves (fillets) entre braços adjacentes
+      const drawOrganicShape = (halfWidth, fillCol, tipScale = 1.04) => {
+        ctx.fillStyle = fillCol;
+        ctx.strokeStyle = fillCol;
+
+        if (arms.length === 0) {
+          ctx.beginPath();
+          ctx.ellipse(0, 0, halfWidth * 1.05, halfWidth * 0.96, hRoad * Math.PI, 0, Math.PI * 2);
+          ctx.fill();
+          return;
+        }
+
+        // Centro suave (maior em cruzamentos e curvas para eliminar cantos em "+")
+        const hubR = arms.length >= 3 ? halfWidth * 1.30 : arms.length === 2 ? halfWidth * 1.08 : halfWidth * 0.88;
+        ctx.beginPath();
+        ctx.arc(0, 0, hubR, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Braços retos com pequena extensão para fechar sem frestas no tile vizinho
+        for (const a of arms) {
+          const ex = a.vx * tipScale;
+          const ey = a.vy * tipScale;
+          ctx.lineWidth = halfWidth * 2;
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.lineTo(ex, ey);
+          ctx.stroke();
+        }
+
+        // Se for ponta solta (dead-end), afunila organicamente em vez de parecer uma cápsula
+        if (arms.length === 1) {
+          const a = arms[0];
+          const tx = -a.ux * (halfWidth * 1.15);
+          const ty = -a.uy * (halfWidth * 1.15);
+          ctx.beginPath();
+          ctx.moveTo(a.nx * halfWidth * 0.92, a.ny * halfWidth * 0.92);
+          ctx.quadraticCurveTo(tx * 0.65 + a.nx * halfWidth * 0.45, ty * 0.65 + a.ny * halfWidth * 0.45, tx, ty);
+          ctx.quadraticCurveTo(tx * 0.65 - a.nx * halfWidth * 0.45, ty * 0.65 - a.ny * halfWidth * 0.45, -a.nx * halfWidth * 0.92, -a.ny * halfWidth * 0.92);
+          ctx.closePath();
+          ctx.fill();
+        }
+
+        // Fillets suaves arredondando os cantos internos entre quaisquer dois braços adjacentes (≤ ~120°)
+        if (arms.length >= 2) {
+          const flareDist = halfWidth * 1.95;
+          for (let i = 0; i < arms.length; i++) {
+            const a = arms[i];
+            const b = arms[(i + 1) % arms.length];
+            let dAng = b.ang - a.ang;
+            if (dAng <= 0) dAng += Math.PI * 2;
+            if (dAng > Math.PI * 0.72) continue; // ignora lados opostos (estrada reta)
+
+            const ax = a.ux * flareDist;
+            const ay = a.uy * flareDist;
+            const bx = b.ux * flareDist;
+            const by = b.uy * flareDist;
+            const mx = (ax + bx) * 0.34;
+            const my = (ay + by) * 0.34;
+
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.lineTo(ax, ay);
+            ctx.quadraticCurveTo(mx, my, bx, by);
+            ctx.closePath();
+            ctx.fill();
+          }
+        }
+      };
+
+      // 1. Camada externa bem difusa fundindo a terra na grama
+      drawOrganicShape(hw + 4.4 * z, outerVergeCol, 1.05);
+      // 2. Acostamento terroso intermediário
+      drawOrganicShape(hw + 1.8 * z, innerVergeCol, 1.05);
+      // 3. Leito principal de terra batida quente
+      drawOrganicShape(hw, bedCol, 1.05);
+
+      // 4. Granulação pictórica de solo e cascalho ancorada ao mundo
+      if (this.dirtPattern) {
+        drawOrganicShape(hw + 0.6 * z, this.dirtPattern, 1.05);
+      }
+
+      // 5. Centro levemente mais claro (terra socada pelo sol)
+      drawOrganicShape(hw * 0.56, centerCol, 0.96);
+
+      // 6. Dois trilhos sutis de roda — param suavemente antes do centro em cruzamentos (sem "#" ou "+")
+      const isIntersection = arms.length >= 3;
+      const startFrac = isIntersection ? 0.42 : 0.14;
+      ctx.strokeStyle = 'rgba(110, 74, 38, 0.24)';
+      ctx.lineWidth = Math.max(1.0, 1.45 * z);
+      for (const a of arms) {
+        const sX = a.vx * startFrac;
+        const sY = a.vy * startFrac;
+        const offX = a.nx * (3.1 * z);
+        const offY = a.ny * (3.1 * z);
+        ctx.beginPath();
+        ctx.moveTo(sX + offX, sY + offY);
+        ctx.lineTo(a.vx + offX, a.vy + offY);
+        ctx.moveTo(sX - offX, sY - offY);
+        ctx.lineTo(a.vx - offX, a.vy - offY);
+        ctx.stroke();
+      }
+
+      // 7. Seixos pequenos nas bordas do acostamento
+      for (let k = 0; k < 5; k++) {
+        const ang = tileHash(tile.x, tile.y, 61 + k) * Math.PI * 2;
+        const dist = (hw + (tileHash(tile.x, tile.y, 71 + k) * 3.8 - 1.2) * z);
+        ctx.fillStyle = k % 2 === 0 ? 'rgba(138, 122, 98, 0.48)' : 'rgba(98, 76, 52, 0.42)';
+        ctx.beginPath();
+        ctx.ellipse(Math.cos(ang) * dist, Math.sin(ang) * dist, (1.1 + (k % 2) * 0.6) * z, (0.8 + (k % 2) * 0.4) * z, ang, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 8. Tufos delicados de lâminas de grama crescendo para dentro do acostamento
+      const connectedDirs = new Set();
+      for (let i = 0; i < 4; i++) {
+        const d = CARDINAL_DIRS[i];
+        const nt = this.sim.tiles[tile.y + d.dy]?.[tile.x + d.dx];
+        if (nt && nt.building && BUILDINGS[nt.building.type]?.isRoad) connectedDirs.add(i);
+      }
+      ctx.strokeStyle = 'rgba(72, 118, 46, 0.58)';
+      ctx.lineWidth = Math.max(0.85, 1.15 * z);
+      for (let i = 0; i < 4; i++) {
+        if (connectedDirs.has(i)) continue;
+        const d = CARDINAL_DIRS[i];
+        const npos = this.tileToScreen(tile.x + d.dx, tile.y + d.dy, tile.elev);
+        const mx = (npos.sx - sx) * 0.5;
+        const my = (npos.sy - sy) * 0.5;
+        const len = Math.hypot(mx, my * 2) || 1;
+        const ux = mx / len;
+        const uy = (my * 2) / len;
+        const bx = ux * (hw + 1.8 * z);
+        const by = uy * (hw + 1.8 * z);
+        const tx = -uy;
+        const ty = ux;
+        const off = (tileHash(tile.x, tile.y, 137 + i) - 0.5) * 8 * z;
+        const gx = bx + tx * off;
+        const gy = by + ty * off;
+        ctx.beginPath();
+        ctx.moveTo(gx, gy);
+        ctx.lineTo(gx - ux * 2.2 * z - tx * 1.4 * z, gy - uy * 2.2 * z - ty * 1.4 * z);
+        ctx.moveTo(gx, gy);
+        ctx.lineTo(gx - ux * 2.8 * z + tx * 0.6 * z, gy - uy * 2.8 * z + ty * 0.6 * z);
+        ctx.stroke();
+      }
+
+      // 9. Soleira/rampa suave quando a estrada vence um desnível
+      for (const a of arms) {
+        if (a.stepElev !== 0) {
+          const rx = a.vx * 0.74;
+          const ry = a.vy * 0.74;
+          ctx.strokeStyle = 'rgba(92, 62, 34, 0.48)';
+          ctx.lineWidth = Math.max(1.6, 2.4 * z);
+          ctx.beginPath();
+          ctx.moveTo(rx - a.nx * (hw * 0.85), ry - a.ny * (hw * 0.85));
+          ctx.lineTo(rx + a.nx * (hw * 0.85), ry + a.ny * (hw * 0.85));
+          ctx.stroke();
+        }
+      }
+
+      ctx.restore();
+      return;
+    }
+
+    // Estrada de Pedra (calçamento artesanal preservado)
+    const roadW = 14 * z;
+    const vergeW = roadW + 3.6 * z;
+    const vergeColor = 'rgba(84, 92, 96, 0.42)';
+    const bedColor = '#a4acb0';
+    const crownColor = 'rgba(224, 230, 234, 0.36)';
 
     const drawRibbon = (strokeCol, width, trimEnd = 1) => {
       ctx.strokeStyle = strokeCol;
@@ -1833,83 +2069,17 @@ export class IsometricRenderer {
       }
     };
 
-    // 1. Acostamento orgânico suave
     drawRibbon(vergeColor, vergeW, 1.04);
-    // 2. Leito principal
     drawRibbon(bedColor, roadW, 1.04);
-    // 3. Coroa central levemente iluminada pelo sol
     drawRibbon(crownColor, roadW * 0.40, 0.96);
 
-    // 4. Detalhes de superfície: trilhos/tufos/pedrinhas (terra) ou paralelepípedos (pedra)
-    if (isDirt) {
-      // Manchas irregulares de terra batida mais úmida para quebrar a aparência lisa
-      ctx.fillStyle = 'rgba(132, 94, 54, 0.18)';
-      for (let k = 0; k < 2; k++) {
-        const ox = (tileHash(tile.x, tile.y, 121 + k) - 0.5) * 14 * z;
-        const oy = (tileHash(tile.x, tile.y, 127 + k) - 0.5) * 14 * z;
-        ctx.beginPath();
-        ctx.ellipse(ox, oy, (4.0 + k * 1.4) * z, (2.8 + k) * z, tileHash(tile.x, tile.y, 131 + k) * Math.PI, 0, Math.PI * 2);
-        ctx.fill();
-      }
-
-      // Dois trilhos sutis de roda acompanhando as conexões reais (N/S/L/O)
-      ctx.strokeStyle = 'rgba(116, 78, 42, 0.28)';
-      ctx.lineWidth = Math.max(1.0, 1.5 * z);
-      for (const c of connected) {
-        const vx = c.mx;
-        const vy = c.my * 2;
-        const len = Math.hypot(vx, vy) || 1;
-        const nx = (-vy / len) * 3.3 * z;
-        const ny = (vx / len) * 3.3 * z;
-        ctx.beginPath();
-        ctx.moveTo(nx * 0.85, ny * 0.85);
-        ctx.lineTo(vx + nx, vy + ny);
-        ctx.moveTo(-nx * 0.85, -ny * 0.85);
-        ctx.lineTo(vx - nx, vy - ny);
-        ctx.stroke();
-      }
-
-      // Pedrinhas e tufos de grama no acostamento para fundir com o gramado
-      ctx.fillStyle = 'rgba(112, 86, 56, 0.45)';
-      for (let k = 0; k < 4; k++) {
-        const ang = tileHash(tile.x, tile.y, 61 + k) * Math.PI * 2;
-        const dist = (7.2 + tileHash(tile.x, tile.y, 71 + k) * 4.5) * z;
-        ctx.beginPath();
-        ctx.arc(Math.cos(ang) * dist, Math.sin(ang) * dist, (1.1 + (k % 2) * 0.5) * z, 0, Math.PI * 2);
-        ctx.fill();
-      }
-
-      // Pequenos tufos de grama encostando nas bordas externas não conectadas
-      const connectedDirs = new Set();
-      for (let i = 0; i < 4; i++) {
-        const d = CARDINAL_DIRS[i];
-        const nt = this.sim.tiles[tile.y + d.dy]?.[tile.x + d.dx];
-        if (nt && nt.building && BUILDINGS[nt.building.type]?.isRoad) connectedDirs.add(i);
-      }
-      ctx.fillStyle = 'rgba(84, 128, 52, 0.55)';
-      for (let i = 0; i < 4; i++) {
-        if (connectedDirs.has(i)) continue;
-        const d = CARDINAL_DIRS[i];
-        const npos = this.tileToScreen(tile.x + d.dx, tile.y + d.dy, tile.elev);
-        const mx = (npos.sx - sx) * 0.5;
-        const my = (npos.sy - sy) * 0.5;
-        const len = Math.hypot(mx, my * 2) || 1;
-        const bx = (mx / len) * (roadW * 0.56);
-        const by = ((my * 2) / len) * (roadW * 0.56);
-        const sway = (tileHash(tile.x, tile.y, 137 + i) - 0.5) * 4 * z;
-        ctx.beginPath();
-        ctx.ellipse(bx + sway, by, 2.8 * z, 2.0 * z, i * 0.8, 0, Math.PI * 2);
-        ctx.fill();
-      }
-    } else if (isStone) {
-      ctx.fillStyle = 'rgba(235, 240, 244, 0.36)';
-      for (let k = 0; k < 5; k++) {
-        const px = (tileHash(tile.x, tile.y, 81 + k) - 0.5) * 16 * z;
-        const py = (tileHash(tile.x, tile.y, 91 + k) - 0.5) * 16 * z;
-        ctx.beginPath();
-        ctx.ellipse(px, py, 2.8 * z, 1.8 * z, k * 0.5, 0, Math.PI * 2);
-        ctx.fill();
-      }
+    ctx.fillStyle = 'rgba(235, 240, 244, 0.36)';
+    for (let k = 0; k < 5; k++) {
+      const px = (tileHash(tile.x, tile.y, 81 + k) - 0.5) * 16 * z;
+      const py = (tileHash(tile.x, tile.y, 91 + k) - 0.5) * 16 * z;
+      ctx.beginPath();
+      ctx.ellipse(px, py, 2.8 * z, 1.8 * z, k * 0.5, 0, Math.PI * 2);
+      ctx.fill();
     }
 
     // 5. Degraus rústicos de madeira/pedra quando a estrada vence um desnível
