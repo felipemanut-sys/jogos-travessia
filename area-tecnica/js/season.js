@@ -1994,6 +1994,8 @@ function openEndOfSeasonModal() {
   const myPos = myTbl.findIndex(x => x.id === s.myClubId) + 1;
   s.career.history.unshift({ year: sea.year, club: getClub(s.myClubId).name, div: s.myDiv, pos: `${myPos}º` });
 
+  const awards = computeSeasonAwards(s);
+
   // XP por acesso / objetivo cumprido
   if ((s.myDiv === 'B' || s.myDiv === 'C') && myPos <= 4) {
     grantManagerXp(s, 80, `Acesso na Série ${s.myDiv}`);
@@ -2008,13 +2010,18 @@ function openEndOfSeasonModal() {
   openModal(`
     <span class="kicker">🏁 Fim da Temporada ${sea.year}</span>
     <h3 style="font-size:1.25rem;margin:4px 0 12px;">Resumo do Ano</h3>
-    <div class="card" style="background:var(--bg-2);margin-bottom:12px;font-size:0.84rem;display:flex;flex-direction:column;gap:6px;">
+    <div class="card" style="background:var(--bg-2);margin-bottom:10px;font-size:0.84rem;display:flex;flex-direction:column;gap:6px;">
       <div>🏆 <strong>Série A:</strong> ${getClub(cA).name}</div>
       <div>🥇 <strong>Série B:</strong> ${getClub(cB).name}</div>
       <div>🥇 <strong>Série C:</strong> ${getClub(cC).name}</div>
       <div>🏆 <strong>Copa do Brasil:</strong> ${getClub(cCopa).name}</div>
-      <div>⚽ <strong>Artilheiro:</strong> ${topScorer.name} (${topScorer.club}) — ${topScorer.goals} gols</div>
       <div>📊 <strong>Sua campanha:</strong> ${myPos}º na Série ${s.myDiv}</div>
+    </div>
+    <div class="card" style="background:rgba(229,185,76,0.08);border:1px solid rgba(229,185,76,0.28);margin-bottom:12px;font-size:0.82rem;display:flex;flex-direction:column;gap:5px;">
+      <span class="kicker" style="color:var(--gold);">🏅 Prêmios da Série ${s.myDiv} (${sea.year})</span>
+      <div>⚽ <strong>Artilheiro:</strong> ${awards.scorer}</div>
+      <div>⭐ <strong>Craque do Campeonato:</strong> ${awards.mvp}</div>
+      <div>👔 <strong>Melhor Técnico:</strong> ${awards.coach}${awards.wonCoach ? ' <span style="color:var(--emerald);font-weight:800;">(Você!)</span>' : ''}</div>
     </div>
     <div style="margin-bottom:14px;">
       <span class="kicker">Propostas para ${sea.year + 1}</span>
@@ -2076,6 +2083,38 @@ function startNextSeason(chosenClubId) {
       }
     }
   });
+
+  // 2b. Efetiva pré-contratos (Lei Bosman) assinados na temporada anterior
+  if (Array.isArray(s.preContracts) && s.preContracts.length > 0) {
+    s.preContracts.forEach(pc => {
+      if (!pc || !pc.pid) return;
+      const destCid = pc.toCid || s.myClubId;
+      const destSq = s.squads[destCid];
+      if (!destSq) return;
+      let moved = null;
+      for (const [cid, sq] of Object.entries(s.squads)) {
+        const idx = sq.findIndex(x => x.id === pc.pid);
+        if (idx >= 0) {
+          moved = sq.splice(idx, 1)[0];
+          break;
+        }
+      }
+      if (!moved && Array.isArray(s.freeAgents)) {
+        const fIdx = s.freeAgents.findIndex(x => x.id === pc.pid);
+        if (fIdx >= 0) moved = s.freeAgents.splice(fIdx, 1)[0];
+      }
+      if (moved) {
+        delete moved.preContractTo;
+        moved.forSale = false;
+        moved.contract = 3;
+        destSq.push(moved);
+        if (destCid === chosenClubId) {
+          pushNews(s, `✍️ Chegada por pré-contrato: ${moved.name} (${moved.pos} • OVR ${moved.ovr}) reforça o elenco!`);
+        }
+      }
+    });
+    s.preContracts = [];
+  }
 
   // 3. Envelhecimento anual, renovação de base e registro de ovrDelta
   Object.entries(s.squads).forEach(([cid, sq]) => {
@@ -2259,6 +2298,9 @@ function ensureScoutingState(save) {
   if (!Array.isArray(save.scouts)) save.scouts = [];
   if (!Array.isArray(save.watchlist)) save.watchlist = [];
   if (save.watchlist.length > 40) save.watchlist.length = 40;
+  if (!Array.isArray(save.preContracts)) save.preContracts = [];
+  if (save.preContracts.length > 15) save.preContracts.length = 15;
+  if (save.career && !Array.isArray(save.career.seasonAwards)) save.career.seasonAwards = [];
 }
 
 function toggleWatchlist(save, pid) {
@@ -2414,6 +2456,87 @@ function updateScoutFilter(save, scoutId, patch = {}) {
   return sc;
 }
 
+function signPreContract(save, pid, cid) {
+  if (!save || !pid || !cid || cid === 'FA' || cid === save.myClubId) {
+    return { ok: false, msg: 'Jogador não elegível para pré-contrato.' };
+  }
+  ensureScoutingState(save);
+  const sq = save.squads && save.squads[cid];
+  const p = sq ? sq.find(x => x.id === pid) : null;
+  if (!p) return { ok: false, msg: 'Jogador não encontrado.' };
+  if ((p.contract || 2) > 1) return { ok: false, msg: 'Pré-contrato só é permitido no último ano de contrato.' };
+  if (save.preContracts.some(x => x.pid === pid)) return { ok: false, msg: 'Você já assinou pré-contrato com este atleta.' };
+  if (save.preContracts.length >= 15) return { ok: false, msg: 'Limite de 15 pré-contratos simultâneos atingido.' };
+
+  p.preContractTo = save.myClubId;
+  save.preContracts.push({
+    pid: p.id,
+    fromCid: cid,
+    toCid: save.myClubId,
+    name: p.name,
+    pos: p.pos,
+    age: p.age,
+    ovr: p.ovr,
+    salary: p.salary || 0,
+    arriveYear: (save.season ? save.season.year : 2026) + 1
+  });
+  pushNews(save, `✍️ Pré-contrato (Lei Bosman): ${p.name} (${p.pos} • OVR ${p.ovr}) chega de graça em ${(save.season ? save.season.year : 2026) + 1}!`);
+  return { ok: true, player: p };
+}
+
+function computeSeasonAwards(save) {
+  ensureScoutingState(save);
+  const sea = save.season;
+  const div = save.myDiv || 'A';
+  const divClubs = (save.divMap && save.divMap[div]) || [];
+  let topScorer = { name: '—', goals: -1, club: '' };
+  let mvp = { name: '—', score: -1, club: '', ovr: 0, goals: 0, assists: 0 };
+
+  const scanIds = divClubs.length ? divClubs : Object.keys(save.squads || {});
+  scanIds.forEach(cid => {
+    const cl = getClub(cid);
+    const cname = cl ? cl.name : cid;
+    ((save.squads && save.squads[cid]) || []).forEach(p => {
+      const g = Number(p.goals) || 0;
+      const a = Number(p.assists) || 0;
+      if (g > topScorer.goals) {
+        topScorer = { name: p.name || p.short, goals: g, club: cname };
+      }
+      const sc = (p.ovr || 60) + g * 1.6 + a * 1.2;
+      if (sc > mvp.score) {
+        mvp = { name: p.name || p.short, score: sc, club: cname, ovr: p.ovr, goals: g, assists: a };
+      }
+    });
+  });
+
+  const lg = sea && sea.leagues && sea.leagues[div];
+  const champId = lg && lg.champion ? lg.champion : (lg && lg.table && sortTable(lg.table)[0] ? sortTable(lg.table)[0].id : save.myClubId);
+  const wonCoach = champId === save.myClubId;
+  const champClub = getClub(champId);
+  const coachName = wonCoach
+    ? `${(save.manager && save.manager.name) || 'Você'} (${champClub ? champClub.name : ''})`
+    : `Técnico do ${champClub ? champClub.name : champId}`;
+
+  if (wonCoach) {
+    grantManagerXp(save, 60, `Melhor Técnico Série ${div}`);
+  }
+
+  const record = {
+    year: sea ? sea.year : 2026,
+    div,
+    scorer: `${topScorer.name} (${topScorer.club}) — ${Math.max(0, topScorer.goals)} gols`,
+    mvp: `${mvp.name} (${mvp.club}) — OVR ${mvp.ovr}, ${mvp.goals}G/${mvp.assists}A`,
+    coach: coachName,
+    wonCoach
+  };
+  if (save.career) {
+    if (!Array.isArray(save.career.seasonAwards)) save.career.seasonAwards = [];
+    save.career.seasonAwards.unshift(record);
+    if (save.career.seasonAwards.length > 12) save.career.seasonAwards.length = 12;
+  }
+  return record;
+}
+
 export {
   SCOUT_TIERS,
   ensureScoutingState,
@@ -2424,6 +2547,8 @@ export {
   hireScout,
   fireScout,
   updateScoutFilter,
+  signPreContract,
+  computeSeasonAwards,
   TACTIC_PRESETS,
   restTiredSquad,
   makeISO,

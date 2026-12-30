@@ -1964,3 +1964,149 @@ body.has-sidebar #appHeader { display: none; }
 .mkt-profile-stats strong {
   font-size: 0.82rem;
 }
+
+/* === ESTATÍSTICAS POR DIVISÃO (ABA TABELA) === */
+.div-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 14px;
+}
+@media (max-width: 820px) {
+  .div-stats-grid { grid-template-columns: 1fr; }
+}
+.div-stat-box {
+  background: rgba(15, 23, 42, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 10px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.div-stat-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.76rem;
+  padding: 3px 6px;
+  border-radius: 6px;
+}
+.div-stat-row.is-me {
+  background: rgba(16, 185, 129, 0.14);
+}
+
+/* === COMPARADOR DE JOGADORES === */
+.cmp-head {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 10px;
+  align-items: center;
+  background: rgba(15, 23, 42, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 10px;
+  padding: 10px;
+  margin-bottom: 10px;
+}
+.cmp-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 3px;
+}
+.cmp-col strong { font-size: 0.84rem; }
+.cmp-col small { font-size: 0.7rem; color: var(--muted); }
+.cmp-vs { font-size: 0.76rem; font-weight: 900; color: var(--gold); }
+.cmp-table {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.cmp-row {
+  display: grid;
+  grid-template-columns: 1fr 90px 1fr;
+  align-items: center;
+  padding: 5px 8px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.03);
+  font-size: 0.78rem;
+}
+.cmp-row strong:first-child { text-align: left; }
+.cmp-row strong:last-child { text-align: right; }
+.cmp-lbl { text-align: center; color: var(--muted); font-size: 0.72rem; }
+.cmp-win { color: var(--emerald); }
+
+/* === RESUMO PÓS-JOGO (NOTAS + MVP) === */
+.pm-mvp-box {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: rgba(229, 185, 76, 0.14);
+  border: 1px solid rgba(229, 185, 76, 0.35);
+  font-size: 0.78rem;
+}
+.pm-ratings-card {
+  margin-top: 10px;
+  padding: 10px;
+  border-radius: 8px;
+  background: var(--bg-2);
+  border: 1px solid var(--border);
+}
+.pm-ratings-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px 10px;
+}
+@media (max-width: 540px) {
+  .pm-ratings-grid { grid-template-columns: 1fr; }
+}
+.pm-rate-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.74rem;
+}
+.pm-r-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pm-rate {
+  padding: 1px 6px;
+  border-radius: 5px;
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+.pm-rate.hi { background: rgba(16, 185, 129, 0.22); color: #6ee7b7; }
+.pm-rate.mid { background: rgba(255, 255, 255, 0.1); color: var(--text); }
+.pm-rate.lo { background: rgba(239, 68, 68, 0.22); color: #fca5a5; }
+
+/* === PRÊMIOS DE FIM DE TEMPORADA (CARREIRA) === */
+.awards-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+@media (max-width: 640px) {
+  .awards-list { grid-template-columns: 1fr; }
+}
+.award-row {
+  background: rgba(229, 185, 76, 0.06);
+  border: 1px solid rgba(229, 185, 76, 0.22);
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-size: 0.76rem;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.award-row strong { color: var(--gold); font-size: 0.78rem; }

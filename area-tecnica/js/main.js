@@ -31,6 +31,7 @@ import {
   fireScout,
   updateScoutFilter,
   runScoutReport,
+  signPreContract,
   registerSeasonHooks
 } from './season.js';
 import { MatchEngine, registerMatchHooks } from './match-engine.js';
@@ -50,6 +51,7 @@ import {
   renderComps,
   renderMarket,
   openMarketPlayerModal,
+  openCompareModal,
   openNegotiation,
   renderYouth,
   renderFinance,
@@ -407,6 +409,16 @@ document.addEventListener('click', e => {
     case 'set-mkt-subtab': App.mktSubTab = el.dataset.sub; renderMarket(); break;
     case 'set-mkt-mode': App.mktMode = el.dataset.val; renderMarket(); break;
     case 'open-mkt-player': openMarketPlayerModal(el.dataset.pid, el.dataset.cid); break;
+    case 'open-compare': openCompareModal(el.dataset.pid, el.dataset.cid); break;
+    case 'sign-pre-contract': {
+      const res = signPreContract(App.save, el.dataset.pid, el.dataset.cid);
+      if (!res.ok) { showToast(res.msg); break; }
+      CloudSync.save(App.save);
+      closeModal();
+      renderMarket();
+      showToast(`✍️ Pré-contrato assinado com ${res.player.name}! Chega na próxima temporada.`);
+      break;
+    }
     case 'toggle-watch': {
       const added = toggleWatchlist(App.save, el.dataset.pid);
       CloudSync.save(App.save);
@@ -644,11 +656,38 @@ const mktSortEl = document.getElementById('mktSort');
 if (mktSortEl) mktSortEl.addEventListener('change', e => { App.mktSort = e.target.value; renderMarket(); });
 document.addEventListener('change', e => {
   const el = e.target;
-  if (!el || !el.dataset || !el.dataset.scoutFilter || !el.dataset.sid) return;
+  if (!el) return;
+  if (el.id === 'compareSelectB' && App._compareA) {
+    const [pidB, cidB] = String(el.value || '').split('|');
+    if (pidB) openCompareModal(App._compareA.pid, App._compareA.cid, pidB, cidB);
+    return;
+  }
+  if (!el.dataset || !el.dataset.scoutFilter || !el.dataset.sid) return;
   const key = el.dataset.scoutFilter;
   const val = (key === 'maxAge' || key === 'minOvr') ? Number(el.value) : el.value;
   updateScoutFilter(App.save, el.dataset.sid, { [key]: val });
   CloudSync.save(App.save);
+});
+
+// Atalhos rápidos de teclado na partida (Espaço = pausar/retomar, 1/2/3 = 1x/2x/4x)
+document.addEventListener('keydown', e => {
+  const tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : '';
+  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+  const matchScr = document.getElementById('screenMatch');
+  if (!matchScr || matchScr.classList.contains('hidden')) return;
+  const modalOv = document.getElementById('modalOverlay');
+  if (modalOv && !modalOv.classList.contains('hidden')) return;
+  if (!MatchEngine.isActive || !MatchEngine.isActive()) return;
+  if (e.code === 'Space' || e.key === ' ') {
+    e.preventDefault();
+    MatchEngine.togglePause();
+  } else if (e.key === '1') {
+    MatchEngine.setSpeed(1);
+  } else if (e.key === '2') {
+    MatchEngine.setSpeed(2);
+  } else if (e.key === '3') {
+    MatchEngine.setSpeed(4);
+  }
 });
 const squadSortEl = document.getElementById('squadSortSelect');
 if (squadSortEl) squadSortEl.addEventListener('change', e => { App.squadSort = e.target.value; renderSquadFull(); });

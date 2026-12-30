@@ -494,12 +494,16 @@ const MatchEngine = (() => {
         st.netShake = { side: homeBall ? 'right' : 'left', t: 0.75 };
         spawnImpact(st.ball.tx, st.ball.ty, 36, 'rgba(229,185,76,0.95)');
         shooter.goals++;
+        shooter._mg = (shooter._mg || 0) + 1;
         let assister = att11.find(p => p !== shooter && (p.trait === 'maestro' || p.pos === 'MEI' || p.pos === 'PON'));
         if (isUserAtt && isSetPiece) {
           const fk = resolveOnPitchRole(att11, roles.freeKickId, 'freeKick');
           if (fk && fk !== shooter) assister = fk;
         }
-        if (assister && !isPen && Math.random() < (isSetPiece && isUserAtt ? 0.85 : 0.72)) assister.assists++;
+        if (assister && !isPen && Math.random() < (isSetPiece && isUserAtt ? 0.85 : 0.72)) {
+          assister.assists++;
+          assister._ma = (assister._ma || 0) + 1;
+        }
         const tInfo = shooter.trait && TRAITS[shooter.trait] ? TRAITS[shooter.trait] : null;
         const tTag = tInfo ? ` (${tInfo.icon} ${tInfo.name})` : '';
         const extraTxt = isPen ? 'de pênalti!' : isSetPiece ? 'em cobrança ensaiada!' : 'com categoria!';
@@ -968,6 +972,65 @@ const MatchEngine = (() => {
     CloudSync.save(s);
     const tot = st.possH + st.possA, hp = Math.round(st.possH / tot * 100);
 
+    // Notas individuais (0-10) e Craque do Jogo (MVP)
+    const ratePlayer = (p, isWinner, isDraw, conceded) => {
+      let r = 6.0 + ((p.ovr || 70) - 68) * 0.035;
+      if (isWinner) r += 0.5;
+      else if (!isDraw) r -= 0.4;
+      r += (p._mg || 0) * 1.15;
+      r += (p._ma || 0) * 0.75;
+      if (p.pos === 'GOL' || p.pos === 'ZAG' || p.pos === 'LAT') {
+        if (conceded === 0) r += 0.65;
+        else if (conceded >= 3) r -= 0.55;
+      }
+      if (p.yCard) r -= 0.35;
+      if (p.red) r -= 1.6;
+      r += ((p.energy || 70) - 65) * 0.008;
+      return Math.max(3.5, Math.min(10, Math.round(r * 10) / 10));
+    };
+
+    const hWon = st.hg > st.ag || (st.hg === st.ag && penH !== null && penH > penA);
+    const aWon = st.ag > st.hg || (st.hg === st.ag && penH !== null && penA > penH);
+    const isDrw = st.hg === st.ag && penH === null;
+
+    const collectRatings = (sq, club, won, drw, conc) =>
+      sq.filter((p, idx) => idx < 11 || p.subbedOut).map(p => ({
+        name: p.name || p.short,
+        pos: p.pos,
+        clubName: club.name,
+        isMine: club.id === s.myClubId,
+        g: p._mg || 0,
+        a: p._ma || 0,
+        red: !!p.red,
+        yCard: !!p.yCard,
+        rating: ratePlayer(p, won, drw, conc)
+      }));
+
+    const hRated = collectRatings(st.hSq, st.hClub, hWon, isDrw, st.ag);
+    const aRated = collectRatings(st.aSq, st.aClub, aWon, isDrw, st.hg);
+    const myRated = (st.userIsHome ? hRated : aRated).sort((a, b) => b.rating - a.rating);
+    const mvp = [...hRated, ...aRated].sort((a, b) => b.rating - a.rating)[0];
+    const mvpHtml = mvp ? `
+      <div class="pm-mvp-box">
+        <span>⭐ <strong>Craque do Jogo:</strong> ${mvp.name} (${mvp.pos} • ${mvp.clubName})${mvp.g ? ` • ${mvp.g}G` : ''}${mvp.a ? ` ${mvp.a}A` : ''}</span>
+        <strong class="pm-rate hi tabular">${mvp.rating.toFixed(1)}</strong>
+      </div>` : '';
+    const ratingsHtml = myRated.length ? `
+      <div class="pm-ratings-card">
+        <div class="kicker" style="margin-bottom:6px;">📊 Notas do Elenco</div>
+        <div class="pm-ratings-grid tabular">
+          ${myRated.map(p => {
+            const cls = p.rating >= 7.5 ? 'hi' : p.rating < 6.0 ? 'lo' : 'mid';
+            const tags = `${p.g ? ` ⚽${p.g > 1 ? p.g : ''}` : ''}${p.a ? ` 👟${p.a > 1 ? p.a : ''}` : ''}${p.red ? ' 🟥' : p.yCard ? ' 🟨' : ''}`;
+            return `<div class="pm-rate-row">
+              <span class="pos-b pos-${p.pos}">${p.pos}</span>
+              <span class="pm-r-name">${p.name}${tags}</span>
+              <strong class="pm-rate ${cls}">${p.rating.toFixed(1)}</strong>
+            </div>`;
+          }).join('')}
+        </div>
+      </div>` : '';
+
     openModal(`
       <div style="text-align:center;">
         <span class="kicker">Fim de Jogo • ${st.ctx.label}</span>
@@ -984,6 +1047,7 @@ const MatchEngine = (() => {
         <div style="display:flex;justify-content:space-between;"><strong>${st.cornersH}</strong><span style="color:var(--muted);">Escanteios</span><strong>${st.cornersA}</strong></div>
         <div style="display:flex;justify-content:space-between;"><strong>${st.foulsH}</strong><span style="color:var(--muted);">Faltas</span><strong>${st.foulsA}</strong></div>
       </div>
+      ${mvpHtml}${ratingsHtml}
       ${ticketHtml}${bonusHtml}${xpHtml}
       ${others.length ? `<div style="margin-top:10px;font-size:0.75rem;color:var(--muted);"><strong>Outros resultados:</strong> ${others.join(' • ')}</div>` : ''}
       <button class="btn btn-primary" style="width:100%;margin-top:14px;" data-action="ft-done">Continuar Temporada</button>
@@ -1050,6 +1114,18 @@ const MatchEngine = (() => {
 
   return {
     start, resize,
+    isActive: () => !!(st && st.period !== 'Fim de Jogo' && !st._inSubs),
+    togglePause: () => {
+      if (!st || st.period === 'Fim de Jogo' || st.period === 'Intervalo' || st._inSubs) return;
+      if (st.speed > 0) {
+        st._prevSpd = st.speed;
+        st.speed = 0;
+      } else {
+        st.speed = st._prevSpd || CloudSync.getSpeed() || 1;
+      }
+      updateUI();
+      ensureLoop();
+    },
     setSpeed: v => {
       if (!st) return;
       st.speed = v;
