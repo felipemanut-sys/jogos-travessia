@@ -1025,6 +1025,14 @@
     .garage-item.owned, .region-card.unlocked, .medal-card.earned { border-color: #86efac; background: #f8fff9; }
     .garage-item.active-veh { border-color: var(--sign-green); box-shadow: 0 0 0 2px rgba(11,107,58,0.16); }
     .garage-item-top { display: flex; align-items: flex-start; gap: 9px; }
+    .garage-veh-media {
+      width: 96px; height: 60px; flex-shrink: 0; border-radius: 10px;
+      background: linear-gradient(180deg, #f8fafc 0%, #e8f0ec 100%);
+      border: 1.5px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      overflow: hidden; padding: 3px;
+    }
+    .garage-veh-img { width: 100%; height: 100%; object-fit: contain; display: block; }
     .garage-item h4, .medal-card h4 { font-size: 0.86rem; font-weight: 900; }
     .garage-item p, .medal-card p { font-size: 0.73rem; color: var(--text-muted); font-weight: 600; margin-top: 2px; }
     .veh-specs { display: flex; flex-wrap: wrap; gap: 4px; font-size: 0.7rem; font-weight: 800; }
@@ -1865,21 +1873,25 @@
       van: {
         id: 'van', name: 'Van Express', short: 'Van', capacity: 1.5, tankBase: 80,
         speed: 72, kmPerL: 9.8, wearMult: 1.0, price: 0,
+        img: './assets/van-express.webp',
         desc: 'Leve e econômica. Perfeita para começar suas entregas no Sudeste.'
       },
       c34: {
         id: 'c34', name: 'Caminhão 3/4', short: '3/4', capacity: 4, tankBase: 150,
         speed: 68, kmPerL: 7.8, wearMult: 0.90, price: 4000,
+        img: './assets/caminhao-34.webp',
         desc: 'Tanque médio e ótimo espaço para fretes entre cidades e estados.'
       },
       truck: {
         id: 'truck', name: 'Caminhão Truck', short: 'Truck', capacity: 10, tankBase: 260,
         speed: 65, kmPerL: 6.1, wearMult: 0.82, price: 10200,
+        img: './assets/caminhao-truck.webp',
         desc: 'Equilíbrio ideal para longas distâncias cruzando regiões.'
       },
       carreta: {
         id: 'carreta', name: 'Carreta Rodoviária', short: 'Carreta', capacity: 25, tankBase: 430,
         speed: 62, kmPerL: 4.9, wearMult: 0.74, price: 21500,
+        img: './assets/carreta-br.webp',
         desc: 'Libera os maiores e mais lucrativos fretes do Brasil inteiro!'
       }
     };
@@ -4654,7 +4666,10 @@
             return `
               <div class="garage-item ${owned ? 'owned' : ''} ${active ? 'active-veh' : ''}">
                 <div class="garage-item-top">
-                  <svg width="64" height="34" viewBox="-30 -16 60 32" style="flex-shrink:0;">${getVehicleSVG(v.id, s.truckColor)}</svg>
+                  <div class="garage-veh-media">
+                    <img class="garage-veh-img" src="${v.img}" alt="${v.name}" loading="lazy" decoding="async" onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='block';" />
+                    <svg width="64" height="34" viewBox="-30 -16 60 32" style="display:none; flex-shrink:0;">${getVehicleSVG(v.id, s.truckColor)}</svg>
+                  </div>
                   <div><h4>${v.name}</h4><p>${v.desc}</p></div>
                 </div>
                 <div class="veh-specs">
