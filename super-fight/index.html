@@ -97,6 +97,14 @@
               </div>
               <button id="btnMode2P" class="comic-btn" type="button">Escolher 2P</button>
             </div>
+            <div id="cardModeTraining" class="mode-card training-card">
+              <div>
+                <span class="mode-card-tag">PRÁTICA LIVRE</span>
+                <h3>Modo Treino</h3>
+                <p>Tempo infinito, vida regenerativa e Super sempre carregado para testar golpes e combos!</p>
+              </div>
+              <button id="btnModeTraining" class="comic-btn" type="button">Escolher Treino</button>
+            </div>
           </div>
 
           <div class="diff-bar" id="selectDiffBar">
@@ -106,7 +114,7 @@
             <button class="comic-btn diff-btn" data-diff="hard" type="button">Difícil</button>
           </div>
           <div class="diff-bar hidden" id="pvpDiffNote">
-            <span class="pvp-diff-note">⚔️ Modo Versus 2P: confronto direto entre dois jogadores no mesmo teclado!</span>
+            <span class="pvp-diff-note" id="pvpDiffNoteText">⚔️ Modo Versus 2P: confronto direto entre dois jogadores no mesmo teclado!</span>
           </div>
 
           <div class="next-cta-row">
@@ -160,11 +168,21 @@
 
           <div class="stage-bar" id="selectStageBar">
             <span class="scheme-bar-label">Arena:</span>
-            <button class="comic-btn stage-btn active-pick" data-stage="gotham" type="button">Gotham</button>
-            <button class="comic-btn stage-btn" data-stage="newyork" type="button">Nova York</button>
-            <button class="comic-btn stage-btn" data-stage="metropolis" type="button">Metrópolis</button>
-            <button class="comic-btn stage-btn" data-stage="cosmic" type="button">Fortaleza Cósmica</button>
-            <button class="comic-btn stage-btn" data-stage="random" type="button">Aleatória</button>
+            <button class="comic-btn stage-btn stage-thumb-btn active-pick" data-stage="gotham" type="button">
+              <img class="stage-thumb" src="assets/arenas/gotham.webp" alt="" loading="lazy" /><span>Gotham</span>
+            </button>
+            <button class="comic-btn stage-btn stage-thumb-btn" data-stage="newyork" type="button">
+              <img class="stage-thumb" src="assets/arenas/nova-york.webp" alt="" loading="lazy" /><span>Nova York</span>
+            </button>
+            <button class="comic-btn stage-btn stage-thumb-btn" data-stage="metropolis" type="button">
+              <img class="stage-thumb" src="assets/arenas/metropolis.webp" alt="" loading="lazy" /><span>Metrópolis</span>
+            </button>
+            <button class="comic-btn stage-btn stage-thumb-btn" data-stage="cosmic" type="button">
+              <img class="stage-thumb" src="assets/arenas/fortaleza-cosmica.webp" alt="" loading="lazy" /><span>Fortaleza Cósmica</span>
+            </button>
+            <button class="comic-btn stage-btn stage-thumb-btn" data-stage="random" type="button">
+              <span class="stage-thumb-rnd" aria-hidden="true">🎲</span><span>Aleatória</span>
+            </button>
           </div>
 
           <div class="select-actions">
@@ -198,12 +216,20 @@
           <h2 class="victory-title" style="font-size:2rem;">SOM E TECLADO</h2>
 
           <div class="settings-sound-row">
-            <span>Música de Fundo (BGM)</span>
-            <button id="btnSettingsMusic" class="comic-btn primary" type="button">Música: LIGADA</button>
+            <span>Música (BGM)</span>
+            <div class="vol-control">
+              <input id="sliderMusicVol" class="vol-slider" type="range" min="0" max="100" value="80" aria-label="Volume da Música" />
+              <span id="labelMusicVol" class="vol-pct">80%</span>
+              <button id="btnSettingsMusic" class="comic-btn primary" type="button">LIGADA</button>
+            </div>
           </div>
           <div class="settings-sound-row">
-            <span>Efeitos Sonoros (SFX)</span>
-            <button id="btnSettingsMute" class="comic-btn primary" type="button">Efeitos: LIGADOS</button>
+            <span>Efeitos (SFX)</span>
+            <div class="vol-control">
+              <input id="sliderSfxVol" class="vol-slider" type="range" min="0" max="100" value="85" aria-label="Volume dos Efeitos" />
+              <span id="labelSfxVol" class="vol-pct">85%</span>
+              <button id="btnSettingsMute" class="comic-btn primary" type="button">LIGADOS</button>
+            </div>
           </div>
           <div class="settings-sound-row">
             <span>Vibração Tátil (Celular)</span>

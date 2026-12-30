@@ -1247,3 +1247,83 @@ body.is-fullscreen canvas#gameCanvas {
   .victory-actions { gap: 5px; margin-top: 5px; }
 }
 
+/* Sprint 5.7: Modo Treino (5 modos), Miniaturas WebP das Arenas e Sliders de Volume */
+.mode-grid, .mode-grid.spacious {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+.setup-panel { max-width: 1080px; }
+.mode-card.training-card {
+  background: linear-gradient(180deg, #f0fdf4 0%, #dcfce7 100%);
+}
+.mode-card.training-card .mode-card-tag {
+  background: #15803d;
+  color: #fff;
+}
+
+.stage-thumb-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px 3px 4px;
+  font-size: 0.92rem;
+}
+.stage-thumb {
+  width: 40px;
+  height: 24px;
+  border-radius: 4px;
+  border: 2px solid var(--ink);
+  object-fit: cover;
+  display: block;
+  flex-shrink: 0;
+  background: #0f172a;
+}
+.stage-thumb-rnd {
+  width: 28px;
+  height: 24px;
+  border-radius: 4px;
+  border: 2px solid var(--ink);
+  background: #1e293b;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.85rem;
+  flex-shrink: 0;
+}
+
+.vol-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.vol-slider {
+  width: 112px;
+  accent-color: var(--red);
+  cursor: pointer;
+}
+.vol-pct {
+  min-width: 36px;
+  text-align: right;
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+@media (max-width: 960px) {
+  .mode-grid, .mode-grid.spacious { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+  .mode-grid, .mode-grid.spacious { grid-template-columns: 1fr; }
+  .stage-thumb { width: 32px; height: 20px; }
+  .stage-thumb-btn { font-size: 0.8rem; padding: 2px 6px 2px 3px; gap: 4px; }
+  .vol-slider { width: 82px; }
+}
+@media (max-height: 760px) {
+  .stage-thumb { width: 34px; height: 20px; }
+  .stage-thumb-btn { font-size: 0.84rem; padding: 2px 7px 2px 3px; }
+}
+@media (max-height: 540px), (pointer: coarse) and (orientation: landscape) {
+  .mode-grid, .mode-grid.spacious { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
+  .stage-thumb { width: 28px; height: 18px; }
+}
+
+

@@ -178,8 +178,9 @@ export function drawHUD(ctx) {
   ctx.stroke();
   ctx.font = '48px Bangers, Impact, sans-serif';
   ctx.textAlign = 'center';
-  ctx.fillStyle = game.timer <= 15 ? '#ef4444' : '#ffd21f';
-  ctx.fillText(String(Math.ceil(game.timer)).padStart(2, '0'), W / 2, 66);
+  const isTrain = game.mode === 'training';
+  ctx.fillStyle = !isTrain && game.timer <= 15 ? '#ef4444' : '#ffd21f';
+  ctx.fillText(isTrain ? '∞' : String(Math.ceil(game.timer)).padStart(2, '0'), W / 2, 66);
 
   if (game.arcade.active) {
     ctx.font = 'bold 15px "Chakra Petch", sans-serif';
@@ -189,6 +190,10 @@ export function drawHUD(ctx) {
     ctx.font = 'bold 15px "Chakra Petch", sans-serif';
     ctx.fillStyle = '#fde047';
     ctx.fillText(`SOBREVIVÊNCIA • VITÓRIAS: ${game.survival.streak} • LUTA #${game.survival.streak + 1}`, W / 2, 102);
+  } else if (isTrain) {
+    ctx.font = 'bold 15px "Chakra Petch", sans-serif';
+    ctx.fillStyle = '#86efac';
+    ctx.fillText(`MODO TREINO • VIDA E SUPER INFINITOS • MELHOR COMBO: ${f1.matchMaxCombo || 0} HITS`, W / 2, 102);
   }
 
   // Barras cinematográficas finas e balões de fala HQ na entrada do Round 1 (ambos os lutadores)

@@ -4,7 +4,18 @@ import { HERO_ORDER, HERO_SPECS, AI_PROFILES } from '../data/roster.js';
 import { BOSS_ORDER, ALT_COSTUMES } from '../data/alt-costumes.js';
 import { MEDALS } from '../data/medals.js';
 import { getSpecialCallout } from '../data/comic-callouts.js';
-import { SFX, isSoundEnabled, toggleSound, isMusicEnabled, toggleMusic, unlockAudio } from '../audio/sfx.js';
+import {
+  SFX,
+  isSoundEnabled,
+  toggleSound,
+  isMusicEnabled,
+  toggleMusic,
+  getMusicVolume,
+  setMusicVolume,
+  getSfxVolume,
+  setSfxVolume,
+  unlockAudio
+} from '../audio/sfx.js';
 import { getRecords, clearRecords, getSavedSession, areBossesUnlocked, hasMedal, isHapticEnabled, toggleHaptic } from '../storage/persistence.js';
 import {
   KEY_PRESETS,
@@ -335,6 +346,7 @@ export function renderSelectScreen() {
 
   const isArc = game.mode === 'arcade';
   const isSurv = game.mode === 'survival';
+  const isTrain = game.mode === 'training';
   const isSoloPick = isArc || isSurv;
   const bossesFree = areBossesUnlocked();
 
@@ -342,16 +354,20 @@ export function renderSelectScreen() {
     ? `DESAFIO • TORNEIO FLIPERAMA (${AI_PROFILES[game.difficulty].label})`
     : isSurv
       ? `DESAFIO • SOBREVIVÊNCIA (${AI_PROFILES[game.difficulty].label})`
-      : game.mode === '1p'
-        ? `DESAFIO • LUTA LIVRE 1P (${AI_PROFILES[game.difficulty].label})`
-        : 'DESAFIO • VERSUS 2 JOGADORES';
+      : isTrain
+        ? 'DESAFIO • MODO TREINO (PRÁTICA LIVRE)'
+        : game.mode === '1p'
+          ? `DESAFIO • LUTA LIVRE 1P (${AI_PROFILES[game.difficulty].label})`
+          : 'DESAFIO • VERSUS 2 JOGADORES';
   $('selectStageBar').classList.toggle('hidden', isSoloPick);
   $('arcadeRouteBar').classList.toggle('hidden', !isArc);
   $('btnStartFight').textContent = isArc
     ? 'INICIAR TORNEIO!'
     : isSurv
       ? 'INICIAR SOBREVIVÊNCIA!'
-      : 'IR PARA A LUTA!';
+      : isTrain
+        ? 'INICIAR TREINO!'
+        : 'IR PARA A LUTA!';
 
   const s1 = HERO_SPECS[game.p1Id];
   const s2 = isArc
@@ -370,7 +386,7 @@ export function renderSelectScreen() {
     ? 'CHEFÃO FINAL DO TORNEIO'
     : isSurv
       ? 'FILA INFINITA'
-      : (game.mode === '1p' ? 'COMPUTADOR' : 'JOGADOR 2') + (game.selectingSlot === 1 ? ' (ESCOLHENDO)' : '');
+      : (isTrain ? 'BONECO DE TREINO' : game.mode === '1p' ? 'COMPUTADOR' : 'JOGADOR 2') + (game.selectingSlot === 1 ? ' (ESCOLHENDO)' : '');
   $('slotNameP1').textContent = s1.name;
   $('slotHintP1').textContent = s1.styleHint;
   $('slotNameP2').textContent = isSurv ? 'RIVAIS ALEATÓRIOS' : isArc ? 'CHEFÃO DO CAOS' : s2.name;
@@ -457,17 +473,28 @@ export function bindUI() {
 
   const updateMuteBtn = () => {
     const enabled = isSoundEnabled();
-    $('btnSettingsMute').textContent = enabled ? 'Efeitos: LIGADOS' : 'Efeitos: DESLIGADOS';
+    const vol = getSfxVolume();
+    $('btnSettingsMute').textContent = enabled ? 'LIGADOS' : 'MUDO';
     $('btnSettingsMute').classList.toggle('primary', enabled);
     $('btnSettingsMute').classList.toggle('danger', !enabled);
+    const s = $('sliderSfxVol');
+    const l = $('labelSfxVol');
+    if (s) s.value = String(vol);
+    if (l) l.textContent = `${vol}%`;
   };
   const updateMusicBtn = () => {
     const enabled = isMusicEnabled();
+    const vol = getMusicVolume();
     const btn = $('btnSettingsMusic');
-    if (!btn) return;
-    btn.textContent = enabled ? 'Música: LIGADA' : 'Música: DESLIGADA';
-    btn.classList.toggle('primary', enabled);
-    btn.classList.toggle('danger', !enabled);
+    if (btn) {
+      btn.textContent = enabled ? 'LIGADA' : 'MUDO';
+      btn.classList.toggle('primary', enabled);
+      btn.classList.toggle('danger', !enabled);
+    }
+    const s = $('sliderMusicVol');
+    const l = $('labelMusicVol');
+    if (s) s.value = String(vol);
+    if (l) l.textContent = `${vol}%`;
   };
   const updateHapticBtn = () => {
     const enabled = isHapticEnabled();
@@ -490,6 +517,20 @@ export function bindUI() {
     musicBtn.addEventListener('click', () => {
       toggleMusic();
       updateMusicBtn();
+    });
+  }
+  const sliderMusic = $('sliderMusicVol');
+  if (sliderMusic) {
+    sliderMusic.addEventListener('input', () => {
+      setMusicVolume(sliderMusic.value);
+      updateMusicBtn();
+    });
+  }
+  const sliderSfx = $('sliderSfxVol');
+  if (sliderSfx) {
+    sliderSfx.addEventListener('input', () => {
+      setSfxVolume(sliderSfx.value);
+      updateMuteBtn();
     });
   }
   const hapticBtn = $('btnSettingsHaptic');
@@ -559,16 +600,28 @@ export function bindUI() {
       ['arcade', 'cardModeArcade', 'btnModeArcade', 'Escolher Torneio'],
       ['survival', 'cardModeSurvival', 'btnModeSurvival', 'Escolher Sobrev.'],
       ['1p', 'cardMode1P', 'btnMode1P', 'Escolher 1P'],
-      ['2p', 'cardMode2P', 'btnMode2P', 'Escolher 2P']
+      ['2p', 'cardMode2P', 'btnMode2P', 'Escolher 2P'],
+      ['training', 'cardModeTraining', 'btnModeTraining', 'Escolher Treino']
     ];
     modeMap.forEach(([key, cardId, btnId, idleTxt]) => {
       const active = m === key;
-      $(cardId).classList.toggle('selected', active);
-      $(btnId).classList.toggle('active-pick', active);
-      $(btnId).textContent = active ? 'Selecionado ✓' : idleTxt;
+      const card = $(cardId);
+      const btn = $(btnId);
+      if (card) card.classList.toggle('selected', active);
+      if (btn) {
+        btn.classList.toggle('active-pick', active);
+        btn.textContent = active ? 'Selecionado ✓' : idleTxt;
+      }
     });
-    $('selectDiffBar').classList.toggle('hidden', m === '2p');
-    $('pvpDiffNote').classList.toggle('hidden', m !== '2p');
+    const noDiff = m === '2p' || m === 'training';
+    $('selectDiffBar').classList.toggle('hidden', noDiff);
+    $('pvpDiffNote').classList.toggle('hidden', !noDiff);
+    const noteEl = $('pvpDiffNoteText');
+    if (noteEl) {
+      noteEl.textContent = m === 'training'
+        ? '🥊 Modo Treino: tempo infinito, vida regenerativa e Super sempre carregado para praticar combos!'
+        : '⚔️ Modo Versus 2P: confronto direto entre dois jogadores no mesmo teclado!';
+    }
     renderSelectScreen();
     updateControlsFooter();
   };
@@ -577,6 +630,8 @@ export function bindUI() {
   $('cardModeSurvival').addEventListener('click', () => setMode('survival'));
   $('cardMode1P').addEventListener('click', () => setMode('1p'));
   $('cardMode2P').addEventListener('click', () => setMode('2p'));
+  const trainCard = $('cardModeTraining');
+  if (trainCard) trainCard.addEventListener('click', () => setMode('training'));
 
   const btnAltP1 = $('btnAltP1');
   if (btnAltP1) {

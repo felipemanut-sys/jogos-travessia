@@ -1,12 +1,21 @@
 import { SOUND_KEY, MUSIC_KEY } from '../constants.js';
 import { game } from '../state.js';
 
+const MUSIC_VOL_KEY = 'super_fight_bgm_vol_v1';
+const SFX_VOL_KEY = 'super_fight_sfx_vol_v1';
+
 let soundEnabled = true;
 let musicEnabled = true;
+let musicVolume = 80;
+let sfxVolume = 85;
 
 try {
   if (localStorage.getItem(SOUND_KEY) === 'off') soundEnabled = false;
   if (localStorage.getItem(MUSIC_KEY) === 'off') musicEnabled = false;
+  const mv = Number(localStorage.getItem(MUSIC_VOL_KEY));
+  if (Number.isFinite(mv) && mv >= 0 && mv <= 100 && localStorage.getItem(MUSIC_VOL_KEY) !== null) musicVolume = Math.round(mv);
+  const sv = Number(localStorage.getItem(SFX_VOL_KEY));
+  if (Number.isFinite(sv) && sv >= 0 && sv <= 100 && localStorage.getItem(SFX_VOL_KEY) !== null) sfxVolume = Math.round(sv);
 } catch {
   // Ignora falha de acesso ao localStorage
 }
@@ -72,13 +81,14 @@ function getDesiredTheme() {
 }
 
 function playBgmNote(freq, dur, type, gainVal) {
-  if (!freq || !musicEnabled || document.hidden || !ac || ac.state !== 'running') return;
+  if (!freq || !musicEnabled || musicVolume <= 0 || document.hidden || !ac || ac.state !== 'running') return;
+  const scaled = Math.max(0.0009, gainVal * (musicVolume / 100));
   const now = ac.currentTime;
   const o = ac.createOscillator();
   const g = ac.createGain();
   o.type = type;
   o.frequency.setValueAtTime(freq, now);
-  g.gain.setValueAtTime(gainVal, now);
+  g.gain.setValueAtTime(scaled, now);
   g.gain.exponentialRampToValueAtTime(0.0008, now + dur);
   o.connect(g);
   g.connect(ac.destination);
@@ -161,9 +171,47 @@ export function toggleMusic() {
   return musicEnabled;
 }
 
+export function getMusicVolume() {
+  return musicVolume;
+}
+
+export function setMusicVolume(v) {
+  musicVolume = Math.max(0, Math.min(100, Math.round(Number(v) || 0)));
+  if (musicVolume > 0 && !musicEnabled) {
+    musicEnabled = true;
+    try { localStorage.setItem(MUSIC_KEY, 'on'); } catch { /* ignore */ }
+    unlockAudio();
+  }
+  try {
+    localStorage.setItem(MUSIC_VOL_KEY, String(musicVolume));
+  } catch {
+    // Ignora falha de acesso ao localStorage
+  }
+  return musicVolume;
+}
+
+export function getSfxVolume() {
+  return sfxVolume;
+}
+
+export function setSfxVolume(v) {
+  sfxVolume = Math.max(0, Math.min(100, Math.round(Number(v) || 0)));
+  if (sfxVolume > 0 && !soundEnabled) {
+    soundEnabled = true;
+    try { localStorage.setItem(SOUND_KEY, 'on'); } catch { /* ignore */ }
+    unlockAudio();
+  }
+  try {
+    localStorage.setItem(SFX_VOL_KEY, String(sfxVolume));
+  } catch {
+    // Ignora falha de acesso ao localStorage
+  }
+  return sfxVolume;
+}
+
 export const SFX = (() => {
   const getCtx = () => {
-    if (!soundEnabled || document.hidden) return null;
+    if (!soundEnabled || sfxVolume <= 0 || document.hidden) return null;
     const c = ensureAudioContext();
     if (musicEnabled) ensureBgmLoop();
     return c;
@@ -172,13 +220,14 @@ export const SFX = (() => {
   const tone = (freq, endFreq, dur, type = 'square', gainVal = 0.12) => {
     const c = getCtx();
     if (!c) return;
+    const scaled = Math.max(0.0012, gainVal * (sfxVolume / 100));
     const now = c.currentTime;
     const o = c.createOscillator();
     const g = c.createGain();
     o.type = type;
     o.frequency.setValueAtTime(freq, now);
     o.frequency.exponentialRampToValueAtTime(Math.max(30, endFreq), now + dur);
-    g.gain.setValueAtTime(gainVal, now);
+    g.gain.setValueAtTime(scaled, now);
     g.gain.exponentialRampToValueAtTime(0.001, now + dur);
     o.connect(g);
     g.connect(c.destination);
@@ -196,7 +245,7 @@ export const SFX = (() => {
     const src = c.createBufferSource();
     const g = c.createGain();
     src.buffer = buf;
-    g.gain.value = gainVal;
+    g.gain.value = gainVal * (sfxVolume / 100);
     src.connect(g);
     g.connect(c.destination);
     src.start();

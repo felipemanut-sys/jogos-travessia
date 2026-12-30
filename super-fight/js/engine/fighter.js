@@ -500,7 +500,8 @@ export class Fighter {
       ? COMBO_SCALING[attacker.comboCount]
       : COMBO_SCALE_MIN;
     const dmg = Math.max(1, Math.round(atk.dmg * GLOBAL_DMG_SCALE * comboScale * (counter ? 1.15 : 1)));
-    this.hp = Math.max(0, this.hp - dmg);
+    this.hp = this.isDummy ? Math.max(1, this.hp - dmg) : Math.max(0, this.hp - dmg);
+    if (this.isDummy) this.dummyHealTimer = 1.8;
     this.trailDelay = 0.52;
     this.gainSuper(8);
     attacker.gainSuper(atk.isSuper ? 0 : 10);
@@ -511,7 +512,7 @@ export class Fighter {
     attacker.comboDamage += dmg;
     attacker.comboTimer = 1.6;
     if (attacker.comboCount >= 3) SFX.combo(attacker.comboCount);
-    if (attacker.slot === 0) {
+    if (attacker.slot === 0 && game.mode !== 'training') {
       const recordsData = getRecords();
       if (attacker.comboCount > recordsData.maxCombo) {
         recordsData.maxCombo = attacker.comboCount;
@@ -780,6 +781,11 @@ export class Fighter {
     }
 
     if (this.isAI) {
+      if (this.isDummy) {
+        this.vx = 0;
+        if (this.isGrounded()) this.state = 'idle';
+        return;
+      }
       updateFighterAI(this, opp, dt);
       return;
     }

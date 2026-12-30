@@ -123,18 +123,28 @@ export function startMatch() {
   game.arcade.active = false;
   game.survival.active = false;
   game.currentStage = pickStageName();
+  const isTrain = game.mode === 'training';
   const p2Alt = game.p1Id === game.p2Id ? !game.p1Alt : game.p2Alt;
-  game.fighters = [
-    new Fighter(game.p1Id, 0, false, game.p1Alt),
-    new Fighter(game.p2Id, 1, game.mode === '1p', p2Alt)
-  ];
+  const p1 = new Fighter(game.p1Id, 0, false, game.p1Alt);
+  const p2 = new Fighter(game.p2Id, 1, game.mode === '1p' || isTrain, p2Alt);
+  if (isTrain) {
+    p1.superMeter = MAX_SUPER;
+    p2.isDummy = true;
+    p2.dummyHealTimer = 0;
+  }
+  game.fighters = [p1, p2];
   game.round = 1;
   game.screen = 'playing';
   game.hasActiveMatch = true;
-  saveSession();
+  if (!isTrain) saveSession();
   uiCallbacks.showOverlay(null);
   uiCallbacks.updateControlsFooter();
-  startRound(true);
+  startRound(!isTrain);
+  if (isTrain) {
+    game.bannerText = 'MODO TREINO!';
+    game.bannerSub = 'TESTE COMBOS E ESPECIAIS!';
+    game.phaseTimer = 0.9;
+  }
   focusGameCanvas();
 }
 
@@ -540,12 +550,26 @@ export function updateMatch(rawDt) {
       game.bannerText = '';
     }
   } else if (game.phase === 'fight') {
-    game.timer = Math.max(0, game.timer - dt);
-    updateArenaItem(dt, f1, f2);
-    if (game.timer <= 0) {
-      const w = f1.hp >= f2.hp ? f1 : f2;
-      const l = w === f1 ? f2 : f1;
-      handleKO(w, l, { fromTimeout: true });
+    if (game.mode === 'training') {
+      if (f1 && f1.state !== 'attack') {
+        f1.superMeter = clamp(f1.superMeter + dt * 45, 0, MAX_SUPER);
+      }
+      if (f2 && f2.hp < f2.maxHp && f2.state !== 'hitstun' && f2.state !== 'knockdown') {
+        f2.dummyHealTimer = Math.max(0, (f2.dummyHealTimer || 0) - dt);
+        if (f2.dummyHealTimer <= 0) {
+          f2.hp = Math.min(f2.maxHp, f2.hp + dt * 110);
+          f2.trailHp = Math.max(f2.trailHp || f2.hp, f2.hp);
+          f2.displayHp = f2.trailHp;
+        }
+      }
+    } else {
+      game.timer = Math.max(0, game.timer - dt);
+      updateArenaItem(dt, f1, f2);
+      if (game.timer <= 0) {
+        const w = f1.hp >= f2.hp ? f1 : f2;
+        const l = w === f1 ? f2 : f1;
+        handleKO(w, l, { fromTimeout: true });
+      }
     }
   } else if (game.phase === 'finishWindow' && game.finisher) {
     const fin = game.finisher;
