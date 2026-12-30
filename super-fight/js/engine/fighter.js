@@ -3,7 +3,7 @@ import { game } from '../state.js';
 import { HERO_SPECS, AI_PROFILES } from '../data/roster.js';
 import { getFighterSpec } from '../data/alt-costumes.js';
 import { SFX } from '../audio/sfx.js';
-import { getRecords, saveRecords, unlockMedal } from '../storage/persistence.js';
+import { getRecords, saveRecords, unlockMedal, triggerHaptic } from '../storage/persistence.js';
 import { getP1Keys, keysDown, keysJust, touchDown, touchJust, doubleTap } from '../input/controls.js';
 import { spawnComicImpact, spawnDust, spawnSparks, spawnArc, spawnBlockShield, spawnCrack, spawnThemeFx } from './combat.js';
 import { updateFighterAI } from './ai.js';
@@ -12,6 +12,8 @@ const GLOBAL_DMG_SCALE = 0.70;
 const COMBO_SCALING = [1.0, 0.88, 0.76, 0.65];
 const COMBO_SCALE_MIN = 0.50;
 const MAX_GUARD = 100;
+const TANK_IDS = new Set(['kodiak', 'forja', 'karkas', 'tita']);
+const ARMOR_MOVES = new Set(['kick', 'specRush', 'specUp', 'superAtk']);
 
 let onKORequested = () => {};
 
@@ -48,6 +50,10 @@ export class Fighter {
     this.trailDelay = 0;
     this.guard = MAX_GUARD;
     this.guardRegenDelay = 0;
+    this.armorFlash = 0;
+    this.armorUsed = false;
+    this.afterimages = [];
+    this.afterimageTimer = 0;
     this.superMeter = clamp(this.superMeter || 0, 0, MAX_SUPER);
     this.stun = 0;
     this.stunTimer = 0;
@@ -67,6 +73,19 @@ export class Fighter {
 
   isFury() {
     return this.hp > 0 && this.hp / this.maxHp <= 0.25;
+  }
+
+  isTank() {
+    return !!(this.spec.isHeavy || TANK_IDS.has(this.spec.id));
+  }
+
+  hasSuperArmor() {
+    if (!this.isTank() || this.armorUsed || this.state !== 'attack' || !this.attack) return false;
+    return (
+      ARMOR_MOVES.has(this.attack.name) &&
+      this.attack.elapsed >= this.attack.active0 * 0.35 &&
+      this.attack.elapsed <= this.attack.active1
+    );
   }
 
   gainSuper(amount) {
@@ -165,6 +184,7 @@ export class Fighter {
     this.state = 'attack';
     this.attack = atk;
     this.attackHit = false;
+    this.armorUsed = false;
     this.gainSuper(kind.startsWith('spec') ? 7 : 3);
 
     if (atk.vy) this.vy = atk.vy;
@@ -412,6 +432,7 @@ export class Fighter {
         game.hitstop = 0.085;
         game.shake = 12;
         SFX.stun();
+        triggerHaptic([28, 20, 28]);
         spawnComicImpact(this.x, this.y - 170, 'QUEBRA DE GUARDA!', '#f97316');
         spawnSparks(this.x, this.y - 110, '#f97316', 10, 100);
         return;
@@ -452,6 +473,24 @@ export class Fighter {
         spawnSparks(this.x, this.y - 105, '#fde047', 10, 95);
         onKORequested(attacker, this, { forceKO: true, isSuper: !!atk.isSuper });
       }
+      return;
+    }
+
+    // Super Armor nos Tanques (absorve 1 golpe não-Super durante golpes pesados/especiais sem interromper o ataque)
+    if (!atk.isSuper && atk.level !== 'throw' && this.hasSuperArmor()) {
+      this.armorUsed = true;
+      this.armorFlash = 0.24;
+      const armorDmg = Math.max(1, Math.round(atk.dmg * GLOBAL_DMG_SCALE * 0.65));
+      this.hp = Math.max(1, this.hp - armorDmg);
+      this.trailDelay = Math.max(this.trailDelay, 0.45);
+      this.gainSuper(6);
+      attacker.gainSuper(6);
+      game.hitstop = 0.045;
+      game.shake = 5;
+      SFX.block();
+      triggerHaptic(18);
+      spawnComicImpact(this.x, this.y - 165, 'ARMADURA!', '#f59e0b');
+      spawnSparks(this.x, this.y - 105, '#fde047', 7, 80);
       return;
     }
 
@@ -501,9 +540,11 @@ export class Fighter {
     const isComboFinisher = attacker.comboCount >= 3;
     if (atk.isSuper) {
       game.hitstop = 0.095;
+      triggerHaptic(28);
     } else if (atk.heavy || atk.knock || isSpecialHit || isComboFinisher || counter) {
       const baseStop = atk.heavy || atk.knock ? 0.068 : 0.048;
       game.hitstop = Math.min(0.095, baseStop + (counter ? 0.02 : 0) + (isComboFinisher ? 0.012 : 0));
+      triggerHaptic(16);
     }
     game.shake = atk.isSuper ? 16 : atk.heavy ? 9 : 4;
     (atk.heavy || atk.isSuper ? SFX.hitHeavy : SFX.hitLight)();
@@ -562,6 +603,45 @@ export class Fighter {
 
   update(dt, opp, canControl) {
     this.animT += dt;
+    if (this.armorFlash > 0) this.armorFlash = Math.max(0, this.armorFlash - dt);
+
+    // Pós-imagens (afterimages) leves em dashes, especiais/super e Modo Fúria
+    if (this.afterimages && this.afterimages.length > 0) {
+      for (let i = this.afterimages.length - 1; i >= 0; i--) {
+        this.afterimages[i].life -= dt;
+        if (this.afterimages[i].life <= 0) this.afterimages.splice(i, 1);
+      }
+    }
+    const isSpecOrSuper = this.state === 'attack' && this.attack && (this.attack.name === 'superAtk' || this.attack.name.startsWith('spec'));
+    const wantTrail =
+      game.phase === 'fight' &&
+      (this.state === 'dash' || isSpecOrSuper || (this.isFury() && (Math.abs(this.vx) > 220 || this.state === 'attack')));
+    if (wantTrail) {
+      this.afterimageTimer -= dt;
+      if (this.afterimageTimer <= 0) {
+        this.afterimageTimer = 0.045;
+        const pose = !this.isGrounded()
+          ? 3
+          : isSpecOrSuper
+            ? 4
+            : this.state === 'attack'
+              ? 2
+              : 1;
+        this.afterimages.push({
+          x: this.x,
+          y: this.y,
+          facing: this.facing,
+          pose,
+          fury: this.isFury(),
+          life: 0.16,
+          maxLife: 0.16
+        });
+        if (this.afterimages.length > 3) this.afterimages.shift();
+      }
+    } else {
+      this.afterimageTimer = 0;
+    }
+
     // Efeitos temáticos leves (rastro de corrida e golpes ativos)
     if (game.phase === 'fight') {
       if (this.spec.id === 'centelha' && Math.abs(this.vx) > 250 && Math.random() < 0.5) {

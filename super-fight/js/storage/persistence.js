@@ -12,8 +12,43 @@ const DEFAULT_RECORDS = () => ({
   medals: []
 });
 
+const HAPTIC_KEY = 'super_fight_haptic_v1';
 let recordsData = DEFAULT_RECORDS();
 let savedSession = null;
+let hapticEnabled = true;
+
+try {
+  const savedHaptic = localStorage.getItem(HAPTIC_KEY);
+  if (savedHaptic === '0') hapticEnabled = false;
+} catch {
+  // Ignora falha de acesso ao localStorage
+}
+
+export function isHapticEnabled() {
+  return hapticEnabled;
+}
+
+export function toggleHaptic() {
+  hapticEnabled = !hapticEnabled;
+  try {
+    localStorage.setItem(HAPTIC_KEY, hapticEnabled ? '1' : '0');
+  } catch {
+    // Ignora falha de acesso ao localStorage
+  }
+  if (hapticEnabled) triggerHaptic(14);
+  return hapticEnabled;
+}
+
+export function triggerHaptic(pattern = 16) {
+  if (!hapticEnabled) return;
+  try {
+    if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+      navigator.vibrate(pattern);
+    }
+  } catch {
+    // Ignora ambientes sem suporte a vibração
+  }
+}
 
 export function getRecords() {
   return recordsData;

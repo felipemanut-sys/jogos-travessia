@@ -374,6 +374,24 @@ export function drawFighter(ctx, f) {
   }
   ctx.restore();
 
+  // Pós-imagens (afterimages) leves em dashes, especiais e Modo Fúria
+  if (f.afterimages && f.afterimages.length > 0 && game.phase !== 'intro') {
+    for (let i = 0; i < f.afterimages.length; i++) {
+      const a = f.afterimages[i];
+      const alpha = clamp(a.life / (a.maxLife || 0.16), 0, 1) * (a.fury ? 0.34 : 0.26);
+      if (alpha <= 0.02) continue;
+      const aPose = a.pose ?? 1;
+      const aSettle = aPose === 3 ? 0 : GROUND_SETTLE_PX;
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.translate(a.x, a.y);
+      ctx.scale(a.facing * scale, scale);
+      ctx.translate(0, aSettle);
+      drawFighterSprite(ctx, s.id, aPose, 236, !!s.isAlt, 0);
+      ctx.restore();
+    }
+  }
+
   ctx.save();
   ctx.translate(f.x + entryX, f.y + floatY + entryY);
   ctx.scale(f.facing * scale, scale);
@@ -394,13 +412,25 @@ export function drawFighter(ctx, f) {
     ctx.rotate(0.08 * (1 - atkProg));
   }
 
-  // Aura de Chefão ou Lentidão (Gelo / Teia)
+  // Aura de Chefão, Super Armor de Tanque ou Lentidão (Gelo / Teia)
   if (s.isBoss) {
     const pulse = 0.2 + Math.sin(f.animT * 6) * 0.08;
     ctx.fillStyle = s.id === 'eclipse' ? `rgba(192,132,252,${pulse})` : s.id === 'tita' ? `rgba(250,204,21,${pulse})` : `rgba(239,68,68,${pulse})`;
     ctx.beginPath();
     ctx.ellipse(0, -90, 68, 102, 0, 0, Math.PI * 2);
     ctx.fill();
+  }
+  if ((f.armorFlash || 0) > 0 || (f.hasSuperArmor && f.hasSuperArmor())) {
+    const flashing = (f.armorFlash || 0) > 0;
+    ctx.save();
+    ctx.fillStyle = flashing ? 'rgba(251, 191, 36, 0.34)' : 'rgba(245, 158, 11, 0.15)';
+    ctx.strokeStyle = flashing ? '#fef08a' : 'rgba(251, 191, 36, 0.72)';
+    ctx.lineWidth = flashing ? 5 : 3;
+    ctx.beginPath();
+    ctx.ellipse(0, -90 + crouchOff * 0.3, 62, 98 - crouchOff * 0.2, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
   }
   if (f.slowTimer > 0) {
     ctx.strokeStyle = '#38bdf8';

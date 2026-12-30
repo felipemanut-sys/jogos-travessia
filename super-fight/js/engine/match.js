@@ -10,7 +10,8 @@ import {
   registerArcadeRecord,
   registerSurvivalRecord,
   unlockBosses,
-  unlockMedal
+  unlockMedal,
+  triggerHaptic
 } from '../storage/persistence.js';
 import { keysJust, touchJust, getP1Keys } from '../input/controls.js';
 import { updateProjectiles, spawnComicImpact, spawnSparks, spawnArc, spawnCrack } from './combat.js';
@@ -220,7 +221,10 @@ function completeKO(winner, loser, opts = {}) {
         : 'K.O.!';
   game.bannerSub = `${winner.spec.name} VENCE O ROUND!`;
   game.victoryBubble = { fighter: winner, text: getVictoryQuote(winner.spec.id) };
-  if (!opts.fromFinisher) SFX.ko();
+  if (!opts.fromFinisher) {
+    SFX.ko();
+    triggerHaptic([35, 25, 45]);
+  }
   return 'ko';
 }
 
@@ -570,6 +574,7 @@ export function updateMatch(rawDt) {
       game.hitstop = 0.11;
       SFX.hitHeavy();
       SFX.ko();
+      triggerHaptic([40, 20, 50]);
       spawnComicImpact(loser.x, loser.y - 125, 'KRA-KOOM!', '#ffd21f', { giant: true, life: 1.05, rot: -0.06 });
       spawnSparks(loser.x, loser.y - 105, '#ffd21f', 16, 150, 0.55);
       spawnSparks(loser.x, loser.y - 105, '#c084fc', 12, 130, 0.5);

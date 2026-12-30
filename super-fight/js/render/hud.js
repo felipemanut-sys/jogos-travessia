@@ -79,11 +79,31 @@ export function drawHUD(ctx) {
       ctx.restore();
     }
 
-    // Barra de Tontura (Dizzy)
+    // Barras de Tontura (Dizzy) e Guarda (Guard Break)
+    const stunW = 148;
+    const guardW = 138;
+    const stunX = left ? bx : bx + bw - stunW;
+    const guardX = left ? bx + stunW + 10 : bx + bw - stunW - 10 - guardW;
+    const barY = by + 35;
+
+    ctx.fillStyle = '#0b0c12';
+    ctx.fillRect(stunX - 2, barY - 2, stunW + 4, 13);
     ctx.fillStyle = '#1e293b';
-    ctx.fillRect(bx, by + 35, 180, 9);
+    ctx.fillRect(stunX, barY, stunW, 9);
+    const stunFill = stunW * clamp(f.stun / MAX_STUN, 0, 1);
     ctx.fillStyle = '#facc15';
-    ctx.fillRect(bx, by + 35, 180 * (f.stun / MAX_STUN), 9);
+    ctx.fillRect(left ? stunX : stunX + stunW - stunFill, barY, stunFill, 9);
+
+    const guardPct = clamp((f.guard ?? 100) / 100, 0, 1);
+    const guardLow = guardPct < 0.3;
+    const gPulse = guardLow ? 0.5 + 0.5 * Math.sin(performance.now() * 0.018) : 0;
+    ctx.fillStyle = guardLow && gPulse > 0.5 ? '#ef4444' : '#0b0c12';
+    ctx.fillRect(guardX - 2, barY - 2, guardW + 4, 13);
+    ctx.fillStyle = '#1e293b';
+    ctx.fillRect(guardX, barY, guardW, 9);
+    const guardFill = guardW * guardPct;
+    ctx.fillStyle = guardLow ? (gPulse > 0.5 ? '#ef4444' : '#f97316') : '#38bdf8';
+    ctx.fillRect(left ? guardX : guardX + guardW - guardFill, barY, guardFill, 9);
 
     // Nome e bolinhas de Round
     ctx.font = '26px Bangers, Impact, sans-serif';

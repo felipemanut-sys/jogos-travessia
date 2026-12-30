@@ -5,7 +5,7 @@ import { BOSS_ORDER, ALT_COSTUMES } from '../data/alt-costumes.js';
 import { MEDALS } from '../data/medals.js';
 import { getSpecialCallout } from '../data/comic-callouts.js';
 import { SFX, isSoundEnabled, toggleSound, isMusicEnabled, toggleMusic, unlockAudio } from '../audio/sfx.js';
-import { getRecords, clearRecords, getSavedSession, areBossesUnlocked, hasMedal } from '../storage/persistence.js';
+import { getRecords, clearRecords, getSavedSession, areBossesUnlocked, hasMedal, isHapticEnabled, toggleHaptic } from '../storage/persistence.js';
 import {
   KEY_PRESETS,
   ACTION_LABELS,
@@ -469,8 +469,17 @@ export function bindUI() {
     btn.classList.toggle('primary', enabled);
     btn.classList.toggle('danger', !enabled);
   };
+  const updateHapticBtn = () => {
+    const enabled = isHapticEnabled();
+    const btn = $('btnSettingsHaptic');
+    if (!btn) return;
+    btn.textContent = enabled ? 'Vibração: LIGADA' : 'Vibração: DESLIGADA';
+    btn.classList.toggle('primary', enabled);
+    btn.classList.toggle('danger', !enabled);
+  };
   updateMuteBtn();
   updateMusicBtn();
+  updateHapticBtn();
 
   $('btnSettingsMute').addEventListener('click', () => {
     toggleSound();
@@ -481,6 +490,13 @@ export function bindUI() {
     musicBtn.addEventListener('click', () => {
       toggleMusic();
       updateMusicBtn();
+    });
+  }
+  const hapticBtn = $('btnSettingsHaptic');
+  if (hapticBtn) {
+    hapticBtn.addEventListener('click', () => {
+      toggleHaptic();
+      updateHapticBtn();
     });
   }
 
