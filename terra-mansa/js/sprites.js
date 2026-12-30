@@ -6,15 +6,15 @@
 export const SPRITE_MANIFEST = {
   chale: {
     src: './assets/sprites/chale.webp',
-    widthScale: 1.02,
-    anchorY: 0.94,
-    shadowRx: 27,
-    shadowRy: 13.5,
+    widthScale: 1.07,
+    anchorY: 0.93,
+    shadowRx: 28,
+    shadowRy: 14,
     shadowOffY: 2
   },
   horta: {
     src: './assets/sprites/horta.webp',
-    widthScale: 1.06,
+    widthScale: 1.09,
     anchorY: 0.88,
     shadowRx: 30,
     shadowRy: 14.5,
@@ -22,7 +22,7 @@ export const SPRITE_MANIFEST = {
   },
   praca: {
     src: './assets/sprites/praca.webp',
-    widthScale: 1.06,
+    widthScale: 1.09,
     anchorY: 0.89,
     shadowRx: 31,
     shadowRy: 15,
@@ -30,48 +30,48 @@ export const SPRITE_MANIFEST = {
   },
   araucaria: {
     src: './assets/sprites/araucaria.webp',
-    widthScale: 0.72,
-    anchorY: 0.96,
+    widthScale: 0.74,
+    anchorY: 0.95,
     shadowRx: 17,
-    shadowRy: 8,
+    shadowRy: 8.5,
     shadowOffY: 2
   },
   ipe: {
     src: './assets/sprites/ipe.webp',
-    widthScale: 0.80,
+    widthScale: 0.82,
     anchorY: 0.92,
     shadowRx: 21,
-    shadowRy: 10,
+    shadowRy: 10.5,
     shadowOffY: 2
   },
   // Lote Visual 1 — Moradias e Comunidade
   sitio: {
     src: './assets/sprites/casa-sitio.webp',
-    widthScale: 1.05,
+    widthScale: 1.09,
+    anchorY: 0.93,
+    shadowRx: 29,
+    shadowRy: 14.5,
+    shadowOffY: 2
+  },
+  vila_pedra: {
+    src: './assets/sprites/vila-pedra.webp',
+    widthScale: 1.06,
     anchorY: 0.93,
     shadowRx: 28,
     shadowRy: 14,
     shadowOffY: 2
   },
-  vila_pedra: {
-    src: './assets/sprites/vila-pedra.webp',
-    widthScale: 1.02,
-    anchorY: 0.94,
-    shadowRx: 27,
-    shadowRy: 13.5,
-    shadowOffY: 2
-  },
   pousada: {
     src: './assets/sprites/pousada.webp',
-    widthScale: 1.08,
-    anchorY: 0.94,
-    shadowRx: 30,
-    shadowRy: 14.5,
+    widthScale: 1.12,
+    anchorY: 0.93,
+    shadowRx: 31,
+    shadowRy: 15,
     shadowOffY: 2
   },
   escola: {
     src: './assets/sprites/escola.webp',
-    widthScale: 1.08,
+    widthScale: 1.10,
     anchorY: 0.92,
     shadowRx: 30,
     shadowRy: 15,
@@ -79,35 +79,35 @@ export const SPRITE_MANIFEST = {
   },
   posto_saude: {
     src: './assets/sprites/posto-saude.webp',
-    widthScale: 1.05,
+    widthScale: 1.08,
     anchorY: 0.93,
-    shadowRx: 28,
-    shadowRy: 14,
+    shadowRx: 29,
+    shadowRy: 14.5,
     shadowOffY: 2
   },
   biblioteca: {
     src: './assets/sprites/casa-cultura.webp',
-    widthScale: 1.05,
+    widthScale: 1.08,
     anchorY: 0.93,
-    shadowRx: 28,
-    shadowRy: 14,
+    shadowRx: 29,
+    shadowRy: 14.5,
     shadowOffY: 2
   },
   // Rochas de cenário
   'rocha-1': {
     src: './assets/sprites/rocha-1.webp',
-    widthScale: 0.92,
-    anchorY: 0.88,
-    shadowRx: 24,
-    shadowRy: 11,
+    widthScale: 1.02,
+    anchorY: 0.87,
+    shadowRx: 26,
+    shadowRy: 12.5,
     shadowOffY: 2
   },
   'rocha-2': {
     src: './assets/sprites/rocha-2.webp',
-    widthScale: 0.95,
-    anchorY: 0.90,
-    shadowRx: 25,
-    shadowRy: 11.5,
+    widthScale: 1.06,
+    anchorY: 0.89,
+    shadowRx: 27,
+    shadowRy: 13,
     shadowOffY: 2
   }
 };
