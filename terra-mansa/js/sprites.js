@@ -338,6 +338,63 @@ export const SPRITE_MANIFEST = {
     shadowRx: 29,
     shadowRy: 14.5,
     shadowOffY: 2
+  },
+  // Vias Modulares (Estradas de Terra, Pedra e Ponte)
+  'estrada-terra-ne-sw': {
+    src: './assets/sprites/estrada-terra-ne-sw.webp',
+    widthScale: 1.05,
+    anchorY: 0.5,
+    shadowRx: 0,
+    shadowRy: 0,
+    shadowOffY: 0
+  },
+  'estrada-terra-nw-se': {
+    src: './assets/sprites/estrada-terra-nw-se.webp',
+    widthScale: 1.05,
+    anchorY: 0.5,
+    shadowRx: 0,
+    shadowRy: 0,
+    shadowOffY: 0
+  },
+  'estrada-terra-curva': {
+    src: './assets/sprites/estrada-terra-curva.webp',
+    widthScale: 1.05,
+    anchorY: 0.5,
+    shadowRx: 0,
+    shadowRy: 0,
+    shadowOffY: 0
+  },
+  'estrada-terra-cruz': {
+    src: './assets/sprites/estrada-terra-cruz.webp',
+    widthScale: 1.05,
+    anchorY: 0.5,
+    shadowRx: 0,
+    shadowRy: 0,
+    shadowOffY: 0
+  },
+  'estrada-pedra-reta': {
+    src: './assets/sprites/estrada-pedra-reta.webp',
+    widthScale: 1.06,
+    anchorY: 0.5,
+    shadowRx: 0,
+    shadowRy: 0,
+    shadowOffY: 0
+  },
+  'estrada-pedra-curva': {
+    src: './assets/sprites/estrada-pedra-curva.webp',
+    widthScale: 1.05,
+    anchorY: 0.5,
+    shadowRx: 0,
+    shadowRy: 0,
+    shadowOffY: 0
+  },
+  'ponte-madeira': {
+    src: './assets/sprites/ponte-madeira.webp',
+    widthScale: 1.12,
+    anchorY: 0.48,
+    shadowRx: 0,
+    shadowRy: 0,
+    shadowOffY: 0
   }
 };
 

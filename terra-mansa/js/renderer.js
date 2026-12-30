@@ -1728,7 +1728,144 @@ export class IsometricRenderer {
     }
   }
 
+  drawRoadTileSprite(ctx, entry, sx, sy, z, opts = {}) {
+    const { meta, img } = entry;
+    const drawW = TILE_W * meta.widthScale * z;
+    const aspect = img.naturalHeight / Math.max(1, img.naturalWidth);
+    const drawH = drawW * aspect;
+    const offY = (meta.anchorY - 0.5) * drawH;
+    const alpha = opts.alpha ?? 1;
+
+    ctx.save();
+    if (alpha < 1) ctx.globalAlpha = alpha;
+    ctx.translate(sx, sy);
+
+    if (opts.isoRot === 1) {
+      // Rotação isométrica exata 90° horário no losango 2:1 (SW+SE -> NW+SW)
+      ctx.transform(0, 0.5, -2, 0, 0, 0);
+    } else if (opts.isoRot === -1) {
+      // Rotação isométrica exata 90° anti-horário no losango 2:1 (SW+SE -> SE+NE)
+      ctx.transform(0, -0.5, 2, 0, 0, 0);
+    } else if (opts.flipX || opts.flipY) {
+      ctx.scale(opts.flipX ? -1 : 1, opts.flipY ? -1 : 1);
+    }
+
+    ctx.drawImage(img, -drawW * 0.5, -drawH * 0.5 - offY, drawW, drawH);
+    ctx.restore();
+  }
+
+  tryDrawRoadSprite(ctx, tile, sx, sy, z, type, alpha = 1) {
+    const isRoadTile = (nt) => Boolean(nt && nt.building && BUILDINGS[nt.building.type]?.isRoad);
+    const n = this.getScreenNeighbors(tile);
+    const ne = isRoadTile(n.backRight);
+    const se = isRoadTile(n.frontRight);
+    const sw = isRoadTile(n.frontLeft);
+    const nw = isRoadTile(n.backLeft);
+    const cnt = (ne ? 1 : 0) + (se ? 1 : 0) + (sw ? 1 : 0) + (nw ? 1 : 0);
+
+    if (type === 'ponte') {
+      const entry = this.sprites.get('ponte-madeira');
+      if (!entry) return false;
+      const axisNESW = (ne ? 1 : 0) + (sw ? 1 : 0);
+      const axisNWSE = (nw ? 1 : 0) + (se ? 1 : 0);
+      let flipX = axisNWSE > axisNESW;
+      if (axisNESW === 0 && axisNWSE === 0) {
+        const waterNESW = (n.backRight?.terrain === 'agua' ? 1 : 0) + (n.frontLeft?.terrain === 'agua' ? 1 : 0);
+        const waterNWSE = (n.backLeft?.terrain === 'agua' ? 1 : 0) + (n.frontRight?.terrain === 'agua' ? 1 : 0);
+        flipX = waterNESW > waterNWSE;
+      }
+
+      // Sombra suave projetada na água logo abaixo do tabuleiro
+      ctx.save();
+      if (alpha < 1) ctx.globalAlpha = alpha;
+      ctx.translate(sx, sy + 5 * z);
+      ctx.fillStyle = 'rgba(10, 32, 46, 0.34)';
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 24 * z, 9.5 * z, flipX ? 0.44 : -0.44, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      this.drawRoadTileSprite(ctx, entry, sx, sy, z, { flipX, alpha });
+      return true;
+    }
+
+    if (type === 'estrada_terra') {
+      const eNESW = this.sprites.get('estrada-terra-ne-sw');
+      const eNWSE = this.sprites.get('estrada-terra-nw-se');
+      const eCurva = this.sprites.get('estrada-terra-curva');
+      const eCruz = this.sprites.get('estrada-terra-cruz');
+
+      if (cnt >= 3) {
+        if (!eCruz) return false;
+        this.drawRoadTileSprite(ctx, eCruz, sx, sy, z, { alpha });
+        return true;
+      }
+      if (cnt === 2) {
+        if (ne && sw) {
+          if (!eNESW) return false;
+          this.drawRoadTileSprite(ctx, eNESW, sx, sy, z, { alpha });
+          return true;
+        }
+        if (nw && se) {
+          if (!eNWSE) return false;
+          this.drawRoadTileSprite(ctx, eNWSE, sx, sy, z, { alpha });
+          return true;
+        }
+        if (!eCurva) return false;
+        if (sw && se) this.drawRoadTileSprite(ctx, eCurva, sx, sy, z, { alpha });
+        else if (nw && ne) this.drawRoadTileSprite(ctx, eCurva, sx, sy, z, { flipY: true, alpha });
+        else if (nw && sw) this.drawRoadTileSprite(ctx, eCurva, sx, sy, z, { isoRot: 1, alpha });
+        else if (ne && se) this.drawRoadTileSprite(ctx, eCurva, sx, sy, z, { isoRot: -1, alpha });
+        return true;
+      }
+      if (nw || se) {
+        if (!eNWSE) return false;
+        this.drawRoadTileSprite(ctx, eNWSE, sx, sy, z, { alpha });
+        return true;
+      }
+      if (!eNESW) return false;
+      this.drawRoadTileSprite(ctx, eNESW, sx, sy, z, { alpha });
+      return true;
+    }
+
+    if (type === 'estrada_pedra') {
+      const pReta = this.sprites.get('estrada-pedra-reta');
+      const pCurva = this.sprites.get('estrada-pedra-curva');
+      if (!pReta) return false;
+
+      if (cnt >= 3) {
+        this.drawRoadTileSprite(ctx, pReta, sx, sy, z, { alpha });
+        this.drawRoadTileSprite(ctx, pReta, sx, sy, z, { flipX: true, alpha });
+        return true;
+      }
+      if (cnt === 2) {
+        if (ne && sw) {
+          this.drawRoadTileSprite(ctx, pReta, sx, sy, z, { alpha });
+          return true;
+        }
+        if (nw && se) {
+          this.drawRoadTileSprite(ctx, pReta, sx, sy, z, { flipX: true, alpha });
+          return true;
+        }
+        if (!pCurva) return false;
+        if (sw && se) this.drawRoadTileSprite(ctx, pCurva, sx, sy, z, { alpha });
+        else if (nw && ne) this.drawRoadTileSprite(ctx, pCurva, sx, sy, z, { flipY: true, alpha });
+        else if (nw && sw) this.drawRoadTileSprite(ctx, pCurva, sx, sy, z, { isoRot: 1, alpha });
+        else if (ne && se) this.drawRoadTileSprite(ctx, pCurva, sx, sy, z, { isoRot: -1, alpha });
+        return true;
+      }
+      this.drawRoadTileSprite(ctx, pReta, sx, sy, z, { flipX: nw || se, alpha });
+      return true;
+    }
+
+    return false;
+  }
+
   drawRoad(ctx, tile, sx, sy, z, type) {
+    if (this.tryDrawRoadSprite(ctx, tile, sx, sy, z, type, 1)) {
+      return;
+    }
+
     const isDirt = type === 'estrada_terra';
     const isStone = type === 'estrada_pedra';
     const isBridge = type === 'ponte';
@@ -3154,11 +3291,15 @@ export class IsometricRenderer {
 
     this.drawTileHighlight(ctx, tile, check.ok ? '#4ade80' : '#ef4444', 2.6);
 
-    const previewSprite = this.sprites.get(this.activeTool);
-    if (previewSprite) {
-      this.drawSpriteWithShadow(ctx, previewSprite, sx, sy, z, {
-        alpha: check.ok ? 0.66 : 0.36
-      });
+    if (def.isRoad) {
+      this.tryDrawRoadSprite(ctx, tile, sx, sy, z, this.activeTool, check.ok ? 0.68 : 0.36);
+    } else {
+      const previewSprite = this.sprites.get(this.activeTool);
+      if (previewSprite) {
+        this.drawSpriteWithShadow(ctx, previewSprite, sx, sy, z, {
+          alpha: check.ok ? 0.66 : 0.36
+        });
+      }
     }
 
     if (!def.isRoad) {
