@@ -4,7 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Dia de Feira — Travessia Educação</title>
-  <link rel="icon" type="image/png" href="/favicon.png" />
+  <link rel="icon" type="image/webp" href="./assets/icone-dia-de-feira.webp" />
+  <link rel="apple-touch-icon" href="./assets/icone-dia-de-feira.webp" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
@@ -445,9 +446,11 @@
       position: relative;
       align-items: center;
       justify-content: center;
-      padding: 24px 16px;
-      overflow: hidden;
+      padding: 20px 16px;
+      overflow-x: hidden;
+      overflow-y: auto;
       min-height: 100vh;
+      min-height: 100dvh;
     }
 
     .title-bg-scene {
@@ -458,14 +461,31 @@
       overflow: hidden;
     }
 
+    .title-cover-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .title-logo-img {
+      display: block;
+      width: min(290px, 82%);
+      height: auto;
+      margin: 0 auto 8px;
+    }
+
     .title-card {
       position: relative;
       z-index: 2;
-      background: rgba(255, 253, 248, 0.95);
-      backdrop-filter: blur(6px);
+      background: rgba(255, 253, 248, 0.96);
       border: 4px solid #fed7aa;
       border-radius: 30px;
-      padding: 28px 24px 24px;
+      padding: 22px 22px 20px;
       max-width: 470px;
       width: 100%;
       text-align: center;
@@ -2166,10 +2186,12 @@
     <section id="screen-title" class="screen active">
       <button class="sound-btn-float" id="btn-title-sound" title="Ligar ou silenciar sons" aria-label="Ligar ou silenciar sons">🔊</button>
       <div class="title-bg-scene" id="title-bg-svg"></div>
+      <img class="title-cover-img" src="./assets/capa-dia-de-feira.webp" alt="" aria-hidden="true" onerror="this.style.display='none'" />
 
       <div class="title-card">
         <span class="title-badge">🌳 Travessia Educação</span>
-        <h1>Dia de Feira</h1>
+        <img class="title-logo-img" src="./assets/logo-dia-de-feira.webp" alt="Dia de Feira" onerror="this.style.display='none'; document.getElementById('title-fallback-h1').style.display='block';" />
+        <h1 id="title-fallback-h1" style="display:none;">Dia de Feira</h1>
         <div class="title-stall-pill" id="title-stall-pill" style="display:none;"></div>
         <p>Monte sua barraquinha, negocie com os fregueses, evite desperdício e faça sua feira crescer!</p>
         <div class="title-actions">
