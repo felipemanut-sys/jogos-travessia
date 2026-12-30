@@ -454,6 +454,19 @@
           screenAlt: 'Tela de jogo do Terra Mansa — Comunidade Rural nas Montanhas'
         },
         {
+          id: 'carga-certa',
+          title: 'Carga Certa',
+          category: 'gestao',
+          categoryLabel: 'Gestão • Logística',
+          dailyTag: false,
+          desc: 'Comande sua transportadora, planeje rotas e faça entregas pelas 5 regiões do Brasil!',
+          defaultBadge: '5 Regiões',
+          status: 'live',
+          route: '/carga-certa/',
+          screenImg: "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 360'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23103b2c'/%3E%3Cstop offset='100%25' stop-color='%23082119'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='640' height='360' fill='url(%23bg)'/%3E%3Cg opacity='0.92' transform='translate(345,26) scale(0.95)'%3E%3Cpath d='M55,30 L145,18 L188,58 L162,124 L82,126 L36,88 Z' fill='%231b7f53' stroke='%23f4f1e6' stroke-width='2.5'/%3E%3Cpath d='M188,58 L252,72 L248,144 L196,158 L162,124 Z' fill='%23de6d3f' stroke='%23f4f1e6' stroke-width='2.5'/%3E%3Cpath d='M82,126 L162,124 L172,202 L104,208 L74,166 Z' fill='%23e8b04b' stroke='%23f4f1e6' stroke-width='2.5'/%3E%3Cpath d='M162,124 L196,158 L216,222 L152,248 L138,204 L172,202 Z' fill='%232f8f83' stroke='%23f4f1e6' stroke-width='2.5'/%3E%3Cpath d='M104,208 L152,248 L134,304 L96,282 L94,234 Z' fill='%23567d46' stroke='%23f4f1e6' stroke-width='2.5'/%3E%3Cpath d='M178,214 Q142,174 130,152 T112,78 M178,214 Q202,160 220,108 M178,214 Q144,244 122,268' fill='none' stroke='%23fde68a' stroke-width='3.5' stroke-dasharray='7,6' stroke-linecap='round'/%3E%3Ccircle cx='178' cy='214' r='7' fill='%23fde68a' stroke='%23082119' stroke-width='2.5'/%3E%3Ccircle cx='112' cy='78' r='5.5' fill='%23f4f1e6' stroke='%23082119' stroke-width='2'/%3E%3Ccircle cx='220' cy='108' r='5.5' fill='%23f4f1e6' stroke='%23082119' stroke-width='2'/%3E%3Ccircle cx='130' cy='152' r='5.5' fill='%23f4f1e6' stroke='%23082119' stroke-width='2'/%3E%3Ccircle cx='122' cy='268' r='5.5' fill='%23f4f1e6' stroke='%23082119' stroke-width='2'/%3E%3C/g%3E%3Cg transform='translate(46,192)'%3E%3Crect x='0' y='12' width='86' height='44' rx='8' fill='%23f4f1e6' stroke='%23e8b04b' stroke-width='2.5'/%3E%3Cpath d='M86,22 L116,22 L126,38 L126,56 L86,56 Z' fill='%23e8b04b'/%3E%3Crect x='93' y='28' width='20' height='12' rx='3' fill='%23103b2c'/%3E%3Ccircle cx='24' cy='58' r='11' fill='%231f2937' stroke='%23f4f1e6' stroke-width='3'/%3E%3Ccircle cx='104' cy='58' r='11' fill='%231f2937' stroke='%23f4f1e6' stroke-width='3'/%3E%3Crect x='14' y='26' width='56' height='8' rx='4' fill='%231b7f53'/%3E%3C/g%3E%3Ctext x='46' y='118' fill='%23fde68a' font-family='Georgia,serif' font-size='30' font-weight='700'%3ECarga Certa%3C/text%3E%3Ctext x='46' y='146' fill='%23f4f1e6' font-family='sans-serif' font-size='14' opacity='0.9'%3ELog%C3%ADstica pelas 5 Regi%C3%B5es do Brasil%3C/text%3E%3C/svg%3E",
+          screenAlt: 'Tela de jogo do Carga Certa — Logística pelo Brasil'
+        },
+        {
           id: 'sentinela',
           title: 'Sentinela',
           category: 'estrategia',
@@ -489,7 +502,8 @@
         'area-tecnica': null,
         'super-fight': null,
         'rota-fenicia': null,
-        'terra-mansa': null
+        'terra-mansa': null,
+        'carga-certa': null
       };
 
       function escapeHtml(value) {
@@ -696,6 +710,26 @@
         };
       }
 
+      function summarizeCargaCerta(local) {
+        if (!local || typeof local !== 'object') return null;
+        const deliveries = Number(local.deliveries) || 0;
+        const regions = Array.isArray(local.unlockedRegions) ? local.unlockedRegions.length : 1;
+        const vehicles = Array.isArray(local.ownedVehicles) ? local.ownedVehicles.length : 1;
+        const money = Number(local.money);
+        const hasProgress = deliveries > 0 || regions > 1 || vehicles > 1 || (Number.isFinite(money) && money !== 900);
+        if (!hasProgress) return null;
+        const pct = Math.min(100, Math.max(10, Math.round((regions / 5) * 100)));
+        return {
+          hasProgress: true,
+          updatedAt: toTimestamp(local.updatedAt) || 1,
+          pct,
+          badge: `${regions}/5 Regiões`,
+          progressText: `${deliveries} entrega(s) • ${regions}/5 regiões`,
+          heroTitle: 'Retome suas entregas no Carga Certa.',
+          heroSummary: `Sua transportadora já realizou ${deliveries} entrega(s) e desbloqueou ${regions} de 5 regiões do Brasil.`
+        };
+      }
+
       function readLocalProgress() {
         const portal = safeReadJson('travessia_portal_v1') || {};
         const bioLocal = safeReadJson('travessia_biosfera_v4');
@@ -705,6 +739,7 @@
         const sfRecords = safeReadJson('superfight_records_v2');
         const rfLocal = safeReadJson('rota_fenicia_cap1_v4');
         const tmLocal = safeReadJson('terra_mansa_save_v1');
+        const ccLocal = safeReadJson('carga_certa_save_v5');
 
         progressMap.biosfera = summarizeBiosfera(bioLocal, portal.biosfera);
         progressMap.gridzero = summarizeGridZero(gzLocal);
@@ -712,17 +747,19 @@
         progressMap['super-fight'] = summarizeSuperFight(sfSession, sfRecords);
         progressMap['rota-fenicia'] = summarizeRotaFenicia(rfLocal);
         progressMap['terra-mansa'] = summarizeTerraMansa(tmLocal);
+        progressMap['carga-certa'] = summarizeCargaCerta(ccLocal);
       }
 
       async function fetchCloudProgress() {
         if (!currentUser) return;
         const portal = safeReadJson('travessia_portal_v1') || {};
 
-        const [bioRes, gzRes, atRes, tmRes] = await Promise.allSettled([
+        const [bioRes, gzRes, atRes, tmRes, ccRes] = await Promise.allSettled([
           fetch('/api/saves?game=biosfera', { credentials: 'include' }).then(r => r.ok ? r.json() : null),
           fetch('/api/saves?game=gridzero', { credentials: 'include' }).then(r => r.ok ? r.json() : null),
           fetch('/api/games/area-tecnica/progress', { credentials: 'include' }).then(r => r.ok ? r.json() : null),
-          fetch('/api/saves?game=terra-mansa', { credentials: 'include' }).then(r => r.ok ? r.json() : null)
+          fetch('/api/saves?game=terra-mansa', { credentials: 'include' }).then(r => r.ok ? r.json() : null),
+          fetch('/api/saves?game=carga-certa', { credentials: 'include' }).then(r => r.ok ? r.json() : null)
         ]);
 
         if (bioRes.status === 'fulfilled' && bioRes.value && bioRes.value.data) {
@@ -759,10 +796,18 @@
             progressMap['terra-mansa'] = summary;
           }
         }
+
+        if (ccRes.status === 'fulfilled' && ccRes.value && ccRes.value.data) {
+          const remoteCc = { ...ccRes.value.data, updatedAt: ccRes.value.updatedAt || ccRes.value.data.updatedAt };
+          const summary = summarizeCargaCerta(remoteCc);
+          if (summary && (!progressMap['carga-certa'] || summary.updatedAt >= progressMap['carga-certa'].updatedAt)) {
+            progressMap['carga-certa'] = summary;
+          }
+        }
       }
 
       function getLastPlayedGame() {
-        const liveIds = ['biosfera', 'gridzero', 'area-tecnica', 'super-fight', 'rota-fenicia', 'terra-mansa'];
+        const liveIds = ['biosfera', 'gridzero', 'area-tecnica', 'super-fight', 'rota-fenicia', 'terra-mansa', 'carga-certa'];
         let lastId = null;
         let lastTs = -1;
 

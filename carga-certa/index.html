@@ -1,0 +1,3628 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Carga Certa — Logística pelo Brasil</title>
+  <style>
+    /* =========================================================================
+       CARGA CERTA — VERSÃO FINAL (ETAPA 5)
+       Design alegre, educativo, limpo e totalmente responsivo.
+       ========================================================================= */
+    :root {
+      --bg-page: #f4f1e6;
+      --bg-card: #fffdf8;
+      --bg-soft: #efeae0;
+      --border: #ddd3be;
+      --border-strong: #c2b59b;
+      --text-main: #1f2937;
+      --text-muted: #525d69;
+      --green: #1b7f53;
+      --green-dark: #125d3c;
+      --green-soft: #dcfce7;
+      --yellow: #eab308;
+      --yellow-dark: #b45309;
+      --yellow-soft: #fef3c7;
+      --blue: #0284c7;
+      --blue-dark: #0369a1;
+      --blue-soft: #e0f2fe;
+      --red: #dc2626;
+      --red-soft: #fee2e2;
+      --purple: #7c3aed;
+      --purple-soft: #f3e8ff;
+      --terra: #9a4a1c;
+      --shadow-sm: 0 2px 6px rgba(31, 41, 55, 0.08);
+      --shadow-md: 0 10px 26px rgba(31, 41, 55, 0.12);
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --font: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg-page);
+      color: var(--text-main);
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+      line-height: 1.4;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      transition: transform 0.12s ease, background-color 0.15s ease, filter 0.15s ease, opacity 0.15s ease;
+    }
+    button:active:not(:disabled) { transform: scale(0.97); }
+    button:disabled { opacity: 0.46; cursor: not-allowed; }
+    .hidden { display: none !important; }
+
+    /* =========================================================================
+       BOTÕES PADRÃO
+       ========================================================================= */
+    .btn-primary {
+      background: linear-gradient(180deg, #229963 0%, #166c45 100%);
+      color: #ffffff;
+      font-size: 0.94rem;
+      font-weight: 800;
+      padding: 11px 16px;
+      border-radius: 13px;
+      box-shadow: 0 4px 0 #0e4a2f, 0 8px 16px rgba(22, 108, 69, 0.16);
+    }
+    .btn-primary:hover:not(:disabled) { filter: brightness(1.06); }
+
+    .btn-accent {
+      background: linear-gradient(180deg, #f59e0b 0%, #d97706 100%);
+      color: #ffffff;
+      font-size: 0.88rem;
+      font-weight: 800;
+      padding: 10px 14px;
+      border-radius: 12px;
+      box-shadow: 0 3px 0 #9a4a1c;
+    }
+    .btn-accent:hover:not(:disabled) { filter: brightness(1.05); }
+
+    .btn-blue {
+      background: linear-gradient(180deg, #0ea5e9 0%, #0284c7 100%);
+      color: #ffffff;
+      font-size: 0.84rem;
+      font-weight: 800;
+      padding: 9px 13px;
+      border-radius: 11px;
+      box-shadow: 0 3px 0 #0369a1;
+    }
+    .btn-blue:hover:not(:disabled) { filter: brightness(1.05); }
+
+    .btn-danger {
+      background: linear-gradient(180deg, #ef4444 0%, #dc2626 100%);
+      color: #ffffff;
+      font-size: 0.86rem;
+      font-weight: 800;
+      padding: 9px 14px;
+      border-radius: 11px;
+      box-shadow: 0 3px 0 #991b1b;
+    }
+
+    .btn-secondary {
+      background: var(--bg-soft);
+      color: var(--text-main);
+      font-size: 0.82rem;
+      font-weight: 800;
+      padding: 8px 12px;
+      border-radius: 11px;
+      border: 1.5px solid var(--border-strong);
+    }
+    .btn-secondary:hover:not(:disabled) { background: #e4dcc8; }
+
+    /* =========================================================================
+       TELA INICIAL
+       ========================================================================= */
+    #start-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: linear-gradient(155deg, #6ecfe3 0%, #a5e2bb 55%, #f5e6a3 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .start-card {
+      background: var(--bg-card);
+      border-radius: 26px;
+      padding: 26px 22px;
+      max-width: 500px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 22px 50px rgba(15, 55, 70, 0.22);
+      border: 4px solid #ffffff;
+    }
+
+    .start-pill {
+      display: inline-block;
+      background: var(--yellow-soft);
+      color: var(--yellow-dark);
+      font-weight: 800;
+      font-size: 0.74rem;
+      padding: 4px 12px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 6px;
+    }
+
+    .start-title {
+      font-size: 2.6rem;
+      font-weight: 900;
+      color: var(--green-dark);
+      letter-spacing: -1px;
+      line-height: 1;
+      margin-top: 2px;
+    }
+    .start-title span { color: #d97706; }
+
+    .start-subtitle {
+      font-size: 0.96rem;
+      color: var(--text-muted);
+      font-weight: 700;
+      margin: 6px 0 14px;
+    }
+
+    .save-preview {
+      background: var(--bg-soft);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 9px 10px;
+      margin-bottom: 14px;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .start-actions { display: flex; flex-direction: column; gap: 8px; }
+    .start-note { margin-top: 12px; font-size: 0.74rem; color: var(--text-muted); }
+
+    /* =========================================================================
+       BARRA SUPERIOR (HUD ENXUTA)
+       ========================================================================= */
+    #hud {
+      background: var(--bg-card);
+      border-bottom: 2px solid var(--border);
+      padding: 7px 12px;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .hud-inner {
+      max-width: 1520px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 7px;
+    }
+
+    .hud-left {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .hud-logo {
+      font-weight: 900;
+      font-size: 1.12rem;
+      color: var(--green-dark);
+      letter-spacing: -0.5px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .hud-logo span { color: #d97706; }
+
+    .medal-badge {
+      background: linear-gradient(135deg, #fef08a 0%, #f59e0b 100%);
+      color: #78350f;
+      font-size: 0.68rem;
+      font-weight: 900;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1.5px solid #d97706;
+      white-space: nowrap;
+    }
+
+    .hud-stats {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .hud-pill {
+      background: var(--bg-soft);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 4px 8px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.77rem;
+      font-weight: 800;
+    }
+    .hud-pill.money { background: var(--green-soft); border-color: #86efac; color: #14532d; font-size: 0.86rem; }
+    .hud-pill.rep { background: var(--yellow-soft); border-color: #fcd34d; color: #92400e; }
+    .hud-pill.veh { background: var(--blue-soft); border-color: #7dd3fc; color: #075985; }
+    .hud-pill.reg { background: #ecfdf5; border-color: #6ee7b7; color: #065f46; cursor: pointer; }
+
+    .hud-bar-box { display: flex; flex-direction: column; gap: 2px; min-width: 72px; }
+    .hud-bar-top { display: flex; justify-content: space-between; font-size: 0.64rem; color: var(--text-muted); font-weight: 800; gap: 4px; }
+    .bar-track { width: 100%; height: 6px; background: #ddd6c5; border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 999px; transition: width 0.2s ease, background-color 0.25s ease; }
+    .bar-fuel { background: #f59e0b; }
+    .bar-fuel.low { background: #dc2626; }
+    .bar-cond { background: #16a34a; }
+    .bar-cond.warn { background: #eab308; }
+    .bar-cond.low { background: #dc2626; }
+    .bar-energy { background: #0284c7; }
+    .bar-energy.warn { background: #eab308; }
+    .bar-energy.low { background: #dc2626; }
+
+    .hud-actions { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+    .sync-status {
+      font-size: 0.7rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      background: var(--bg-soft);
+      padding: 4px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    .sync-status.cloud { background: var(--blue-soft); color: #075985; border-color: #7dd3fc; }
+
+    .btn-hud-icon {
+      background: #ffffff;
+      border: 1.5px solid var(--border-strong);
+      color: var(--text-main);
+      font-size: 0.84rem;
+      font-weight: 800;
+      padding: 6px 9px;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .btn-hud-icon:hover { background: var(--bg-soft); }
+
+    /* =========================================================================
+       LAYOUT PRINCIPAL (2 COLUNAS RESPONSIVAS)
+       ========================================================================= */
+    #main-layout {
+      max-width: 1520px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 10px 12px 24px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.52fr) minmax(365px, 1fr);
+      gap: 12px;
+      align-items: start;
+      flex: 1;
+    }
+
+    /* =========================================================================
+       MAPA DO BRASIL
+       ========================================================================= */
+    .map-card {
+      background: var(--bg-card);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .map-camera-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 7px 10px;
+      background: #faf7ef;
+      border-bottom: 1.5px solid var(--border);
+    }
+
+    .cam-buttons { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+    .btn-cam {
+      background: #ffffff;
+      border: 1.5px solid var(--border-strong);
+      color: var(--text-main);
+      font-size: 0.73rem;
+      font-weight: 800;
+      padding: 5px 8px;
+      border-radius: 9px;
+    }
+    .btn-cam:hover { background: var(--bg-soft); }
+    .btn-cam.active { background: var(--green); border-color: var(--green-dark); color: #ffffff; }
+    .btn-cam.locked-cam { opacity: 0.72; border-style: dashed; }
+
+    .zoom-controls { display: flex; align-items: center; gap: 4px; }
+    .btn-zoom {
+      height: 28px;
+      min-width: 28px;
+      padding: 0 7px;
+      border-radius: 8px;
+      background: #ffffff;
+      border: 1.5px solid var(--border-strong);
+      font-weight: 900;
+      font-size: 0.85rem;
+      color: var(--text-main);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .btn-zoom:hover { background: var(--bg-soft); }
+
+    .map-subbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 6px 12px;
+      background: #f5f2e8;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.75rem;
+    }
+    .map-status-tip {
+      font-weight: 800;
+      color: var(--blue-dark);
+      background: var(--blue-soft);
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+    .gps-pill {
+      font-size: 0.71rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--green-soft);
+      color: #166534;
+      border: 1px solid #86efac;
+    }
+
+    .map-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 900 / 820;
+      max-height: 75vh;
+      background: #7ad5ea;
+      user-select: none;
+      overflow: hidden;
+      cursor: grab;
+      touch-action: none;
+    }
+    .map-wrap.dragging { cursor: grabbing; }
+
+    #map-svg { width: 100%; height: 100%; display: block; }
+
+    .road-clickable { cursor: pointer; }
+    .road-clickable:hover .road-hover-ring { opacity: 0.55; }
+    .city-group { cursor: pointer; }
+    .lock-marker { cursor: pointer; }
+    .lock-marker:hover { filter: brightness(1.06); }
+
+    .city-pulse {
+      animation: pulseCity 1.4s ease-out infinite;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+    @keyframes pulseCity {
+      0% { transform: scale(0.95); opacity: 0.95; }
+      75% { transform: scale(1.85); opacity: 0; }
+      100% { transform: scale(1.85); opacity: 0; }
+    }
+
+    .route-animated { stroke-dasharray: 14 8; animation: flowDash 0.8s linear infinite; }
+    @keyframes flowDash { to { stroke-dashoffset: -22; } }
+
+    #map-tooltip {
+      position: absolute;
+      pointer-events: none;
+      background: rgba(15, 23, 42, 0.94);
+      color: #ffffff;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 10px;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.25);
+      transform: translate(-50%, -125%);
+      white-space: nowrap;
+      z-index: 15;
+    }
+
+    #map-toast-layer { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+    .map-toast {
+      position: absolute;
+      transform: translate(-50%, -100%);
+      background: #1f2937;
+      color: #ffffff;
+      font-size: 0.77rem;
+      font-weight: 800;
+      padding: 5px 11px;
+      border-radius: 999px;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.24);
+      white-space: nowrap;
+      animation: toastUp 2.3s ease forwards;
+    }
+    .map-toast.toll { background: #0369a1; }
+    .map-toast.warn { background: #b45309; }
+    .map-toast.danger { background: #dc2626; }
+    .map-toast.good { background: #15803d; }
+
+    @keyframes toastUp {
+      0% { opacity: 0; margin-top: 8px; }
+      15% { opacity: 1; margin-top: 0; }
+      80% { opacity: 1; margin-top: -16px; }
+      100% { opacity: 0; margin-top: -30px; }
+    }
+
+    .map-legend {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 11px;
+      padding: 7px 10px;
+      background: var(--bg-card);
+      border-top: 1.5px solid var(--border);
+      font-size: 0.73rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+    .legend-item { display: inline-flex; align-items: center; gap: 5px; }
+    .legend-swatch { width: 22px; height: 6px; border-radius: 4px; display: inline-block; }
+    .sw-pedagio { background: #0284c7; border-bottom: 2px solid #eab308; }
+    .sw-gratuita { background: repeating-linear-gradient(90deg, #4b6b63 0 8px, #9ab3ac 8px 12px); }
+    .sw-terra { background: repeating-linear-gradient(90deg, #9a4a1c 0 4px, transparent 4px 8px); }
+    .sw-balsa { background: repeating-linear-gradient(90deg, #0ea5e9 0 5px, #e0f2fe 5px 9px); }
+
+    /* =========================================================================
+       PAINEL LATERAL COM ABAS LIMPAS
+       ========================================================================= */
+    .side-panel {
+      background: var(--bg-card);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      padding: 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .side-tabs {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
+      background: var(--bg-soft);
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+    .side-tab {
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.71rem;
+      font-weight: 800;
+      padding: 7px 3px;
+      border-radius: 9px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+    .side-tab:hover { background: rgba(255,255,255,0.65); }
+    .side-tab.active { background: var(--green); color: #ffffff; box-shadow: 0 2px 6px rgba(27,127,83,0.25); }
+
+    .section-title {
+      font-size: 0.96rem;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .service-box {
+      background: #faf7ef;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 9px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .service-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.79rem;
+      font-weight: 800;
+      gap: 6px;
+    }
+    .price-badge {
+      background: var(--yellow-soft);
+      color: var(--yellow-dark);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.71rem;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .btn-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .btn-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 5px; }
+
+    .btn-service {
+      padding: 7px 6px;
+      border-radius: 9px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-align: center;
+      border: 1.5px solid transparent;
+    }
+    .btn-fuel { background: #fffbeb; color: #92400e; border-color: #fcd34d; }
+    .btn-fuel:hover:not(:disabled) { background: #fef3c7; }
+    .btn-repair { background: #f0fdf4; color: #166534; border-color: #86efac; }
+    .btn-repair:hover:not(:disabled) { background: #dcfce7; }
+    .btn-rest { background: #eff6ff; color: #1d4ed8; border-color: #93c5fd; }
+    .btn-rest:hover:not(:disabled) { background: #dbeafe; }
+
+    /* FRETES */
+    .freight-list { display: flex; flex-direction: column; gap: 8px; }
+    .freight-card {
+      background: #ffffff;
+      border: 2px solid var(--border);
+      border-radius: 13px;
+      padding: 9px 10px;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .freight-card:hover:not(.locked) { border-color: var(--green); box-shadow: 0 5px 14px rgba(27,127,83,0.1); }
+    .freight-card.inter { border-color: #0284c7; background: linear-gradient(180deg, #f0f9ff 0%, #ffffff 100%); }
+    .freight-card.vip { border-color: #d97706; background: linear-gradient(180deg, #fffbeb 0%, #ffffff 100%); }
+    .freight-card.locked { background: #f7f5ef; border-style: dashed; border-color: #cbd5e1; opacity: 0.92; }
+
+    .freight-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 6px; margin-bottom: 2px; }
+    .freight-name { font-weight: 900; font-size: 0.89rem; }
+    .freight-pay {
+      font-weight: 900; font-size: 0.88rem; color: #14532d;
+      background: var(--green-soft); padding: 2px 7px; border-radius: 8px; white-space: nowrap;
+    }
+    .freight-dest { font-size: 0.79rem; font-weight: 800; color: #334155; margin-bottom: 5px; }
+
+    .tags-row { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 7px; }
+    .tag {
+      font-size: 0.68rem; font-weight: 800; padding: 2px 7px; border-radius: 999px;
+      display: inline-flex; align-items: center; gap: 3px;
+    }
+    .tag-comum { background: var(--green-soft); color: #166534; }
+    .tag-fragil { background: var(--purple-soft); color: #6d28d9; }
+    .tag-perecivel { background: var(--blue-soft); color: #0369a1; }
+    .tag-time { background: var(--bg-soft); color: var(--text-main); }
+    .tag-inter { background: #dbeafe; color: #1e40af; border: 1px solid #60a5fa; }
+    .tag-vip { background: #fef3c7; color: #92400e; border: 1px solid #f59e0b; }
+    .tag-bonus { background: #dcfce7; color: #15803d; border: 1px solid #4ade80; }
+
+    .lock-banner {
+      background: #fef3c7; color: #92400e; border: 1px solid #fcd34d;
+      border-radius: 9px; padding: 5px 8px; font-size: 0.73rem; font-weight: 800;
+      display: flex; justify-content: space-between; align-items: center; gap: 6px;
+    }
+
+    .btn-choose {
+      width: 100%; background: var(--green); color: #ffffff;
+      font-weight: 800; font-size: 0.83rem; padding: 8px 10px; border-radius: 10px;
+    }
+    .btn-choose:hover { background: var(--green-dark); }
+
+    /* INFO / ROTA / RECIBO / GARAGEM / REGIÕES / DIÁRIO */
+    .info-card {
+      background: #faf7ef; border: 1.5px solid var(--border);
+      border-radius: 13px; padding: 9px 10px; display: flex; flex-direction: column; gap: 5px;
+    }
+    .info-row { display: flex; justify-content: space-between; align-items: center; font-size: 0.79rem; gap: 8px; }
+    .route-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; font-size: 0.73rem; font-weight: 800; }
+    .chip { background: var(--blue-soft); color: #0369a1; padding: 3px 7px; border-radius: 8px; }
+    .chip.dest { background: var(--green-soft); color: #166534; }
+
+    .curiosity-box {
+      background: #f0f9ff; border: 1.5px solid #bae6fd;
+      border-radius: 11px; padding: 8px 10px; font-size: 0.77rem; color: #075985; font-weight: 700;
+    }
+
+    .alert-box { padding: 8px 10px; border-radius: 10px; font-size: 0.76rem; font-weight: 700; line-height: 1.35; }
+    .alert-warn { background: var(--yellow-soft); color: #92400e; border: 1px solid #fcd34d; }
+    .alert-danger { background: var(--red-soft); color: #991b1b; border: 1px solid #fca5a5; }
+    .alert-good { background: var(--green-soft); color: #166534; border: 1px solid #86efac; }
+    .alert-info { background: var(--blue-soft); color: #075985; border: 1px solid #7dd3fc; }
+
+    .toggle-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      background: #faf7ef; border: 1.5px solid var(--border); border-radius: 11px;
+      padding: 8px 10px; font-size: 0.76rem; font-weight: 800;
+    }
+
+    .receipt-box {
+      background: #ffffff; border: 2px dashed var(--border-strong);
+      border-radius: 13px; padding: 11px; display: flex; flex-direction: column; gap: 5px;
+    }
+    .receipt-line { display: flex; justify-content: space-between; font-size: 0.81rem; font-weight: 700; gap: 8px; }
+    .receipt-line.plus { color: #15803d; }
+    .receipt-line.minus { color: #b91c1c; }
+    .receipt-divider { height: 1.5px; background: var(--border); margin: 3px 0; }
+    .receipt-total {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 0.98rem; font-weight: 900; padding: 8px 10px; border-radius: 10px;
+    }
+    .receipt-total.pos { background: var(--green-soft); color: #14532d; }
+    .receipt-total.neg { background: var(--red-soft); color: #7f1d1d; }
+
+    .rep-summary-card {
+      background: #fffbeb; border: 1.5px solid #fcd34d;
+      border-radius: 11px; padding: 9px 11px; display: flex; flex-direction: column; gap: 3px; font-size: 0.79rem;
+    }
+
+    .sub-tabs { display: flex; gap: 5px; background: var(--bg-soft); padding: 4px; border-radius: 11px; border: 1px solid var(--border); }
+    .sub-tab { flex: 1; padding: 7px 8px; border-radius: 8px; background: transparent; font-weight: 800; font-size: 0.8rem; color: var(--text-muted); }
+    .sub-tab.active { background: var(--green); color: #ffffff; }
+
+    .garage-item, .region-card, .medal-card {
+      background: #ffffff; border: 2px solid var(--border); border-radius: 13px;
+      padding: 10px; display: flex; flex-direction: column; gap: 6px;
+    }
+    .garage-item.owned, .region-card.unlocked, .medal-card.earned { border-color: #86efac; background: #f8fff9; }
+    .garage-item.active-veh { border-color: var(--green); box-shadow: 0 0 0 2px rgba(27,127,83,0.14); }
+    .garage-item-top { display: flex; align-items: flex-start; gap: 9px; }
+    .garage-item h4, .medal-card h4 { font-size: 0.86rem; font-weight: 900; }
+    .garage-item p, .medal-card p { font-size: 0.73rem; color: var(--text-muted); font-weight: 600; margin-top: 2px; }
+    .veh-specs { display: flex; flex-wrap: wrap; gap: 4px; font-size: 0.7rem; font-weight: 800; }
+    .veh-spec-pill { background: var(--bg-soft); padding: 2px 7px; border-radius: 999px; }
+    .garage-item-foot { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+    .garage-price { font-weight: 900; font-size: 0.86rem; color: #14532d; }
+
+    .region-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .region-title { font-weight: 900; font-size: 0.9rem; display: flex; align-items: center; gap: 6px; }
+    .region-dot { width: 13px; height: 13px; border-radius: 999px; display: inline-block; border: 2px solid rgba(0,0,0,0.18); }
+
+    .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+    .stat-tile {
+      background: #faf7ef; border: 1.5px solid var(--border); border-radius: 12px;
+      padding: 9px; text-align: center;
+    }
+    .stat-tile strong { display: block; font-size: 1.05rem; color: var(--green-dark); }
+    .stat-tile span { font-size: 0.72rem; color: var(--text-muted); font-weight: 700; }
+
+    /* =========================================================================
+       MODAIS E CONFETE
+       ========================================================================= */
+    #modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      background: rgba(15, 23, 42, 0.66);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+    }
+
+    .modal-card {
+      background: var(--bg-card);
+      border-radius: 22px;
+      padding: 18px 16px;
+      max-width: 500px;
+      width: 100%;
+      max-height: 92vh;
+      overflow-y: auto;
+      text-align: center;
+      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.28);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .modal-icon { font-size: 2.5rem; line-height: 1; }
+    .modal-title { font-size: 1.18rem; font-weight: 900; color: var(--text-main); }
+    .modal-text { font-size: 0.85rem; color: var(--text-muted); font-weight: 600; }
+
+    .choice-list { display: flex; flex-direction: column; gap: 8px; margin-top: 2px; }
+    .choice-btn {
+      text-align: left; background: #ffffff; border: 2px solid var(--border-strong);
+      border-radius: 13px; padding: 10px 12px; display: flex; flex-direction: column; gap: 3px;
+    }
+    .choice-btn:hover { border-color: var(--blue); background: #f0f9ff; }
+    .choice-btn.bonus-choice { border-color: #16a34a; background: #f0fdf4; }
+    .choice-btn.bonus-choice:hover { background: #dcfce7; }
+    .choice-btn-title { font-size: 0.87rem; font-weight: 900; color: var(--text-main); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .choice-btn-desc { font-size: 0.74rem; font-weight: 700; color: var(--text-muted); }
+
+    .howto-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; text-align: left; }
+    .howto-step { background: var(--bg-soft); border: 1.5px solid var(--border); border-radius: 13px; padding: 9px; }
+    .howto-step h3 { font-size: 0.83rem; font-weight: 900; color: var(--green-dark); margin-bottom: 3px; }
+    .howto-step p { font-size: 0.73rem; color: var(--text-muted); font-weight: 600; }
+
+    .json-area {
+      width: 100%; min-height: 82px; border: 1.5px solid var(--border-strong);
+      border-radius: 10px; padding: 8px; font-family: monospace; font-size: 0.74rem;
+      background: #ffffff; color: var(--text-main); resize: vertical;
+    }
+
+    #confetti-canvas {
+      position: fixed; inset: 0; pointer-events: none; z-index: 200;
+    }
+
+    @media (max-width: 1040px) {
+      #main-layout { grid-template-columns: 1fr; }
+      .map-wrap { max-height: 60vh; }
+    }
+    @media (max-width: 600px) {
+      .howto-grid { grid-template-columns: 1fr; }
+      .start-title { font-size: 2.15rem; }
+      .hud-bar-box { min-width: 64px; }
+      .side-tab { font-size: 0.66rem; padding: 7px 2px; }
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="confetti-canvas" class="hidden"></canvas>
+
+  <!-- =========================================================================
+       TELA INICIAL
+       ========================================================================= -->
+  <section id="start-screen">
+    <div class="start-card">
+      <span class="start-pill">🇧🇷 Jogo Educativo de Logística e Geografia</span>
+      <div style="margin: 4px auto;">
+        <svg width="184" height="84" viewBox="0 0 184 84" aria-hidden="true">
+          <path d="M8 74 Q92 54 176 74" stroke="#475569" stroke-width="14" fill="none" stroke-linecap="round"/>
+          <path d="M16 74 Q92 54 168 74" stroke="#facc15" stroke-width="2.5" stroke-dasharray="9 7" fill="none" stroke-linecap="round"/>
+          <g transform="translate(38, 10)">
+            <rect x="4" y="10" width="64" height="32" rx="6" fill="#1b7f53" stroke="#135e3d" stroke-width="3"/>
+            <rect x="10" y="16" width="52" height="13" rx="4" fill="#fef3c7"/>
+            <text x="36" y="25.5" text-anchor="middle" font-size="7.2" font-weight="900" fill="#b45309">CARGA CERTA</text>
+            <path d="M68 18 L88 18 Q94 18 98 24 L104 32 L104 42 L68 42 Z" fill="#f59e0b" stroke="#9a4a1c" stroke-width="2.5"/>
+            <path d="M74 22 L87 22 L95 31 L74 31 Z" fill="#bae6fd"/>
+            <rect x="4" y="34" width="100" height="4" fill="#eab308"/>
+            <circle cx="22" cy="46" r="9" fill="#1f2937"/><circle cx="22" cy="46" r="3.8" fill="#cbd5e1"/>
+            <circle cx="52" cy="46" r="9" fill="#1f2937"/><circle cx="52" cy="46" r="3.8" fill="#cbd5e1"/>
+            <circle cx="88" cy="46" r="9" fill="#1f2937"/><circle cx="88" cy="46" r="3.8" fill="#cbd5e1"/>
+          </g>
+        </svg>
+      </div>
+      <h1 class="start-title">CARGA <span>CERTA</span></h1>
+      <p class="start-subtitle">Logística pelo Brasil — Conecte as 5 regiões pelas estradas!</p>
+
+      <div id="start-save-preview" class="save-preview hidden">
+        <span>💰 <strong id="preview-money">R$ 900</strong></span>
+        <span>⭐ <strong id="preview-rep">3,0 ★</strong></span>
+        <span>🚚 <strong id="preview-veh">Van Express</strong></span>
+        <span>🗺️ <strong id="preview-regions">1/5 regiões</strong></span>
+      </div>
+
+      <div class="start-actions">
+        <button id="btn-start-play" class="btn-primary">Nova Transportadora</button>
+        <button id="btn-start-new" class="btn-accent hidden">🔄 Nova Transportadora (do zero)</button>
+        <button id="btn-start-howto" class="btn-secondary">❓ Como Jogar</button>
+      </div>
+      <p class="start-note">Progresso salvo automaticamente • jogos.travessiaeducacao.com.br</p>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       BARRA SUPERIOR (HUD)
+       ========================================================================= -->
+  <header id="hud" class="hidden">
+    <div class="hud-inner">
+      <div class="hud-left">
+        <div class="hud-logo">
+          🚚 Carga <span>Certa</span>
+          <span id="hud-brasil-medal" class="medal-badge hidden">🏆 Brasil Conectado!</span>
+        </div>
+
+        <div class="hud-stats">
+          <div class="hud-pill money" title="Dinheiro em caixa">💰 <span id="hud-money">R$ 900</span></div>
+          <div class="hud-pill" title="Combustível">
+            ⛽
+            <div class="hud-bar-box">
+              <div class="hud-bar-top"><span>Tanque</span><span id="hud-fuel-text">80/80L</span></div>
+              <div class="bar-track"><div id="hud-fuel-bar" class="bar-fill bar-fuel" style="width:100%"></div></div>
+            </div>
+          </div>
+          <div class="hud-pill veh" title="Veículo atual">🚛 <span id="hud-veh">Van (1,5t)</span></div>
+          <div class="hud-pill rep" title="Reputação">⭐ <span id="hud-rep">3,0 ★</span></div>
+          <button id="btn-hud-regions" class="hud-pill reg" title="Abrir painel de Regiões">🗺️ 1/5</button>
+        </div>
+      </div>
+
+      <div class="hud-actions">
+        <span id="hud-sync-status" class="sync-status">💾 Salvo no aparelho</span>
+        <button id="btn-hud-horn" class="btn-hud-icon" title="Tocar buzina">📯</button>
+        <button id="btn-hud-sound" class="btn-hud-icon" title="Ativar ou silenciar som">🔊</button>
+        <button id="btn-hud-save" class="btn-hud-icon" title="Salvar, exportar ou importar progresso">💾 Salvar</button>
+        <button id="btn-hud-howto" class="btn-hud-icon" title="Como Jogar">?</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- =========================================================================
+       ÁREA PRINCIPAL
+       ========================================================================= -->
+  <main id="main-layout" class="hidden">
+    <!-- MAPA DO BRASIL -->
+    <section class="map-card">
+      <div class="map-camera-bar">
+        <div class="cam-buttons" id="camera-buttons"></div>
+        <div class="zoom-controls">
+          <button class="btn-zoom" id="btn-zoom-in" title="Aproximar">+</button>
+          <button class="btn-zoom" id="btn-zoom-out" title="Afastar">−</button>
+          <button class="btn-zoom" id="btn-zoom-center" title="Centralizar no veículo">◎</button>
+        </div>
+      </div>
+
+      <div class="map-subbar">
+        <div id="map-status-tip" class="map-status-tip">1. Escolha um frete no painel ao lado</div>
+        <span id="hud-gps-badge" class="gps-pill hidden">📡 GPS Inteligente Ativo</span>
+      </div>
+
+      <div class="map-wrap" id="map-wrap">
+        <svg id="map-svg" viewBox="0 0 900 860" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Mapa interativo completo do Brasil com 5 regiões e 22 cidades">
+          <defs>
+            <linearGradient id="oceanGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#9be4f5"/>
+              <stop offset="100%" stop-color="#5bb9d4"/>
+            </linearGradient>
+            <filter id="brShadow" x="-8%" y="-8%" width="116%" height="116%">
+              <feDropShadow dx="0" dy="5" stdDeviation="5" flood-color="#0f4c5c" flood-opacity="0.22"/>
+            </filter>
+          </defs>
+
+          <rect x="0" y="0" width="900" height="860" fill="url(#oceanGrad)"/>
+
+          <!-- Ondas do oceano -->
+          <g stroke="#ffffff" stroke-width="2.4" fill="none" opacity="0.46" stroke-linecap="round">
+            <path d="M770 140 Q786 132 802 140 T834 140"/>
+            <path d="M800 540 Q816 532 832 540 T864 540"/>
+            <path d="M720 680 Q736 672 752 680 T784 680"/>
+            <path d="M620 790 Q636 782 652 790 T684 790"/>
+            <path d="M60 710 Q76 702 92 710 T124 710"/>
+          </g>
+
+          <!-- Camadas do mapa -->
+          <g id="layer-regions" filter="url(#brShadow)"></g>
+          <g id="layer-roads"></g>
+          <g id="layer-active-route"></g>
+          <g id="layer-gps-alerts"></g>
+          <g id="layer-particles"></g>
+          <g id="layer-cities"></g>
+          <g id="layer-locks"></g>
+          <g id="layer-vehicle" transform="translate(550, 618)"></g>
+
+          <!-- Rosa dos ventos -->
+          <g transform="translate(825, 785)" opacity="0.88">
+            <circle cx="0" cy="0" r="26" fill="#ffffff" fill-opacity="0.88" stroke="#0369a1" stroke-width="2"/>
+            <polygon points="0,-19 5,0 -5,0" fill="#dc2626"/>
+            <polygon points="0,19 5,0 -5,0" fill="#64748b"/>
+            <polygon points="-19,0 0,4 0,-4" fill="#94a3b8"/>
+            <polygon points="19,0 0,4 0,-4" fill="#94a3b8"/>
+            <text x="0" y="-29" text-anchor="middle" font-size="11" font-weight="900" fill="#0f172a">N</text>
+            <circle cx="0" cy="0" r="2.8" fill="#0f172a"/>
+          </g>
+        </svg>
+
+        <div id="map-tooltip" class="hidden"></div>
+        <div id="map-toast-layer"></div>
+      </div>
+
+      <div class="map-legend">
+        <div class="legend-item"><span class="legend-swatch sw-pedagio"></span><span>Pedágio</span></div>
+        <div class="legend-item"><span class="legend-swatch sw-gratuita"></span><span>Gratuita</span></div>
+        <div class="legend-item"><span class="legend-swatch sw-terra"></span><span>Terra</span></div>
+        <div class="legend-item"><span class="legend-swatch sw-balsa"></span><span>Balsa (Norte)</span></div>
+      </div>
+    </section>
+
+    <!-- PAINEL LATERAL COM ABAS -->
+    <aside class="side-panel">
+      <nav class="side-tabs" id="side-tabs" aria-label="Abas do painel">
+        <button class="side-tab active" data-tab="freights" onclick="switchSideTab('freights')"><span>📦</span><span>Fretes</span></button>
+        <button class="side-tab" data-tab="route" onclick="switchSideTab('route')"><span>🗺️</span><span>Rota</span></button>
+        <button class="side-tab" data-tab="garage" onclick="switchSideTab('garage')"><span>🔧</span><span>Garagem</span></button>
+        <button class="side-tab" data-tab="regions" onclick="switchSideTab('regions')"><span>🇧🇷</span><span>Regiões</span></button>
+        <button class="side-tab" data-tab="diary" onclick="switchSideTab('diary')"><span>📖</span><span>Diário</span></button>
+      </nav>
+      <div id="side-content" style="display:flex; flex-direction:column; gap:10px;"></div>
+    </aside>
+  </main>
+
+  <!-- =========================================================================
+       MODAL UNIFICADO
+       ========================================================================= -->
+  <div id="modal-overlay" class="hidden" role="dialog" aria-modal="true">
+    <div id="modal-card" class="modal-card"></div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       CARGA CERTA — ETAPA 5 FINAL (AUTOCONTIDO)
+       ========================================================================= */
+
+    const SAVE_KEY = 'carga_certa_save_v5';
+    const REPAIR_COST_PER_PCT = 2.6;
+    const INN_COST = 40;
+    const RESCUE_FEE = 100;
+
+    // -------------------------------------------------------------------------
+    // 1. MOTOR DE ÁUDIO LEVE (WEB AUDIO API — ZERO ARQUIVOS EXTERNOS)
+    // -------------------------------------------------------------------------
+    const SoundEngine = {
+      ctx: null,
+      muted: false,
+      engineNodes: null,
+      rainNodes: null,
+
+      ensureContext() {
+        if (this.muted) return null;
+        try {
+          if (!this.ctx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (!AC) return null;
+            this.ctx = new AC();
+          }
+          if (this.ctx.state === 'suspended') this.ctx.resume();
+          return this.ctx;
+        } catch (e) { return null; }
+      },
+
+      setMuted(flag) {
+        this.muted = Boolean(flag);
+        if (this.muted) { this.stopEngine(); this.stopRain(); }
+      },
+
+      playHorn() {
+        const ctx = this.ensureContext();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        // "Bi-bi!" simpático em dois toques
+        [0, 0.17].forEach(offset => {
+          const osc1 = ctx.createOscillator();
+          const osc2 = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc1.type = 'triangle'; osc2.type = 'sawtooth';
+          osc1.frequency.setValueAtTime(420, now + offset);
+          osc2.frequency.setValueAtTime(525, now + offset);
+          gain.gain.setValueAtTime(0.001, now + offset);
+          gain.gain.linearRampToValueAtTime(0.09, now + offset + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.13);
+          osc1.connect(gain); osc2.connect(gain); gain.connect(ctx.destination);
+          osc1.start(now + offset); osc2.start(now + offset);
+          osc1.stop(now + offset + 0.14); osc2.stop(now + offset + 0.14);
+        });
+      },
+
+      startEngine() {
+        if (this.muted || this.engineNodes) return;
+        const ctx = this.ensureContext();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const filter = ctx.createBiquadFilter();
+        const gain = ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(64, now);
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(160, now);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.032, now + 0.25);
+        osc.connect(filter); filter.connect(gain); gain.connect(ctx.destination);
+        osc.start(now);
+        this.engineNodes = { osc, gain };
+      },
+
+      stopEngine() {
+        if (!this.engineNodes || !this.ctx) return;
+        try {
+          const now = this.ctx.currentTime;
+          this.engineNodes.gain.gain.cancelScheduledValues(now);
+          this.engineNodes.gain.gain.setValueAtTime(this.engineNodes.gain.gain.value || 0.02, now);
+          this.engineNodes.gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.18);
+          this.engineNodes.osc.stop(now + 0.2);
+        } catch (e) {}
+        this.engineNodes = null;
+      },
+
+      startRain() {
+        if (this.muted || this.rainNodes) return;
+        const ctx = this.ensureContext();
+        if (!ctx) return;
+        const bufSize = ctx.sampleRate * 2;
+        const buffer = ctx.createBuffer(1, bufSize, ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufSize; i++) data[i] = Math.random() * 2 - 1;
+
+        const src = ctx.createBufferSource();
+        src.buffer = buffer; src.loop = true;
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'bandpass'; filter.frequency.value = 950; filter.Q.value = 0.7;
+        const gain = ctx.createGain();
+        gain.gain.setValueAtTime(0.001, ctx.currentTime);
+        gain.gain.linearRampToValueAtTime(0.045, ctx.currentTime + 0.3);
+        src.connect(filter); filter.connect(gain); gain.connect(ctx.destination);
+        src.start();
+        this.rainNodes = { src, gain };
+      },
+
+      stopRain() {
+        if (!this.rainNodes || !this.ctx) return;
+        try {
+          const now = this.ctx.currentTime;
+          this.rainNodes.gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.2);
+          this.rainNodes.src.stop(now + 0.22);
+        } catch (e) {}
+        this.rainNodes = null;
+      },
+
+      playCoins() {
+        const ctx = this.ensureContext();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        [987.77, 1318.51, 1567.98].forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + i * 0.08);
+          gain.gain.setValueAtTime(0.001, now + i * 0.08);
+          gain.gain.linearRampToValueAtTime(0.09, now + i * 0.08 + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.22);
+          osc.connect(gain); gain.connect(ctx.destination);
+          osc.start(now + i * 0.08); osc.stop(now + i * 0.08 + 0.24);
+        });
+      },
+
+      playFuel() {
+        const ctx = this.ensureContext();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(320, now);
+        osc.frequency.exponentialRampToValueAtTime(640, now + 0.16);
+        gain.gain.setValueAtTime(0.07, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(now); osc.stop(now + 0.19);
+      },
+
+      playWrench() {
+        const ctx = this.ensureContext();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        [520, 690].forEach((f, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'square';
+          osc.frequency.setValueAtTime(f, now + i * 0.06);
+          gain.gain.setValueAtTime(0.04, now + i * 0.06);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.06 + 0.05);
+          osc.connect(gain); gain.connect(ctx.destination);
+          osc.start(now + i * 0.06); osc.stop(now + i * 0.06 + 0.06);
+        });
+      },
+
+      playAlert() {
+        const ctx = this.ensureContext();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        [520, 440].forEach((f, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(f, now + i * 0.11);
+          gain.gain.setValueAtTime(0.08, now + i * 0.11);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.11 + 0.1);
+          osc.connect(gain); gain.connect(ctx.destination);
+          osc.start(now + i * 0.11); osc.stop(now + i * 0.11 + 0.11);
+        });
+      },
+
+      playFanfare() {
+        const ctx = this.ensureContext();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(f, now + i * 0.09);
+          gain.gain.setValueAtTime(0.09, now + i * 0.09);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.09 + 0.28);
+          osc.connect(gain); gain.connect(ctx.destination);
+          osc.start(now + i * 0.09); osc.stop(now + i * 0.09 + 0.3);
+        });
+      }
+    };
+
+    // -------------------------------------------------------------------------
+    // 2. REGIÕES DO BRASIL, 22 CIDADES E ESTRADAS
+    // -------------------------------------------------------------------------
+    const REGIONS = {
+      sudeste: {
+        id: 'sudeste', name: 'Sudeste', color: '#a8d982', stroke: '#6aa34a',
+        cost: 0, minRep: 1.0,
+        products: 'Café, Eletrônicos, Livros e Remédios',
+        fact: 'Reúne grandes metrópoles, serras e o maior porto da América Latina, em Santos.',
+        viewBox: [440, 470, 340, 255],
+        lockPos: { x: 605, y: 580 },
+        polygon: 'M 495 570 L 560 495 L 675 495 L 725 565 L 690 640 L 605 660 L 525 655 Z'
+      },
+      sul: {
+        id: 'sul', name: 'Sul', color: '#78b882', stroke: '#3f7d4c',
+        cost: 2400, minRep: 2.0,
+        products: 'Grãos, Frutas, Livros e Eletrônicos',
+        fact: 'Conhecida pelas araucárias, serras frias, pampas e as Cataratas do Iguaçu.',
+        viewBox: [350, 625, 290, 230],
+        lockPos: { x: 490, y: 745 },
+        polygon: 'M 420 670 L 525 655 L 580 680 L 555 770 L 470 835 L 415 785 L 395 715 Z'
+      },
+      centro_oeste: {
+        id: 'centro_oeste', name: 'Centro-Oeste', color: '#edd482', stroke: '#c29c3a',
+        cost: 5200, minRep: 2.8,
+        products: 'Grãos (Soja e Milho), Livros e Remédios',
+        fact: 'Abriga Brasília, o Cerrado com suas chapadas e a planície do Pantanal.',
+        viewBox: [265, 360, 345, 320],
+        lockPos: { x: 435, y: 515 },
+        polygon: 'M 305 405 L 495 395 L 560 495 L 495 570 L 420 670 L 355 615 L 300 505 Z'
+      },
+      nordeste: {
+        id: 'nordeste', name: 'Nordeste', color: '#f4c77b', stroke: '#cc8a36',
+        cost: 9000, minRep: 3.4,
+        products: 'Frutas Tropicais, Eletrônicos, Livros e Remédios',
+        fact: 'Combina praias de coqueiros no litoral com a cultura e a força do sertão.',
+        viewBox: [535, 185, 365, 345],
+        lockPos: { x: 735, y: 365 },
+        polygon: 'M 560 315 L 635 215 L 775 230 L 860 300 L 855 375 L 770 465 L 675 495 L 560 495 Z'
+      },
+      norte: {
+        id: 'norte', name: 'Norte', color: '#58b371', stroke: '#2c7a47',
+        cost: 14000, minRep: 4.0,
+        products: 'Frutas Amazônicas, Eletrônicos (Manaus) e Remédios',
+        fact: 'A maior região do país, lar da Floresta Amazônica e do gigante Rio Amazonas.',
+        viewBox: [40, 40, 620, 420],
+        lockPos: { x: 325, y: 235 },
+        polygon: 'M 80 265 L 155 125 L 335 75 L 515 110 L 620 205 L 560 315 L 560 420 L 495 395 L 305 405 L 185 395 L 95 335 Z'
+      }
+    };
+
+    const BRASIL_VIEWBOX = [0, 0, 900, 860];
+
+    // 22 cidades exatamente distribuídas nas 5 regiões
+    const CITIES = {
+      // SUDESTE (6)
+      sp:       { id: 'sp',       name: 'São Paulo',      uf: 'SP', region: 'sudeste', x: 552, y: 622, fuelPrice: 5.90, fact: 'A maior cidade do Brasil e grande polo industrial e cultural.' },
+      santos:   { id: 'santos',   name: 'Santos',         uf: 'SP', region: 'sudeste', x: 586, y: 652, fuelPrice: 6.05, fact: 'Tem o maior porto da América Latina, porta de saída do café brasileiro.' },
+      ribeirao: { id: 'ribeirao', name: 'Ribeirão Preto', uf: 'SP', region: 'sudeste', x: 535, y: 562, fuelPrice: 5.70, fact: 'Grande polo do agronegócio, café e tecnologia no interior paulista.' },
+      rj:       { id: 'rj',       name: 'Rio de Janeiro', uf: 'RJ', region: 'sudeste', x: 652, y: 615, fuelPrice: 6.35, fact: 'Famosa pelo Cristo Redentor, Pão de Açúcar e praias icônicas.' },
+      bh:       { id: 'bh',       name: 'Belo Horizonte', uf: 'MG', region: 'sudeste', x: 612, y: 532, fuelPrice: 5.55, fact: 'Capital de Minas Gerais, cercada por serras e famosa pelo café.' },
+      vitoria:  { id: 'vitoria',  name: 'Vitória',        uf: 'ES', region: 'sudeste', x: 702, y: 555, fuelPrice: 6.00, fact: 'Capital capixaba localizada em uma ilha com portos movimentados.' },
+
+      // SUL (4)
+      curitiba: { id: 'curitiba', name: 'Curitiba',       uf: 'PR', region: 'sul', x: 515, y: 682, fuelPrice: 5.75, fact: 'Referência em parques urbanos e rodeada por belas araucárias.' },
+      floripa:  { id: 'floripa',  name: 'Florianópolis',  uf: 'SC', region: 'sul', x: 545, y: 735, fuelPrice: 5.95, fact: 'A Ilha da Magia, ligada ao continente por pontes sobre o mar.' },
+      poa:      { id: 'poa',      name: 'Porto Alegre',   uf: 'RS', region: 'sul', x: 482, y: 798, fuelPrice: 5.85, fact: 'Capital gaúcha às margens do Lago Guaíba, com pôr do sol famoso.' },
+      foz:      { id: 'foz',      name: 'Foz do Iguaçu',  uf: 'PR', region: 'sul', x: 418, y: 685, fuelPrice: 5.70, fact: 'Casa das Cataratas do Iguaçu e da gigante usina de Itaipu.' },
+
+      // CENTRO-OESTE (4)
+      brasilia: { id: 'brasilia', name: 'Brasília',       uf: 'DF', region: 'centro_oeste', x: 518, y: 452, fuelPrice: 5.80, fact: 'Capital do Brasil, planejada em formato de avião no coração do país.' },
+      goiania:  { id: 'goiania',  name: 'Goiânia',        uf: 'GO', region: 'centro_oeste', x: 472, y: 498, fuelPrice: 5.60, fact: 'Cidade arborizada do Cerrado e grande entroncamento rodoviário.' },
+      cgrande:  { id: 'cgrande',  name: 'Campo Grande',   uf: 'MS', region: 'centro_oeste', x: 405, y: 585, fuelPrice: 5.75, fact: 'A Cidade Morena, porta de entrada para as belezas do Pantanal.' },
+      cuiaba:   { id: 'cuiaba',   name: 'Cuiabá',         uf: 'MT', region: 'centro_oeste', x: 355, y: 465, fuelPrice: 5.95, fact: 'Centro geodésico da América do Sul e gigante na produção de grãos.' },
+
+      // NORDESTE (5)
+      salvador: { id: 'salvador', name: 'Salvador',       uf: 'BA', region: 'nordeste', x: 745, y: 432, fuelPrice: 6.15, fact: 'Primeira capital do Brasil, rica em história, música e cultura baiana.' },
+      recife:   { id: 'recife',   name: 'Recife',         uf: 'PE', region: 'nordeste', x: 822, y: 360, fuelPrice: 6.10, fact: 'Conhecida como a Veneza Brasileira por seus rios, pontes e frevo.' },
+      jp:       { id: 'jp',       name: 'João Pessoa',    uf: 'PB', region: 'nordeste', x: 836, y: 316, fuelPrice: 5.95, fact: 'Ponto mais oriental das Américas, onde o sol nasce primeiro no Brasil!' },
+      fortaleza:{ id: 'fortaleza',name: 'Fortaleza',      uf: 'CE', region: 'nordeste', x: 748, y: 255, fuelPrice: 6.20, fact: 'Capital cearense famosa pelas praias, ventos fortes e jangadas.' },
+      saoluis:  { id: 'saoluis',  name: 'São Luís',       uf: 'MA', region: 'nordeste', x: 652, y: 235, fuelPrice: 6.15, fact: 'Ilha histórica com casarões de azulejos e porta para os Lençóis Maranhenses.' },
+
+      // NORTE (3)
+      palmas:   { id: 'palmas',   name: 'Palmas',         uf: 'TO', region: 'norte', x: 525, y: 345, fuelPrice: 6.10, fact: 'A capital mais jovem do Brasil, cercada pela natureza do Tocantins.' },
+      belem:    { id: 'belem',    name: 'Belém',          uf: 'PA', region: 'norte', x: 548, y: 198, fuelPrice: 6.30, fact: 'Famosa pelo Mercado Ver-o-Peso, açaí fresquinho e chuvas da tarde.' },
+      manaus:   { id: 'manaus',   name: 'Manaus',         uf: 'AM', region: 'norte', x: 315, y: 215, fuelPrice: 6.65, fact: 'No coração da Amazônia, abriga o Polo Industrial de eletrônicos e o Encontro das Águas.' }
+    };
+
+    const ROAD_SPECS = {
+      pedagio:  { label: 'Rodovia c/ Pedágio', speedMult: 1.12, fuelMult: 1.0,  wearPer100: 1.4, energyPerHour: 4.5, fragileHit: 0 },
+      gratuita: { label: 'Rodovia Gratuita',   speedMult: 0.92, fuelMult: 1.12, wearPer100: 2.3, energyPerHour: 5.6, fragileHit: 0 },
+      terra:    { label: 'Estrada de Terra',   speedMult: 0.70, fuelMult: 1.32, wearPer100: 4.8, energyPerHour: 7.2, fragileHit: 18 },
+      balsa:    { label: 'Travessia de Balsa', speedMult: 0.62, fuelMult: 0.85, wearPer100: 1.0, energyPerHour: 3.5, fragileHit: 0 }
+    };
+
+    const ROADS = [
+      // Sudeste
+      { id: 'se_sp_st', a: 'sp',       b: 'santos',   name: 'Imigrantes',       km: 80,   type: 'pedagio',  toll: 38, curve: 14 },
+      { id: 'se_sp_rp', a: 'sp',       b: 'ribeirao', name: 'Anhanguera',       km: 315,  type: 'pedagio',  toll: 55, curve: -14 },
+      { id: 'se_rp_bh', a: 'ribeirao', b: 'bh',       name: 'Estrada do Café',  km: 505,  type: 'gratuita', toll: 0,  curve: -14 },
+      { id: 'se_sp_rj', a: 'sp',       b: 'rj',       name: 'Via Dutra',        km: 430,  type: 'pedagio',  toll: 85, curve: -18 },
+      { id: 'se_st_rj', a: 'santos',   b: 'rj',       name: 'Rio-Santos',       km: 470,  type: 'gratuita', toll: 0,  curve: 24 },
+      { id: 'se_sp_bh', a: 'sp',       b: 'bh',       name: 'Fernão Dias',      km: 585,  type: 'pedagio',  toll: 70, curve: 14 },
+      { id: 'se_rj_bh', a: 'rj',       b: 'bh',       name: 'BR-040 Serra',     km: 440,  type: 'gratuita', toll: 0,  curve: 16 },
+      { id: 'se_rj_vt', a: 'rj',       b: 'vitoria',  name: 'BR-101 Litoral',   km: 520,  type: 'gratuita', toll: 0,  curve: 22 },
+      { id: 'se_bh_vt', a: 'bh',       b: 'vitoria',  name: 'BR-262 Terra',     km: 525,  type: 'terra',    toll: 0,  curve: -16 },
+
+      // Sudeste <-> Sul
+      { id: 'ss_sp_ct', a: 'sp',       b: 'curitiba', name: 'Régis Bittencourt',km: 410,  type: 'pedagio',  toll: 60, curve: -14 },
+      { id: 'ss_st_ct', a: 'santos',   b: 'curitiba', name: 'Litoral Sul',      km: 430,  type: 'gratuita', toll: 0,  curve: 20 },
+      { id: 'ss_sp_fz', a: 'sp',       b: 'foz',      name: 'Oeste Paulista',   km: 1040, type: 'gratuita', toll: 0,  curve: -22 },
+
+      // Sul
+      { id: 'su_ct_fl', a: 'curitiba', b: 'floripa',  name: 'BR-101 Sul',       km: 300,  type: 'pedagio',  toll: 45, curve: 14 },
+      { id: 'su_fl_pa', a: 'floripa',  b: 'poa',      name: 'BR-101 Litoral',   km: 460,  type: 'gratuita', toll: 0,  curve: 22 },
+      { id: 'su_ct_pa', a: 'curitiba', b: 'poa',      name: 'BR-116 Serra',     km: 710,  type: 'gratuita', toll: 0,  curve: -16 },
+      { id: 'su_ct_fz', a: 'curitiba', b: 'foz',      name: 'BR-277 Pedágio',   km: 635,  type: 'pedagio',  toll: 80, curve: 14 },
+      { id: 'su_fz_pa', a: 'foz',      b: 'poa',      name: 'Interior Gaúcho',  km: 860,  type: 'terra',    toll: 0,  curve: -24 },
+
+      // Sudeste/Sul <-> Centro-Oeste
+      { id: 'sc_rp_go', a: 'ribeirao', b: 'goiania',  name: 'BR-050 Cerrado',   km: 615,  type: 'gratuita', toll: 0,  curve: -14 },
+      { id: 'sc_bh_bs', a: 'bh',       b: 'brasilia', name: 'BR-040 Planalto',  km: 740,  type: 'pedagio',  toll: 65, curve: 16 },
+      { id: 'sc_sp_cg', a: 'sp',       b: 'cgrande',  name: 'BR-267 / SP-270',  km: 980,  type: 'pedagio',  toll: 95, curve: -16 },
+      { id: 'sc_fz_cg', a: 'foz',      b: 'cgrande',  name: 'BR-163 Sul',       km: 750,  type: 'gratuita', toll: 0,  curve: -18 },
+
+      // Centro-Oeste
+      { id: 'co_bs_go', a: 'brasilia', b: 'goiania',  name: 'BR-060 Duplicada', km: 210,  type: 'pedagio',  toll: 30, curve: -14 },
+      { id: 'co_go_cg', a: 'goiania',  b: 'cgrande',  name: 'BR-060 Pantanal',  km: 840,  type: 'gratuita', toll: 0,  curve: -14 },
+      { id: 'co_go_cb', a: 'goiania',  b: 'cuiaba',   name: 'BR-070 Cerrado',   km: 900,  type: 'gratuita', toll: 0,  curve: 16 },
+      { id: 'co_cg_cb', a: 'cgrande',  b: 'cuiaba',   name: 'BR-163 Terra',     km: 700,  type: 'terra',    toll: 0,  curve: -20 },
+      { id: 'co_bs_cb', a: 'brasilia', b: 'cuiaba',   name: 'BR-070 Direta',    km: 1130, type: 'gratuita', toll: 0,  curve: -24 },
+
+      // Sudeste/CO <-> Nordeste
+      { id: 'sn_vt_sv', a: 'vitoria',  b: 'salvador', name: 'BR-101 Bahia',     km: 1180, type: 'gratuita', toll: 0,  curve: 24 },
+      { id: 'sn_bh_sv', a: 'bh',       b: 'salvador', name: 'BR-116 Interior',  km: 1370, type: 'gratuita', toll: 0,  curve: -14 },
+      { id: 'sn_bs_sv', a: 'brasilia', b: 'salvador', name: 'BR-242 Chapada',   km: 1440, type: 'terra',    toll: 0,  curve: 18 },
+
+      // Nordeste
+      { id: 'ne_sv_rc', a: 'salvador', b: 'recife',   name: 'BR-101 Nordeste',  km: 805,  type: 'pedagio',  toll: 60, curve: 22 },
+      { id: 'ne_rc_jp', a: 'recife',   b: 'jp',       name: 'BR-101 Expressa',  km: 120,  type: 'pedagio',  toll: 22, curve: 12 },
+      { id: 'ne_jp_ft', a: 'jp',       b: 'fortaleza',name: 'Litoral Norte NE', km: 685,  type: 'gratuita', toll: 0,  curve: 22 },
+      { id: 'ne_sv_ft', a: 'salvador', b: 'fortaleza',name: 'BR-116 Sertão',    km: 1210, type: 'terra',    toll: 0,  curve: -18 },
+      { id: 'ne_ft_sl', a: 'fortaleza',b: 'saoluis',  name: 'Rota das Emoções', km: 1070, type: 'gratuita', toll: 0,  curve: -16 },
+
+      // CO/NE <-> Norte
+      { id: 'cn_bs_pm', a: 'brasilia', b: 'palmas',   name: 'Belém-Brasília',   km: 820,  type: 'gratuita', toll: 0,  curve: -14 },
+      { id: 'cn_sl_bl', a: 'saoluis',  b: 'belem',    name: 'BR-316 Costa N',   km: 805,  type: 'gratuita', toll: 0,  curve: -16 },
+      { id: 'cn_pm_bl', a: 'palmas',   b: 'belem',    name: 'BR-153 Norte',     km: 1210, type: 'pedagio',  toll: 55, curve: 16 },
+
+      // Norte (com Balsa Fluvial!)
+      { id: 'no_bl_mn', a: 'belem',    b: 'manaus',   name: 'Balsa Rio Amazonas',km: 1290, type: 'balsa',    toll: 45, curve: -20 },
+      { id: 'no_cb_mn', a: 'cuiaba',   b: 'manaus',   name: 'BR-163 / Balsa',   km: 1520, type: 'terra',    toll: 0,  curve: -22 },
+      { id: 'no_pm_mn', a: 'palmas',   b: 'manaus',   name: 'Rota Amazônica',   km: 1580, type: 'balsa',    toll: 50, curve: 18 }
+    ];
+
+    // -------------------------------------------------------------------------
+    // 3. VEÍCULOS, MELHORIAS, CARGAS E MEDALHAS
+    // -------------------------------------------------------------------------
+    const VEHICLES = {
+      van: {
+        id: 'van', name: 'Van Express', short: 'Van', capacity: 1.5, tankBase: 80,
+        speed: 72, kmPerL: 9.8, wearMult: 1.0, price: 0,
+        desc: 'Leve e econômica. Perfeita para começar suas entregas no Sudeste.'
+      },
+      c34: {
+        id: 'c34', name: 'Caminhão 3/4', short: '3/4', capacity: 4, tankBase: 150,
+        speed: 68, kmPerL: 7.8, wearMult: 0.90, price: 4000,
+        desc: 'Tanque médio e ótimo espaço para fretes entre cidades e estados.'
+      },
+      truck: {
+        id: 'truck', name: 'Caminhão Truck', short: 'Truck', capacity: 10, tankBase: 260,
+        speed: 65, kmPerL: 6.1, wearMult: 0.82, price: 10200,
+        desc: 'Equilíbrio ideal para longas distâncias cruzando regiões.'
+      },
+      carreta: {
+        id: 'carreta', name: 'Carreta Rodoviária', short: 'Carreta', capacity: 25, tankBase: 430,
+        speed: 62, kmPerL: 4.9, wearMult: 0.74, price: 21500,
+        desc: 'Libera os maiores e mais lucrativos fretes do Brasil inteiro!'
+      }
+    };
+
+    const UPGRADES = {
+      tank: {
+        id: 'tank', icon: '⛽', name: 'Tanque Extra', price: 1800,
+        desc: 'Aumenta em +50% a capacidade de combustível de toda a frota.'
+      },
+      tires: {
+        id: 'tires', icon: '🛞', name: 'Pneus Reforçados', price: 2400,
+        desc: 'Reduz pela metade o desgaste e o consumo extra em estradas de terra.'
+      },
+      fridge: {
+        id: 'fridge', icon: '❄️', name: 'Baú Refrigerado', price: 3500,
+        desc: 'Protege cargas perecíveis e desbloqueia fretes refrigerados muito bem pagos.'
+      },
+      gps: {
+        id: 'gps', icon: '📡', name: 'GPS Inteligente', price: 2800,
+        desc: 'Mostra alertas nas estradas antes de sair e libera desvios rápidos nos imprevistos.'
+      }
+    };
+
+    const CARGO_CATALOG = [
+      { key: 'cafe',       name: 'Café Brasileiro',    icon: '☕', kind: 'comum',     tag: 'Comum',        tagCls: 'tag-comum',     origins: ['bh','ribeirao','sp','santos','vitoria'], payMult: 1.02, needsFridge: false },
+      { key: 'frutas',     name: 'Frutas Tropicais',   icon: '🥭', kind: 'perecivel', tag: 'Perecível',    tagCls: 'tag-perecivel', origins: ['jp','fortaleza','belem','floripa','recife','saoluis'], payMult: 1.18, needsFridge: false },
+      { key: 'graos',      name: 'Grãos (Soja/Milho)', icon: '🌾', kind: 'comum',     tag: 'Comum',        tagCls: 'tag-comum',     origins: ['cuiaba','cgrande','goiania','poa','palmas','foz','ribeirao'], payMult: 1.16, needsFridge: false },
+      { key: 'livros',     name: 'Livros Didáticos',   icon: '📚', kind: 'comum',     tag: 'Comum',        tagCls: 'tag-comum',     origins: ['sp','rj','curitiba','brasilia','recife','jp'], payMult: 1.06, needsFridge: false },
+      { key: 'eletronicos',name: 'Eletrônicos',        icon: '💻', kind: 'fragil',    tag: 'Frágil',       tagCls: 'tag-fragil',    origins: ['manaus','sp','curitiba','recife','fortaleza','rj'], payMult: 1.35, needsFridge: false },
+      { key: 'remedios',   name: 'Remédios e Vacinas', icon: '💊', kind: 'perecivel', tag: 'Perecível ❄️', tagCls: 'tag-perecivel', origins: ['rj','brasilia','salvador','manaus','floripa','sp'], payMult: 1.52, needsFridge: true }
+    ];
+
+    const ROAD_ALERTS_META = {
+      rain:    { icon: '🌧️', label: 'Chuva Forte' },
+      pothole: { icon: '🕳️', label: 'Pista Esburacada' },
+      traffic: { icon: '🚗', label: 'Trânsito Parado' },
+      works:   { icon: '🚧', label: 'Desvio por Obras' },
+      heat:    { icon: '☀️', label: 'Calor no Sertão' },
+      ferry:   { icon: '⛴️', label: 'Fila na Balsa' }
+    };
+
+    function getVehicleSVG(vehId) {
+      if (vehId === 'van') {
+        return `<g>
+          <ellipse cx="0" cy="11" rx="16" ry="3.8" fill="#0f172a" opacity="0.28"/>
+          <path d="M-15 6 L-15 -7 Q-15 -10 -11 -10 L5 -10 Q9 -10 12 -7 L17 -1 Q18 1 18 4 L18 6 Q18 8 15 8 L-12 8 Q-15 8 -15 6 Z" fill="#1b7f53" stroke="#ffffff" stroke-width="1.8"/>
+          <path d="M5 -7 L9 -7 L14 -1 L5 -1 Z" fill="#bae6fd"/>
+          <rect x="-14" y="1" width="31" height="2.8" fill="#eab308"/>
+          <circle cx="-8" cy="8" r="3.8" fill="#1f2937" stroke="#fff" stroke-width="1"/>
+          <circle cx="10" cy="8" r="3.8" fill="#1f2937" stroke="#fff" stroke-width="1"/>
+        </g>`;
+      }
+      if (vehId === 'c34') {
+        return `<g>
+          <ellipse cx="0" cy="11" rx="18" ry="4" fill="#0f172a" opacity="0.28"/>
+          <rect x="-18" y="-11" width="23" height="17" rx="3" fill="#0284c7" stroke="#ffffff" stroke-width="1.8"/>
+          <path d="M5 -7 L13 -7 Q16 -7 18 -3 L19 6 L5 6 Z" fill="#f59e0b" stroke="#ffffff" stroke-width="1.6"/>
+          <path d="M8 -4 L13 -4 L16 0 L8 0 Z" fill="#bae6fd"/>
+          <circle cx="-11" cy="8" r="4" fill="#1f2937" stroke="#fff" stroke-width="1"/>
+          <circle cx="12" cy="8" r="4" fill="#1f2937" stroke="#fff" stroke-width="1"/>
+        </g>`;
+      }
+      if (vehId === 'truck') {
+        return `<g>
+          <ellipse cx="0" cy="11" rx="21" ry="4" fill="#0f172a" opacity="0.28"/>
+          <rect x="-22" y="-12" width="29" height="18" rx="3" fill="#166534" stroke="#ffffff" stroke-width="1.8"/>
+          <rect x="-19" y="-8" width="23" height="4" rx="1.5" fill="#facc15"/>
+          <path d="M7 -8 L16 -8 Q19 -8 21 -3 L22 6 L7 6 Z" fill="#dc2626" stroke="#ffffff" stroke-width="1.6"/>
+          <path d="M10 -5 L16 -5 L19 0 L10 0 Z" fill="#bae6fd"/>
+          <circle cx="-15" cy="8" r="3.8" fill="#1f2937" stroke="#fff" stroke-width="1"/>
+          <circle cx="-5" cy="8" r="3.8" fill="#1f2937" stroke="#fff" stroke-width="1"/>
+          <circle cx="15" cy="8" r="3.8" fill="#1f2937" stroke="#fff" stroke-width="1"/>
+        </g>`;
+      }
+      return `<g>
+        <ellipse cx="0" cy="11" rx="25" ry="4.2" fill="#0f172a" opacity="0.28"/>
+        <rect x="-26" y="-13" width="34" height="19" rx="3" fill="#7c3aed" stroke="#ffffff" stroke-width="1.8"/>
+        <rect x="-23" y="-9" width="28" height="4" rx="1.5" fill="#fde047"/>
+        <path d="M9 -9 L19 -9 Q22 -9 24 -3 L25 6 L9 6 Z" fill="#f59e0b" stroke="#ffffff" stroke-width="1.6"/>
+        <path d="M12 -6 L18 -6 L21 0 L12 0 Z" fill="#bae6fd"/>
+        <circle cx="-20" cy="8" r="3.6" fill="#1f2937" stroke="#fff" stroke-width="1"/>
+        <circle cx="-11" cy="8" r="3.6" fill="#1f2937" stroke="#fff" stroke-width="1"/>
+        <circle cx="2" cy="8" r="3.6" fill="#1f2937" stroke="#fff" stroke-width="1"/>
+        <circle cx="17" cy="8" r="3.6" fill="#1f2937" stroke="#fff" stroke-width="1"/>
+      </g>`;
+    }
+
+    // -------------------------------------------------------------------------
+    // 4. ESTADO, SALVAMENTO LOCAL (MIGRAÇÃO v1..v4 -> v5) E CLOUDSYNC
+    // -------------------------------------------------------------------------
+    function createInitialState() {
+      return {
+        version: 5,
+        money: 900,
+        reputation: 3.0,
+        deliveries: 0,
+        totalKm: 0,
+        totalProfit: 0,
+        visitedCities: ['sp'],
+        city: 'sp',
+        unlockedRegions: ['sudeste'],
+        activeVehicle: 'van',
+        ownedVehicles: ['van'],
+        upgrades: { tank: false, tires: false, fridge: false, gps: false },
+        fuelLiters: 80,
+        conditionPct: 100,
+        energyPct: 100,
+        muted: false,
+        tutorialSeen: false,
+        brasilCelebrated: false
+      };
+    }
+
+    const Game = {
+      state: createInitialState(),
+      sideTab: 'freights', // 'freights' | 'route' | 'garage' | 'regions' | 'diary'
+      garageSubTab: 'vehicles',
+      phase: 'freight',    // 'freight' | 'route' | 'travel' | 'pitstop' | 'summary'
+      offers: [],
+      roadAlerts: {},
+      activeFreight: null,
+      plannedLegs: [],
+      stopAtEveryCity: true,
+      speedMultiplier: 1,
+      cameraFocus: 'sudeste',
+      currentViewBox: [440, 470, 340, 255],
+      cameraAnimId: null,
+      trip: {
+        legIndex: 0, elapsedHours: 0, cargoIntegrity: 100,
+        spentFuel: 0, spentTolls: 0, spentOther: 0, debt: 0, isAnimating: false
+      },
+      lastReceipt: null
+    };
+
+    function getCurrentVehicle() { return VEHICLES[Game.state.activeVehicle] || VEHICLES.van; }
+    function getMaxFuelLiters() {
+      return Math.round(getCurrentVehicle().tankBase * (Game.state.upgrades.tank ? 1.50 : 1.0));
+    }
+    function isRegionUnlocked(regionId) { return Game.state.unlockedRegions.includes(regionId); }
+    function isCityUnlocked(cityId) { return Boolean(CITIES[cityId] && isRegionUnlocked(CITIES[cityId].region)); }
+
+    function sanitizeState(raw) {
+      const base = createInitialState();
+      if (!raw || typeof raw !== 'object') return base;
+
+      let unlockedRegions = Array.isArray(raw.unlockedRegions)
+        ? raw.unlockedRegions.filter(r => REGIONS[r])
+        : ['sudeste'];
+      if (!unlockedRegions.includes('sudeste')) unlockedRegions.unshift('sudeste');
+
+      const city = CITIES[raw.city] && unlockedRegions.includes(CITIES[raw.city].region) ? raw.city : 'sp';
+
+      const ownedVehicles = Array.isArray(raw.ownedVehicles)
+        ? raw.ownedVehicles.filter(v => VEHICLES[v])
+        : ['van'];
+      if (!ownedVehicles.includes('van')) ownedVehicles.unshift('van');
+
+      const activeVehicle = VEHICLES[raw.activeVehicle] && ownedVehicles.includes(raw.activeVehicle)
+        ? raw.activeVehicle : 'van';
+
+      const up = raw.upgrades || {};
+      const upgrades = {
+        tank: Boolean(up.tank), tires: Boolean(up.tires),
+        fridge: Boolean(up.fridge), gps: Boolean(up.gps)
+      };
+
+      const maxFuel = Math.round(VEHICLES[activeVehicle].tankBase * (upgrades.tank ? 1.50 : 1.0));
+      let fuelLiters = maxFuel;
+      if (Number.isFinite(raw.fuelLiters)) fuelLiters = Math.min(maxFuel, Math.max(0, Math.round(raw.fuelLiters)));
+      else if (raw.van && Number.isFinite(raw.van.fuelPct)) fuelLiters = Math.round((raw.van.fuelPct / 100) * maxFuel);
+
+      const visited = Array.isArray(raw.visitedCities) ? raw.visitedCities.filter(c => CITIES[c]) : [city];
+      if (!visited.includes(city)) visited.push(city);
+
+      return {
+        version: 5,
+        money: Number.isFinite(raw.money) ? Math.max(0, Math.round(raw.money)) : base.money,
+        reputation: Number.isFinite(raw.reputation) ? Math.min(5, Math.max(1, Math.round(raw.reputation * 10) / 10)) : base.reputation,
+        deliveries: Number.isFinite(raw.deliveries) ? Math.max(0, Math.floor(raw.deliveries)) : 0,
+        totalKm: Number.isFinite(raw.totalKm) ? Math.max(0, Math.round(raw.totalKm)) : 0,
+        totalProfit: Number.isFinite(raw.totalProfit) ? Math.round(raw.totalProfit) : 0,
+        visitedCities: visited,
+        city, unlockedRegions, activeVehicle, ownedVehicles, upgrades,
+        fuelLiters,
+        conditionPct: Math.min(100, Math.max(0, Math.round(Number.isFinite(raw.conditionPct) ? raw.conditionPct : 100))),
+        energyPct: Math.min(100, Math.max(0, Math.round(Number.isFinite(raw.energyPct) ? raw.energyPct : 100))),
+        muted: Boolean(raw.muted),
+        tutorialSeen: Boolean(raw.tutorialSeen),
+        brasilCelebrated: Boolean(raw.brasilCelebrated)
+      };
+    }
+
+    // CloudSync preparado para o portal jogos.travessiaeducacao.com.br
+    const CloudSyncState = {
+      adapter: null,
+      mode: 'local', // 'local' | 'cloud' | 'syncing'
+      debounceTimer: null
+    };
+
+    function updateSyncBadge() {
+      const el = document.getElementById('hud-sync-status');
+      if (!el) return;
+      if (CloudSyncState.mode === 'cloud') {
+        el.textContent = '☁️ Salvo na nuvem';
+        el.className = 'sync-status cloud';
+      } else if (CloudSyncState.mode === 'syncing') {
+        el.textContent = '⏳ Salvando...';
+        el.className = 'sync-status cloud';
+      } else {
+        el.textContent = '💾 Salvo no aparelho';
+        el.className = 'sync-status';
+      }
+    }
+
+    function saveLocal() {
+      try { localStorage.setItem(SAVE_KEY, JSON.stringify(Game.state)); } catch (e) {}
+      if (CloudSyncState.adapter && typeof CloudSyncState.adapter.save === 'function') {
+        CloudSyncState.mode = 'syncing';
+        updateSyncBadge();
+        clearTimeout(CloudSyncState.debounceTimer);
+        CloudSyncState.debounceTimer = setTimeout(async () => {
+          try {
+            await CloudSyncState.adapter.save(window.CargaCertaCloudSync.exportState());
+            CloudSyncState.mode = 'cloud';
+          } catch (e) {
+            CloudSyncState.mode = 'local';
+          }
+          updateSyncBadge();
+        }, 700);
+      } else {
+        CloudSyncState.mode = 'local';
+        updateSyncBadge();
+      }
+    }
+
+    function loadLocal() {
+      try {
+        const raw = localStorage.getItem(SAVE_KEY)
+          || localStorage.getItem('rota_br_save_v5')
+          || localStorage.getItem('rota_br_save_v4')
+          || localStorage.getItem('rota_br_save_v3')
+          || localStorage.getItem('rota_br_save_v2')
+          || localStorage.getItem('rota_br_save_v1');
+        if (!raw) return null;
+        return sanitizeState(JSON.parse(raw));
+      } catch (e) { return null; }
+    }
+
+    window.CargaCertaCloudSync = {
+      version: 5,
+      gameId: 'carga-certa',
+      getState() { return JSON.parse(JSON.stringify(Game.state)); },
+      exportState() { return JSON.parse(JSON.stringify(Game.state)); },
+      loadState(data) { return this.importState(data); },
+      importState(data) {
+        try {
+          const obj = typeof data === 'string' ? JSON.parse(data) : data;
+          Game.state = sanitizeState(obj);
+          SoundEngine.setMuted(Game.state.muted);
+          try { localStorage.setItem(SAVE_KEY, JSON.stringify(Game.state)); } catch (e) {}
+          if (!document.getElementById('hud').classList.contains('hidden')) {
+            Game.phase = 'freight';
+            Game.sideTab = 'freights';
+            Game.activeFreight = null;
+            Game.plannedLegs = [];
+            rollRoadAlerts();
+            generateOffers();
+            renderAll();
+          } else {
+            setupStartScreen();
+          }
+          return true;
+        } catch (e) { return false; }
+      },
+      async saveNow() {
+        try { localStorage.setItem(SAVE_KEY, JSON.stringify(Game.state)); } catch (e) {}
+        if (CloudSyncState.adapter && typeof CloudSyncState.adapter.save === 'function') {
+          try {
+            CloudSyncState.mode = 'syncing';
+            updateSyncBadge();
+            await CloudSyncState.adapter.save(this.exportState());
+            CloudSyncState.mode = 'cloud';
+            updateSyncBadge();
+            return true;
+          } catch (e) {
+            CloudSyncState.mode = 'local';
+            updateSyncBadge();
+            return false;
+          }
+        }
+        return true;
+      },
+      async connect(adapter) {
+        if (!adapter || typeof adapter.load !== 'function' || typeof adapter.save !== 'function') return false;
+        CloudSyncState.adapter = adapter;
+        try {
+          CloudSyncState.mode = 'syncing';
+          updateSyncBadge();
+          const remote = await adapter.load();
+          if (remote) this.importState(remote);
+          else await adapter.save(this.exportState());
+          CloudSyncState.mode = 'cloud';
+          updateSyncBadge();
+          return true;
+        } catch (e) {
+          CloudSyncState.mode = 'local';
+          updateSyncBadge();
+          return false;
+        }
+      },
+      getStatus() {
+        return {
+          mode: CloudSyncState.mode,
+          connected: Boolean(CloudSyncState.adapter),
+          storageKey: SAVE_KEY
+        };
+      }
+    };
+
+    // Alias mantido para compatibilidade com integrações antigas do portal
+    window.RotaBRCloudSync = window.CargaCertaCloudSync;
+
+    function focusCamera(key) {
+      Game.cameraFocus = key;
+      if (key === 'brasil') animateCameraTo(BRASIL_VIEWBOX);
+      else if (REGIONS[key]) animateCameraTo(REGIONS[key].viewBox);
+      renderCameraButtons();
+    }
+
+    function zoomCamera(factor) {
+      const [x, y, w, h] = Game.currentViewBox;
+      const nw = Math.max(220, Math.min(900, w * factor));
+      const nh = Math.max(210, Math.min(860, h * factor));
+      let nx = Math.max(0, Math.min(900 - nw, x + (w - nw) / 2));
+      let ny = Math.max(0, Math.min(860 - nh, y + (h - nh) / 2));
+      animateCameraTo([nx, ny, nw, nh]);
+    }
+
+    function centerOnVehicle() {
+      const c = CITIES[Game.state.city];
+      const w = 340, h = 280;
+      const nx = Math.max(0, Math.min(900 - w, c.x - w / 2));
+      const ny = Math.max(0, Math.min(860 - h, c.y - h / 2));
+      animateCameraTo([nx, ny, w, h]);
+    }
+
+    function setupMapPan() {
+      const wrap = document.getElementById('map-wrap');
+      const svg = document.getElementById('map-svg');
+      let dragging = false, sx = 0, sy = 0, startVB = null;
+
+      function onDown(clientX, clientY) {
+        dragging = true; sx = clientX; sy = clientY;
+        startVB = [...Game.currentViewBox];
+        wrap.classList.add('dragging');
+      }
+      function onMove(clientX, clientY) {
+        if (!dragging || !startVB) return;
+        const rect = wrap.getBoundingClientRect();
+        const dx = (clientX - sx) * (startVB[2] / rect.width);
+        const dy = (clientY - sy) * (startVB[3] / rect.height);
+        const nx = Math.max(0, Math.min(900 - startVB[2], startVB[0] - dx));
+        const ny = Math.max(0, Math.min(860 - startVB[3], startVB[1] - dy));
+        Game.currentViewBox = [nx, ny, startVB[2], startVB[3]];
+        svg.setAttribute('viewBox', Game.currentViewBox.map(n => n.toFixed(1)).join(' '));
+      }
+      function onUp() { dragging = false; wrap.classList.remove('dragging'); }
+
+      wrap.addEventListener('mousedown', e => { if (e.button === 0) onDown(e.clientX, e.clientY); });
+      window.addEventListener('mousemove', e => onMove(e.clientX, e.clientY));
+      window.addEventListener('mouseup', onUp);
+
+      wrap.addEventListener('touchstart', e => {
+        if (e.touches.length === 1) onDown(e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: true });
+      wrap.addEventListener('touchmove', e => {
+        if (e.touches.length === 1 && dragging) onMove(e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: true });
+      wrap.addEventListener('touchend', onUp);
+    }
+
+    function renderCameraButtons() {
+      const wrap = document.getElementById('camera-buttons');
+      const items = [
+        { key: 'brasil', label: '🇧🇷 Brasil', locked: false },
+        ...Object.values(REGIONS).map(r => ({
+          key: r.id, label: (isRegionUnlocked(r.id) ? '' : '🔒 ') + r.name, locked: !isRegionUnlocked(r.id)
+        }))
+      ];
+      wrap.innerHTML = items.map(it => `
+        <button class="btn-cam ${Game.cameraFocus === it.key ? 'active' : ''} ${it.locked ? 'locked-cam' : ''}"
+                onclick="focusCamera('${it.key}')">${it.label}</button>
+      `).join('');
+    }
+
+    // -------------------------------------------------------------------------
+    // 6. UTILITÁRIOS, GRAFO E DIJKSTRA (ROTA SUGERIDA)
+    // -------------------------------------------------------------------------
+    function fmtMoney(v) {
+      const n = Math.round(v);
+      return (n < 0 ? '-R$ ' : 'R$ ') + Math.abs(n).toLocaleString('pt-BR');
+    }
+    function fmtPrice(v) { return 'R$ ' + v.toFixed(2).replace('.', ','); }
+    function fmtHours(h) { return (Math.round(h * 10) / 10).toFixed(1).replace('.', ',') + 'h'; }
+    function fmtRep(r) { return r.toFixed(1).replace('.', ',') + ' ★'; }
+    function fmtTon(t) { return (Math.round(t * 10) / 10).toFixed(1).replace('.', ',') + 't'; }
+
+    function getRoadById(id) { return ROADS.find(r => r.id === id) || null; }
+    function getRoadBetween(c1, c2) {
+      return ROADS.find(r => (r.a === c1 && r.b === c2) || (r.a === c2 && r.b === c1)) || null;
+    }
+    function getNeighbors(cityId, onlyUnlocked = true) {
+      const list = [];
+      for (const r of ROADS) {
+        let nb = null;
+        if (r.a === cityId) nb = r.b;
+        else if (r.b === cityId) nb = r.a;
+        if (nb && (!onlyUnlocked || isCityUnlocked(nb))) list.push({ cityId: nb, road: r });
+      }
+      return list;
+    }
+    function getLastRouteCity() {
+      return Game.plannedLegs.length ? Game.plannedLegs[Game.plannedLegs.length - 1].to : Game.state.city;
+    }
+    function getVisitedCitiesInRoute() {
+      return [Game.state.city, ...Game.plannedLegs.map(l => l.to)];
+    }
+
+    function calcLegMetrics(road, condPct, energyPct) {
+      const sp = ROAD_SPECS[road.type];
+      const veh = getCurrentVehicle();
+      const slow = (condPct < 30 ? 0.85 : 1) * (energyPct < 30 ? 0.88 : 1);
+      const fuelExtra = condPct < 30 ? 1.15 : 1;
+      const hours = road.km / (veh.speed * sp.speedMult * slow);
+      let fuelMult = sp.fuelMult;
+      if (road.type === 'terra' && Game.state.upgrades.tires) fuelMult = 1.10;
+      const fuelLiters = (road.km / veh.kmPerL) * fuelMult * fuelExtra;
+      let wear = (road.km / 100) * sp.wearPer100 * veh.wearMult;
+      if (road.type === 'terra' && Game.state.upgrades.tires) wear *= 0.5;
+      const wearPct = Math.max(1, Math.round(wear));
+      const energyUse = Math.max(4, Math.min(45, Math.round(hours * sp.energyPerHour)));
+      return { hours, fuelLiters, wearPct, energyUse, toll: road.toll };
+    }
+
+    function findShortestPath(startId, endId) {
+      const dist = {}, prev = {}, done = new Set();
+      Object.keys(CITIES).forEach(k => { dist[k] = Infinity; });
+      dist[startId] = 0;
+
+      while (true) {
+        let u = null, best = Infinity;
+        for (const k of Object.keys(CITIES)) {
+          if (!done.has(k) && isCityUnlocked(k) && dist[k] < best) { best = dist[k]; u = k; }
+        }
+        if (!u || u === endId) break;
+        done.add(u);
+        for (const nb of getNeighbors(u, true)) {
+          const m = calcLegMetrics(nb.road, 100, 100);
+          if (dist[u] + m.hours < dist[nb.cityId]) {
+            dist[nb.cityId] = dist[u] + m.hours;
+            prev[nb.cityId] = { from: u, road: nb.road };
+          }
+        }
+      }
+
+      if (!Number.isFinite(dist[endId])) return null;
+      const legs = [];
+      let cur = endId, totalKm = 0;
+      const regionsSet = new Set([CITIES[endId].region]);
+      while (cur !== startId && prev[cur]) {
+        const p = prev[cur];
+        legs.unshift({ from: p.from, to: cur, roadId: p.road.id });
+        totalKm += p.road.km;
+        regionsSet.add(CITIES[p.from].region);
+        cur = p.from;
+      }
+      return { legs, minHours: dist[endId], minKm: totalKm, regionsCount: regionsSet.size };
+    }
+
+    function applySuggestedRoute() {
+      if (Game.phase !== 'route' || !Game.activeFreight) return;
+      const sp = findShortestPath(Game.state.city, Game.activeFreight.dest);
+      if (!sp) return;
+      Game.plannedLegs = sp.legs;
+      renderAll();
+    }
+
+    function buildRoadPathD(road, reverse = false) {
+      const cA = CITIES[reverse ? road.b : road.a];
+      const cB = CITIES[reverse ? road.a : road.b];
+      const mx = (cA.x + cB.x) / 2, my = (cA.y + cB.y) / 2;
+      const dx = cB.x - cA.x, dy = cB.y - cA.y;
+      const len = Math.hypot(dx, dy) || 1;
+      const sign = reverse ? -1 : 1;
+      const cx = mx + (-dy / len) * road.curve * sign;
+      const cy = my + (dx / len) * road.curve * sign;
+      return `M ${cA.x} ${cA.y} Q ${cx.toFixed(1)} ${cy.toFixed(1)} ${cB.x} ${cB.y}`;
+    }
+
+    function getRoadMidpoint(road) {
+      const cA = CITIES[road.a], cB = CITIES[road.b];
+      const mx = (cA.x + cB.x) / 2, my = (cA.y + cB.y) / 2;
+      const dx = cB.x - cA.x, dy = cB.y - cA.y;
+      const len = Math.hypot(dx, dy) || 1;
+      const cx = mx + (-dy / len) * road.curve;
+      const cy = my + (dx / len) * road.curve;
+      return { x: 0.25 * cA.x + 0.5 * cx + 0.25 * cB.x, y: 0.25 * cA.y + 0.5 * cy + 0.25 * cB.y };
+    }
+
+    // -------------------------------------------------------------------------
+    // 7. ALERTAS GPS E GERADOR DE FRETES
+    // -------------------------------------------------------------------------
+    function rollRoadAlerts() {
+      Game.roadAlerts = {};
+      const unlockedRoads = ROADS.filter(r => isCityUnlocked(r.a) && isCityUnlocked(r.b) && r.km >= 200);
+      const shuffled = unlockedRoads.sort(() => Math.random() - 0.5);
+      const count = Math.min(shuffled.length, 3 + Game.state.unlockedRegions.length);
+
+      for (let i = 0; i < count; i++) {
+        const r = shuffled[i];
+        const reg = CITIES[r.b].region;
+        let t = 'works';
+        if (r.type === 'balsa' || reg === 'norte') t = 'ferry';
+        else if (reg === 'nordeste' || reg === 'centro_oeste') t = Math.random() < 0.55 ? 'heat' : 'pothole';
+        else t = Math.random() < 0.45 ? 'rain' : (Math.random() < 0.5 ? 'traffic' : 'pothole');
+        Game.roadAlerts[r.id] = t;
+      }
+    }
+
+    function pickCargoForCity(cityId, allowFridge = true) {
+      const preferred = CARGO_CATALOG.filter(c => c.origins.includes(cityId) && (allowFridge || !c.needsFridge));
+      const pool = preferred.length ? preferred : CARGO_CATALOG.filter(c => allowFridge || !c.needsFridge);
+      return pool[Math.floor(Math.random() * pool.length)];
+    }
+
+    function generateOffers() {
+      const originId = Game.state.city;
+      const originReg = CITIES[originId].region;
+      const veh = getCurrentVehicle();
+      const unlockedCities = Object.keys(CITIES).filter(id => id !== originId && isCityUnlocked(id));
+      const sameRegion = unlockedCities.filter(id => CITIES[id].region === originReg).sort(() => Math.random() - 0.5);
+      const otherRegions = unlockedCities.filter(id => CITIES[id].region !== originReg).sort(() => Math.random() - 0.5);
+
+      const offers = [];
+      const usedDests = new Set();
+
+      function pushOffer(destId, cat, weight, idx, forceVip = false) {
+        if (!destId || usedDests.has(destId)) return;
+        const sp = findShortestPath(originId, destId);
+        if (!sp) return;
+        usedDests.add(destId);
+
+        const isVip = forceVip && Game.state.reputation >= 3.8;
+        const deadlineHours = Math.ceil((sp.minHours * (isVip || cat.needsFridge ? 1.38 : 1.56) + 2.5) * 2) / 2;
+        const weightFactor = 1 + (weight - 1) * 0.14;
+        const interBonus = sp.regionsCount >= 3 ? 1.35 : (sp.regionsCount === 2 ? 1.18 : 1.0);
+        const vipBonus = isVip ? 1.25 : 1.0;
+        const base = (195 + sp.minKm * 0.92) * cat.payMult * weightFactor * interBonus * vipBonus;
+        const payment = Math.max(240, Math.round(base / 10) * 10);
+
+        offers.push({
+          id: 'fr_' + Date.now() + '_' + idx + '_' + Math.floor(Math.random() * 999),
+          origin: originId,
+          dest: destId,
+          product: cat.name,
+          icon: cat.icon,
+          kind: cat.kind,
+          tag: cat.tag,
+          tagCls: cat.tagCls,
+          needsFridge: cat.needsFridge,
+          isVip,
+          weight: Math.round(weight * 10) / 10,
+          payment,
+          deadlineHours,
+          regionsCount: sp.regionsCount
+        });
+      }
+
+      const compatibleDests = [...sameRegion.slice(0, 2), ...otherRegions.slice(0, 2)];
+      for (let i = 0; i < 2 && i < compatibleDests.length; i++) {
+        const cat = pickCargoForCity(originId, Game.state.upgrades.fridge);
+        const w = Math.min(veh.capacity, Math.max(0.8, Math.round((veh.capacity * (0.65 + Math.random() * 0.3)) * 10) / 10));
+        pushOffer(compatibleDests[i], cat, w, i, i === 1);
+      }
+
+      if (otherRegions.length > 0) {
+        const destInter = otherRegions.find(d => !usedDests.has(d)) || otherRegions[0];
+        const cat = pickCargoForCity(originId, Game.state.upgrades.fridge);
+        pushOffer(destInter, cat, Math.min(veh.capacity, Math.max(1.0, Math.round(veh.capacity * 0.85 * 10) / 10)), 2, true);
+      } else if (sameRegion[2]) {
+        const cat = pickCargoForCity(originId, Game.state.upgrades.fridge);
+        pushOffer(sameRegion[2], cat, Math.min(veh.capacity, 1.4), 2, false);
+      }
+
+      const dest4 = otherRegions.find(d => !usedDests.has(d)) || sameRegion.find(d => !usedDests.has(d));
+      if (dest4) {
+        if (!Game.state.upgrades.fridge) {
+          pushOffer(dest4, CARGO_CATALOG.find(c => c.key === 'remedios'), Math.min(veh.capacity, 1.2), 3, false);
+        } else if (veh.capacity < 25) {
+          const nextCap = veh.capacity < 4 ? 4 : (veh.capacity < 10 ? 10 : 20);
+          pushOffer(dest4, CARGO_CATALOG.find(c => c.key === 'graos'), nextCap, 3, false);
+        } else {
+          pushOffer(dest4, CARGO_CATALOG.find(c => c.key === 'eletronicos'), 18, 3, true);
+        }
+      }
+
+      Game.offers = offers;
+    }
+
+    function getOfferLockReason(f) {
+      const veh = getCurrentVehicle();
+      if (f.needsFridge && !Game.state.upgrades.fridge) return 'Exige Baú Refrigerado';
+      if (f.weight > veh.capacity) return `Exige caminhão de ${fmtTon(f.weight)}+`;
+      return null;
+    }
+
+    // -------------------------------------------------------------------------
+    // 8. CONFETE ANIMADO (CELEBRAÇÕES)
+    // -------------------------------------------------------------------------
+    function launchConfetti() {
+      const canvas = document.getElementById('confetti-canvas');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      canvas.classList.remove('hidden');
+      const ctx = canvas.getContext('2d');
+      const colors = ['#1b7f53', '#eab308', '#0284c7', '#f59e0b', '#dc2626', '#7c3aed'];
+      const parts = Array.from({ length: 110 }, () => ({
+        x: Math.random() * canvas.width,
+        y: -20 - Math.random() * 200,
+        vx: (Math.random() - 0.5) * 4,
+        vy: 2.5 + Math.random() * 4.5,
+        size: 6 + Math.random() * 6,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        rot: Math.random() * 6,
+        vrot: (Math.random() - 0.5) * 0.2
+      }));
+      const start = performance.now();
+      function draw(now) {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        parts.forEach(p => {
+          p.x += p.vx; p.y += p.vy; p.rot += p.vrot;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+          ctx.restore();
+        });
+        if (now - start < 2600) requestAnimationFrame(draw);
+        else canvas.classList.add('hidden');
+      }
+      requestAnimationFrame(draw);
+    }
+
+    // -------------------------------------------------------------------------
+    // 9. GARAGEM, REGIÕES E SERVIÇOS NA CIDADE
+    // -------------------------------------------------------------------------
+    function unlockRegion(regionId) {
+      const r = REGIONS[regionId];
+      if (!r || isRegionUnlocked(regionId)) return;
+      if (Game.state.money < r.cost || Game.state.reputation < r.minRep) return;
+
+      Game.state.money -= r.cost;
+      Game.state.unlockedRegions.push(regionId);
+      SoundEngine.playFanfare();
+      launchConfetti();
+      rollRoadAlerts();
+      if (Game.phase === 'freight') generateOffers();
+      saveLocal();
+      renderAll();
+
+      if (Game.state.unlockedRegions.length === 5 && !Game.state.brasilCelebrated) {
+        Game.state.brasilCelebrated = true;
+        saveLocal();
+        focusCamera('brasil');
+        showSimpleModal('🏆', 'Brasil Conectado!',
+          'Parabéns! Você desbloqueou todas as 5 regiões do Brasil! Sua transportadora agora liga o país de ponta a ponta e você pode continuar jogando livremente!',
+          [{ label: '🇧🇷 Continuar Explorando!', cls: 'btn-primary', onClick: () => { closeModal(); renderAll(); } }]);
+      } else {
+        focusCamera(regionId);
+      }
+    }
+
+    function buyUpgrade(id) {
+      const u = UPGRADES[id];
+      if (!u || Game.state.upgrades[id] || Game.state.money < u.price) return;
+      Game.state.money -= u.price;
+      Game.state.upgrades[id] = true;
+      if (id === 'tank') Game.state.fuelLiters = getMaxFuelLiters();
+      SoundEngine.playFanfare();
+      saveLocal();
+      if (Game.phase === 'freight') generateOffers();
+      renderAll();
+    }
+
+    function buyVehicle(id) {
+      const v = VEHICLES[id];
+      if (!v || Game.state.ownedVehicles.includes(id) || Game.state.money < v.price) return;
+      Game.state.money -= v.price;
+      Game.state.ownedVehicles.push(id);
+      Game.state.activeVehicle = id;
+      Game.state.fuelLiters = getMaxFuelLiters();
+      Game.state.conditionPct = 100;
+      SoundEngine.playFanfare();
+      saveLocal();
+      if (Game.phase === 'freight') generateOffers();
+      renderAll();
+    }
+
+    function selectVehicle(id) {
+      if (!Game.state.ownedVehicles.includes(id)) return;
+      const ratio = Game.state.fuelLiters / getMaxFuelLiters();
+      Game.state.activeVehicle = id;
+      Game.state.fuelLiters = Math.max(15, Math.round(ratio * getMaxFuelLiters()));
+      SoundEngine.playWrench();
+      saveLocal();
+      if (Game.phase === 'freight') generateOffers();
+      renderAll();
+    }
+
+    function doRefuel(litersOrFull) {
+      const city = CITIES[Game.state.city];
+      const maxL = getMaxFuelLiters();
+      const missL = Math.max(0, maxL - Game.state.fuelLiters);
+      if (missL <= 0) return;
+
+      const addL = litersOrFull === 'full' ? missL : Math.min(missL, litersOrFull);
+      const cost = Math.ceil(addL * city.fuelPrice);
+
+      if (Game.state.money < cost) {
+        const canL = Math.floor(Game.state.money / city.fuelPrice);
+        if (canL < 8) {
+          showSimpleModal('⛽', 'Socorro / Posto Solidário',
+            'Você está sem dinheiro para abastecer agora. A cooperativa libera +25L gratuitos para você não ficar parado!',
+            [
+              {
+                label: 'Receber +25L Grátis', cls: 'btn-accent',
+                onClick: () => {
+                  Game.state.fuelLiters = Math.min(maxL, Game.state.fuelLiters + 25);
+                  SoundEngine.playFuel();
+                  saveLocal(); closeModal(); renderAll();
+                }
+              },
+              { label: 'Fechar', cls: 'btn-secondary', onClick: closeModal }
+            ]);
+          return;
+        }
+        const adjCost = Math.ceil(canL * city.fuelPrice);
+        Game.state.money -= adjCost;
+        Game.state.fuelLiters = Math.min(maxL, Game.state.fuelLiters + canL);
+        if (Game.phase === 'route' || Game.phase === 'pitstop') Game.trip.spentFuel += adjCost;
+      } else {
+        Game.state.money -= cost;
+        Game.state.fuelLiters = Math.min(maxL, Game.state.fuelLiters + addL);
+        if (Game.phase === 'route' || Game.phase === 'pitstop') Game.trip.spentFuel += cost;
+      }
+
+      SoundEngine.playFuel();
+      saveLocal();
+      showMapToast(city.x, city.y, '⛽ Tanque abastecido!', 'good');
+      renderAll();
+    }
+
+    function doRepair() {
+      const miss = Math.max(0, 100 - Game.state.conditionPct);
+      if (miss <= 0) return;
+      const cost = Math.ceil(miss * REPAIR_COST_PER_PCT);
+      if (Game.state.money < cost) {
+        showSimpleModal('🔧', 'Saldo insuficiente',
+          `A revisão completa custa ${fmtMoney(cost)}, mas você tem ${fmtMoney(Game.state.money)}.`,
+          [{ label: 'Entendi', cls: 'btn-primary', onClick: closeModal }]);
+        return;
+      }
+      Game.state.money -= cost;
+      Game.state.conditionPct = 100;
+      if (Game.phase === 'route' || Game.phase === 'pitstop') Game.trip.spentOther += cost;
+      SoundEngine.playWrench();
+      saveLocal();
+      showMapToast(CITIES[Game.state.city].x, CITIES[Game.state.city].y, '🔧 Veículo 100% revisado!', 'good');
+      renderAll();
+    }
+
+    function doRest() {
+      if (Game.state.energyPct >= 100) return;
+      const city = CITIES[Game.state.city];
+      if (Game.state.money >= INN_COST) {
+        Game.state.money -= INN_COST;
+        Game.state.energyPct = 100;
+        if (Game.phase === 'pitstop') { Game.trip.elapsedHours += 3; Game.trip.spentOther += INN_COST; }
+        else if (Game.phase === 'route') { Game.trip.spentOther += INN_COST; }
+        showMapToast(city.x, city.y, '🛏️ Energia 100%!', 'good');
+      } else {
+        Game.state.energyPct = Math.min(100, Game.state.energyPct + 40);
+        if (Game.phase === 'pitstop') Game.trip.elapsedHours += 1;
+        showMapToast(city.x, city.y, '☕ Pausa gratuita (+40%)', 'good');
+      }
+      saveLocal();
+      renderAll();
+    }
+
+    // -------------------------------------------------------------------------
+    // 10. FLUXO DE ROTA, VIAGEM E IMPREVISTOS
+    // -------------------------------------------------------------------------
+    function switchSideTab(tab) {
+      if (Game.trip.isAnimating && tab !== 'route') return;
+      Game.sideTab = tab;
+      renderSideTabs();
+      renderSidePanel();
+    }
+
+    function chooseFreight(id) {
+      const f = Game.offers.find(o => o.id === id);
+      if (!f || getOfferLockReason(f)) return;
+      Game.activeFreight = f;
+      Game.plannedLegs = [];
+      Game.trip = { legIndex: 0, elapsedHours: 0, cargoIntegrity: 100, spentFuel: 0, spentTolls: 0, spentOther: 0, debt: 0, isAnimating: false };
+      Game.phase = 'route';
+      Game.sideTab = 'route';
+      if (CITIES[f.origin].region !== CITIES[f.dest].region) focusCamera('brasil');
+      renderAll();
+    }
+
+    function backToFreights() {
+      Game.activeFreight = null;
+      Game.plannedLegs = [];
+      Game.phase = 'freight';
+      Game.sideTab = 'freights';
+      renderAll();
+    }
+
+    function addCityToRoute(cityId) {
+      if (Game.phase !== 'route' || !isCityUnlocked(cityId)) return;
+      const visited = getVisitedCitiesInRoute();
+      const last = visited[visited.length - 1];
+      if (visited.length >= 2 && visited[visited.length - 2] === cityId) { undoLeg(); return; }
+      if (last === Game.activeFreight.dest || visited.includes(cityId)) return;
+      const road = getRoadBetween(last, cityId);
+      if (!road) return;
+      Game.plannedLegs.push({ from: last, to: cityId, roadId: road.id });
+      renderAll();
+    }
+
+    function addRoadToRoute(roadId) {
+      if (Game.phase !== 'route') return;
+      const road = getRoadById(roadId);
+      if (!road) return;
+      const last = getLastRouteCity();
+      const next = road.a === last ? road.b : (road.b === last ? road.a : null);
+      if (next && isCityUnlocked(next)) addCityToRoute(next);
+    }
+
+    function undoLeg() { if (Game.plannedLegs.length) { Game.plannedLegs.pop(); renderAll(); } }
+    function clearRoute() { Game.plannedLegs = []; renderAll(); }
+
+    function evaluateRoute() {
+      let totalKm = 0, totalHours = 0, totalFuelL = 0, totalTolls = 0, firstLegFuelL = 0;
+      const gpsAlerts = [];
+      let simCond = Game.state.conditionPct, simEnergy = Game.state.energyPct;
+
+      Game.plannedLegs.forEach((leg, i) => {
+        const road = getRoadById(leg.roadId);
+        const m = calcLegMetrics(road, simCond, simEnergy);
+        totalKm += road.km; totalHours += m.hours; totalFuelL += m.fuelLiters; totalTolls += m.toll;
+        if (i === 0) firstLegFuelL = m.fuelLiters;
+        if (Game.state.upgrades.gps && Game.roadAlerts[road.id]) {
+          const meta = ROAD_ALERTS_META[Game.roadAlerts[road.id]];
+          gpsAlerts.push(`${meta.icon} ${meta.label} (${road.name})`);
+        }
+        simCond = Math.max(0, simCond - m.wearPct);
+        simEnergy = Math.max(0, simEnergy - m.energyUse);
+      });
+
+      const reachesDest = Boolean(Game.activeFreight && getLastRouteCity() === Game.activeFreight.dest);
+      return { totalKm, totalHours, totalFuelL, totalTolls, firstLegFuelL, reachesDest, gpsAlerts };
+    }
+
+    function startTrip() {
+      const ev = evaluateRoute();
+      if (!ev.reachesDest) return;
+      if (Game.state.fuelLiters < ev.firstLegFuelL) {
+        showSimpleModal('⛽', 'Tanque baixo para o 1º trecho!',
+          `Você tem ${Math.round(Game.state.fuelLiters)}L, mas o 1º trecho gasta cerca de ${Math.ceil(ev.firstLegFuelL)}L. Vale abastecer antes de sair!`,
+          [
+            { label: 'Voltar e Abastecer', cls: 'btn-primary', onClick: closeModal },
+            { label: 'Sair assim mesmo', cls: 'btn-secondary', onClick: () => { closeModal(); launchTripNow(); } }
+          ]);
+        return;
+      }
+      launchTripNow();
+    }
+
+    function launchTripNow() {
+      SoundEngine.playHorn();
+      Game.trip.legIndex = 0;
+      Game.phase = 'travel';
+      Game.sideTab = 'route';
+      renderAll();
+      runCurrentLeg();
+    }
+
+    function toggleStopMode() { Game.stopAtEveryCity = !Game.stopAtEveryCity; renderSidePanel(); }
+    function toggleSpeed() { Game.speedMultiplier = Game.speedMultiplier === 1 ? 2 : 1; renderSidePanel(); }
+
+    function buildRegionalEvent(road, destCity) {
+      const alertType = Game.roadAlerts[road.id];
+      const up = Game.state.upgrades;
+      const f = Game.activeFreight;
+
+      if (!alertType && Game.state.fuelLiters < getMaxFuelLiters() * 0.35 && Math.random() < 0.45) {
+        return {
+          type: 'fuel', icon: '⛽', title: 'Posto Caro na Beira da Estrada!',
+          text: 'Seu tanque está baixo e o posto deste trecho cobra R$ 8,20 por litro.',
+          choices: [
+            {
+              title: 'Colocar 25L por garantia (R$ 205)',
+              desc: 'Garante combustível até a próxima cidade',
+              apply: () => {
+                const cost = 205;
+                if (Game.state.money >= cost) Game.state.money -= cost;
+                else { Game.trip.debt += (cost - Game.state.money); Game.state.money = 0; }
+                Game.trip.spentFuel += cost;
+                Game.state.fuelLiters = Math.min(getMaxFuelLiters(), Game.state.fuelLiters + 25);
+                SoundEngine.playFuel();
+                return 'Você colocou +25L e evitou pane seca!';
+              }
+            },
+            {
+              title: 'Seguir economizando até a cidade',
+              desc: 'Não gasta agora, mas +0,8h dirigindo devagar',
+              apply: () => { Game.trip.elapsedHours += 0.8; return 'Você economizou dinheiro e dirigiu com calma (+0,8h).'; }
+            }
+          ]
+        };
+      }
+
+      const riskChance = Game.state.energyPct < 30 ? 0.55 : 0.34;
+      if (!alertType && Math.random() > riskChance) return null;
+      const type = alertType || (road.type === 'balsa' ? 'ferry' : (destCity.region === 'nordeste' ? 'heat' : 'rain'));
+
+      const addGpsChoice = (choices, msg) => {
+        if (up.gps) {
+          choices.unshift({
+            bonus: true,
+            title: '📡 Desvio rápido pelo GPS',
+            desc: '+0,4h apenas • Evita o imprevisto sem desgaste!',
+            apply: () => { Game.trip.elapsedHours += 0.4; return '📡 ' + msg; }
+          });
+        }
+      };
+
+      if (type === 'ferry') {
+        return {
+          type: 'ferry', icon: '⛴️', title: 'Fila na Balsa do Norte!',
+          text: 'Há vários caminhões aguardando para cruzar o rio amazônico na balsa.',
+          choices: [
+            {
+              title: 'Aguardar a balsa principal',
+              desc: '+1,8h de travessia • Seguro e sem custo extra',
+              apply: () => { Game.trip.elapsedHours += 1.8; return 'Você cruzou o rio na balsa com tranquilidade (+1,8h).'; }
+            },
+            {
+              title: 'Pagar travessia expressa (R$ 45)',
+              desc: '+0,5h apenas • Embarque prioritário',
+              apply: () => {
+                const cost = 45;
+                if (Game.state.money >= cost) Game.state.money -= cost;
+                else { Game.trip.debt += (cost - Game.state.money); Game.state.money = 0; }
+                Game.trip.spentOther += cost;
+                Game.trip.elapsedHours += 0.5;
+                return 'A balsa expressa economizou bastante tempo (+0,5h, R$ 45)!';
+              }
+            }
+          ]
+        };
+      }
+
+      if (type === 'heat') {
+        return {
+          type: 'heat', icon: '☀️', title: 'Calor Intenso no Sertão!',
+          text: 'O sol está fortíssimo neste trecho e a temperatura subiu muito.',
+          choices: [
+            {
+              title: up.fridge ? '❄️ Usar potência máxima do Baú Refrigerado' : 'Parar na sombra e checar a carga',
+              desc: up.fridge ? 'Sem atraso e carga 100% protegida!' : '+1,2h • Protege cargas perecíveis do calor',
+              bonus: up.fridge,
+              apply: () => {
+                if (up.fridge) return '❄️ Seu Baú Refrigerado manteve a carga fresquinha sem perder tempo!';
+                Game.trip.elapsedHours += 1.2;
+                return 'Você parou na sombra e protegeu a carga do calor (+1,2h).';
+              }
+            },
+            {
+              title: 'Seguir direto sem parar',
+              desc: 'Sem atraso • -10% energia e risco para cargas perecíveis',
+              apply: () => {
+                Game.state.energyPct = Math.max(0, Game.state.energyPct - 10);
+                if (f.kind === 'perecivel' && !up.fridge) {
+                  Game.trip.cargoIntegrity = Math.max(25, Game.trip.cargoIntegrity - 18);
+                  return 'O calor afetou parte da carga perecível (-18%) e cansou o motorista.';
+                }
+                return 'Você cruzou o trecho quente sem atrasos (-10% energia).';
+              }
+            }
+          ]
+        };
+      }
+
+      if (type === 'pothole') {
+        return {
+          type: 'pothole', icon: '🕳️', title: 'Pista Esburacada!',
+          text: 'O asfalto está bem irregular neste trecho da rodovia.',
+          choices: [
+            {
+              title: 'Reduzir a velocidade e desviar',
+              desc: '+1,2h • Protege pneus e carga frágil',
+              apply: () => { Game.trip.elapsedHours += 1.2; return 'Você desviou com cuidado e tudo seguiu inteiro (+1,2h).'; }
+            },
+            {
+              title: 'Manter a velocidade',
+              desc: up.tires ? '🛞 Pneus Reforçados: apenas -4% desgaste!' : 'Sem atraso • -14% veículo e risco à carga frágil',
+              bonus: up.tires,
+              apply: () => {
+                const w = up.tires ? 4 : 14;
+                Game.state.conditionPct = Math.max(0, Game.state.conditionPct - w);
+                if (f.kind === 'fragil' && !up.tires) {
+                  Game.trip.cargoIntegrity = Math.max(25, Game.trip.cargoIntegrity - 18);
+                  return 'Os buracos sacudiram a carga frágil (-18%) e desgastaram o veículo (-14%).';
+                }
+                return up.tires ? '🛞 Pneus Reforçados absorveram o impacto (-4% desgaste)!' : 'Você ganhou tempo, mas o veículo desgastou -14%.';
+              }
+            }
+          ]
+        };
+      }
+
+      if (type === 'rain') {
+        const choices = [
+          {
+            title: 'Reduzir velocidade com farol ligado',
+            desc: '+1,4h • Total segurança para veículo e carga',
+            apply: () => { Game.trip.elapsedHours += 1.4; return 'Você dirigiu com prudência na chuva (+1,4h) e tudo ficou intacto!'; }
+          },
+          {
+            title: 'Manter o ritmo para cumprir o prazo',
+            desc: 'Sem atraso • Desgaste nos pneus e risco à carga frágil',
+            apply: () => {
+              const w = up.tires ? 4 : 10;
+              Game.state.conditionPct = Math.max(0, Game.state.conditionPct - w);
+              if (f.kind === 'fragil') {
+                Game.trip.cargoIntegrity = Math.max(25, Game.trip.cargoIntegrity - 14);
+                return `A chuva forte afetou a carga frágil (-14%) e desgastou -${w}% do veículo.`;
+              }
+              return `Você manteve o ritmo na chuva sem atrasos (veículo -${w}%).`;
+            }
+          }
+        ];
+        addGpsChoice(choices, 'O GPS encontrou uma rota alternativa mais tranquila (+0,4h).');
+        return {
+          type: 'rain', icon: '🌧️', title: 'Chuva Forte na Estrada!',
+          text: 'Uma chuva pesada deixou a pista escorregadia e reduziu a visibilidade.',
+          choices
+        };
+      }
+
+      const isWorks = type === 'works';
+      const choices = [
+        {
+          title: isWorks ? 'Seguir o desvio sinalizado' : 'Aguardar o trânsito fluir',
+          desc: '+1,5h • Seguro e sem custo extra',
+          apply: () => { Game.trip.elapsedHours += 1.5; return 'Você seguiu com segurança (+1,5h).'; }
+        },
+        {
+          title: 'Usar acesso expresso (R$ 30)',
+          desc: '+0,3h apenas • Economiza tempo',
+          apply: () => {
+            const cost = 30;
+            if (Game.state.money >= cost) Game.state.money -= cost;
+            else { Game.trip.debt += (cost - Game.state.money); Game.state.money = 0; }
+            Game.trip.spentOther += cost;
+            Game.trip.elapsedHours += 0.3;
+            return 'Você pagou R$ 30 no acesso expresso e quase não perdeu tempo!';
+          }
+        }
+      ];
+      addGpsChoice(choices, 'O GPS desviou da fila rapidamente (+0,4h, grátis)!');
+      return {
+        type: isWorks ? 'works' : 'traffic',
+        icon: isWorks ? '🚧' : '🚗',
+        title: isWorks ? 'Desvio por Obras na Pista!' : 'Trânsito Parado!',
+        text: isWorks ? 'Equipes estão reformando a rodovia à frente.' : 'O movimento está bem intenso na chegada da cidade.',
+        choices
+      };
+    }
+
+    function runCurrentLeg() {
+      const leg = Game.plannedLegs[Game.trip.legIndex];
+      if (!leg) return;
+      const road = getRoadById(leg.roadId);
+
+      if (road.toll > 0) {
+        if (Game.state.money >= road.toll) Game.state.money -= road.toll;
+        else { Game.trip.debt += (road.toll - Game.state.money); Game.state.money = 0; }
+        Game.trip.spentTolls += road.toll;
+        showMapToast(CITIES[leg.from].x, CITIES[leg.from].y, `${road.type === 'balsa' ? '⛴️ Balsa' : '🚧 Pedágio'} ${fmtMoney(road.toll)}`, 'toll');
+      }
+
+      animateLeg(leg, road);
+    }
+
+    function animateLeg(leg, road) {
+      Game.trip.isAnimating = true;
+      SoundEngine.startEngine();
+      const reverse = (road.b === leg.from);
+      const pathD = buildRoadPathD(road, reverse);
+      const tempPath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      tempPath.setAttribute('d', pathD);
+      const totalLen = tempPath.getTotalLength();
+
+      const metrics = calcLegMetrics(road, Game.state.conditionPct, Game.state.energyPct);
+      const plannedEvent = buildRegionalEvent(road, CITIES[leg.to]);
+      let eventTriggered = false;
+      let rescueTriggered = false;
+      let progress = 0;
+      let lastTime = performance.now();
+      const baseMs = Math.max(1700, Math.min(3200, 1300 + road.km * 1.35));
+      let particleTimer = 0;
+
+      const vehLayer = document.getElementById('layer-vehicle');
+
+      function step(now) {
+        const dt = Math.min(80, now - lastTime);
+        lastTime = now;
+        const duration = baseMs / Game.speedMultiplier;
+        const prev = progress;
+        progress = Math.min(1, progress + dt / duration);
+        const delta = progress - prev;
+
+        const pt = tempPath.getPointAtLength(totalLen * progress);
+        const ptAhead = tempPath.getPointAtLength(Math.min(totalLen, totalLen * progress + 4));
+        const flip = ptAhead.x < pt.x ? -1 : 1;
+        vehLayer.setAttribute('transform', `translate(${pt.x.toFixed(1)}, ${pt.y.toFixed(1)}) scale(${flip}, 1)`);
+
+        particleTimer += dt;
+        if (particleTimer > 150 / Game.speedMultiplier) {
+          particleTimer = 0;
+          spawnParticle(pt.x - flip * 16, pt.y + 8, road.type);
+        }
+
+        Game.state.fuelLiters = Math.max(0, Game.state.fuelLiters - metrics.fuelLiters * delta);
+        Game.state.conditionPct = Math.max(0, Game.state.conditionPct - metrics.wearPct * delta);
+        Game.state.energyPct = Math.max(0, Game.state.energyPct - metrics.energyUse * delta);
+        Game.trip.elapsedHours += metrics.hours * delta;
+        updateHud();
+
+        if (plannedEvent && !eventTriggered && progress >= 0.48) {
+          eventTriggered = true;
+          SoundEngine.stopEngine();
+          SoundEngine.playAlert();
+          if (plannedEvent.type === 'rain') SoundEngine.startRain();
+          showEventModal(plannedEvent, () => {
+            SoundEngine.stopRain();
+            SoundEngine.startEngine();
+            lastTime = performance.now();
+            requestAnimationFrame(step);
+          });
+          return;
+        }
+
+        if (!rescueTriggered && (Game.state.fuelLiters <= 0.2 || Game.state.conditionPct <= 0.2)) {
+          rescueTriggered = true;
+          SoundEngine.stopEngine();
+          SoundEngine.playAlert();
+          const isFuel = Game.state.fuelLiters <= 0.2;
+          const fee = Game.state.money < RESCUE_FEE ? 30 : RESCUE_FEE;
+          showSimpleModal(
+            isFuel ? '⛽' : '🔧',
+            isFuel ? 'Guincho / Socorro Emergencial' : 'Socorro Mecânico na Estrada',
+            `O Guincho levou seu veículo até ${CITIES[leg.to].name}. Taxa acessível de ${fmtMoney(fee)} e +2,0h no relógio.`,
+            [{
+              label: `Acionar Guincho (${fmtMoney(fee)})`,
+              cls: 'btn-accent',
+              onClick: () => {
+                closeModal();
+                if (Game.state.money >= fee) Game.state.money -= fee;
+                else { Game.trip.debt += (fee - Game.state.money); Game.state.money = 0; }
+                Game.trip.spentOther += fee;
+                Game.trip.elapsedHours += 2;
+                if (isFuel) Game.state.fuelLiters = Math.min(getMaxFuelLiters(), Game.state.fuelLiters + 35);
+                if (!isFuel) Game.state.conditionPct = Math.min(100, Game.state.conditionPct + 40);
+                SoundEngine.startEngine();
+                lastTime = performance.now();
+                requestAnimationFrame(step);
+              }
+            }]
+          );
+          return;
+        }
+
+        if (progress < 1) requestAnimationFrame(step);
+        else finishLeg(leg, road);
+      }
+      requestAnimationFrame(step);
+    }
+
+    function spawnParticle(x, y, roadType) {
+      const layer = document.getElementById('layer-particles');
+      if (!layer) return;
+      const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      c.setAttribute('cx', x.toFixed(1)); c.setAttribute('cy', y.toFixed(1));
+      c.setAttribute('r', roadType === 'terra' ? '4' : '3');
+      c.setAttribute('fill', roadType === 'terra' ? '#b45309' : (roadType === 'balsa' ? '#e0f2fe' : '#ffffff'));
+      c.setAttribute('opacity', '0.6');
+      layer.appendChild(c);
+      let op = 0.6, r = roadType === 'terra' ? 4 : 3;
+      function fade() {
+        op -= 0.05; r += 0.22;
+        if (op <= 0) { c.remove(); return; }
+        c.setAttribute('opacity', op.toFixed(2)); c.setAttribute('r', r.toFixed(1));
+        requestAnimationFrame(fade);
+      }
+      requestAnimationFrame(fade);
+    }
+
+    function finishLeg(leg, road) {
+      Game.trip.isAnimating = false;
+      SoundEngine.stopEngine();
+      Game.state.city = leg.to;
+      Game.state.totalKm += road.km;
+      if (!Game.state.visitedCities.includes(leg.to)) Game.state.visitedCities.push(leg.to);
+      Game.state.fuelLiters = Math.round(Game.state.fuelLiters);
+      Game.state.conditionPct = Math.round(Game.state.conditionPct);
+      Game.state.energyPct = Math.round(Game.state.energyPct);
+
+      if (Game.activeFreight.kind === 'fragil' && road.type === 'terra') {
+        const hit = Game.state.upgrades.tires ? 6 : ROAD_SPECS.terra.fragileHit;
+        Game.trip.cargoIntegrity = Math.max(25, Game.trip.cargoIntegrity - hit);
+        showMapToast(CITIES[leg.to].x, CITIES[leg.to].y, Game.state.upgrades.tires ? '🛞 Pneus protegeram a carga!' : '⚠️ Terra sacudiu carga frágil!', 'warn');
+      }
+
+      saveLocal();
+
+      if (Game.trip.legIndex >= Game.plannedLegs.length - 1) {
+        completeDelivery();
+      } else {
+        Game.trip.legIndex++;
+        const nextRoad = getRoadById(Game.plannedLegs[Game.trip.legIndex].roadId);
+        const nm = calcLegMetrics(nextRoad, Game.state.conditionPct, Game.state.energyPct);
+        const needsAlertStop = Game.state.fuelLiters < nm.fuelLiters + 12 || Game.state.conditionPct < 30 || Game.state.energyPct < 25;
+
+        if (Game.stopAtEveryCity || needsAlertStop) {
+          Game.phase = 'pitstop';
+          renderAll();
+        } else {
+          renderAll();
+          setTimeout(runCurrentLeg, 320);
+        }
+      }
+    }
+
+    function continueFromPitstop() {
+      if (Game.phase !== 'pitstop') return;
+      Game.phase = 'travel';
+      renderAll();
+      runCurrentLeg();
+    }
+
+    // -------------------------------------------------------------------------
+    // 11. FECHAMENTO DA CONTA
+    // -------------------------------------------------------------------------
+    function completeDelivery() {
+      const f = Game.activeFreight;
+      const t = Game.trip;
+      const up = Game.state.upgrades;
+      const onTime = t.elapsedHours <= f.deadlineHours;
+      const lateHours = Math.max(0, t.elapsedHours - f.deadlineHours);
+
+      let bonus = 0, interBonus = 0, penalty = 0;
+      let statusLabel = 'Entrega Perfeita!';
+      let statusClass = 'alert-good';
+      let repDelta = 0, repReason = '';
+
+      if (f.regionsCount >= 2 && onTime) {
+        interBonus = Math.round(f.payment * (f.regionsCount >= 3 ? 0.18 : 0.10));
+      }
+
+      if (onTime && t.cargoIntegrity === 100) {
+        bonus = Math.round(f.payment * 0.10);
+        repDelta = f.regionsCount >= 3 ? 0.4 : 0.3;
+        repReason = `+${repDelta.toFixed(1).replace('.', ',')} ★ Entrega no prazo com carga intacta!`;
+      } else if (onTime && t.cargoIntegrity < 100) {
+        penalty = Math.round(f.payment * ((100 - t.cargoIntegrity) / 100) * 0.45);
+        statusLabel = `No prazo, mas carga avariada (${t.cargoIntegrity}% intacta)`;
+        statusClass = 'alert-warn';
+        repDelta = -0.1;
+        repReason = '-0,1 ★ Houve avaria na carga.';
+      } else if (!onTime && f.kind === 'perecivel') {
+        const mult = up.fridge ? 0.10 : 0.30;
+        penalty = Math.round(f.payment * Math.min(0.50, mult + lateHours * (up.fridge ? 0.02 : 0.06)));
+        statusLabel = up.fridge ? 'Atrasou, mas o Baú Refrigerado protegeu a carga!' : 'Atrasou! Parte da carga perecível estragou.';
+        statusClass = up.fridge ? 'alert-warn' : 'alert-danger';
+        repDelta = up.fridge ? -0.1 : -0.3;
+        repReason = `${repDelta.toFixed(1).replace('.', ',')} ★ Atraso em carga perecível.`;
+      } else {
+        penalty = Math.round(f.payment * Math.min(0.28, 0.08 + lateHours * 0.03));
+        statusLabel = `Entrega atrasada em ${fmtHours(lateHours)}`;
+        statusClass = 'alert-warn';
+        repDelta = -0.2;
+        repReason = '-0,2 ★ Atraso reduziu a reputação.';
+      }
+
+      const oldRep = Game.state.reputation;
+      const newRep = Math.min(5.0, Math.max(1.0, Math.round((oldRep + repDelta) * 10) / 10));
+      Game.state.reputation = newRep;
+
+      const gross = Math.max(0, f.payment + bonus + interBonus - penalty);
+      Game.state.money = Math.max(0, Game.state.money + gross - t.debt);
+      Game.state.deliveries += 1;
+
+      const totalCosts = t.spentFuel + t.spentTolls + t.spentOther;
+      const netProfit = gross - totalCosts;
+      Game.state.totalProfit += netProfit;
+
+      if (netProfit > 0) SoundEngine.playCoins();
+
+      Game.lastReceipt = {
+        freight: f,
+        routeNames: getVisitedCitiesInRoute().map(id => CITIES[id].name).join(' → '),
+        elapsedHours: t.elapsedHours,
+        statusLabel, statusClass,
+        basePay: f.payment, bonus, interBonus, penalty,
+        spentFuel: t.spentFuel, spentTolls: t.spentTolls, spentOther: t.spentOther,
+        netProfit, oldRep, newRep, repReason
+      };
+
+      Game.phase = 'summary';
+      Game.sideTab = 'route';
+      saveLocal();
+      renderAll();
+    }
+
+    function nextFreight() {
+      Game.activeFreight = null;
+      Game.plannedLegs = [];
+      Game.lastReceipt = null;
+      Game.phase = 'freight';
+      Game.sideTab = 'freights';
+      rollRoadAlerts();
+      generateOffers();
+      renderAll();
+    }
+
+    // -------------------------------------------------------------------------
+    // 12. RENDERIZAÇÃO DO MAPA
+    // -------------------------------------------------------------------------
+    function renderRegionsLayer() {
+      const layer = document.getElementById('layer-regions');
+      const locksLayer = document.getElementById('layer-locks');
+      layer.innerHTML = '';
+      locksLayer.innerHTML = '';
+
+      for (const r of Object.values(REGIONS)) {
+        const unlocked = isRegionUnlocked(r.id);
+        const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+
+        const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        p.setAttribute('d', r.polygon);
+        p.setAttribute('fill', unlocked ? r.color : '#cfd8d3');
+        p.setAttribute('stroke', unlocked ? r.stroke : '#94a3b8');
+        p.setAttribute('stroke-width', '3.5');
+        p.setAttribute('stroke-linejoin', 'round');
+        p.setAttribute('opacity', unlocked ? '1' : '0.78');
+        g.appendChild(p);
+
+        const dec = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        dec.setAttribute('opacity', unlocked ? '0.68' : '0.28');
+        if (r.id === 'norte') {
+          dec.innerHTML = `
+            <path d="M125 225 Q225 185 320 215 T548 198" fill="none" stroke="#38bdf8" stroke-width="10" stroke-linecap="round"/>
+            <circle cx="195" cy="175" r="14" fill="#15803d"/><circle cx="212" cy="182" r="11" fill="#166534"/>
+            <circle cx="395" cy="145" r="15" fill="#15803d"/><circle cx="415" cy="155" r="11" fill="#166534"/>
+            <circle cx="420" cy="275" r="14" fill="#15803d"/><circle cx="438" cy="282" r="10" fill="#166534"/>
+          `;
+        } else if (r.id === 'nordeste') {
+          dec.innerHTML = `
+            <circle cx="645" cy="310" r="16" fill="#f59e0b"/>
+            <path d="M640 395 L640 375 M640 385 L633 385 L633 379 M640 382 L647 382 L647 377" stroke="#15803d" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+            <path d="M795 295 Q800 280 806 272" stroke="#92400e" stroke-width="3" fill="none"/>
+            <circle cx="807" cy="270" r="7" fill="#16a34a"/>
+          `;
+        } else if (r.id === 'centro_oeste') {
+          dec.innerHTML = `
+            <path d="M410 430 L422 415 L455 415 L467 430 Z" fill="#b45309"/>
+            <ellipse cx="355" cy="545" rx="22" ry="11" fill="#38bdf8"/>
+            <ellipse cx="378" cy="558" rx="14" ry="7" fill="#7dd3fc"/>
+          `;
+        } else if (r.id === 'sudeste') {
+          dec.innerHTML = `
+            <path d="M565 585 L585 558 L605 585 Z" fill="#5e9440"/>
+            <path d="M590 590 L608 566 L626 590 Z" fill="#4c7d32"/>
+          `;
+        } else if (r.id === 'sul') {
+          dec.innerHTML = `
+            <line x1="468" y1="742" x2="468" y2="718" stroke="#78350f" stroke-width="3.5"/>
+            <ellipse cx="468" cy="716" rx="14" ry="5" fill="#14532d"/>
+            <line x1="518" y1="765" x2="518" y2="744" stroke="#78350f" stroke-width="3.5"/>
+            <ellipse cx="518" cy="742" rx="12" ry="4.5" fill="#14532d"/>
+          `;
+        }
+        g.appendChild(dec);
+        layer.appendChild(g);
+
+        if (!unlocked) {
+          const lg = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+          lg.classList.add('lock-marker');
+          lg.addEventListener('click', () => switchSideTab('regions'));
+
+          const rx = r.lockPos.x, ry = r.lockPos.y;
+          const box = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+          box.setAttribute('x', rx - 64); box.setAttribute('y', ry - 20);
+          box.setAttribute('width', '128'); box.setAttribute('height', '40'); box.setAttribute('rx', '14');
+          box.setAttribute('fill', '#ffffff'); box.setAttribute('fill-opacity', '0.94');
+          box.setAttribute('stroke', '#64748b'); box.setAttribute('stroke-width', '2');
+          lg.appendChild(box);
+
+          const t1 = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+          t1.setAttribute('x', rx); t1.setAttribute('y', ry - 3);
+          t1.setAttribute('text-anchor', 'middle'); t1.setAttribute('font-size', '12');
+          t1.setAttribute('font-weight', '900'); t1.setAttribute('fill', '#334155');
+          t1.textContent = `🔒 ${r.name}`;
+          lg.appendChild(t1);
+
+          const t2 = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+          t2.setAttribute('x', rx); t2.setAttribute('y', ry + 13);
+          t2.setAttribute('text-anchor', 'middle'); t2.setAttribute('font-size', '10');
+          t2.setAttribute('font-weight', '800'); t2.setAttribute('fill', '#b45309');
+          t2.textContent = `${fmtMoney(r.cost)} • ${fmtRep(r.minRep)}`;
+          lg.appendChild(t2);
+
+          locksLayer.appendChild(lg);
+        }
+      }
+    }
+
+    function renderMap() {
+      renderRegionsLayer();
+      const roadsLayer = document.getElementById('layer-roads');
+      const activeLayer = document.getElementById('layer-active-route');
+      const alertsLayer = document.getElementById('layer-gps-alerts');
+      const citiesLayer = document.getElementById('layer-cities');
+      roadsLayer.innerHTML = ''; activeLayer.innerHTML = '';
+      alertsLayer.innerHTML = ''; citiesLayer.innerHTML = '';
+
+      const lastCity = getLastRouteCity();
+      const visited = getVisitedCitiesInRoute();
+
+      for (const road of ROADS) {
+        if (!isCityUnlocked(road.a) || !isCityUnlocked(road.b)) continue;
+
+        const d = buildRoadPathD(road, false);
+        const isClickable = Game.phase === 'route'
+          && lastCity !== Game.activeFreight?.dest
+          && ((road.a === lastCity && !visited.includes(road.b)) || (road.b === lastCity && !visited.includes(road.a)));
+
+        const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        if (isClickable) {
+          g.classList.add('road-clickable');
+          g.addEventListener('click', () => addRoadToRoute(road.id));
+        }
+
+        const hit = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        hit.setAttribute('d', d); hit.setAttribute('fill', 'none');
+        hit.setAttribute('stroke', 'transparent'); hit.setAttribute('stroke-width', '20');
+        g.appendChild(hit);
+
+        if (isClickable) {
+          const ring = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+          ring.setAttribute('d', d); ring.setAttribute('fill', 'none');
+          ring.setAttribute('stroke', '#38bdf8'); ring.setAttribute('stroke-width', '13');
+          ring.setAttribute('stroke-linecap', 'round'); ring.setAttribute('opacity', '0.22');
+          ring.classList.add('road-hover-ring');
+          g.appendChild(ring);
+        }
+
+        const base = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        base.setAttribute('d', d); base.setAttribute('fill', 'none'); base.setAttribute('stroke-linecap', 'round');
+        if (road.type === 'pedagio') {
+          base.setAttribute('stroke', '#0284c7'); base.setAttribute('stroke-width', '6.5');
+        } else if (road.type === 'gratuita') {
+          base.setAttribute('stroke', '#4d7369'); base.setAttribute('stroke-width', '5.5');
+          base.setAttribute('stroke-dasharray', '10 5');
+        } else if (road.type === 'balsa') {
+          base.setAttribute('stroke', '#0ea5e9'); base.setAttribute('stroke-width', '6');
+          base.setAttribute('stroke-dasharray', '6 6');
+        } else {
+          base.setAttribute('stroke', '#9a4a1c'); base.setAttribute('stroke-width', '5');
+          base.setAttribute('stroke-dasharray', '5 6');
+        }
+        g.appendChild(base);
+
+        if (road.type === 'pedagio') {
+          const center = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+          center.setAttribute('d', d); center.setAttribute('fill', 'none');
+          center.setAttribute('stroke', '#fde047'); center.setAttribute('stroke-width', '1.6');
+          center.setAttribute('stroke-dasharray', '7 7');
+          g.appendChild(center);
+        }
+        roadsLayer.appendChild(g);
+
+        if (Game.state.upgrades.gps && Game.roadAlerts[road.id]) {
+          const mid = getRoadMidpoint(road);
+          const meta = ROAD_ALERTS_META[Game.roadAlerts[road.id]];
+          const ag = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+          const ac = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          ac.setAttribute('cx', mid.x.toFixed(1)); ac.setAttribute('cy', mid.y.toFixed(1));
+          ac.setAttribute('r', '10'); ac.setAttribute('fill', '#fef3c7');
+          ac.setAttribute('stroke', '#d97706'); ac.setAttribute('stroke-width', '1.8');
+          ag.appendChild(ac);
+          const at = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+          at.setAttribute('x', mid.x.toFixed(1)); at.setAttribute('y', (mid.y + 4).toFixed(1));
+          at.setAttribute('text-anchor', 'middle'); at.setAttribute('font-size', '11');
+          at.textContent = meta.icon;
+          ag.appendChild(at);
+          alertsLayer.appendChild(ag);
+        }
+      }
+
+      for (const leg of Game.plannedLegs) {
+        const road = getRoadById(leg.roadId);
+        const d = buildRoadPathD(road, road.b === leg.from);
+        const glow = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        glow.setAttribute('d', d); glow.setAttribute('fill', 'none');
+        glow.setAttribute('stroke', '#facc15'); glow.setAttribute('stroke-width', '10');
+        glow.setAttribute('stroke-linecap', 'round'); glow.setAttribute('opacity', '0.55');
+        activeLayer.appendChild(glow);
+
+        const anim = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        anim.setAttribute('d', d); anim.setAttribute('fill', 'none');
+        anim.setAttribute('stroke', '#ea580c'); anim.setAttribute('stroke-width', '4.6');
+        anim.setAttribute('stroke-linecap', 'round'); anim.classList.add('route-animated');
+        activeLayer.appendChild(anim);
+      }
+
+      const tooltip = document.getElementById('map-tooltip');
+      for (const city of Object.values(CITIES)) {
+        if (!isCityUnlocked(city.id)) continue;
+
+        const isCurrent = city.id === Game.state.city;
+        const isDest = Game.activeFreight && city.id === Game.activeFreight.dest;
+        const isReachable = Game.phase === 'route'
+          && lastCity !== Game.activeFreight?.dest
+          && !visited.includes(city.id)
+          && Boolean(getRoadBetween(lastCity, city.id));
+
+        const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        g.classList.add('city-group');
+        g.addEventListener('click', () => addCityToRoute(city.id));
+        g.addEventListener('mouseenter', () => {
+          tooltip.textContent = `${city.name} (${city.uf}) • ⛽ ${fmtPrice(city.fuelPrice)}/L`;
+          const [vx, vy, vw, vh] = Game.currentViewBox;
+          tooltip.style.left = (((city.x - vx) / vw) * 100) + '%';
+          tooltip.style.top = (((city.y - vy) / vh) * 100) + '%';
+          tooltip.classList.remove('hidden');
+        });
+        g.addEventListener('mouseleave', () => tooltip.classList.add('hidden'));
+
+        if (isDest || isReachable) {
+          const pulse = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          pulse.setAttribute('cx', city.x); pulse.setAttribute('cy', city.y);
+          pulse.setAttribute('r', isDest ? '15' : '13'); pulse.setAttribute('fill', 'none');
+          pulse.setAttribute('stroke', isDest ? '#dc2626' : '#0284c7'); pulse.setAttribute('stroke-width', '2.8');
+          pulse.classList.add('city-pulse');
+          g.appendChild(pulse);
+        }
+
+        const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        c.setAttribute('cx', city.x); c.setAttribute('cy', city.y);
+        c.setAttribute('r', isCurrent || isDest ? '10.5' : '8.5');
+        c.setAttribute('fill', isDest ? '#dc2626' : (isCurrent ? '#1b7f53' : (visited.includes(city.id) ? '#f59e0b' : '#ffffff')));
+        c.setAttribute('stroke', '#1f2937'); c.setAttribute('stroke-width', '2.2');
+        g.appendChild(c);
+
+        if (isDest) {
+          const flag = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+          flag.setAttribute('x', city.x); flag.setAttribute('y', city.y - 14);
+          flag.setAttribute('text-anchor', 'middle'); flag.setAttribute('font-size', '14');
+          flag.textContent = '🏁';
+          g.appendChild(flag);
+        }
+
+        const labelY = city.y + 21;
+        const boxW = city.name.length * 5.6 + 10;
+        const lRect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+        lRect.setAttribute('x', (city.x - boxW / 2).toFixed(1)); lRect.setAttribute('y', (labelY - 10).toFixed(1));
+        lRect.setAttribute('width', boxW.toFixed(1)); lRect.setAttribute('height', '15'); lRect.setAttribute('rx', '5');
+        lRect.setAttribute('fill', isDest ? '#fee2e2' : '#ffffff'); lRect.setAttribute('fill-opacity', '0.92');
+        lRect.setAttribute('stroke', isDest ? '#dc2626' : '#cbd5e1'); lRect.setAttribute('stroke-width', '1');
+        g.appendChild(lRect);
+
+        const lTxt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        lTxt.setAttribute('x', city.x); lTxt.setAttribute('y', labelY + 1);
+        lTxt.setAttribute('text-anchor', 'middle'); lTxt.setAttribute('font-size', '9.5');
+        lTxt.setAttribute('font-weight', '800'); lTxt.setAttribute('fill', isDest ? '#991b1b' : '#1f2937');
+        lTxt.textContent = city.name;
+        g.appendChild(lTxt);
+
+        citiesLayer.appendChild(g);
+      }
+
+      const vehLayer = document.getElementById('layer-vehicle');
+      vehLayer.innerHTML = getVehicleSVG(Game.state.activeVehicle);
+      if (!Game.trip.isAnimating) {
+        const curr = CITIES[Game.state.city];
+        vehLayer.setAttribute('transform', `translate(${curr.x}, ${curr.y})`);
+      }
+
+      document.getElementById('hud-gps-badge').classList.toggle('hidden', !Game.state.upgrades.gps);
+
+      const tipEl = document.getElementById('map-status-tip');
+      if (Game.phase === 'freight') tipEl.textContent = '1. Escolha um frete na aba Fretes';
+      else if (Game.phase === 'route') tipEl.textContent = `2. Clique nas cidades conectadas até ${CITIES[Game.activeFreight.dest].name}`;
+      else if (Game.phase === 'travel') tipEl.textContent = '3. Na estrada! Acompanhe a viagem no mapa';
+      else if (Game.phase === 'pitstop') tipEl.textContent = `Parada em ${CITIES[Game.state.city].name}`;
+      else tipEl.textContent = '4. Entrega concluída! Veja o fechamento da conta';
+    }
+
+    // -------------------------------------------------------------------------
+    // 13. HUD E PAINEL LATERAL (5 ABAS)
+    // -------------------------------------------------------------------------
+    function updateHud() {
+      const s = Game.state;
+      const veh = getCurrentVehicle();
+      const maxL = getMaxFuelLiters();
+      const fuelPct = Math.round((s.fuelLiters / maxL) * 100);
+
+      document.getElementById('hud-money').textContent = fmtMoney(s.money);
+      document.getElementById('hud-rep').textContent = fmtRep(s.reputation);
+      document.getElementById('hud-veh').textContent = `${veh.short} (${fmtTon(veh.capacity)})`;
+      document.getElementById('btn-hud-regions').textContent = `🗺️ ${s.unlockedRegions.length}/5`;
+      document.getElementById('hud-brasil-medal').classList.toggle('hidden', s.unlockedRegions.length < 5);
+
+      document.getElementById('hud-fuel-text').textContent = `${Math.round(s.fuelLiters)}/${maxL}L`;
+      const fBar = document.getElementById('hud-fuel-bar');
+      fBar.style.width = fuelPct + '%';
+      fBar.className = 'bar-fill bar-fuel' + (fuelPct < 25 ? ' low' : '');
+
+      document.getElementById('btn-hud-sound').textContent = s.muted ? '🔇' : '🔊';
+      updateSyncBadge();
+    }
+
+    function renderSideTabs() {
+      document.querySelectorAll('.side-tab').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === Game.sideTab);
+      });
+    }
+
+    function renderServiceBox(isPitstop = false) {
+      const city = CITIES[Game.state.city];
+      const maxL = getMaxFuelLiters();
+      const missL = Math.max(0, maxL - Game.state.fuelLiters);
+      const cost20 = Math.ceil(Math.min(20, missL) * city.fuelPrice);
+      const costFull = Math.ceil(missL * city.fuelPrice);
+      const missCond = Math.max(0, 100 - Game.state.conditionPct);
+      const costRep = Math.ceil(missCond * REPAIR_COST_PER_PCT);
+      const missEnergy = Math.max(0, 100 - Game.state.energyPct);
+
+      return `
+        <div class="service-box">
+          <div class="service-header">
+            <span>⛽ ${city.name} (${city.uf}) • 🔧 ${Game.state.conditionPct}% • ⚡ ${Game.state.energyPct}%</span>
+            <span class="price-badge">${fmtPrice(city.fuelPrice)}/L</span>
+          </div>
+          <div class="btn-grid-2">
+            <button class="btn-service btn-fuel" onclick="doRefuel(20)" ${missL <= 0 ? 'disabled' : ''}>
+              ${missL <= 0 ? '⛽ Cheio' : `⛽ +20L (${fmtMoney(cost20)})`}
+            </button>
+            <button class="btn-service btn-fuel" onclick="doRefuel('full')" ${missL <= 0 ? 'disabled' : ''}>
+              ${missL <= 0 ? '⛽ 100%' : `⛽ Completar (${fmtMoney(costFull)})`}
+            </button>
+            <button class="btn-service btn-repair" onclick="doRepair()" ${missCond <= 0 ? 'disabled' : ''}>
+              ${missCond <= 0 ? '🔧 Veículo 100%' : `🔧 Revisar (${fmtMoney(costRep)})`}
+            </button>
+            <button class="btn-service btn-rest" onclick="doRest()" ${missEnergy <= 0 ? 'disabled' : ''}>
+              ${missEnergy <= 0 ? '⚡ Descansado' : `🛏️ Descansar (${Game.state.money >= INN_COST ? fmtMoney(INN_COST) : 'Grátis'}${isPitstop ? ',+3h' : ''})`}
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderSidePanel() {
+      const box = document.getElementById('side-content');
+      let html = '';
+
+      // ABA 1: FRETES
+      if (Game.sideTab === 'freights') {
+        const city = CITIES[Game.state.city];
+        html += renderServiceBox(false);
+        html += `
+          <div class="section-title">
+            <span>📦 Fretes em ${city.name}</span>
+            <button class="btn-secondary" style="padding:5px 9px; font-size:0.73rem;" onclick="rollRoadAlerts(); generateOffers(); renderAll();">↻ Novos</button>
+          </div>
+          <div class="freight-list">
+            ${Game.offers.map(f => {
+              const lock = getOfferLockReason(f);
+              const dest = CITIES[f.dest];
+              return `
+                <div class="freight-card ${lock ? 'locked' : (f.isVip ? 'vip' : (f.regionsCount >= 2 ? 'inter' : ''))}">
+                  <div class="freight-head">
+                    <div class="freight-name">${f.icon} ${f.product}</div>
+                    <div class="freight-pay">${fmtMoney(f.payment)}</div>
+                  </div>
+                  <div class="freight-dest">${city.name} (${city.uf}) → ${dest.name} (${dest.uf})</div>
+                  <div class="tags-row">
+                    <span class="tag ${f.tagCls}">${f.tag}</span>
+                    <span class="tag tag-time">⚖️ ${fmtTon(f.weight)}</span>
+                    <span class="tag tag-time">⏱️ ${fmtHours(f.deadlineHours)}</span>
+                    ${f.isVip ? '<span class="tag tag-vip">⭐ VIP</span>' : ''}
+                    ${f.regionsCount >= 2 ? '<span class="tag tag-inter">🌎 Inter-regional</span>' : ''}
+                  </div>
+                  ${lock
+                    ? `<div class="lock-banner"><span>🔒 ${lock}</span><button class="btn-accent" style="padding:4px 8px; font-size:0.71rem;" onclick="switchSideTab('garage')">Garagem</button></div>`
+                    : `<button class="btn-choose" onclick="chooseFreight('${f.id}')">Aceitar Frete</button>`
+                  }
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+      }
+
+      // ABA 2: ROTA / VIAGEM / FECHAMENTO
+      else if (Game.sideTab === 'route') {
+        if (Game.phase === 'freight') {
+          html += `
+            <div class="info-card" style="text-align:center; padding:18px 12px;">
+              <div style="font-size:2rem;">📦</div>
+              <strong>Nenhum frete ativo ainda</strong>
+              <p style="font-size:0.8rem; color:var(--text-muted);">Escolha uma entrega na aba Fretes para montar sua rota no mapa.</p>
+              <button class="btn-primary" style="margin-top:6px;" onclick="switchSideTab('freights')">Ver Fretes Disponíveis</button>
+            </div>
+          `;
+        } else if (Game.phase === 'route') {
+          const f = Game.activeFreight;
+          const ev = evaluateRoute();
+          const visited = getVisitedCitiesInRoute();
+
+          html += `
+            <div class="section-title">
+              <span>🗺️ Planejamento de Rota</span>
+              <button class="btn-secondary" style="padding:5px 9px; font-size:0.74rem;" onclick="backToFreights()">Trocar frete</button>
+            </div>
+            <div class="info-card">
+              <div class="info-row"><strong>${f.icon} ${f.product} (${fmtTon(f.weight)})</strong><strong style="color:#15803d;">${fmtMoney(f.payment)}</strong></div>
+              <div class="info-row"><span>${CITIES[f.origin].name} → <strong>${CITIES[f.dest].name} (${CITIES[f.dest].uf})</strong></span><span class="tag ${f.tagCls}">${f.tag}</span></div>
+            </div>
+            <div class="info-card">
+              <div style="font-size:0.74rem; font-weight:800; color:var(--text-muted);">Rota montada:</div>
+              <div class="route-chips">
+                ${visited.map((id, i) => `${i > 0 ? '<span>→</span>' : ''}<span class="chip ${id === f.dest ? 'dest' : ''}">${CITIES[id].name}</span>`).join('')}
+              </div>
+              <div class="btn-grid-3" style="margin-top:4px;">
+                <button class="btn-secondary" style="padding:6px 4px; font-size:0.72rem;" onclick="undoLeg()" ${Game.plannedLegs.length ? '' : 'disabled'}>↩ Desfazer</button>
+                <button class="btn-secondary" style="padding:6px 4px; font-size:0.72rem;" onclick="clearRoute()" ${Game.plannedLegs.length ? '' : 'disabled'}>✕ Limpar</button>
+                <button class="btn-blue" style="padding:6px 4px; font-size:0.72rem;" onclick="applySuggestedRoute()">✨ Sugerida</button>
+              </div>
+            </div>
+            <div class="info-card">
+              <div class="info-row"><span>Distância total:</span><strong>${ev.totalKm} km</strong></div>
+              <div class="info-row"><span>Tempo estimado:</span><strong style="color:${ev.totalHours > f.deadlineHours ? '#dc2626' : '#15803d'};">${fmtHours(ev.totalHours)} / ${fmtHours(f.deadlineHours)}</strong></div>
+              <div class="info-row"><span>Combustível:</span><strong style="color:${ev.totalFuelL > Game.state.fuelLiters ? '#b45309' : '#15803d'};">${Math.ceil(ev.totalFuelL)}L (Tanque: ${Math.round(Game.state.fuelLiters)}L)</strong></div>
+              <div class="info-row"><span>Pedágios / Balsas:</span><strong>${fmtMoney(ev.totalTolls)}</strong></div>
+            </div>
+            <div class="toggle-row">
+              <span>Nas cidades do caminho:</span>
+              <button class="btn-secondary" style="padding:5px 9px; font-size:0.72rem;" onclick="toggleStopMode()">
+                ${Game.stopAtEveryCity ? '🛑 Parar em cada cidade' : '⏩ Seguir direto'}
+              </button>
+            </div>
+          `;
+          if (ev.gpsAlerts.length) {
+            html += `<div class="alert-box alert-info">📡 <strong>Alertas do GPS:</strong><br>${ev.gpsAlerts.join('<br>')}</div>`;
+          }
+          html += renderServiceBox(false);
+          html += `
+            <button class="btn-primary" onclick="startTrip()" ${ev.reachesDest ? '' : 'disabled'}>
+              ${ev.reachesDest ? '🚚 Iniciar Viagem!' : `Clique no mapa até ${CITIES[f.dest].name}`}
+            </button>
+          `;
+        } else if (Game.phase === 'travel') {
+          const f = Game.activeFreight;
+          const leg = Game.plannedLegs[Game.trip.legIndex];
+          const road = getRoadById(leg.roadId);
+          const pct = Math.round(((Game.trip.legIndex + 0.5) / Game.plannedLegs.length) * 100);
+          html += `
+            <div class="section-title">
+              <span>🚚 Em Viagem!</span>
+              <button class="btn-secondary" style="padding:5px 9px; font-size:0.74rem;" onclick="toggleSpeed()">Velocidade: ${Game.speedMultiplier}x</button>
+            </div>
+            <div class="bar-track" style="height:9px;"><div class="bar-fill bar-cond" style="width:${pct}%"></div></div>
+            <div class="info-card">
+              <div class="info-row"><span>Trecho ${Game.trip.legIndex + 1}/${Game.plannedLegs.length}:</span><strong>${CITIES[leg.from].name} → ${CITIES[leg.to].name}</strong></div>
+              <div class="info-row"><span>Rodovia:</span><strong>${road.name} (${road.km} km)</strong></div>
+              <div class="info-row"><span>Relógio:</span><strong>${fmtHours(Game.trip.elapsedHours)} / ${fmtHours(f.deadlineHours)}</strong></div>
+              <div class="info-row"><span>Condição da carga:</span><strong>${Game.trip.cargoIntegrity}% intacta</strong></div>
+            </div>
+            <div class="toggle-row">
+              <span>Paradas:</span>
+              <button class="btn-secondary" style="padding:5px 9px; font-size:0.72rem;" onclick="toggleStopMode()">
+                ${Game.stopAtEveryCity ? '🛑 Parar em cada cidade' : '⏩ Seguir direto'}
+              </button>
+            </div>
+          `;
+        } else if (Game.phase === 'pitstop') {
+          const city = CITIES[Game.state.city];
+          const f = Game.activeFreight;
+          const nextLeg = Game.plannedLegs[Game.trip.legIndex];
+          const nextRoad = getRoadById(nextLeg.roadId);
+          const nm = calcLegMetrics(nextRoad, Game.state.conditionPct, Game.state.energyPct);
+          html += `
+            <div class="section-title"><span>🛑 Parada em ${city.name} (${city.uf})</span></div>
+            <div class="curiosity-box">🌎 <strong>Curiosidade (${REGIONS[city.region].name}):</strong> ${city.fact}</div>
+            <div class="info-card">
+              <div class="info-row"><span>Relógio:</span><strong style="color:${Game.trip.elapsedHours > f.deadlineHours ? '#dc2626' : '#15803d'};">${fmtHours(Game.trip.elapsedHours)} / ${fmtHours(f.deadlineHours)}</strong></div>
+              <div class="info-row"><span>Próximo trecho:</span><strong>→ ${CITIES[nextLeg.to].name} (${nextRoad.km} km)</strong></div>
+              <div class="info-row"><span>Combustível estimado:</span><strong>~${Math.ceil(nm.fuelLiters)}L</strong></div>
+            </div>
+            ${Game.state.fuelLiters < nm.fuelLiters + 5 ? `<div class="alert-box alert-danger">⛽ Abasteça aqui para evitar pane seca!</div>` : ''}
+            ${renderServiceBox(true)}
+            <button class="btn-primary" onclick="continueFromPitstop()">🚚 Seguir Viagem</button>
+          `;
+        } else if (Game.phase === 'summary' && Game.lastReceipt) {
+          const r = Game.lastReceipt;
+          html += `
+            <div class="section-title"><span>📋 Fechamento da Conta</span></div>
+            <div class="alert-box ${r.statusClass}">${r.statusLabel}</div>
+            <div class="receipt-box">
+              <div style="font-size:0.85rem; font-weight:900;">${r.freight.icon} ${r.freight.product} (${fmtTon(r.freight.weight)})</div>
+              <div style="font-size:0.73rem; color:var(--text-muted); font-weight:700;">${r.routeNames} • ${fmtHours(r.elapsedHours)}</div>
+              <div class="receipt-line plus"><span>(+) Frete</span><span>${fmtMoney(r.basePay)}</span></div>
+              ${r.bonus > 0 ? `<div class="receipt-line plus"><span>(+) Bônus pontualidade</span><span>${fmtMoney(r.bonus)}</span></div>` : ''}
+              ${r.interBonus > 0 ? `<div class="receipt-line plus"><span>(+) Bônus inter-regional</span><span>${fmtMoney(r.interBonus)}</span></div>` : ''}
+              ${r.penalty > 0 ? `<div class="receipt-line minus"><span>(-) Desconto atraso/avaria</span><span>-${fmtMoney(r.penalty)}</span></div>` : ''}
+              <div class="receipt-line minus"><span>(-) Combustível</span><span>-${fmtMoney(r.spentFuel)}</span></div>
+              <div class="receipt-line minus"><span>(-) Pedágios / Balsas</span><span>-${fmtMoney(r.spentTolls)}</span></div>
+              ${r.spentOther > 0 ? `<div class="receipt-line minus"><span>(-) Manutenção / Imprevistos</span><span>-${fmtMoney(r.spentOther)}</span></div>` : ''}
+              <div class="receipt-divider"></div>
+              <div class="receipt-total ${r.netProfit >= 0 ? 'pos' : 'neg'}">
+                <span>${r.netProfit >= 0 ? 'Lucro Líquido' : 'Prejuízo'}</span><span>${fmtMoney(r.netProfit)}</span>
+              </div>
+              ${r.netProfit < 0 ? `<div style="font-size:0.73rem; color:#991b1b; font-weight:700;">💡 Dica: compare pedágios e abasteça em cidades mais baratas na próxima!</div>` : ''}
+            </div>
+            <div class="rep-summary-card">
+              <div style="display:flex; justify-content:space-between; font-weight:900;">
+                <span>⭐ Reputação</span><span>${fmtRep(r.oldRep)} → ${fmtRep(r.newRep)}</span>
+              </div>
+              <div style="font-weight:700; color:#92400e;">${r.repReason}</div>
+            </div>
+            <button class="btn-primary" onclick="nextFreight()">📦 Escolher Próximo Frete</button>
+          `;
+        }
+      }
+
+      // ABA 3: GARAGEM
+      else if (Game.sideTab === 'garage') {
+        const s = Game.state;
+        html += `
+          <div class="sub-tabs">
+            <button class="sub-tab ${Game.garageSubTab === 'vehicles' ? 'active' : ''}" onclick="Game.garageSubTab='vehicles'; renderSidePanel();">🚚 Frota (${s.ownedVehicles.length}/4)</button>
+            <button class="sub-tab ${Game.garageSubTab === 'upgrades' ? 'active' : ''}" onclick="Game.garageSubTab='upgrades'; renderSidePanel();">⚙️ Melhorias</button>
+          </div>
+        `;
+        if (Game.garageSubTab === 'vehicles') {
+          html += Object.values(VEHICLES).map(v => {
+            const owned = s.ownedVehicles.includes(v.id);
+            const active = s.activeVehicle === v.id;
+            const canBuy = !owned && s.money >= v.price;
+            const tankEff = Math.round(v.tankBase * (s.upgrades.tank ? 1.50 : 1.0));
+            return `
+              <div class="garage-item ${owned ? 'owned' : ''} ${active ? 'active-veh' : ''}">
+                <div class="garage-item-top">
+                  <svg width="60" height="32" viewBox="-30 -16 60 32" style="flex-shrink:0;">${getVehicleSVG(v.id)}</svg>
+                  <div><h4>${v.name}</h4><p>${v.desc}</p></div>
+                </div>
+                <div class="veh-specs">
+                  <span class="veh-spec-pill">⚖️ até ${fmtTon(v.capacity)}</span>
+                  <span class="veh-spec-pill">⛽ ${tankEff}L</span>
+                  <span class="veh-spec-pill">⚡ ${v.speed} km/h</span>
+                </div>
+                <div class="garage-item-foot">
+                  <span class="garage-price">${owned ? (active ? '🚚 Em uso' : 'Na garagem') : fmtMoney(v.price)}</span>
+                  ${active
+                    ? '<span class="tag tag-comum">Dirigindo</span>'
+                    : owned
+                      ? `<button class="btn-blue" style="padding:6px 10px; font-size:0.76rem;" onclick="selectVehicle('${v.id}')">Usar este</button>`
+                      : `<button class="btn-accent" style="padding:6px 10px; font-size:0.76rem;" onclick="buyVehicle('${v.id}')" ${canBuy ? '' : 'disabled'}>Comprar</button>`
+                  }
+                </div>
+              </div>
+            `;
+          }).join('');
+        } else {
+          html += Object.values(UPGRADES).map(u => {
+            const owned = Boolean(s.upgrades[u.id]);
+            const canBuy = !owned && s.money >= u.price;
+            return `
+              <div class="garage-item ${owned ? 'owned' : ''}">
+                <div class="garage-item-top">
+                  <div style="font-size:1.65rem; line-height:1;">${u.icon}</div>
+                  <div><h4>${u.name}</h4><p>${u.desc}</p></div>
+                </div>
+                <div class="garage-item-foot">
+                  <span class="garage-price">${owned ? '✅ Equipado' : fmtMoney(u.price)}</span>
+                  ${owned
+                    ? '<span class="tag tag-comum">Ativo na frota</span>'
+                    : `<button class="btn-primary" style="padding:6px 11px; font-size:0.76rem;" onclick="buyUpgrade('${u.id}')" ${canBuy ? '' : 'disabled'}>Comprar</button>`
+                  }
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+      }
+
+      // ABA 4: REGIÕES
+      else if (Game.sideTab === 'regions') {
+        const s = Game.state;
+        const count = s.unlockedRegions.length;
+        html += `
+          <div class="section-title">
+            <span>🇧🇷 Regiões do Brasil</span>
+            <span class="tag tag-comum">${count}/5 abertas</span>
+          </div>
+          <div class="bar-track" style="height:9px;"><div class="bar-fill bar-cond" style="width:${(count / 5) * 100}%"></div></div>
+        `;
+        html += Object.values(REGIONS).map(r => {
+          const unlocked = isRegionUnlocked(r.id);
+          const canUnlock = !unlocked && s.money >= r.cost && s.reputation >= r.minRep;
+          const citiesStr = Object.values(CITIES).filter(c => c.region === r.id).map(c => c.name).join(', ');
+          return `
+            <div class="region-card ${unlocked ? 'unlocked' : ''}">
+              <div class="region-head">
+                <div class="region-title"><span class="region-dot" style="background:${r.color};"></span>${r.name}</div>
+                ${unlocked ? '<span class="tag tag-comum">✅ Aberta</span>' : `<span class="tag tag-time">🔒 ${fmtMoney(r.cost)} • ${fmtRep(r.minRep)}</span>`}
+              </div>
+              <div style="font-size:0.74rem; font-weight:700; color:#334155;">📍 ${citiesStr}</div>
+              <div style="font-size:0.72rem; color:var(--text-muted); font-style:italic;">💡 ${r.fact}</div>
+              ${unlocked
+                ? `<button class="btn-secondary" style="align-self:flex-start; padding:5px 9px; font-size:0.73rem;" onclick="focusCamera('${r.id}')">Focar no mapa</button>`
+                : `<button class="btn-primary" style="padding:8px 10px; font-size:0.79rem;" onclick="unlockRegion('${r.id}')" ${canUnlock ? '' : 'disabled'}>
+                     ${canUnlock ? `🔓 Desbloquear ${r.name} (${fmtMoney(r.cost)})` : `Requer ${fmtMoney(r.cost)} e ${fmtRep(r.minRep)}`}
+                   </button>`
+              }
+            </div>
+          `;
+        }).join('');
+      }
+
+      // ABA 5: DIÁRIO DA FROTA E MEDALHAS
+      else if (Game.sideTab === 'diary') {
+        const s = Game.state;
+        const medals = [
+          { icon: '📦', name: 'Primeira Entrega', desc: 'Conclua sua primeira viagem no Carga Certa.', earned: s.deliveries >= 1 },
+          { icon: '⭐', name: 'Motorista 5 Estrelas', desc: 'Alcance reputação máxima de 5,0 ★.', earned: s.reputation >= 5.0 },
+          { icon: '🚚', name: 'Frota Completa', desc: 'Tenha os 4 veículos na sua garagem.', earned: s.ownedVehicles.length >= 4 },
+          { icon: '🏆', name: 'Brasil Conectado', desc: 'Desbloqueie todas as 5 regiões do país.', earned: s.unlockedRegions.length >= 5 }
+        ];
+        html += `
+          <div class="section-title"><span>📖 Diário da Frota</span></div>
+          <div class="stats-grid">
+            <div class="stat-tile"><strong>${s.deliveries}</strong><span>Entregas</span></div>
+            <div class="stat-tile"><strong>${s.totalKm.toLocaleString('pt-BR')} km</strong><span>Percorridos</span></div>
+            <div class="stat-tile"><strong>${s.visitedCities.length}/22</strong><span>Cidades visitadas</span></div>
+            <div class="stat-tile"><strong>${fmtMoney(s.totalProfit)}</strong><span>Lucro acumulado</span></div>
+          </div>
+          <div class="section-title" style="margin-top:4px;"><span>🏅 Medalhas</span></div>
+          ${medals.map(m => `
+            <div class="medal-card ${m.earned ? 'earned' : ''}">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                <h4>${m.icon} ${m.name}</h4>
+                <span class="tag ${m.earned ? 'tag-comum' : 'tag-time'}">${m.earned ? '✅ Conquistada' : '🔒 Bloqueada'}</span>
+              </div>
+              <p>${m.desc}</p>
+            </div>
+          `).join('')}
+        `;
+      }
+
+      box.innerHTML = html;
+    }
+
+    function renderAll() {
+      updateHud();
+      renderCameraButtons();
+      renderSideTabs();
+      renderMap();
+      renderSidePanel();
+    }
+
+    // -------------------------------------------------------------------------
+    // 14. MODAIS (IMPREVISTOS, COMO JOGAR, SALVAR/EXPORTAR/IMPORTAR)
+    // -------------------------------------------------------------------------
+    function showMapToast(svgX, svgY, text, type = 'good') {
+      const layer = document.getElementById('map-toast-layer');
+      if (!layer) return;
+      const [vx, vy, vw, vh] = Game.currentViewBox;
+      const el = document.createElement('div');
+      el.className = `map-toast ${type}`;
+      el.textContent = text;
+      el.style.left = (((svgX - vx) / vw) * 100) + '%';
+      el.style.top = (((svgY - vy) / vh) * 100) + '%';
+      layer.appendChild(el);
+      setTimeout(() => el.remove(), 2300);
+    }
+
+    function closeModal() { document.getElementById('modal-overlay').classList.add('hidden'); }
+
+    function showSimpleModal(icon, title, text, actions) {
+      const card = document.getElementById('modal-card');
+      card.innerHTML = `
+        <div class="modal-icon">${icon}</div>
+        <h2 class="modal-title">${title}</h2>
+        <p class="modal-text">${text}</p>
+        <div class="choice-list" id="modal-actions-wrap"></div>
+      `;
+      const wrap = document.getElementById('modal-actions-wrap');
+      actions.forEach(a => {
+        const btn = document.createElement('button');
+        btn.className = a.cls || 'btn-primary';
+        btn.textContent = a.label;
+        btn.addEventListener('click', a.onClick);
+        wrap.appendChild(btn);
+      });
+      document.getElementById('modal-overlay').classList.remove('hidden');
+    }
+
+    function showEventModal(ev, onContinue) {
+      const card = document.getElementById('modal-card');
+      card.innerHTML = `
+        <div class="modal-icon">${ev.icon}</div>
+        <h2 class="modal-title">${ev.title}</h2>
+        <p class="modal-text">${ev.text}</p>
+        <div class="choice-list" id="event-choices"></div>
+      `;
+      const wrap = document.getElementById('event-choices');
+      ev.choices.forEach(ch => {
+        const btn = document.createElement('button');
+        btn.className = 'choice-btn' + (ch.bonus ? ' bonus-choice' : '');
+        btn.innerHTML = `
+          <span class="choice-btn-title">${ch.title} ${ch.bonus ? '<span class="tag tag-bonus">Equipamento</span>' : ''}</span>
+          <span class="choice-btn-desc">${ch.desc}</span>
+        `;
+        btn.addEventListener('click', () => {
+          const feedback = ch.apply();
+          updateHud();
+          saveLocal();
+          showSimpleModal('✅', 'Decisão tomada!', feedback, [
+            { label: '🚚 Continuar viagem', cls: 'btn-primary', onClick: () => { closeModal(); onContinue(); } }
+          ]);
+        });
+        wrap.appendChild(btn);
+      });
+      document.getElementById('modal-overlay').classList.remove('hidden');
+    }
+
+    function showHowToPlay() {
+      const card = document.getElementById('modal-card');
+      card.innerHTML = `
+        <div class="modal-icon">🇧🇷</div>
+        <h2 class="modal-title">Como jogar o Carga Certa</h2>
+        <div class="howto-grid">
+          <div class="howto-step">
+            <h3>1. Escolha o frete</h3>
+            <p>Veja o produto, pagamento, peso, prazo e se a carga é Comum, Frágil ou Perecível.</p>
+          </div>
+          <div class="howto-step">
+            <h3>2. Planeje a rota no mapa</h3>
+            <p>Clique nas cidades conectadas (ou use "Sugerida") comparando pedágio, distância e combustível.</p>
+          </div>
+          <div class="howto-step">
+            <h3>3. Abasteça e revise</h3>
+            <p>Confira o tanque, revise pneus/motor e descanse nas paradas para viajar com segurança.</p>
+          </div>
+          <div class="howto-step">
+            <h3>4. Decida na estrada e lucre</h3>
+            <p>Enfrente imprevistos, evolua sua frota na Garagem e conecte todas as 5 regiões do Brasil!</p>
+          </div>
+        </div>
+        <button class="btn-primary" id="btn-close-howto">Entendi, vamos jogar!</button>
+      `;
+      document.getElementById('btn-close-howto').addEventListener('click', () => {
+        Game.state.tutorialSeen = true;
+        saveLocal();
+        closeModal();
+      });
+      document.getElementById('modal-overlay').classList.remove('hidden');
+    }
+
+    function openSaveModal() {
+      const card = document.getElementById('modal-card');
+      const jsonStr = JSON.stringify(window.CargaCertaCloudSync.exportState());
+      card.innerHTML = `
+        <div class="modal-icon">💾</div>
+        <h2 class="modal-title">Salvar e Progresso — Carga Certa</h2>
+        <p class="modal-text">Seu jogo salva automaticamente neste aparelho. Você também pode copiar seu código de progresso para continuar em outro computador.</p>
+        <textarea id="save-json-area" class="json-area" aria-label="Código de progresso JSON">${jsonStr}</textarea>
+        <div id="save-feedback" class="alert-box alert-good hidden"></div>
+        <div class="btn-grid-2">
+          <button class="btn-blue" id="btn-copy-json">📋 Copiar código</button>
+          <button class="btn-primary" id="btn-import-json">📥 Importar código</button>
+        </div>
+        <div class="btn-grid-2">
+          <button class="btn-danger" id="btn-reset-career">🔄 Reiniciar carreira</button>
+          <button class="btn-secondary" onclick="closeModal()">Fechar</button>
+        </div>
+      `;
+
+      const area = document.getElementById('save-json-area');
+      const fb = document.getElementById('save-feedback');
+
+      document.getElementById('btn-copy-json').addEventListener('click', () => {
+        area.select();
+        try { document.execCommand('copy'); } catch (e) {}
+        fb.className = 'alert-box alert-good';
+        fb.textContent = '✅ Código copiado! Guarde em um lugar seguro.';
+        fb.classList.remove('hidden');
+      });
+
+      document.getElementById('btn-import-json').addEventListener('click', () => {
+        const ok = window.CargaCertaCloudSync.importState(area.value.trim());
+        fb.className = 'alert-box ' + (ok ? 'alert-good' : 'alert-danger');
+        fb.textContent = ok ? '✅ Progresso carregado com sucesso!' : '❌ Código inválido. Verifique se copiou tudo.';
+        fb.classList.remove('hidden');
+      });
+
+      document.getElementById('btn-reset-career').addEventListener('click', () => {
+        showSimpleModal('🔄', 'Reiniciar carreira do zero?',
+          'Isso vai apagar seu progresso atual e começar uma nova transportadora em São Paulo.',
+          [
+            {
+              label: 'Sim, começar do zero', cls: 'btn-danger',
+              onClick: () => {
+                localStorage.removeItem(SAVE_KEY);
+                Game.state = createInitialState();
+                Game.phase = 'freight';
+                Game.sideTab = 'freights';
+                Game.activeFreight = null;
+                Game.plannedLegs = [];
+                saveLocal();
+                rollRoadAlerts();
+                generateOffers();
+                closeModal();
+                focusCamera('sudeste');
+                renderAll();
+              }
+            },
+            { label: 'Cancelar', cls: 'btn-secondary', onClick: closeModal }
+          ]);
+      });
+
+      document.getElementById('modal-overlay').classList.remove('hidden');
+    }
+
+    // -------------------------------------------------------------------------
+    // 15. INICIALIZAÇÃO
+    // -------------------------------------------------------------------------
+    function enterGame() {
+      SoundEngine.setMuted(Game.state.muted);
+      document.getElementById('start-screen').classList.add('hidden');
+      document.getElementById('hud').classList.remove('hidden');
+      document.getElementById('main-layout').classList.remove('hidden');
+      rollRoadAlerts();
+      if (Game.offers.length === 0) generateOffers();
+      const startFocus = Game.state.unlockedRegions.length > 1 ? 'brasil' : 'sudeste';
+      Game.cameraFocus = startFocus;
+      Game.currentViewBox = startFocus === 'brasil' ? [...BRASIL_VIEWBOX] : [...REGIONS.sudeste.viewBox];
+      document.getElementById('map-svg').setAttribute('viewBox', Game.currentViewBox.join(' '));
+      renderAll();
+      if (!Game.state.tutorialSeen) showHowToPlay();
+    }
+
+    function setupStartScreen() {
+      const saved = loadLocal();
+      const btnPlay = document.getElementById('btn-start-play');
+      const btnNew = document.getElementById('btn-start-new');
+      const preview = document.getElementById('start-save-preview');
+
+      if (saved && (saved.deliveries > 0 || saved.money !== 900 || saved.unlockedRegions.length > 1 || saved.ownedVehicles.length > 1)) {
+        Game.state = saved;
+        btnPlay.textContent = 'Continuar Carreira';
+        btnNew.classList.remove('hidden');
+        preview.classList.remove('hidden');
+        document.getElementById('preview-money').textContent = fmtMoney(saved.money);
+        document.getElementById('preview-rep').textContent = fmtRep(saved.reputation);
+        document.getElementById('preview-veh').textContent = VEHICLES[saved.activeVehicle].name;
+        document.getElementById('preview-regions').textContent = `${saved.unlockedRegions.length}/5 regiões`;
+      } else {
+        Game.state = saved || createInitialState();
+        btnPlay.textContent = 'Nova Transportadora';
+        btnNew.classList.add('hidden');
+        preview.classList.add('hidden');
+      }
+    }
+
+    document.getElementById('btn-start-play').addEventListener('click', () => { saveLocal(); enterGame(); });
+    document.getElementById('btn-start-howto').addEventListener('click', showHowToPlay);
+    document.getElementById('btn-start-new').addEventListener('click', () => {
+      showSimpleModal('🔄', 'Começar Nova Transportadora?',
+        'Isso vai apagar a carreira salva neste navegador e recomeçar do zero em São Paulo.',
+        [
+          {
+            label: 'Sim, começar do zero', cls: 'btn-accent',
+            onClick: () => {
+              localStorage.removeItem(SAVE_KEY);
+              Game.state = createInitialState();
+              saveLocal();
+              closeModal();
+              enterGame();
+            }
+          },
+          { label: 'Cancelar', cls: 'btn-secondary', onClick: closeModal }
+        ]);
+    });
+
+    document.getElementById('btn-hud-regions').addEventListener('click', () => switchSideTab('regions'));
+    document.getElementById('btn-hud-horn').addEventListener('click', () => SoundEngine.playHorn());
+    document.getElementById('btn-hud-sound').addEventListener('click', () => {
+      Game.state.muted = !Game.state.muted;
+      SoundEngine.setMuted(Game.state.muted);
+      saveLocal();
+      updateHud();
+    });
+    document.getElementById('btn-hud-save').addEventListener('click', openSaveModal);
+    document.getElementById('btn-hud-howto').addEventListener('click', showHowToPlay);
+    document.getElementById('btn-zoom-in').addEventListener('click', () => zoomCamera(0.8));
+    document.getElementById('btn-zoom-out').addEventListener('click', () => zoomCamera(1.25));
+    document.getElementById('btn-zoom-center').addEventListener('click', centerOnVehicle);
+
+    window.onload = function () {
+      setupMapPan();
+      setupStartScreen();
+    };
+  </script>
+  <script>
+    // Integração CloudSync com o portal jogos.travessiaeducacao.com.br (/api/auth + /api/saves)
+    window.addEventListener('load', () => {
+      setTimeout(async () => {
+        if (window.location.protocol === 'file:' || !window.CargaCertaCloudSync) return;
+        try {
+          const authRes = await fetch('/api/auth', { credentials: 'include' });
+          if (!authRes.ok) return;
+          const authData = await authRes.json();
+          if (!authData || !authData.authenticated || !authData.user) return;
+
+          await window.CargaCertaCloudSync.connect({
+            async load() {
+              const res = await fetch('/api/saves?game=carga-certa', { credentials: 'include' });
+              if (res.status === 404) return null;
+              if (!res.ok) throw new Error('Falha ao carregar save na nuvem');
+              const json = await res.json();
+              return json && json.data ? json.data : null;
+            },
+            async save(state) {
+              const res = await fetch('/api/saves', {
+                method: 'PUT',
+                credentials: 'include',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  game: 'carga-certa',
+                  updatedAt: Date.now(),
+                  data: state
+                })
+              });
+              if (!res.ok) throw new Error('Falha ao salvar na nuvem');
+              return true;
+            }
+          });
+        } catch (e) {
+          // Mantém salvamento local funcionando normalmente caso a nuvem esteja indisponível
+        }
+      }, 0);
+    });
+  </script>
+</body>
+</html>
