@@ -243,20 +243,22 @@
 
     <!-- ================= TELA PRINCIPAL DO JOGO ================= -->
     <section id="game-screen" class="hidden parchment-world h-full w-full flex flex-col overflow-hidden">
-      <!-- TOPO MADEIRA/COURO COM FRISO BRONZE/DOURADO -->
+      <!-- TOPO MADEIRA/COURO COM FILETE DUPLO BRONZE/OURO E DIVISÓRIAS -->
       <header id="game-header" class="hud-bar-medieval shrink-0 px-2.5 sm:px-4 py-1.5">
         <div class="hud-bar-inner">
-          <!-- Esquerda: Brasão + Identidade, Era e Ano -->
-          <div class="hud-identity flex items-center gap-2 min-w-0 shrink-0">
-            <div id="hud-emblem" class="hud-emblem-crest rounded-xl bg-[#24180f] border border-[#d4a84f]/70 flex items-center justify-center shrink-0 overflow-hidden p-0.5"></div>
+          <!-- Esquerda: Brasão Escudo + Nome Nobre + Era/Dificuldade + Turno/Ano -->
+          <div class="hud-identity flex items-center gap-2.5 min-w-0 shrink-0">
+            <div id="hud-emblem" class="hud-emblem-crest hud-emblem-shield flex items-center justify-center shrink-0 overflow-hidden p-0.5"></div>
             <div class="leading-tight min-w-0">
               <div class="flex items-center gap-1.5 flex-wrap">
-                <span id="hud-civ-name" class="font-medieval font-bold text-sm sm:text-base text-[#f5d588] truncate"></span>
-                <span id="hud-era-badge" class="hud-era-badge">Era 1</span>
-                <span id="hud-diff-badge" class="hud-diff-badge">Explorador</span>
+                <span id="hud-civ-name" class="font-medieval font-bold text-sm sm:text-base text-[#f7dca0] tracking-wide truncate"></span>
+                <span class="hud-era-diff-inline">
+                  <span id="hud-era-badge" class="hud-era-badge">Era 1</span>
+                  <span class="hud-diff-wrap">(<span id="hud-diff-badge" class="hud-diff-badge">Explorador</span>)</span>
+                </span>
                 <span id="hud-challenge-badge" class="hidden challenge-badge"></span>
               </div>
-              <div class="text-[11px] text-[#e3d2b6] flex items-center gap-1.5">
+              <div class="text-[11px] text-[#e3d2b6] flex items-center gap-1.5 mt-0.5">
                 <span id="hud-turn-label" class="font-semibold text-[#fbf3e2]">Turno 1</span>
                 <span class="opacity-60">•</span>
                 <span id="hud-year" class="font-semibold text-[#f5d588]">780 d.C.</span>
@@ -266,56 +268,55 @@
             </div>
           </div>
 
-          <!-- Centro: 6 Recursos em Medalhões Legíveis -->
-          <div class="hud-resources-row">
-            <div class="hud-res-pill" title="Comida (explorar terras e caravanas)">
-              <span class="hud-res-icon">🌾</span>
-              <span id="res-food" class="hud-res-val text-emerald-300">0</span>
-              <span id="inc-food" class="hud-res-inc text-emerald-300/90">+0/t</span>
+          <span class="hud-divider" aria-hidden="true"></span>
+
+          <!-- Centro: Placa Central Chanfrada com os 6 Recursos -->
+          <div class="hud-resources-row hud-resources-plaque">
+            <div class="hud-res-cell" title="Comida (explorar terras e caravanas)">
+              <span class="hud-res-top"><span class="hud-res-icon">🌾</span><span id="res-food" class="hud-res-val text-emerald-300">0</span></span>
+              <span id="inc-food" class="hud-res-inc text-emerald-300">+0/t</span>
             </div>
-            <div class="hud-res-pill" title="Madeira (construções e evoluções)">
-              <span class="hud-res-icon">🪵</span>
-              <span id="res-wood" class="hud-res-val text-amber-200">0</span>
-              <span id="inc-wood" class="hud-res-inc text-amber-200/90">+0/t</span>
+            <div class="hud-res-cell" title="Madeira (construções e evoluções)">
+              <span class="hud-res-top"><span class="hud-res-icon">🪵</span><span id="res-wood" class="hud-res-val text-amber-200">0</span></span>
+              <span id="inc-wood" class="hud-res-inc text-amber-200">+0/t</span>
             </div>
-            <div class="hud-res-pill" title="Pedra (muralhas, Nível 2 e Maravilha)">
-              <span class="hud-res-icon">🪨</span>
-              <span id="res-stone" class="hud-res-val text-stone-200">0</span>
-              <span id="inc-stone" class="hud-res-inc text-stone-300/90">+0/t</span>
+            <div class="hud-res-cell" title="Pedra (muralhas, Nível 2 e Maravilha)">
+              <span class="hud-res-top"><span class="hud-res-icon">🪨</span><span id="res-stone" class="hud-res-val text-stone-200">0</span></span>
+              <span id="inc-stone" class="hud-res-inc text-stone-300">+0/t</span>
             </div>
-            <div class="hud-res-pill" title="Ouro (caravanas, pactos e grandes obras)">
-              <span class="hud-res-icon">🪙</span>
-              <span id="res-gold" class="hud-res-val text-[#f7d87c]">0</span>
-              <span id="inc-gold" class="hud-res-inc text-[#f7d87c]/90">+0/t</span>
+            <div class="hud-res-cell" title="Ouro (caravanas, pactos e grandes obras)">
+              <span class="hud-res-top"><span class="hud-res-icon">🪙</span><span id="res-gold" class="hud-res-val text-[#f7d87c]">0</span></span>
+              <span id="inc-gold" class="hud-res-inc text-[#f7d87c]">+0/t</span>
             </div>
-            <div class="hud-res-pill" title="Conhecimento (pesquisar invenções reais)">
-              <span class="hud-res-icon">📜</span>
-              <span id="res-knowledge" class="hud-res-val text-sky-300">0</span>
-              <span id="inc-knowledge" class="hud-res-inc text-sky-300/90">+0/t</span>
+            <div class="hud-res-cell" title="Conhecimento (pesquisar invenções reais)">
+              <span class="hud-res-top"><span class="hud-res-icon">📜</span><span id="res-knowledge" class="hud-res-val text-sky-300">0</span></span>
+              <span id="inc-knowledge" class="hud-res-inc text-sky-300">+0/t</span>
             </div>
-            <div class="hud-res-pill hud-res-defense" title="Defesa do Reino (protege nas Cruzadas)">
-              <span class="hud-res-icon">🛡️</span>
-              <span id="res-defense" class="hud-res-val text-rose-300">0</span>
+            <div class="hud-res-cell hud-res-defense-cell" title="Defesa do Reino (protege nas Cruzadas)">
+              <span class="hud-res-top"><span class="hud-res-icon">🛡️</span><span id="res-defense" class="hud-res-val text-rose-300">0</span></span>
+              <span class="hud-res-inc hud-def-sub">Defesa</span>
             </div>
           </div>
 
-          <!-- Direita: Botões Placa de Bronze (Diplomacia, Invenções, Diário e Menu) -->
+          <span class="hud-divider" aria-hidden="true"></span>
+
+          <!-- Direita: Placas Chanfradas de Bronze/Latão Envelhecido -->
           <div class="hud-actions flex items-center gap-1.5 relative shrink-0">
-            <button onclick="UI.openDiplomacyModal()" class="hud-bronze-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1">
+            <button onclick="UI.openDiplomacyModal()" class="hud-bronze-btn hud-bronze-plaque px-2.5 py-1.5 text-xs font-semibold flex items-center gap-1">
               <span>🐪</span><span class="hidden sm:inline">Diplomacia</span>
               <span id="caravan-badge" class="hidden ml-0.5 px-1.5 rounded-full bg-[#f5d588] text-[#2a1d13] text-[10px] font-extrabold">0</span>
             </button>
-            <button onclick="UI.openTechModal()" class="relative hud-bronze-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1">
+            <button onclick="UI.openTechModal()" class="relative hud-bronze-btn hud-bronze-plaque px-2.5 py-1.5 text-xs font-semibold flex items-center gap-1">
               <span>💡</span><span class="hidden sm:inline">Invenções</span>
               <span id="tech-ready-dot" class="hidden notif-dot" title="Nova invenção pronta para pesquisar!"></span>
             </button>
-            <button onclick="UI.openJournalModal()" class="hud-bronze-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1" title="Diário Histórico">
+            <button onclick="UI.openJournalModal()" class="hud-bronze-btn hud-bronze-plaque px-2.5 py-1.5 text-xs font-semibold flex items-center gap-1" title="Diário Histórico">
               <span>📖</span><span class="hidden sm:inline">Diário</span>
             </button>
 
             <!-- Menu secundário compacto (inclui Medalhas e Códice) -->
             <div class="relative">
-              <button id="btn-header-menu" onclick="UI.toggleHeaderMenu(event)" class="hud-bronze-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1" title="Mais opções">
+              <button id="btn-header-menu" onclick="UI.toggleHeaderMenu(event)" class="hud-bronze-btn hud-bronze-plaque px-2.5 py-1.5 text-xs font-semibold flex items-center gap-1" title="Mais opções">
                 <span>⚙️</span><span class="hidden md:inline">Menu</span>
               </button>
               <div id="header-menu-dropdown" class="hidden absolute right-0 mt-1.5 w-48 bg-[#2b1e14] border border-[#c89d54]/70 rounded-xl shadow-2xl p-1.5 z-50 space-y-1">
@@ -367,13 +368,13 @@
         </div>
 
         <!-- Botão discreto para reabrir a Mesa do Conselheiro quando recolhida (Tablet/Desktop) -->
-        <button id="btn-reopen-counselor" onclick="UI.toggleCounselorPanel()" class="hidden md:inline-flex counselor-reopen-btn" title="Abrir Mesa do Conselheiro">
+        <button id="btn-reopen-counselor" onclick="UI.toggleCounselorPanel()" class="hidden counselor-reopen-btn" title="Abrir Mesa do Conselheiro">
           <span>📜</span>
           <span>Conselheiro</span>
         </button>
 
-        <!-- Mesa do Conselheiro em Pergaminho Flutuante (Tablet e Desktop) -->
-        <aside id="counselor-panel-desktop" class="counselor-panel counselor-parchment hidden md:flex flex-col overflow-hidden">
+        <!-- Mesa do Conselheiro em Pergaminho Flutuante (Aberta por padrão no Desktop/Tablet) -->
+        <aside id="counselor-panel-desktop" class="counselor-panel counselor-parchment flex-col overflow-hidden">
           <img src="./assets/selo-cera-vermelho.webp" alt="" aria-hidden="true" class="counselor-wax-seal" decoding="async" onerror="this.style.display='none'" />
           <div class="counselor-title-row mb-2 shrink-0">
             <span class="font-medieval text-xs font-bold uppercase tracking-wider counselor-heading">📜 Mesa do Conselheiro</span>
@@ -403,27 +404,29 @@
           </div>
         </aside>
 
-        <!-- Medalhão Circular "Próximo Turno" (Tablet / Desktop — canto inferior direito) -->
-        <button id="btn-next-turn-desktop" onclick="Game.nextTurn()" class="turn-medallion-btn hidden md:flex" title="Avançar para o Próximo Turno">
-          <span class="turn-medallion-label">Próximo<br/>Turno</span>
+        <!-- Medalhão Circular "Próximo Turno" (Desktop / Tablet — protagonista no canto inferior direito) -->
+        <button id="btn-next-turn-desktop" onclick="Game.nextTurn()" class="turn-medallion-btn turn-medallion-desktop" title="Avançar para o Próximo Turno">
+          <span class="turn-medallion-icon" aria-hidden="true">⏳</span>
+          <span class="turn-medallion-label">PRÓXIMO<br/>TURNO</span>
           <span id="next-turn-years-desktop" class="turn-medallion-years">(+20 anos)</span>
           <span id="next-turn-alert-desktop" class="hidden royal-seal-dot" title="Invenção ou nova Era disponível!"></span>
         </button>
 
-        <!-- Medalhão Circular "Próximo Turno" (Celular — menor no canto inferior direito) -->
-        <button id="btn-next-turn-mobile" onclick="Game.nextTurn()" class="turn-medallion-btn turn-medallion-mobile flex md:hidden" title="Avançar para o Próximo Turno">
-          <span class="turn-medallion-label">Turno</span>
-          <span id="next-turn-years-mobile" class="turn-medallion-years">⏳ +20 anos</span>
+        <!-- Medalhão Circular "Próximo Turno" (Celular — compacto no canto inferior direito) -->
+        <button id="btn-next-turn-mobile" onclick="Game.nextTurn()" class="turn-medallion-btn turn-medallion-mobile" title="Avançar para o Próximo Turno">
+          <span class="turn-medallion-icon" aria-hidden="true">⏳</span>
+          <span class="turn-medallion-label">TURNO</span>
+          <span id="next-turn-years-mobile" class="turn-medallion-years">(+20 anos)</span>
           <span id="next-turn-alert-mobile" class="hidden royal-seal-dot" title="Invenção ou nova Era disponível!"></span>
         </button>
       </main>
 
-      <!-- BARRA INFERIOR FIXA (CELULAR) -->
-      <footer class="md:hidden shrink-0 mobile-wood-bar px-3 py-2 flex items-center gap-2 mobile-bottom-bar">
+      <!-- BARRA INFERIOR FIXA (SOMENTE CELULAR <= 767px) -->
+      <footer class="shrink-0 mobile-wood-bar px-3 py-2 items-center gap-2 mobile-bottom-bar">
         <button id="btn-mobile-tile" onclick="UI.openMobileTileSheet()" class="flex-1 py-2 px-2.5 rounded-xl bg-[#24180f] border border-[#c89d54]/55 text-left text-xs text-[#fbf3e2] truncate">
           🗺️ Toque num hexágono
         </button>
-        <button id="btn-advance-era-mobile" onclick="Game.advanceEra()" class="hud-bronze-btn py-2 px-2.5 rounded-xl text-xs font-bold shrink-0">
+        <button id="btn-advance-era-mobile" onclick="Game.advanceEra()" class="hud-bronze-btn hud-bronze-plaque py-2 px-2.5 text-xs font-bold shrink-0">
           ⬆️ Era
         </button>
       </footer>

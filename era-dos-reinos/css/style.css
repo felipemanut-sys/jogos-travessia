@@ -1693,6 +1693,297 @@ html, body {
   }
 }
 
+/* =========================================================================
+   SPRINT 2: POLIMENTO HUD MADEIRA/BRONZE + CONSELHEIRO + MEDALHÃO LIMPO
+   ========================================================================= */
+
+/* Garante que .hidden sempre vença classes customizadas (evita pílula vazia ao lado de Estrategista) */
+.challenge-badge.hidden,
+.counselor-reopen-btn.hidden,
+.turn-medallion-btn.hidden {
+  display: none !important;
+}
+
+/* 1. Menu Superior (HUD) estilo madeira/couro com filete duplo bronze/ouro e divisórias */
+.parchment-world .hud-bar-medieval {
+  background-color: #261a11;
+  background-image:
+    linear-gradient(180deg, rgba(60, 42, 29, 0.96) 0%, rgba(38, 26, 17, 0.98) 100%),
+    url('../assets/textura-mesa.webp');
+  background-repeat: no-repeat, repeat;
+  background-size: auto, 256px 256px;
+  border-bottom: 4px double #b8904a;
+  box-shadow: 0 5px 18px rgba(28, 17, 8, 0.48), inset 0 -1px 0 rgba(247, 220, 160, 0.28);
+}
+
+.hud-emblem-shield {
+  width: 40px;
+  height: 42px;
+  border-radius: 8px 8px 18px 18px;
+  border: 2px solid #d4a84f;
+  background: radial-gradient(circle at 50% 32%, #432e1d 0%, #1d120a 100%);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 232, 178, 0.35);
+}
+
+.hud-era-diff-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 1px 8px;
+  border-radius: 6px;
+  background: rgba(24, 15, 9, 0.72);
+  border: 1px solid rgba(184, 144, 74, 0.55);
+  font-size: 11px;
+  font-weight: 700;
+  color: #f4e2bd;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.parchment-world .hud-era-badge {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  color: #f7dca0;
+  font-size: 11px;
+}
+.hud-diff-wrap {
+  color: #d6c09a;
+  font-size: 10.5px;
+  font-weight: 600;
+}
+.parchment-world .hud-diff-badge {
+  display: inline;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  color: #a7f3d0;
+  font-size: 10.5px;
+  font-weight: 700;
+}
+
+.hud-divider {
+  display: none;
+  width: 1px;
+  height: 30px;
+  flex-shrink: 0;
+  background: linear-gradient(180deg, transparent 0%, rgba(212, 168, 79, 0.65) 50%, transparent 100%);
+}
+@media (min-width: 1024px) {
+  .hud-divider {
+    display: inline-block;
+  }
+}
+
+/* Placa central chanfrada agrupando os 6 recursos */
+.hud-resources-plaque {
+  display: flex;
+  align-items: stretch;
+  gap: 0;
+  padding: 3px 6px;
+  border-radius: 8px;
+  background: linear-gradient(180deg, #2b1d12 0%, #1c120a 100%);
+  border: 1.5px solid #b8904a;
+  box-shadow: inset 0 1px 0 rgba(255, 232, 178, 0.2), inset 0 -2px 6px rgba(0, 0, 0, 0.45), 0 2px 6px rgba(0, 0, 0, 0.28);
+  overflow-x: auto;
+  max-width: 100%;
+}
+
+.hud-res-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 1px 9px;
+  min-width: 54px;
+  border-right: 1px solid rgba(184, 144, 74, 0.26);
+  white-space: nowrap;
+}
+.hud-res-cell:last-child {
+  border-right: 0;
+}
+.hud-res-top {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  line-height: 1.1;
+}
+.hud-res-plaque-icon,
+.hud-resources-plaque .hud-res-icon {
+  font-size: 13px;
+}
+.hud-resources-plaque .hud-res-val {
+  font-size: 13.5px;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+}
+.hud-resources-plaque .hud-res-inc {
+  display: block;
+  font-size: 9.5px;
+  font-weight: 700;
+  line-height: 1.1;
+  margin-top: 1px;
+  opacity: 0.92;
+}
+.hud-res-defense-cell {
+  background: rgba(127, 29, 29, 0.2);
+  border-radius: 5px;
+}
+.hud-def-sub {
+  color: #fda4af;
+}
+
+/* Placas chanfradas de bronze/latão envelhecido para ações à direita */
+.hud-bronze-plaque {
+  border-radius: 6px;
+  background: linear-gradient(180deg, #74532e 0%, #52371c 55%, #3f2913 100%);
+  color: #fbf1da;
+  border: 1.5px solid #c99d50;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 236, 186, 0.34),
+    inset 0 -1px 0 rgba(28, 17, 7, 0.55),
+    0 2px 6px rgba(0, 0, 0, 0.34);
+  letter-spacing: 0.01em;
+}
+.hud-bronze-plaque:hover:not(:disabled) {
+  background: linear-gradient(180deg, #866037 0%, #5f4021 55%, #4a3117 100%);
+  border-color: #f5d27b;
+}
+
+/* 2. Visibilidade explícita Desktop/Tablet vs Celular (independente de tailwind.css) */
+@media (min-width: 768px) {
+  #counselor-panel-desktop.counselor-parchment {
+    display: flex;
+    bottom: 148px;
+  }
+  #btn-reopen-counselor {
+    display: inline-flex;
+  }
+  .mobile-wood-bar {
+    display: none !important;
+  }
+  .turn-medallion-desktop {
+    display: flex;
+  }
+  .turn-medallion-mobile {
+    display: none !important;
+  }
+}
+
+@media (max-width: 767px) {
+  #counselor-panel-desktop.counselor-parchment,
+  #btn-reopen-counselor {
+    display: none !important;
+  }
+  .mobile-wood-bar {
+    display: flex;
+    padding-right: 102px;
+  }
+  .turn-medallion-desktop {
+    display: none !important;
+  }
+  .turn-medallion-mobile {
+    display: flex;
+  }
+  .hud-resources-plaque {
+    padding: 2px 4px;
+  }
+  .hud-res-cell {
+    flex-direction: row;
+    gap: 3px;
+    padding: 2px 6px;
+    min-width: auto;
+  }
+  .hud-resources-plaque .hud-res-val {
+    font-size: 12px;
+  }
+  .hud-resources-plaque .hud-res-inc {
+    font-size: 9px;
+    margin-top: 0;
+  }
+  .hud-def-sub {
+    display: none !important;
+  }
+}
+
+/* 3. Medalhão Circular de Próximo Turno limpo (sem círculo marrom tampando o centro) */
+.turn-medallion-btn {
+  width: 122px;
+  height: 122px;
+  right: 18px;
+  bottom: max(14px, env(safe-area-inset-bottom));
+  background-color: transparent;
+  background-image:
+    url('../assets/medalhao-turno.webp'),
+    radial-gradient(circle at 35% 30%, #d9ac56 0%, #7a5422 65%, #3c260d 100%);
+  background-size: 100% 100%, cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  border: 0;
+  box-shadow: none;
+  filter: drop-shadow(0 8px 16px rgba(34, 21, 10, 0.52));
+  gap: 1px;
+}
+.turn-medallion-btn:hover {
+  transform: scale(1.05);
+  filter: brightness(1.07) drop-shadow(0 10px 20px rgba(34, 21, 10, 0.6)) drop-shadow(0 0 10px rgba(245, 210, 123, 0.45));
+}
+.turn-medallion-icon {
+  font-size: 15px;
+  line-height: 1;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.75));
+}
+.turn-medallion-label {
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  color: #fff6dc;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.92);
+}
+.turn-medallion-years {
+  font-size: 10.5px;
+  color: #f7d87c;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.92);
+}
+.turn-medallion-mobile {
+  width: 84px;
+  height: 84px;
+  right: 10px;
+  bottom: max(8px, env(safe-area-inset-bottom));
+}
+.turn-medallion-mobile .turn-medallion-icon {
+  font-size: 12px;
+}
+.turn-medallion-mobile .turn-medallion-label {
+  font-size: 10px;
+}
+.turn-medallion-mobile .turn-medallion-years {
+  font-size: 9px;
+}
+
+/* 4. Plaquinha clara de pergaminho "Explorar 7 🌾" + contorno bronze/sépia e contraste dos sprites */
+.hex-cell {
+  padding: 2.5px;
+}
+.hex-cell-revealed {
+  background: linear-gradient(160deg, #a87d41 0%, #6b491f 100%);
+}
+.hex-board .tile-sprite-img {
+  filter: contrast(1.05) saturate(1.1) drop-shadow(0 2px 3px rgba(24, 15, 6, 0.58));
+}
+.hex-board .tile-sprite-capital,
+.hex-board .tile-sprite-wonder {
+  filter: contrast(1.06) saturate(1.12) drop-shadow(0 3px 4px rgba(24, 15, 6, 0.65));
+}
+.hex-board .fog-explore-pill {
+  background: #f3e7cb;
+  border: 1.5px solid #8c6a3b;
+  color: #3b2816;
+  font-weight: 800;
+  font-size: 9.5px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  box-shadow: 0 2px 6px rgba(59, 40, 22, 0.28);
+}
+
 /* Respeita preferência de movimento reduzido */
 @media (prefers-reduced-motion: reduce) {
   .tile-just-revealed,

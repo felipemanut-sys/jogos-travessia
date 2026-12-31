@@ -2403,7 +2403,7 @@ const UI = {
     const yearsD = document.getElementById('next-turn-years-desktop');
     const yearsM = document.getElementById('next-turn-years-mobile');
     if (yearsD) yearsD.textContent = `(+${yearsStep} anos)`;
-    if (yearsM) yearsM.textContent = `⏳ +${yearsStep} anos`;
+    if (yearsM) yearsM.textContent = `(+${yearsStep} anos)`;
 
     let caravanHtml = '';
     if (state.caravans && state.caravans.length > 0) {
