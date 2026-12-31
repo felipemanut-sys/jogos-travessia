@@ -2355,10 +2355,499 @@
       opacity: 1;
       transform: translateX(-50%) translateY(0);
     }
+
+    /* ============================================================
+       SPRINT 2 — LAYOUT RESPONSIVO DESKTOP 2 COLUNAS + CELULAR 100DVH
+       ============================================================ */
+    html, body {
+      height: 100%;
+      overflow-x: hidden;
+    }
+
+    #app {
+      height: 100vh;
+      height: 100dvh;
+      max-height: 100vh;
+      max-height: 100dvh;
+      min-height: 100vh;
+      min-height: 100dvh;
+      overflow: hidden;
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .hud {
+      flex-shrink: 0;
+      position: relative;
+    }
+
+    .phase-tracker {
+      flex-shrink: 0;
+    }
+
+    /* Tela inicial centralizada e ajustada para caber inteira sem rolagem */
+    #app[data-screen="screen-title"] .workspace-grid,
+    #app:not([data-screen]) .workspace-grid {
+      display: none;
+    }
+
+    #screen-title.active {
+      flex: 1;
+      min-height: 0;
+      height: 100%;
+      padding: 12px 14px;
+      overflow-x: hidden;
+      overflow-y: auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #screen-title .title-card {
+      max-height: 100%;
+      overflow-y: auto;
+      padding: 18px 20px 16px;
+    }
+
+    #screen-title .title-logo-img {
+      width: min(255px, 74%);
+      max-height: 24dvh;
+      object-fit: contain;
+      margin-bottom: 6px;
+    }
+
+    #screen-title .title-card p {
+      margin-bottom: 14px;
+      font-size: 0.96rem;
+    }
+
+    #screen-title .title-actions {
+      gap: 9px;
+    }
+
+    .market-topbar-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    /* Esconder elementos exclusivos da feira aberta quando em outras fases */
+    #app:not([data-screen="screen-market"]) .market-topbar {
+      display: none;
+    }
+    #app:not([data-screen="screen-market"]) #customer-actor,
+    #app:not([data-screen="screen-market"]) #vendor-shout-bubble,
+    #app:not([data-screen="screen-market"]) #soldout-banner {
+      display: none !important;
+    }
+
+    .workspace-grid {
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    .stage-column,
+    .panel-column {
+      min-width: 0;
+      min-height: 0;
+    }
+
+    .panel-column > .screen {
+      display: none;
+      flex: 1;
+      min-height: 0;
+      height: 100%;
+      width: 100%;
+      max-width: 100%;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+    }
+
+    .panel-column > .screen.active {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .panel-column .phase-container {
+      flex: 1;
+      min-height: 0;
+      height: 100%;
+      width: 100%;
+      max-width: 100%;
+      margin: 0;
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .panel-column .phase-footer {
+      position: sticky;
+      bottom: 0;
+      z-index: 12;
+      margin-top: auto;
+      flex-shrink: 0;
+      background: #fffdf8;
+      border: 2.5px solid #e7e5e4;
+      box-shadow: 0 -4px 12px rgba(41, 37, 36, 0.08);
+    }
+
+    .panel-column #screen-market {
+      padding: 0;
+      gap: 0;
+    }
+
+    .panel-column .market-live-panel {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: stretch;
+      gap: 12px;
+      background: #fffdf8;
+      border: 3px solid #fde68a;
+      border-radius: 20px;
+      padding: 12px 14px;
+    }
+
+    .market-action-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* ------------------------------------------------------------
+       COMPUTADOR (telas largas a partir de 960px): 2 colunas 59% / 41%
+       ------------------------------------------------------------ */
+    @media (min-width: 960px) {
+      .workspace-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 59%) minmax(350px, 41%);
+        gap: 12px;
+        padding: 10px 12px 12px;
+        align-items: stretch;
+      }
+
+      .stage-column {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        height: 100%;
+        overflow: hidden;
+      }
+
+      .stage-column .market-topbar {
+        flex-shrink: 0;
+      }
+
+      .stage-column .plaza-stage {
+        flex: 1;
+        min-height: 0;
+        height: auto !important;
+        max-height: none;
+      }
+
+      .panel-column {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        overflow: hidden;
+      }
+
+      .panel-column .phase-container {
+        padding: 0 4px 0 0;
+      }
+
+      .panel-column .phase-header {
+        padding: 10px 14px;
+        flex-shrink: 0;
+      }
+      .panel-column .phase-header h2 {
+        font-size: 1.25rem;
+      }
+
+      .panel-column .phase-footer {
+        padding: 10px 12px;
+        border-radius: 18px;
+      }
+      .panel-column .phase-footer .btn {
+        padding: 10px 14px;
+        font-size: 0.92rem;
+      }
+
+      .panel-column .products-grid {
+        grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+        gap: 10px;
+      }
+
+      .panel-column .shop-grid {
+        grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+        gap: 10px;
+      }
+
+      .panel-column .chalkboard {
+        padding: 14px;
+      }
+
+      .panel-column .price-row {
+        grid-template-columns: 1fr;
+        gap: 8px;
+        padding: 10px 12px;
+      }
+      .panel-column .price-item-left {
+        justify-content: flex-start;
+      }
+      .panel-column .price-controls {
+        justify-content: space-between;
+      }
+      .panel-column .price-feedback {
+        flex-direction: row !important;
+        justify-content: space-between;
+        align-items: center !important;
+      }
+
+      .panel-column .summary-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
+      }
+
+      .panel-column .market-live-panel {
+        padding: 16px;
+      }
+      .panel-column .market-action-row {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .panel-column .market-action-row .live-stats {
+        margin-left: 0 !important;
+        justify-content: space-between;
+        padding: 10px 12px;
+        background: #fffaf0;
+        border: 2px solid #fde68a;
+        border-radius: 14px;
+      }
+
+      /* Tela cheia e Modo Foco aproveitam o espaço extra no desktop */
+      body.focus-mode .workspace-grid,
+      :fullscreen .workspace-grid,
+      :-webkit-full-screen .workspace-grid {
+        padding: 6px 8px 8px;
+        gap: 10px;
+        grid-template-columns: minmax(0, 60%) minmax(350px, 40%);
+      }
+      body.focus-mode .plaza-stage,
+      :fullscreen .plaza-stage,
+      :-webkit-full-screen .plaza-stage {
+        height: auto !important;
+      }
+    }
+
+    /* ------------------------------------------------------------
+       CELULAR E TABLET (< 960px): empilhamento vertical 100dvh
+       ------------------------------------------------------------ */
+    @media (max-width: 959px) {
+      .workspace-grid {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        padding: 6px 8px 8px;
+      }
+
+      /* Nas fases de lista: palco oculto para priorizar os cartões e o rodapé fixo */
+      .stage-column {
+        display: none;
+      }
+
+      /* Nas fases de venda (Feira e Xepa): palco no topo (~38%–42% da altura útil) */
+      #app[data-screen="screen-market"] .stage-column {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        flex: 0 0 auto;
+        overflow: hidden;
+      }
+
+      #app[data-screen="screen-market"] .stage-column .market-topbar {
+        padding: 6px 10px;
+        border-radius: 14px;
+        gap: 6px;
+        border-width: 2px;
+      }
+
+      #app[data-screen="screen-market"] .clock-box {
+        min-width: 150px;
+        gap: 6px;
+      }
+      #app[data-screen="screen-market"] .clock-time {
+        font-size: 1rem;
+        min-width: 48px;
+      }
+      #app[data-screen="screen-market"] .phase-badge-live {
+        font-size: 0.72rem;
+        padding: 2px 7px;
+      }
+      #app[data-screen="screen-market"] .market-topbar-actions .btn {
+        padding: 5px 9px !important;
+        font-size: 0.76rem !important;
+        min-height: 32px;
+      }
+
+      #app[data-screen="screen-market"] .stage-column .plaza-stage {
+        height: clamp(205px, 40dvh, 330px);
+        border-radius: 20px;
+        border-width: 3px;
+      }
+
+      .panel-column {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+
+      .panel-column .phase-container {
+        padding: 0 0 2px;
+        gap: 8px;
+      }
+
+      .panel-column .phase-header {
+        padding: 10px 12px;
+      }
+      .panel-column .phase-header h2 {
+        font-size: 1.15rem;
+      }
+      .panel-column .phase-hint-line {
+        font-size: 0.84rem;
+      }
+
+      .panel-column .phase-footer {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 8px;
+        padding: 8px 10px;
+        border-radius: 16px;
+      }
+      .panel-column .phase-footer .btn {
+        flex: 1 1 auto;
+        min-height: 44px;
+        padding: 9px 12px;
+        font-size: 0.9rem;
+        width: auto;
+      }
+
+      .panel-column .market-live-panel {
+        padding: 10px 12px;
+        gap: 8px;
+        border-radius: 16px;
+        border-width: 2.5px;
+      }
+      .panel-column .market-action-row {
+        justify-content: space-between;
+      }
+      .panel-column .market-action-row .btn-shout {
+        flex: 1 1 100%;
+        min-height: 46px;
+      }
+      .panel-column .market-action-row .live-stats {
+        margin-left: 0 !important;
+        width: 100%;
+        justify-content: space-around;
+        font-size: 0.86rem;
+        gap: 8px;
+      }
+
+      /* Tela cheia e Modo Foco no celular */
+      body.focus-mode .workspace-grid,
+      :fullscreen .workspace-grid,
+      :-webkit-full-screen .workspace-grid {
+        padding: 4px 6px 6px;
+        gap: 6px;
+      }
+      body.focus-mode #app[data-screen="screen-market"] .stage-column .plaza-stage,
+      :fullscreen #app[data-screen="screen-market"] .stage-column .plaza-stage,
+      :-webkit-full-screen #app[data-screen="screen-market"] .stage-column .plaza-stage {
+        height: clamp(210px, 42dvh, 360px);
+      }
+    }
+
+    /* Ajustes finos para telas muito estreitas (ex.: 360px) */
+    @media (max-width: 480px) {
+      .hud {
+        padding: 5px 6px;
+        gap: 4px;
+        min-height: 44px;
+      }
+      .hud-group {
+        gap: 4px;
+      }
+      .hud-pill {
+        padding: 3px 6px;
+        font-size: 0.72rem;
+        gap: 2px;
+        border-width: 1.5px;
+      }
+      .hud-pill.weather {
+        font-size: 0.68rem;
+        padding: 2px 5px;
+      }
+      #btn-hud-sound {
+        width: 34px;
+        height: 34px;
+        min-width: 34px;
+        padding: 0;
+        font-size: 0.95rem;
+      }
+      .btn-hud-fs {
+        padding: 4px 7px;
+        font-size: 0.78rem;
+        min-height: 34px;
+      }
+      #btn-hud-menu {
+        padding: 5px 9px;
+        font-size: 0.76rem;
+        min-height: 34px;
+      }
+      .phase-tracker {
+        padding: 4px 6px;
+        gap: 4px;
+      }
+      .phase-step {
+        padding: 2px 6px;
+        font-size: 0.68rem;
+      }
+      .phase-arrow {
+        font-size: 0.7rem;
+      }
+      .day-info-btn {
+        padding: 3px 8px;
+        font-size: 0.72rem;
+      }
+      .panel-column .phase-footer {
+        flex-direction: column;
+        align-items: stretch;
+        text-align: center;
+      }
+      .panel-column .phase-footer .btn {
+        width: 100%;
+      }
+    }
   </style>
 </head>
 <body>
-  <div id="app">
+  <div id="app" data-screen="screen-title">
     <!-- ============================================================
          BARRA SUPERIOR (HUD)
          ============================================================ -->
@@ -2420,6 +2909,65 @@
         </div>
       </div>
     </section>
+
+    <!-- Grade responsiva: 2 colunas no desktop (≥960px) / empilhada no celular -->
+    <div class="workspace-grid" id="workspace-grid">
+      <aside class="stage-column" id="stage-column" aria-label="Palco da praça">
+        <div class="market-topbar" id="market-topbar">
+          <div class="clock-box">
+            <span class="clock-time" id="market-clock">07:00</span>
+            <span class="phase-badge-live" id="market-phase-badge">Feira Aberta</span>
+            <div class="time-bar-track">
+              <div class="time-bar-fill" id="market-time-bar"></div>
+            </div>
+          </div>
+          <div class="market-topbar-actions">
+            <button class="btn btn-outline" id="btn-quick-prices" style="padding: 6px 12px; font-size: 0.84rem;">🪧 Mudar Preços</button>
+            <button class="btn btn-outline" id="btn-pause-toggle" style="padding: 6px 12px; font-size: 0.84rem;">⏸ Pausar</button>
+            <button class="btn btn-outline" id="btn-speed-toggle" style="padding: 6px 12px; font-size: 0.84rem;">Velocidade: 1x</button>
+          </div>
+        </div>
+
+        <div class="plaza-stage" id="plaza-stage">
+          <div class="plaza-svg-bg" id="market-bg-svg"></div>
+          <img class="plaza-scenario-img" id="market-scenario-img" src="./assets/cenario-manha-ensolarada.webp" alt="" aria-hidden="true" onload="this.classList.add('loaded')" onerror="this.classList.remove('loaded'); this.style.display='none';" />
+
+          <!-- Camadas vivas: Pétalas de Ipê, Passantes, Chuva e Música de Festa -->
+          <div class="petal-layer" id="petal-layer"></div>
+          <div class="bg-passerby far" id="bg-passerby-2"></div>
+          <div class="bg-passerby" id="bg-passerby"></div>
+          <div class="rain-layer" id="rain-layer"></div>
+          <div class="music-layer" id="music-layer">
+            <span class="music-note" style="left:16%; top:34%; animation-delay:0s;">🎵</span>
+            <span class="music-note" style="left:36%; top:24%; animation-delay:1.2s;">🎶</span>
+            <span class="music-note" style="left:66%; top:28%; animation-delay:2.1s;">🎵</span>
+            <span class="music-note" style="left:82%; top:36%; animation-delay:0.7s;">🎶</span>
+          </div>
+
+          <!-- Balão do Grito de Feira saindo do Feirante -->
+          <div class="vendor-shout-bubble" id="vendor-shout-bubble"></div>
+
+          <!-- Barraca SVG Dinâmica (com Feirante atrás do balcão) -->
+          <div class="stall-stage-holder" id="market-stall-holder"></div>
+
+          <!-- Cliente animado -->
+          <div class="customer-actor" id="customer-actor">
+            <div class="speech-bubble" id="customer-bubble">
+              <span id="bubble-icon"></span>
+              <span class="speech-text" id="bubble-text"></span>
+            </div>
+            <div id="customer-svg"></div>
+          </div>
+
+          <!-- Banner de tudo vendido -->
+          <div class="soldout-banner" id="soldout-banner">
+            <h3>🎉 Estoque Zerado!</h3>
+            <p style="font-weight: 700; color: #57534e; margin-top: 6px;">Tudo vendido sem nenhum desperdício! Bônus de reputação garantido.</p>
+          </div>
+        </div>
+      </aside>
+
+      <div class="panel-column" id="panel-column">
 
     <!-- ============================================================
          FASE 1 — COMPRAS DA MANHÃ
@@ -2498,59 +3046,6 @@
          FASE 3 (FEIRA) & FASE 4 (XEPA) — PALCO DA PRAÇA
          ============================================================ -->
     <section id="screen-market" class="screen">
-      <div class="market-topbar" id="market-topbar">
-        <div class="clock-box">
-          <span class="clock-time" id="market-clock">07:00</span>
-          <span class="phase-badge-live" id="market-phase-badge">Feira Aberta</span>
-          <div class="time-bar-track">
-            <div class="time-bar-fill" id="market-time-bar"></div>
-          </div>
-        </div>
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button class="btn btn-outline" id="btn-quick-prices" style="padding: 6px 12px; font-size: 0.84rem;">🪧 Mudar Preços</button>
-          <button class="btn btn-outline" id="btn-pause-toggle" style="padding: 6px 12px; font-size: 0.84rem;">⏸ Pausar</button>
-          <button class="btn btn-outline" id="btn-speed-toggle" style="padding: 6px 12px; font-size: 0.84rem;">Velocidade: 1x</button>
-        </div>
-      </div>
-
-      <div class="plaza-stage" id="plaza-stage">
-        <div class="plaza-svg-bg" id="market-bg-svg"></div>
-        <img class="plaza-scenario-img" id="market-scenario-img" src="./assets/cenario-manha-ensolarada.webp" alt="" aria-hidden="true" onload="this.classList.add('loaded')" onerror="this.classList.remove('loaded'); this.style.display='none';" />
-
-        <!-- Camadas vivas: Pétalas de Ipê, Passantes, Chuva e Música de Festa -->
-        <div class="petal-layer" id="petal-layer"></div>
-        <div class="bg-passerby far" id="bg-passerby-2"></div>
-        <div class="bg-passerby" id="bg-passerby"></div>
-        <div class="rain-layer" id="rain-layer"></div>
-        <div class="music-layer" id="music-layer">
-          <span class="music-note" style="left:16%; top:34%; animation-delay:0s;">🎵</span>
-          <span class="music-note" style="left:36%; top:24%; animation-delay:1.2s;">🎶</span>
-          <span class="music-note" style="left:66%; top:28%; animation-delay:2.1s;">🎵</span>
-          <span class="music-note" style="left:82%; top:36%; animation-delay:0.7s;">🎶</span>
-        </div>
-
-        <!-- Balão do Grito de Feira saindo do Feirante -->
-        <div class="vendor-shout-bubble" id="vendor-shout-bubble"></div>
-
-        <!-- Barraca SVG Dinâmica (com Feirante atrás do balcão) -->
-        <div class="stall-stage-holder" id="market-stall-holder"></div>
-
-        <!-- Cliente animado -->
-        <div class="customer-actor" id="customer-actor">
-          <div class="speech-bubble" id="customer-bubble">
-            <span id="bubble-icon"></span>
-            <span class="speech-text" id="bubble-text"></span>
-          </div>
-          <div id="customer-svg"></div>
-        </div>
-
-        <!-- Banner de tudo vendido -->
-        <div class="soldout-banner" id="soldout-banner">
-          <h3>🎉 Estoque Zerado!</h3>
-          <p style="font-weight: 700; color: #57534e; margin-top: 6px;">Tudo vendido sem nenhum desperdício! Bônus de reputação garantido.</p>
-        </div>
-      </div>
-
       <div class="market-live-panel">
         <div class="market-action-row">
           <button class="btn-shout" id="btn-market-shout" type="button">
@@ -2685,13 +3180,14 @@
             </table>
           </div>
 
-          <div style="display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap;">
-            <button class="btn btn-outline" id="btn-open-shop">
-              🛠️ Melhorias e Produtos
-              <span class="notify-badge" id="shop-afford-badge" style="display:none;">Novo!</span>
-            </button>
-            <button class="btn btn-primary" id="btn-next-day">Ir para o Dia 2 ☀️</button>
-          </div>
+        </div>
+
+        <div class="phase-footer">
+          <button class="btn btn-outline" id="btn-open-shop">
+            🛠️ Melhorias e Produtos
+            <span class="notify-badge" id="shop-afford-badge" style="display:none;">Novo!</span>
+          </button>
+          <button class="btn btn-primary" id="btn-next-day">Ir para o Dia 2 ☀️</button>
         </div>
       </div>
     </section>
@@ -2727,6 +3223,9 @@
         </div>
       </div>
     </section>
+
+      </div> <!-- /panel-column -->
+    </div> <!-- /workspace-grid -->
 
     <!-- ============================================================
          MODAL: NEGOCIAÇÃO (PECHINCHA COM CONTRAPROPOSTA OU PEDIDO ESPECIAL)
@@ -4656,7 +5155,37 @@
       });
     }
 
+    function syncSideStageForScreen(screenId) {
+      if (screenId === 'screen-title' || screenId === 'screen-market') return;
+      if (window.innerWidth < 960) return;
+      const stage = document.getElementById('plaza-stage');
+      if (!stage) return;
+      const isXepa = screenId === 'screen-xepa';
+      stage.classList.remove('xepa-sky', 'calorao-sky', 'chuva-sky', 'festa-active', 'busy-plaza');
+      if (isXepa) stage.classList.add('xepa-sky');
+      else if (gameState.todayWeather === 'calorao') stage.classList.add('calorao-sky');
+      else if (gameState.todayWeather === 'chuva') stage.classList.add('chuva-sky');
+      if (gameState.todayEvent === 'festa') stage.classList.add('festa-active');
+      if (gameState.reputation >= 3.4 || gameState.todayEvent === 'festa' || getLoyalCustomersCount() >= 2) {
+        stage.classList.add('busy-plaza');
+      }
+      const bg = document.getElementById('market-bg-svg');
+      if (bg) {
+        bg.innerHTML = getPlazaSceneSVG(
+          isXepa ? 'agradavel' : gameState.todayWeather,
+          gameState.todayEvent === 'festa',
+          isXepa ? 'xepa' : 'market',
+          isXepa ? 0.85 : 0.15
+        );
+      }
+      setPlazaScenarioImage(isXepa ? 'xepa' : gameState.todayWeather);
+      renderMarketStall();
+    }
+
     function showScreen(screenId) {
+      const appEl = document.getElementById('app');
+      if (appEl) appEl.dataset.screen = screenId;
+
       document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
       const target = document.getElementById(screenId);
       if (target) target.classList.add('active');
@@ -4671,6 +5200,7 @@
         if (gameState.todayWeather === 'chuva') document.body.classList.add('weather-chuva');
       }
 
+      syncSideStageForScreen(screenId);
       window.scrollTo({ top: 0, behavior: 'smooth' });
       updateHUD();
     }
