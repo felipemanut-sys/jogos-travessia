@@ -1,0 +1,2281 @@
+/* =========================================================================
+   ERA DOS REINOS — ETAPA 4 (VERSÃO FINAL COMPLETA DO PROTÓTIPO HTML)
+   ========================================================================= */
+
+// ---------- FALLBACK SEGURO DE ARMAZENAMENTO (LOCALSTORAGE + MEMÓRIA) ----------
+const SafeStorage = {
+  mem: {},
+  get(key) {
+    try {
+      return window.localStorage.getItem(key);
+    } catch (e) {
+      return this.mem[key] || null;
+    }
+  },
+  set(key, val) {
+    try {
+      window.localStorage.setItem(key, val);
+    } catch (e) {
+      this.mem[key] = val;
+    }
+  },
+  remove(key) {
+    try {
+      window.localStorage.removeItem(key);
+    } catch (e) {
+      delete this.mem[key];
+    }
+  }
+};
+
+// ---------- ÁUDIO SINTETIZADO (WEB AUDIO API COM FALLBACK SEGURO) ----------
+const Sound = {
+  ctx: null,
+  enabled: true,
+  init() {
+    try {
+      if (!this.ctx) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx) this.ctx = new AudioCtx();
+      }
+      if (this.ctx && this.ctx.state === 'suspended') {
+        this.ctx.resume();
+      }
+    } catch (e) {}
+  },
+  toggle() {
+    this.enabled = !this.enabled;
+    const icon = this.enabled ? '🔊' : '🔇';
+    const b1 = document.getElementById('btn-sound');
+    const b2 = document.getElementById('btn-sound-start');
+    const b3 = document.getElementById('btn-sound-menu');
+    if (b1) b1.textContent = icon;
+    if (b2) b2.textContent = icon;
+    if (b3) b3.textContent = this.enabled ? '🔊 Som: Ligado' : '🔇 Som: Desligado';
+    if (this.enabled) this.play('click');
+  },
+  play(type) {
+    if (!this.enabled) return;
+    try {
+      this.init();
+      if (!this.ctx) return;
+      const now = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+
+      if (type === 'click') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(520, now);
+        osc.frequency.exponentialRampToValueAtTime(340, now + 0.05);
+        gain.gain.setValueAtTime(0.05, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+        osc.start(now); osc.stop(now + 0.06);
+      } else if (type === 'explore' || type === 'caravan') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(350, now);
+        osc.frequency.exponentialRampToValueAtTime(590, now + 0.14);
+        gain.gain.setValueAtTime(0.07, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+        osc.start(now); osc.stop(now + 0.16);
+      } else if (type === 'build') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(260, now);
+        osc.frequency.setValueAtTime(390, now + 0.07);
+        gain.gain.setValueAtTime(0.09, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+        osc.start(now); osc.stop(now + 0.2);
+      } else if (type === 'era' || type === 'victory' || type === 'pact') {
+        const notes = type === 'victory' ? [440, 554, 659, 880] : [330, 440, 554];
+        notes.forEach((freq, i) => {
+          const o = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          o.type = 'triangle';
+          o.frequency.setValueAtTime(freq, now + i * 0.1);
+          g.gain.setValueAtTime(0.08, now + i * 0.1);
+          g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.1 + 0.26);
+          o.connect(g); g.connect(this.ctx.destination);
+          o.start(now + i * 0.1); o.stop(now + i * 0.1 + 0.26);
+        });
+      } else if (type === 'turn') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(380, now);
+        osc.frequency.exponentialRampToValueAtTime(480, now + 0.09);
+        gain.gain.setValueAtTime(0.05, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+        osc.start(now); osc.stop(now + 0.11);
+      }
+    } catch (e) {}
+  }
+};
+
+// ---------- CONSTANTES E DADOS HISTÓRICOS ----------
+const SAVE_KEY = 'era_dos_reinos_save_v4';
+const MEDALS_KEY = 'era_dos_reinos_medalhas_v1';
+
+const MEDALS = [
+  { id: 'cartographer', icon: '🗺️', name: 'Cartógrafo Real', desc: 'Explorar 15 ou mais territórios no mapa.' },
+  { id: 'route_master', icon: '🐪', name: 'Mestre das Rotas', desc: 'Completar 3 caravanas comerciais.' },
+  { id: 'peace_guardian', icon: '🕊️', name: 'Guardião da Paz', desc: 'Alcançar relação 85+ com ambos os vizinhos.' },
+  { id: 'house_of_sages', icon: '📚', name: 'Casa dos Sábios', desc: 'Pesquisar todas as 6 invenções históricas.' },
+  { id: 'unbreakable_wall', icon: '🛡️', name: 'Muralha Inabalável', desc: 'Atingir 30 ou mais de Defesa do Reino.' },
+  { id: 'master_architect', icon: '🏗️', name: 'Arquiteto Mestre', desc: 'Evoluir 4 construções para o Nível 2.' },
+  { id: 'wonder_builder', icon: '🏛️', name: 'Construtor de Maravilha', desc: 'Concluir a Maravilha na Era 3.' },
+  { id: 'sovereign_strategist', icon: '⚔️', name: 'Soberano Estrategista', desc: 'Vencer uma partida no modo Estrategista.' }
+];
+
+const DIFFICULTIES = {
+  explorer: {
+    id: 'explorer',
+    name: 'Explorador',
+    startMult: 1.25,
+    costMult: 0.85,
+    penaltyMult: 0.65
+  },
+  strategist: {
+    id: 'strategist',
+    name: 'Estrategista',
+    startMult: 1.0,
+    costMult: 1.0,
+    penaltyMult: 1.0
+  }
+};
+
+const CIVILIZATIONS = {
+  franks: {
+    id: 'franks',
+    name: 'Reino Franco',
+    capital: 'Aquisgrão',
+    bonusText: '+20% Comida em Fazendas e +Defesa inicial.',
+    wonderName: 'Catedral de Aquisgrão',
+    historySummary: 'O Reino Franco unificou grande parte da Europa Ocidental sob Carlos Magno, incentivou a agricultura, abriu escolas em mosteiros e ergueu a Catedral (Capela Palatina) de Aquisgrão.',
+    names: {
+      farm: 'Fazenda',
+      lumber: 'Serraria',
+      quarry: 'Pedreira',
+      market: 'Feira Medieval',
+      scholar: 'Mosteiro',
+      defense: 'Muralha e Guarnição',
+      wonder: 'Catedral de Aquisgrão'
+    },
+    emblemSvg: `<svg viewBox="0 0 40 40" class="w-6 h-6"><path d="M20 4 L34 10 V21 C34 29 27 34 20 37 C13 34 6 29 6 21 V10 Z" fill="#1d4ed8" stroke="#d4a84f" stroke-width="2"/><path d="M20 11 C22 15 22 19 20 25 C18 19 18 15 20 11 Z M13 18 C16 17 18 19 20 22 C17 22 14 21 13 18 Z M27 18 C24 17 22 19 20 22 C23 22 26 21 27 18 Z" fill="#facc15"/></svg>`
+  },
+  abbasids: {
+    id: 'abbasids',
+    name: 'Califado Abássida',
+    capital: 'Bagdá',
+    bonusText: '+25% Conhecimento em Casas da Sabedoria e desconto em Invenções.',
+    wonderName: 'Grande Casa da Sabedoria',
+    historySummary: 'Com capital na cidade circular de Bagdá, o Califado Abássida viveu a Era de Ouro Islâmica, reunindo cientistas de várias culturas na Casa da Sabedoria e conectando rotas da Ásia ao Mediterrâneo.',
+    names: {
+      farm: 'Irrigação',
+      lumber: 'Carpintaria',
+      quarry: 'Pedreira',
+      market: 'Bazar',
+      scholar: 'Casa da Sabedoria',
+      defense: 'Muralha e Guarnição',
+      wonder: 'Grande Casa da Sabedoria'
+    },
+    emblemSvg: `<svg viewBox="0 0 40 40" class="w-6 h-6"><circle cx="20" cy="20" r="15" fill="#15803d" stroke="#d4a84f" stroke-width="2"/><path d="M23 11 A9 9 0 1 0 23 29 A7 7 0 1 1 23 11 Z" fill="#facc15"/><polygon points="26,16 27.3,19 30.5,19.3 28,21.4 28.8,24.5 26,22.8 23.2,24.5 24,21.4 21.5,19.3 24.7,19" fill="#facc15"/></svg>`
+  },
+  byzantines: {
+    id: 'byzantines',
+    name: 'Império Bizantino',
+    capital: 'Constantinopla',
+    bonusText: '+25% Ouro em Mercados/Caravanas e Muralhas mais fortes.',
+    wonderName: 'Basílica de Santa Sofia',
+    historySummary: 'Herdeiro do Império Romano do Oriente, o Império Bizantino fez de Constantinopla a ponte comercial entre Europa e Ásia, protegida por muralhas lendárias e coroada pela Basílica de Santa Sofia.',
+    names: {
+      farm: 'Fazenda Imperial',
+      lumber: 'Carpintaria Naval',
+      quarry: 'Pedreira de Mármore',
+      market: 'Mercado do Bósforo',
+      scholar: 'Escola Imperial',
+      defense: 'Muralha Teodosiana',
+      wonder: 'Basílica de Santa Sofia'
+    },
+    emblemSvg: `<svg viewBox="0 0 40 40" class="w-6 h-6"><path d="M20 4 L34 10 V21 C34 29 27 34 20 37 C13 34 6 29 6 21 V10 Z" fill="#7e22ce" stroke="#d4a84f" stroke-width="2"/><rect x="18" y="10" width="4" height="20" rx="1" fill="#facc15"/><rect x="11" y="17" width="18" height="4" rx="1" fill="#facc15"/></svg>`
+  }
+};
+
+const ERAS = {
+  1: {
+    name: 'Aldeias e Reinos',
+    century: 'Séc. VIII–IX',
+    desc: 'Novos reinos se firmam na Europa enquanto Bagdá e Constantinopla lideram o saber e o comércio.',
+    requiredTechs: 2,
+    nextCost: { food: 26, wood: 22, gold: 18 }
+  },
+  2: {
+    name: 'Cidades Muradas',
+    century: 'Séc. X–XI',
+    desc: 'Feiras, guildas e rotas marítimas conectam povos e multiplicam o conhecimento.',
+    requiredTechs: 4,
+    nextCost: { food: 36, stone: 28, gold: 32 }
+  },
+  3: {
+    name: 'Grandes Rotas e Cruzadas',
+    century: 'Séc. XII–XIII',
+    desc: 'Europa, Bizâncio e o Mundo Islâmico se encontram no Oriente entre tensões, tratados e trocas culturais.',
+    requiredTechs: 0,
+    nextCost: null
+  }
+};
+
+const TERRAINS = {
+  plains: { name: 'Planície', bonus: '🌾 +2 Comida para Fazenda' },
+  forest: { name: 'Floresta', bonus: '🪵 +2 Madeira para Serraria/Oficina' },
+  mountain: { name: 'Montanha', bonus: '🪨 +2 Pedra para Pedreira • 🛡️ +2 Defesa para Muralha' },
+  river: { name: 'Rio / Oásis', bonus: '🌾 +3 Comida para Fazenda • 🪙 +2 Ouro para Mercado' }
+};
+
+const BUILDINGS = {
+  farm: {
+    id: 'farm',
+    icon: '🌾',
+    cost: { wood: 10 },
+    upgradeCost: { wood: 14, stone: 10, gold: 8 },
+    upgradeEra: 1,
+    baseYield: { food: 5 },
+    desc: 'Produz Comida para explorar terras e enviar caravanas.',
+    eraRequired: 1
+  },
+  lumber: {
+    id: 'lumber',
+    icon: '🪵',
+    cost: { food: 8 },
+    upgradeCost: { wood: 10, stone: 12, gold: 8 },
+    upgradeEra: 1,
+    baseYield: { wood: 5 },
+    desc: 'Produz Madeira para construções e reformas.',
+    eraRequired: 1
+  },
+  quarry: {
+    id: 'quarry',
+    icon: '🪨',
+    cost: { wood: 10, food: 6 },
+    upgradeCost: { wood: 14, stone: 10, gold: 10 },
+    upgradeEra: 2,
+    baseYield: { stone: 5 },
+    desc: 'Extrai Pedra para muralhas, Nível 2 e a Maravilha.',
+    eraRequired: 1
+  },
+  market: {
+    id: 'market',
+    icon: '🪙',
+    cost: { wood: 12, stone: 6 },
+    upgradeCost: { wood: 16, stone: 14, gold: 12 },
+    upgradeEra: 2,
+    baseYield: { gold: 5 },
+    desc: 'Gera Ouro para diplomacia, caravanas e grandes obras.',
+    eraRequired: 1
+  },
+  scholar: {
+    id: 'scholar',
+    icon: '📜',
+    cost: { wood: 10, stone: 10 },
+    upgradeCost: { wood: 14, stone: 16, gold: 14 },
+    upgradeEra: 2,
+    baseYield: { knowledge: 5 },
+    desc: 'Gera Conhecimento para pesquisar invenções reais.',
+    eraRequired: 1
+  },
+  defense: {
+    id: 'defense',
+    icon: '🛡️',
+    cost: { wood: 8, stone: 12 },
+    upgradeCost: { stone: 16, gold: 12 },
+    upgradeEra: 2,
+    baseYield: { defense: 8 },
+    desc: 'Aumenta a Defesa do Reino para proteger a população nas Cruzadas.',
+    eraRequired: 1
+  },
+  wonder: {
+    id: 'wonder',
+    icon: '🏛️',
+    cost: { food: 40, wood: 40, stone: 45, gold: 45 },
+    upgradeCost: null,
+    upgradeEra: 3,
+    baseYield: { knowledge: 10 },
+    desc: 'Obra máxima da sua civilização na Era 3. Conclui a partida com vitória!',
+    eraRequired: 3
+  }
+};
+
+const TECHS = [
+  {
+    id: 'heavy_plow',
+    era: 1,
+    name: 'Arado Pesado de Ferro',
+    cost: 12,
+    fact: 'O arado de ferro permitiu cultivar solos mais fundos na Europa, aumentando muito as colheitas.',
+    effectText: '+2 Comida em todas as Fazendas.'
+  },
+  {
+    id: 'watermill',
+    era: 1,
+    name: 'Moinho d’Água',
+    cost: 14,
+    fact: 'Rodas movidas pelos rios moíam grãos mais rápido e levavam água para as plantações.',
+    effectText: '+2 Comida em Rios/Oásis e +2 Madeira em Serrarias.'
+  },
+  {
+    id: 'paper',
+    era: 1,
+    name: 'Papel de Samarcanda',
+    cost: 16,
+    fact: 'Mais barato que o pergaminho, o papel chegou ao mundo islâmico no séc. VIII e espalhou livros.',
+    effectText: '+2 Conhecimento em todas as Casas da Sabedoria/Mosteiros.'
+  },
+  {
+    id: 'astrolabe',
+    era: 2,
+    name: 'Álgebra e Astrolábio',
+    cost: 20,
+    fact: 'A álgebra de Al-Khwarizmi e o astrolábio tornaram as rotas comerciais e cálculos muito mais precisos.',
+    effectText: '+30% Ouro nas Caravanas e exploração custa 7 Comida.'
+  },
+  {
+    id: 'guilds',
+    era: 2,
+    name: 'Guildas de Artesãos',
+    cost: 22,
+    fact: 'Associações de mestres e aprendizes elevaram a qualidade das construções nas cidades medievais.',
+    effectText: '-15% no custo de evolução para Nível 2 em todas as construções.'
+  },
+  {
+    id: 'wall_eng',
+    era: 2,
+    name: 'Engenharia de Muralhas',
+    cost: 24,
+    fact: 'Torres redondas e muralhas duplas protegiam as cidades durante cercos e expedições.',
+    effectText: '+4 Defesa extra em todas as Muralhas e Guarnições.'
+  }
+];
+
+const DISCOVERIES = [
+  { title: 'Ruínas romanas antigas', text: 'Blocos de pedra bem talhados de uma antiga estrada foram reaproveitados.', res: 'stone', amount: 15, icon: '🪨' },
+  { title: 'Fonte termal fértil', text: 'Uma nascente de água limpa ajudou a abastecer os celeiros da região.', res: 'food', amount: 15, icon: '🌾' },
+  { title: 'Rota antiga de seda', text: 'Viajantes deixaram mapas e moedas de troca ao passar pela fronteira.', res: 'gold', amount: 15, icon: '🪙' },
+  { title: 'Manuscrito perdido', text: 'Sábios encontraram anotações antigas de astronomia e medicina.', res: 'knowledge', amount: 12, icon: '📜' }
+];
+
+// ---------- 14 EVENTOS HISTÓRICOS REAIS ----------
+const EVENTS = [
+  {
+    id: 'abul_abbas',
+    minEra: 1,
+    title: 'Embaixada do Elefante Abul-Abbas (802)',
+    desc: 'Embaixadores chegam com presentes raros e um elefante branco para celebrar a amizade entre Ocidente e Oriente.',
+    fact: 'Em 802, o califa Harun al-Rashid enviou o elefante real Abul-Abbas como presente diplomático ao imperador Carlos Magno.',
+    choices: [
+      {
+        label: 'Receber a embaixada com festa (-8 🌾, +14 Relação, +10 🪙)',
+        apply: (s) => { s.resources.food = Math.max(0, s.resources.food - 8); Game.changeAllRelations(14); s.resources.gold += 10; return 'A diplomacia brilhou e os reinos vizinhos ficaram mais próximos!'; }
+      },
+      {
+        label: 'Retribuir com mapas e livros (+12 📜, +10 Relação)',
+        apply: (s) => { s.resources.knowledge += 12; Game.changeAllRelations(10); return 'Os presentes culturais fortaleceram a confiança mútua.'; }
+      }
+    ]
+  },
+  {
+    id: 'baghdad_classics',
+    minEra: 1,
+    title: 'Tradução dos Clássicos em Bagdá',
+    desc: 'Tradutores de várias culturas estão reunindo obras gregas, persas e indianas na Casa da Sabedoria.',
+    fact: 'Fundada pelos califas abássidas em Bagdá, a Casa da Sabedoria preservou e ampliou a ciência da Antiguidade.',
+    choices: [
+      {
+        label: 'Enviar estudiosos para colaborar (-10 🪙, +20 📜, +8 Relação)',
+        apply: (s) => { s.resources.gold = Math.max(0, s.resources.gold - 10); s.resources.knowledge += 20; Game.changeAllRelations(8); return 'A troca científica aproximou os reinos e trouxe novos livros!'; }
+      },
+      {
+        label: 'Trocar alimentos por tratados médicos (-8 🌾, +15 📜)',
+        apply: (s) => { s.resources.food = Math.max(0, s.resources.food - 8); s.resources.knowledge += 15; return 'Seus médicos aprenderam novos cuidados para a população.'; }
+      }
+    ]
+  },
+  {
+    id: 'constantinople_silk',
+    minEra: 1,
+    title: 'Comércio de Seda em Constantinopla',
+    desc: 'Oficinas imperiais e mercadores do Bósforo oferecem tecidos de seda raros em troca de parceria comercial.',
+    fact: 'Constantinopla controlava o comércio de seda no Mediterrâneo, gerando grande riqueza para o Império Bizantino.',
+    choices: [
+      {
+        label: 'Abrir entreposto de tecidos (+20 🪙, +6 Relação)',
+        apply: (s) => { s.resources.gold += 20; Game.changeAllRelations(6); return 'Os tecidos atraíram compradores de toda a região!'; }
+      },
+      {
+        label: 'Trocar ouro por pedra e madeira nobre (-10 🪙, +16 🪨, +14 🪵)',
+        apply: (s) => { s.resources.gold = Math.max(0, s.resources.gold - 10); s.resources.stone += 16; s.resources.wood += 14; return 'Materiais excelentes chegaram para suas construções.'; }
+      }
+    ]
+  },
+  {
+    id: 'fertile_flood',
+    minEra: 1,
+    title: 'Cheia Fértil dos Rios',
+    desc: 'As chuvas da estação irrigaram os vales sem causar estragos, prometendo uma colheita abundante.',
+    fact: 'Na Idade Média, boas cheias e sistemas de irrigação garantiam fartura e crescimento das vilas.',
+    choices: [
+      {
+        label: 'Encher os celeiros da capital (+22 🌾)',
+        apply: (s) => { s.resources.food += 22; return 'Os celeiros ficaram cheios para novas explorações!'; }
+      },
+      {
+        label: 'Exportar o excedente para vizinhos (+12 🌾, +12 🪙, +6 Relação)',
+        apply: (s) => { s.resources.food += 12; s.resources.gold += 12; Game.changeAllRelations(6); return 'A colheita rendeu alimento, moedas e boa vizinhança.'; }
+      }
+    ]
+  },
+  {
+    id: 'severe_drought',
+    minEra: 1,
+    title: 'Seca Severa',
+    desc: 'Meses sem chuva diminuíram as colheitas da região. O povo pede apoio do governante.',
+    fact: 'Secas prolongadas eram um grande desafio na Idade Média e exigiam bons estoques de grãos e comércio ativo.',
+    choices: [
+      {
+        label: 'Distribuir estoques dos celeiros (perde Comida, +10 📜)',
+        apply: (s) => {
+          const loss = Math.round(12 * DIFFICULTIES[s.difficulty].penaltyMult);
+          s.resources.food = Math.max(0, s.resources.food - loss);
+          s.resources.knowledge += 10;
+          return `Você abriu os celeiros (-${loss} 🌾) e manteve o povo seguro e unido.`;
+        }
+      },
+      {
+        label: 'Comprar grãos de vizinhos (-12 🪙, +16 🌾)',
+        apply: (s) => { s.resources.gold = Math.max(0, s.resources.gold - 12); s.resources.food += 16; return 'As caravanas trouxeram alimento a tempo de salvar a vila!'; }
+      }
+    ]
+  },
+  {
+    id: 'spice_caravan',
+    minEra: 1,
+    title: 'Caravana de Especiarias',
+    desc: 'Mercadores chegam trazendo canela, cravo, pimenta e mapas de terras distantes.',
+    fact: 'Especiarias vindas da Ásia eram tão valiosas na Idade Média que impulsionavam rotas comerciais por terra e mar.',
+    choices: [
+      {
+        label: 'Realizar grande feira livre (+18 🪙, +6 Relação)',
+        apply: (s) => { s.resources.gold += 18; Game.changeAllRelations(6); return 'A feira movimentou a cidade e encheu o tesouro!'; }
+      },
+      {
+        label: 'Adquirir mapas e livros raros (-8 🪙, +18 📜)',
+        apply: (s) => { s.resources.gold = Math.max(0, s.resources.gold - 8); s.resources.knowledge += 18; return 'Os novos mapas ampliaram o conhecimento dos seus sábios.'; }
+      }
+    ]
+  },
+  {
+    id: 'avicenna_medicine',
+    minEra: 2,
+    title: 'Avicena e a Medicina',
+    desc: 'O famoso Cânone da Medicina de Ibn Sina (Avicena) chega às bibliotecas, ensinando higiene e cuidados médicos.',
+    fact: 'Escrito por volta de 1025, o Cânone da Medicina de Avicena foi usado em universidades da Europa e do Oriente por séculos.',
+    choices: [
+      {
+        label: 'Traduzir e aplicar nos hospitais (-10 🪙, +18 📜, +12 🌾)',
+        apply: (s) => { s.resources.gold = Math.max(0, s.resources.gold - 10); s.resources.knowledge += 18; s.resources.food += 12; return 'A saúde da população melhorou e o saber médico avançou!'; }
+      },
+      {
+        label: 'Compartilhar cópias com vizinhos (+12 📜, +10 Relação)',
+        apply: (s) => { s.resources.knowledge += 12; Game.changeAllRelations(10); return 'Os reinos vizinhos agradeceram o gesto de cooperação científica.'; }
+      }
+    ]
+  },
+  {
+    id: 'champagne_fairs',
+    minEra: 2,
+    title: 'Feiras de Champagne',
+    desc: 'Mercadores da Europa e do Oriente se reúnem em grandes feiras para trocar tecidos, lã e especiarias.',
+    fact: 'Entre os séculos XII e XIII, as Feiras de Champagne foram o principal ponto de encontro comercial da Europa Ocidental.',
+    choices: [
+      {
+        label: 'Reduzir taxas para atrair visitantes (+20 🪙, +8 Relação)',
+        apply: (s) => { s.resources.gold += 20; Game.changeAllRelations(8); return 'A feira ficou famosa e atraiu viajantes de longe!'; }
+      },
+      {
+        label: 'Garantir segurança nas estradas (+6 🛡️, +10 🪙)',
+        apply: (s) => { s.bonusDefense += 6; s.resources.gold += 10; return 'As rotas ficaram mais seguras e sua Defesa aumentou!'; }
+      }
+    ]
+  },
+  {
+    id: 'schism_dialogue',
+    minEra: 2,
+    title: 'Cisma e Diálogo (1054)',
+    desc: 'Divergências religiosas entre Roma e Constantinopla geram tensão diplomática, mas estudiosos propõem diálogo.',
+    fact: 'Em 1054 ocorreu o Grande Cisma entre a Igreja Católica Romana e a Igreja Ortodoxa Oriental, marcando a história medieval.',
+    choices: [
+      {
+        label: 'Promover encontro de sábios e diplomatas (+12 Relação, +14 📜)',
+        apply: (s) => { Game.changeAllRelations(12); s.resources.knowledge += 14; return 'O diálogo manteve as portas abertas para o comércio e o saber.'; }
+      },
+      {
+        label: 'Reforçar a autonomia e a defesa local (+6 🛡️, +10 🪙)',
+        apply: (s) => { s.bonusDefense += 6; s.resources.gold += 10; return 'Seu reino se manteve firme e protegido em tempos incertos.'; }
+      }
+    ]
+  },
+  {
+    id: 'crusades_call',
+    minEra: 3,
+    title: 'Convocação das Cruzadas (1095)',
+    desc: 'Grandes expedições partem rumo ao Mediterrâneo Oriental. A tensão cresce nas fronteiras e exige sabedoria.',
+    fact: 'Em 1095, o Concílio de Clermont deu início às Cruzadas, um período de conflitos, mas também de intenso contato entre Europa e Oriente.',
+    choices: [
+      {
+        label: 'Reforçar muralhas e proteger a cidade (usa 🛡️ Defesa)',
+        apply: (s) => {
+          const def = Game.getTotalDefense();
+          const req = s.difficulty === 'strategist' ? 18 : 12;
+          if (def >= req || Game.hasAnyAlliance()) {
+            s.resources.stone += 12;
+            s.resources.knowledge += 10;
+            return 'Sua Defesa e acordos protegeram a população com firmeza! (+12 🪨, +10 📜)';
+          } else {
+            const loss = Math.round(14 * DIFFICULTIES[s.difficulty].penaltyMult);
+            s.resources.food = Math.max(0, s.resources.food - loss);
+            s.bonusDefense += 4;
+            return `A tensão exigiu suprimentos extras (-${loss} 🌾), mas suas muralhas foram reforçadas (+4 🛡️).`;
+          }
+        }
+      },
+      {
+        label: 'Proteger rotas de paz e abrigo para viajantes (-10 🌾, +12 Relação, +14 📜)',
+        apply: (s) => { s.resources.food = Math.max(0, s.resources.food - 10); Game.changeAllRelations(12); s.resources.knowledge += 14; return 'Sua postura diplomática garantiu abrigo e reduziu tensões.'; }
+      },
+      {
+        label: 'Enviar escolta comercial (+6 🛡️, +8 🪙)',
+        apply: (s) => { s.bonusDefense += 6; s.resources.gold += 8; return 'As estradas permaneceram seguras para os mercadores.'; }
+      }
+    ]
+  },
+  {
+    id: 'siege_and_walls',
+    minEra: 3,
+    title: 'Cerco e Muralhas',
+    desc: 'Batedores avisam que tropas rivais se aproximam de uma cidade comercial aliada. Como responder?',
+    fact: 'Muralhas bem planejadas e estoques de água e grãos eram decisivos para resistir a cercos na Idade Média.',
+    choices: [
+      {
+        label: 'Defender com a força das Muralhas (usa 🛡️ Defesa)',
+        apply: (s) => {
+          const def = Game.getTotalDefense();
+          if (def >= 20 || Game.hasAnyAlliance()) {
+            s.resources.gold += 18;
+            s.resources.stone += 10;
+            return 'Suas muralhas inabaláveis evitaram o cerco e renderam respeito! (+18 🪙, +10 🪨)';
+          } else {
+            const loss = Math.round(12 * DIFFICULTIES[s.difficulty].penaltyMult);
+            s.resources.wood = Math.max(0, s.resources.wood - loss);
+            s.bonusDefense += 4;
+            return `Você improvisou defesas (-${loss} 🪵) e reforçou a guarnição (+4 🛡️).`;
+          }
+        }
+      },
+      {
+        label: 'Negociar trégua com suprimentos (-10 🪙, +10 Relação, +4 🛡️)',
+        apply: (s) => { s.resources.gold = Math.max(0, s.resources.gold - 10); Game.changeAllRelations(10); s.bonusDefense += 4; return 'A diplomacia evitou perdas e garantiu calma na fronteira.'; }
+      }
+    ]
+  },
+  {
+    id: 'mediterranean_routes',
+    minEra: 3,
+    title: 'Rotas Marítimas do Mediterrâneo',
+    desc: 'Navios mercantes ligam portos italianos, bizantinos e árabes usando astrolábios e mapas portulanos.',
+    fact: 'As rotas marítimas do Mediterrâneo conectaram culturas durante as Cruzadas, espalhando ciência, papel e especiarias.',
+    choices: [
+      {
+        label: 'Equipar navios e caravanas (+22 🪙, +10 📜)',
+        apply: (s) => { s.resources.gold += 22; s.resources.knowledge += 10; return 'As viagens ficaram mais rápidas e lucrativas!'; }
+      },
+      {
+        label: 'Compartilhar cartas náuticas com vizinhos (+14 Relação, +16 📜)',
+        apply: (s) => { Game.changeAllRelations(14); s.resources.knowledge += 16; return 'A cartografia aproximou portos europeus, bizantinos e árabes.'; }
+      }
+    ]
+  },
+  {
+    id: 'medieval_universities',
+    minEra: 3,
+    title: 'Universidades Medievais',
+    desc: 'Mestres e estudantes se organizam em centros permanentes de ensino inspirados em Al-Qarawiyyin, Bolonha e Paris.',
+    fact: 'Al-Qarawiyyin (859), Bolonha (1088) e Paris (séc. XII) estão entre as universidades mais antigas do mundo.',
+    choices: [
+      {
+        label: 'Fundar faculdades de ciências e artes (-12 🪙, +26 📜)',
+        apply: (s) => { s.resources.gold = Math.max(0, s.resources.gold - 12); s.resources.knowledge += 26; return 'Estudantes de vários reinos vieram aprender em sua capital!'; }
+      },
+      {
+        label: 'Formar arquitetos para a Grande Maravilha (+18 🪨, +16 🪵)',
+        apply: (s) => { s.resources.stone += 18; s.resources.wood += 16; return 'Mestres construtores aceleraram as obras do reino!'; }
+      }
+    ]
+  },
+  {
+    id: 'treaty_of_jaffa',
+    minEra: 3,
+    title: 'Tratado de Jaffa (1192)',
+    desc: 'Líderes negociam uma trégua duradoura que garante passagem segura para peregrinos e comerciantes.',
+    fact: 'Em 1192, Saladino e Ricardo Coração de Leão firmaram o Tratado de Jaffa, encerrando a Terceira Cruzada por meio da diplomacia.',
+    choices: [
+      {
+        label: 'Assinar o acordo de livre passagem (+15 Relação, +18 🪙, +12 📜)',
+        apply: (s) => { Game.changeAllRelations(15); s.resources.gold += 18; s.resources.knowledge += 12; return 'A paz reabriu as rotas e trouxe prosperidade para todos!'; }
+      },
+      {
+        label: 'Apoiar o tratado mantendo muralhas atentas (+10 Relação, +6 🛡️)',
+        apply: (s) => { Game.changeAllRelations(10); s.bonusDefense += 6; return 'A trégua trouxe calma sem descuidar da proteção da cidade.'; }
+      }
+    ]
+  }
+];
+
+// ---------- SVGS INLINE ----------
+const SVG = {
+  fog(explorable) {
+    return `<svg viewBox="0 0 64 64" class="w-full h-full opacity-70 pointer-events-none">
+      <path d="M8 26 Q20 18 32 24 T56 22" fill="none" stroke="${explorable ? '#d4a853' : '#64748b'}" stroke-width="1.5" stroke-dasharray="3 3"/>
+      <path d="M12 42 Q26 35 40 42 T58 38" fill="none" stroke="${explorable ? '#d4a853' : '#475569'}" stroke-width="1.5" stroke-dasharray="2 3"/>
+      ${explorable ? `<circle cx="32" cy="32" r="10" fill="rgba(212,168,83,0.16)" stroke="#d4a853" stroke-width="1.5"/><path d="M32 25 L34.5 32 L32 39 L29.5 32 Z" fill="#ecc470"/>` : `<text x="32" y="36" text-anchor="middle" fill="#64748b" font-size="14" font-family="Cinzel, serif">?</text>`}
+    </svg>`;
+  },
+  terrainBg(type) {
+    let svg;
+    if (type === 'plains') {
+      svg = `<svg viewBox="0 0 64 64" class="w-full h-full opacity-35 absolute inset-0 pointer-events-none">
+        <path d="M8 46 Q20 40 32 46 T56 46" fill="none" stroke="#86efac" stroke-width="2"/>
+        <path d="M14 54 Q26 49 38 54 T58 54" fill="none" stroke="#86efac" stroke-width="1.5"/>
+      </svg>`;
+    } else if (type === 'forest') {
+      svg = `<svg viewBox="0 0 64 64" class="w-full h-full opacity-45 absolute inset-0 pointer-events-none">
+        <polygon points="16,46 25,22 34,46" fill="#15803d"/>
+        <polygon points="34,50 44,20 54,50" fill="#166534"/>
+        <rect x="24" y="46" width="2" height="6" fill="#78350f"/>
+        <rect x="43" y="50" width="2" height="6" fill="#78350f"/>
+      </svg>`;
+    } else if (type === 'mountain') {
+      svg = `<svg viewBox="0 0 64 64" class="w-full h-full opacity-50 absolute inset-0 pointer-events-none">
+        <polygon points="6,52 24,18 42,52" fill="#64748b"/>
+        <polygon points="24,18 19,28 24,26 29,28" fill="#f3e7cf"/>
+        <polygon points="26,52 44,24 60,52" fill="#475569"/>
+      </svg>`;
+    } else {
+      svg = `<svg viewBox="0 0 64 64" class="w-full h-full opacity-55 absolute inset-0 pointer-events-none">
+        <path d="M0 24 Q16 16 32 24 T64 24" fill="none" stroke="#7dd3fc" stroke-width="3"/>
+        <path d="M0 40 Q16 32 32 40 T64 40" fill="none" stroke="#38bdf8" stroke-width="2.5"/>
+      </svg>`;
+    }
+    return window.EraAssets
+      ? window.EraAssets.renderWithFallback(`terrain-${type}`, svg, 'w-full h-full object-cover opacity-55 absolute inset-0 pointer-events-none', type)
+      : svg;
+  },
+  cityCenter(era) {
+    let svg;
+    if (era === 1) {
+      svg = `<svg viewBox="0 0 64 64" class="w-10 h-10 sm:w-11 sm:h-11 drop-shadow">
+        <rect x="14" y="28" width="36" height="24" rx="2" fill="#c27829" stroke="#f3e7cf" stroke-width="2"/>
+        <polygon points="10,28 32,12 54,28" fill="#8c4316" stroke="#f3e7cf" stroke-width="2"/>
+        <rect x="27" y="38" width="10" height="14" rx="1" fill="#2c1608"/>
+      </svg>`;
+    } else if (era === 2) {
+      svg = `<svg viewBox="0 0 64 64" class="w-10 h-10 sm:w-11 sm:h-11 drop-shadow">
+        <rect x="12" y="24" width="40" height="28" rx="2" fill="#cbd5e1" stroke="#d4a853" stroke-width="2"/>
+        <rect x="10" y="18" width="10" height="34" fill="#94a3b8" stroke="#d4a853" stroke-width="1.5"/>
+        <rect x="44" y="18" width="10" height="34" fill="#94a3b8" stroke="#d4a853" stroke-width="1.5"/>
+        <polygon points="22,24 32,10 42,24" fill="#b45309" stroke="#d4a853" stroke-width="1.5"/>
+        <rect x="27" y="38" width="10" height="14" rx="5" fill="#0f1b24"/>
+      </svg>`;
+    } else {
+      svg = `<svg viewBox="0 0 64 64" class="w-11 h-11 drop-shadow">
+        <rect x="10" y="24" width="44" height="28" rx="2" fill="#f3e7cf" stroke="#d4a853" stroke-width="2"/>
+        <path d="M18 24 Q32 4 46 24 Z" fill="#d4a853" stroke="#fff7dc" stroke-width="1.5"/>
+        <rect x="8" y="16" width="8" height="36" fill="#cbd5e1" stroke="#d4a853" stroke-width="1.5"/>
+        <rect x="48" y="16" width="8" height="36" fill="#cbd5e1" stroke="#d4a853" stroke-width="1.5"/>
+        <rect x="26" y="36" width="12" height="16" rx="6" fill="#0f1b24"/>
+      </svg>`;
+    }
+    return window.EraAssets
+      ? window.EraAssets.renderWithFallback(`city-era-${era}`, svg, 'w-10 h-10 sm:w-11 sm:h-11 object-contain drop-shadow pointer-events-none', `Capital Era ${era}`)
+      : svg;
+  },
+  building(type, level) {
+    const lv2 = level >= 2;
+    const stroke = lv2 ? '#ecc470' : '#f3e7cf';
+    const extraTower = lv2 ? `<rect x="45" y="13" width="9" height="37" rx="1" fill="#d4a853" stroke="#fff7dc" stroke-width="1.3"/><polygon points="44,13 49.5,5 55,13" fill="#b45309"/>` : '';
+
+    const map = {
+      farm: `<svg viewBox="0 0 64 64" class="w-9 h-9 sm:w-10 sm:h-10 drop-shadow">${extraTower}<rect x="10" y="34" width="38" height="16" rx="3" fill="#eab308" stroke="${stroke}" stroke-width="2"/><path d="M14 42 H44 M20 34 V50 M30 34 V50 M38 34 V50" stroke="#a16207" stroke-width="2"/><polygon points="18,34 29,18 40,34" fill="#b45309" stroke="${stroke}" stroke-width="1.5"/></svg>`,
+      lumber: `<svg viewBox="0 0 64 64" class="w-9 h-9 sm:w-10 sm:h-10 drop-shadow">${extraTower}<rect x="12" y="30" width="36" height="20" rx="2" fill="#92400e" stroke="${stroke}" stroke-width="2"/><polygon points="8,30 30,14 52,30" fill="#78350f" stroke="${stroke}" stroke-width="1.5"/><circle cx="22" cy="42" r="4" fill="#d97706"/><circle cx="32" cy="42" r="4" fill="#d97706"/><circle cx="42" cy="42" r="4" fill="#d97706"/></svg>`,
+      quarry: `<svg viewBox="0 0 64 64" class="w-9 h-9 sm:w-10 sm:h-10 drop-shadow">${extraTower}<polygon points="10,50 24,22 42,50" fill="#94a3b8" stroke="${stroke}" stroke-width="2"/><polygon points="28,50 42,28 54,50" fill="#64748b" stroke="${stroke}" stroke-width="1.5"/><path d="M20 28 L32 18" stroke="#ecc470" stroke-width="3" stroke-linecap="round"/></svg>`,
+      market: `<svg viewBox="0 0 64 64" class="w-9 h-9 sm:w-10 sm:h-10 drop-shadow">${extraTower}<rect x="12" y="30" width="36" height="20" rx="2" fill="#f3e7cf" stroke="${stroke}" stroke-width="2"/><path d="M8 30 L14 18 H46 L52 30 Z" fill="#b84a54" stroke="#f3e7cf" stroke-width="2"/><circle cx="30" cy="40" r="5" fill="#d4a853"/></svg>`,
+      scholar: `<svg viewBox="0 0 64 64" class="w-9 h-9 sm:w-10 sm:h-10 drop-shadow">${extraTower}<rect x="12" y="28" width="36" height="22" rx="2" fill="#334155" stroke="${stroke}" stroke-width="2"/><path d="M14 28 Q30 10 46 28 Z" fill="#0284c7" stroke="${stroke}" stroke-width="2"/><rect x="25" y="36" width="10" height="14" rx="5" fill="#ecc470"/></svg>`,
+      defense: `<svg viewBox="0 0 64 64" class="w-9 h-9 sm:w-10 sm:h-10 drop-shadow">${extraTower}<rect x="14" y="20" width="32" height="32" rx="2" fill="#94a3b8" stroke="${stroke}" stroke-width="2"/><path d="M14 20 V14 H20 V20 H27 V14 H33 V20 H40 V14 H46 V20" fill="#cbd5e1" stroke="${stroke}" stroke-width="1.5"/><path d="M30 28 L38 32 V39 C38 44 34 47 30 49 C26 47 22 44 22 39 V32 Z" fill="#b84a54" stroke="#ecc470" stroke-width="1.5"/></svg>`,
+      wonder: `<svg viewBox="0 0 64 64" class="w-11 h-11 drop-shadow"><rect x="10" y="26" width="44" height="26" rx="2" fill="#f3e7cf" stroke="#b45309" stroke-width="2"/><path d="M16 26 Q32 2 48 26 Z" fill="#d4a853" stroke="#fff7dc" stroke-width="2"/><circle cx="32" cy="10" r="3" fill="#fff7dc"/><rect x="26" y="36" width="12" height="16" rx="6" fill="#78350f"/></svg>`
+    };
+    const svg = map[type] || '';
+    if (!svg) return '';
+    const lvKey = type === 'wonder' ? 1 : (lv2 ? 2 : 1);
+    const imgCls = type === 'wonder' ? 'w-11 h-11 object-contain drop-shadow pointer-events-none' : 'w-9 h-9 sm:w-10 sm:h-10 object-contain drop-shadow pointer-events-none';
+    return window.EraAssets
+      ? window.EraAssets.renderWithFallback(`building-${type}-${lvKey}`, svg, imgCls, type)
+      : svg;
+  }
+};
+
+// ---------- LÓGICA PRINCIPAL DO JOGO ----------
+let selectedDifficulty = 'explorer';
+let journalFilter = 'all';
+let panelTab = 'tile';
+let currentObjectiveAction = null;
+let state = null;
+
+const Medals = {
+  getUnlocked() {
+    try {
+      const raw = SafeStorage.get(MEDALS_KEY);
+      return raw ? JSON.parse(raw) : [];
+    } catch (e) {
+      return [];
+    }
+  },
+  mergeUnlocked(remoteList) {
+    if (!Array.isArray(remoteList) || remoteList.length === 0) return false;
+    const localList = this.getUnlocked();
+    const merged = Array.from(new Set([...localList, ...remoteList]));
+    if (merged.length !== localList.length) {
+      SafeStorage.set(MEDALS_KEY, JSON.stringify(merged));
+      UI.updateMedalCount();
+      return true;
+    }
+    return false;
+  },
+  unlock(id) {
+    const list = this.getUnlocked();
+    if (list.includes(id)) return false;
+    list.push(id);
+    SafeStorage.set(MEDALS_KEY, JSON.stringify(list));
+    const m = MEDALS.find(x => x.id === id);
+    if (m) {
+      Sound.play('era');
+      UI.toast(`🏅 Medalha desbloqueada: ${m.name}!`);
+    }
+    UI.updateMedalCount();
+    if (window.EraDosReinosCloudSync) {
+      window.EraDosReinosCloudSync.scheduleSave(state, list);
+    }
+    return true;
+  },
+  checkAll() {
+    if (!state) return;
+    const revealedCount = state.tiles.filter(t => t.revealed).length;
+    if (revealedCount >= 15) this.unlock('cartographer');
+    if ((state.caravansCompleted || 0) >= 3) this.unlock('route_master');
+    const rels = Object.values(state.diplomacy).map(d => d.relation);
+    if (rels.length >= 2 && rels.every(r => r >= 85)) this.unlock('peace_guardian');
+    if (state.techs.length >= TECHS.length) this.unlock('house_of_sages');
+    if (Game.getTotalDefense() >= 30) this.unlock('unbreakable_wall');
+    const lv2Count = state.tiles.filter(t => t.building && t.level >= 2).length;
+    if (lv2Count >= 4) this.unlock('master_architect');
+    if (state.won) {
+      this.unlock('wonder_builder');
+      if (state.difficulty === 'strategist') this.unlock('sovereign_strategist');
+    }
+  }
+};
+
+const Game = {
+  init() {
+    this.setDifficulty('explorer');
+    this.checkSavedGame();
+    UI.updateMedalCount();
+    this.initCloudSync();
+  },
+
+  initCloudSync() {
+    if (!window.EraDosReinosCloudSync) return;
+    window.EraDosReinosCloudSync.init({
+      onRemoteLoaded: (remote) => {
+        if (!remote) return;
+        if (Array.isArray(remote.medals)) {
+          Medals.mergeUnlocked(remote.medals);
+        }
+        if (remote.game_state && remote.game_state.civId && CIVILIZATIONS[remote.game_state.civId]) {
+          let localUpdatedAt = 0;
+          try {
+            const raw = SafeStorage.get(SAVE_KEY);
+            if (raw) {
+              const parsed = JSON.parse(raw);
+              localUpdatedAt = Number(parsed && parsed.updatedAt) || 0;
+            }
+          } catch (e) {}
+          const remoteUpdatedAt = Number(remote.updatedAt || remote.game_state.updatedAt) || 0;
+          if (!localUpdatedAt || remoteUpdatedAt > localUpdatedAt) {
+            const mergedState = { ...remote.game_state, updatedAt: remoteUpdatedAt || Date.now() };
+            SafeStorage.set(SAVE_KEY, JSON.stringify(mergedState));
+            this.checkSavedGame();
+          }
+        }
+      }
+    });
+  },
+
+  setDifficulty(diffId) {
+    selectedDifficulty = diffId;
+    const expBtn = document.getElementById('diff-explorer');
+    const strBtn = document.getElementById('diff-strategist');
+    if (diffId === 'explorer') {
+      expBtn.className = 'text-left p-2.5 rounded-xl border-2 border-[#2e8b6e] bg-[#142b26] transition';
+      strBtn.className = 'text-left p-2.5 rounded-xl border-2 border-slate-700 bg-[#162633] transition';
+    } else {
+      expBtn.className = 'text-left p-2.5 rounded-xl border-2 border-slate-700 bg-[#162633] transition';
+      strBtn.className = 'text-left p-2.5 rounded-xl border-2 border-[#d4a853] bg-[#2a2318] transition';
+    }
+  },
+
+  checkSavedGame() {
+    try {
+      const raw = SafeStorage.get(SAVE_KEY);
+      if (raw) {
+        const saved = JSON.parse(raw);
+        if (saved && saved.civId && CIVILIZATIONS[saved.civId]) {
+          const civ = CIVILIZATIONS[saved.civId];
+          const diff = DIFFICULTIES[saved.difficulty || 'explorer'];
+          document.getElementById('continue-info').textContent =
+            `${civ.name} • Era ${saved.era} • Turno ${saved.turn} (${diff.name})`;
+          document.getElementById('continue-banner').classList.remove('hidden');
+        }
+      }
+    } catch (e) {}
+  },
+
+  clearSave() {
+    SafeStorage.remove(SAVE_KEY);
+    document.getElementById('continue-banner').classList.add('hidden');
+    if (window.EraDosReinosCloudSync) {
+      window.EraDosReinosCloudSync.scheduleSave(null, Medals.getUnlocked());
+    }
+    UI.toast('Partida salva apagada.');
+  },
+
+  save() {
+    if (!state) return;
+    try {
+      state.updatedAt = Date.now();
+      SafeStorage.set(SAVE_KEY, JSON.stringify(state));
+      if (window.EraDosReinosCloudSync) {
+        window.EraDosReinosCloudSync.scheduleSave(state, Medals.getUnlocked());
+      }
+    } catch (e) {}
+  },
+
+  loadSavedGame() {
+    try {
+      const raw = SafeStorage.get(SAVE_KEY);
+      if (!raw) return;
+      state = JSON.parse(raw);
+      Sound.play('click');
+      this.enterGameScreen();
+    } catch (e) {
+      UI.toast('Não foi possível carregar a partida salva.');
+    }
+  },
+
+  generateMap() {
+    const terrainsPool = [
+      'plains','plains','plains','plains','plains','plains','plains','plains','plains','plains','plains','plains',
+      'forest','forest','forest','forest','forest','forest','forest','forest','forest','forest',
+      'mountain','mountain','mountain','mountain','mountain','mountain','mountain','mountain',
+      'river','river','river','river','river','river','river','river','river','plains'
+    ];
+    for (let i = terrainsPool.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [terrainsPool[i], terrainsPool[j]] = [terrainsPool[j], terrainsPool[i]];
+    }
+    const centerIdx = 19;
+    const initialRevealed = new Set([10, 11, 12, 18, 19, 20, 26, 27, 28]);
+
+    const tiles = terrainsPool.map((terrain, index) => ({
+      index,
+      terrain,
+      building: null,
+      level: 1,
+      isCityCenter: index === centerIdx,
+      revealed: initialRevealed.has(index)
+    }));
+
+    tiles[centerIdx].terrain = 'plains';
+    tiles[18].terrain = 'river';
+    tiles[20].terrain = 'forest';
+    tiles[11].terrain = 'plains';
+    tiles[27].terrain = 'mountain';
+    return tiles;
+  },
+
+  getNeighbors(index) {
+    const row = Math.floor(index / 8);
+    const col = index % 8;
+    const res = [];
+    if (row > 0) res.push(index - 8);
+    if (row < 4) res.push(index + 8);
+    if (col > 0) res.push(index - 1);
+    if (col < 7) res.push(index + 1);
+    return res;
+  },
+
+  isExplorable(index) {
+    const tile = state.tiles[index];
+    if (!tile || tile.revealed) return false;
+    return this.getNeighbors(index).some(n => state.tiles[n].revealed);
+  },
+
+  getExploreCost() {
+    return state.techs.includes('astrolabe') ? 7 : 10;
+  },
+
+  scaleCost(cost) {
+    if (!cost) return null;
+    const mult = DIFFICULTIES[state.difficulty].costMult;
+    const scaled = {};
+    Object.entries(cost).forEach(([k, v]) => {
+      scaled[k] = Math.max(4, Math.round(v * mult));
+    });
+    return scaled;
+  },
+
+  startNewGame(civId) {
+    const civ = CIVILIZATIONS[civId];
+    const diff = DIFFICULTIES[selectedDifficulty];
+    const m = diff.startMult;
+    Sound.play('era');
+
+    const diplomacy = {};
+    Object.keys(CIVILIZATIONS).forEach((id) => {
+      if (id !== civId) {
+        diplomacy[id] = {
+          relation: selectedDifficulty === 'explorer' ? 50 : 40,
+          allied: false
+        };
+      }
+    });
+
+    state = {
+      civId,
+      difficulty: selectedDifficulty,
+      year: 780,
+      turn: 1,
+      era: 1,
+      selectedTile: 19,
+      resources: {
+        food: Math.round(24 * m),
+        wood: Math.round(20 * m),
+        stone: Math.round(12 * m),
+        gold: Math.round(18 * m),
+        knowledge: Math.round(8 * m)
+      },
+      bonusDefense: civId === 'franks' ? 8 : 4,
+      techs: [],
+      usedEvents: [],
+      turnsSinceEvent: 0,
+      exploredCount: 0,
+      caravansCompleted: 0,
+      diplomacy,
+      caravans: [],
+      won: false,
+      tutorial: {
+        dismissed: false,
+        explored: false,
+        built: false,
+        turnOrCaravan: false
+      },
+      tiles: this.generateMap(),
+      journal: [
+        {
+          year: 780,
+          type: 'milestone',
+          title: `Fundação em ${civ.capital} (${diff.name})`,
+          text: `Iniciamos nossa jornada com o ${civ.name} na ${ERAS[1].name} (${ERAS[1].century}). ${ERAS[1].desc}`
+        }
+      ]
+    };
+    this.save();
+    this.enterGameScreen();
+  },
+
+  enterGameScreen() {
+    document.getElementById('start-screen').classList.add('hidden');
+    document.getElementById('game-screen').classList.remove('hidden');
+    UI.renderAll();
+  },
+
+  confirmNewGame() {
+    Sound.play('click');
+    UI.openModal('newgame-modal');
+  },
+
+  returnToMenu() {
+    Sound.play('click');
+    UI.closeModal('newgame-modal');
+    UI.closeModal('victory-modal');
+    document.getElementById('game-screen').classList.add('hidden');
+    document.getElementById('start-screen').classList.remove('hidden');
+    this.checkSavedGame();
+  },
+
+  skipTutorial() {
+    state.tutorial.dismissed = true;
+    Sound.play('click');
+    this.save();
+    UI.renderTutorial();
+  },
+
+  canAfford(cost) {
+    if (!cost) return false;
+    return Object.entries(cost).every(([k, v]) => (state.resources[k] || 0) >= v);
+  },
+
+  spend(cost) {
+    Object.entries(cost).forEach(([k, v]) => {
+      state.resources[k] = Math.max(0, (state.resources[k] || 0) - v);
+    });
+  },
+
+  getTotalDefense() {
+    let def = state.bonusDefense || 0;
+    const wallTechBonus = state.techs.includes('wall_eng') ? 4 : 0;
+    state.tiles.forEach((t) => {
+      if (t.revealed && t.building === 'defense') {
+        def += (8 * (t.level >= 2 ? 2 : 1)) + (t.terrain === 'mountain' ? 2 : 0) + wallTechBonus;
+      }
+    });
+    Object.values(state.diplomacy).forEach((d) => {
+      if (d.allied) def += 5;
+    });
+    if (state.civId === 'byzantines') {
+      def = Math.round(def * 1.2);
+    }
+    return def;
+  },
+
+  hasAnyAlliance() {
+    return Object.values(state.diplomacy).some(d => d.allied);
+  },
+
+  changeRelation(targetId, delta) {
+    if (!state.diplomacy[targetId]) return;
+    const cur = state.diplomacy[targetId].relation;
+    state.diplomacy[targetId].relation = Math.max(0, Math.min(100, cur + delta));
+  },
+
+  changeAllRelations(delta) {
+    Object.keys(state.diplomacy).forEach(id => this.changeRelation(id, delta));
+  },
+
+  getRelationLabel(val, allied) {
+    if (allied || val >= 80) return { text: 'Aliado', cls: 'text-emerald-300' };
+    if (val >= 60) return { text: 'Amigável', cls: 'text-sky-300' };
+    if (val >= 30) return { text: 'Neutro', cls: 'text-[#ecc470]' };
+    return { text: 'Hostil', cls: 'text-rose-300' };
+  },
+
+  // ---------- AÇÕES DE DIPLOMACIA & ROTAS ----------
+  sendCaravan(targetId) {
+    const cost = { food: 20, gold: 15 };
+    if (!this.canAfford(cost)) {
+      UI.toast('Precisa de 20 Comida (🌾) e 15 Ouro (🪙) para enviar uma caravana.');
+      return;
+    }
+    this.spend(cost);
+
+    const dip = state.diplomacy[targetId];
+    let mult = 1.0;
+    if (dip.allied || state.techs.includes('astrolabe')) mult += 0.30;
+    if (state.civId === 'byzantines') mult += 0.25;
+
+    const goldReward = Math.round(30 * mult);
+    const knowledgeReward = Math.round(10 * mult);
+
+    state.caravans.push({
+      targetId,
+      turnsLeft: 2,
+      goldReward,
+      knowledgeReward
+    });
+    state.tutorial.turnOrCaravan = true;
+
+    Sound.play('caravan');
+    UI.toast(`🐪 Caravana enviada para ${CIVILIZATIONS[targetId].capital}! Retorna em 2 turnos.`);
+    this.save();
+    UI.renderAll();
+    UI.openDiplomacyModal();
+  },
+
+  exchangeScholars(targetId) {
+    const cost = { gold: 25 };
+    if (!this.canAfford(cost)) {
+      UI.toast('Precisa de 25 Ouro (🪙) para o Intercâmbio de Sábios.');
+      return;
+    }
+    this.spend(cost);
+    state.resources.knowledge += 18;
+    this.changeRelation(targetId, 12);
+
+    const targetName = CIVILIZATIONS[targetId].name;
+    state.journal.unshift({
+      year: state.year,
+      type: 'milestone',
+      title: `Intercâmbio com ${targetName}`,
+      text: `Sábios trocaram manuscritos com ${targetName} (+18 📜 Conhecimento e +12 Relação).`
+    });
+
+    Sound.play('era');
+    UI.toast(`📜 Intercâmbio concluído com ${targetName}: +18 📜 e +12 Relação!`);
+    Medals.checkAll();
+    this.save();
+    UI.renderAll();
+    UI.openDiplomacyModal();
+  },
+
+  signPact(targetId) {
+    const dip = state.diplomacy[targetId];
+    if (!dip || dip.allied) return;
+    if (dip.relation < 65) {
+      UI.toast('A Relação precisa ser de pelo menos 65 para firmar um Pacto de Paz.');
+      return;
+    }
+    const cost = { gold: 30 };
+    if (!this.canAfford(cost)) {
+      UI.toast('Precisa de 30 Ouro (🪙) para firmar o Pacto de Paz.');
+      return;
+    }
+    this.spend(cost);
+    dip.allied = true;
+    this.changeRelation(targetId, 15);
+
+    const targetName = CIVILIZATIONS[targetId].name;
+    state.journal.unshift({
+      year: state.year,
+      type: 'milestone',
+      title: `Pacto de Paz com ${targetName}`,
+      text: `Firmamos aliança com o ${targetName}! Caravanas agora rendem +30% e nossa Defesa aumentou (+5 🛡️).`
+    });
+
+    Sound.play('pact');
+    UI.toast(`🤝 Pacto de Paz firmado com o ${targetName}!`);
+    Medals.checkAll();
+    this.save();
+    UI.renderAll();
+    UI.openDiplomacyModal();
+  },
+
+  // ---------- PRODUÇÃO E CONSTRUÇÕES ----------
+  getTileYield(tile) {
+    const y = { food: 0, wood: 0, stone: 0, gold: 0, knowledge: 0 };
+    if (!tile.revealed) return y;
+
+    if (tile.isCityCenter) {
+      y.food += 4;
+      y.wood += 3;
+      y.gold += 3 + state.era;
+      y.knowledge += 2;
+      return y;
+    }
+    if (!tile.building || tile.building === 'defense') return y;
+
+    const b = BUILDINGS[tile.building];
+    const mult = tile.level >= 2 ? 2 : 1;
+    Object.entries(b.baseYield).forEach(([k, v]) => {
+      if (k !== 'defense') y[k] = (y[k] || 0) + v * mult;
+    });
+
+    if (tile.building === 'farm' && tile.terrain === 'plains') y.food += 2;
+    if (tile.building === 'farm' && tile.terrain === 'river') y.food += 3;
+    if (tile.building === 'lumber' && tile.terrain === 'forest') y.wood += 2;
+    if (tile.building === 'quarry' && tile.terrain === 'mountain') y.stone += 2;
+    if (tile.building === 'market' && tile.terrain === 'river') y.gold += 2;
+
+    if (state.techs.includes('heavy_plow') && tile.building === 'farm') y.food += 2;
+    if (state.techs.includes('watermill') && tile.building === 'farm' && tile.terrain === 'river') y.food += 2;
+    if (state.techs.includes('watermill') && tile.building === 'lumber') y.wood += 2;
+    if (state.techs.includes('paper') && tile.building === 'scholar') y.knowledge += 2;
+
+    // Bônus das civilizações
+    if (state.civId === 'franks' && tile.building === 'farm') y.food = Math.round(y.food * 1.2);
+    if (state.civId === 'abbasids' && tile.building === 'scholar') y.knowledge = Math.round(y.knowledge * 1.25);
+    if (state.civId === 'byzantines' && tile.building === 'market') y.gold = Math.round(y.gold * 1.25);
+
+    return y;
+  },
+
+  getTechCost(tech) {
+    return state.civId === 'abbasids' ? Math.max(8, Math.round(tech.cost * 0.85)) : tech.cost;
+  },
+
+  getUpgradeCost(buildingId) {
+    const base = this.scaleCost(BUILDINGS[buildingId].upgradeCost);
+    if (!base) return null;
+    if (state.techs.includes('guilds')) {
+      const discounted = {};
+      Object.entries(base).forEach(([k, v]) => {
+        discounted[k] = Math.max(4, Math.round(v * 0.85));
+      });
+      return discounted;
+    }
+    return base;
+  },
+
+  getTotalTurnIncome() {
+    const total = { food: 0, wood: 0, stone: 0, gold: 0, knowledge: 0 };
+    state.tiles.forEach(t => {
+      const y = this.getTileYield(t);
+      Object.keys(total).forEach(k => total[k] += y[k]);
+    });
+    return total;
+  },
+
+  selectTile(index, openMobileSheet = false) {
+    const tile = state.tiles[index];
+    if (!tile.revealed && !this.isExplorable(index)) {
+      UI.toast('Explore primeiro uma terra vizinha para alcançar esta região.');
+      return;
+    }
+    state.selectedTile = index;
+    panelTab = 'tile';
+    Sound.play('click');
+    UI.renderMap();
+    UI.renderSidePanel();
+    if (openMobileSheet && window.innerWidth < 1024) {
+      UI.openMobileTileSheet();
+    }
+  },
+
+  exploreSelected() {
+    const tile = state.tiles[state.selectedTile];
+    if (!tile || tile.revealed || !this.isExplorable(tile.index)) return;
+
+    const cost = this.getExploreCost();
+    if (state.resources.food < cost) {
+      UI.toast(`Precisa de ${cost} Comida (🌾) para explorar.`);
+      return;
+    }
+
+    state.resources.food -= cost;
+    tile.revealed = true;
+    state.exploredCount += 1;
+    state.tutorial.explored = true;
+    Sound.play('explore');
+
+    if (Math.random() < 0.45) {
+      const found = DISCOVERIES[Math.floor(Math.random() * DISCOVERIES.length)];
+      state.resources[found.res] += found.amount;
+      state.journal.unshift({
+        year: state.year,
+        type: 'milestone',
+        title: `Achado: ${found.title}`,
+        text: `${found.text} (+${found.amount} ${found.icon})`
+      });
+      UI.toast(`🧭 ${found.title}: +${found.amount} ${found.icon}!`);
+      UI.spawnFloatingText(tile.index, `+${found.amount}${found.icon}`);
+    } else {
+      UI.toast(`🧭 Nova terra descoberta: ${TERRAINS[tile.terrain].name}!`);
+    }
+
+    Medals.checkAll();
+    this.save();
+    UI.renderAll();
+  },
+
+  buildOnSelected(buildingId) {
+    const tile = state.tiles[state.selectedTile];
+    if (!tile || !tile.revealed || tile.isCityCenter || tile.building) return;
+
+    const b = BUILDINGS[buildingId];
+    if (state.era < b.eraRequired) {
+      UI.toast(`Disponível na Era ${b.eraRequired}!`);
+      return;
+    }
+    const cost = this.scaleCost(b.cost);
+    if (!this.canAfford(cost)) {
+      UI.toast('Recursos insuficientes para construir.');
+      return;
+    }
+
+    this.spend(cost);
+    tile.building = buildingId;
+    tile.level = 1;
+    state.tutorial.built = true;
+
+    Sound.play(buildingId === 'wonder' ? 'victory' : 'build');
+    UI.closeModal('mobile-tile-modal');
+
+    if (buildingId === 'wonder') {
+      state.won = true;
+      const civ = CIVILIZATIONS[state.civId];
+      state.journal.unshift({
+        year: state.year,
+        type: 'milestone',
+        title: `Maravilha: ${civ.wonderName}`,
+        text: `Concluímos a ${civ.wonderName} em ${civ.capital}, eternizando o legado do ${civ.name}!`
+      });
+      Medals.checkAll();
+      this.save();
+      UI.renderAll();
+      UI.showVictoryModal();
+      return;
+    }
+
+    Medals.checkAll();
+    this.save();
+    UI.renderAll();
+  },
+
+  upgradeSelected() {
+    const tile = state.tiles[state.selectedTile];
+    if (!tile || !tile.building || tile.level >= 2) return;
+
+    const b = BUILDINGS[tile.building];
+    if (state.era < b.upgradeEra) {
+      UI.toast(`Evolução para Nível 2 liberada na Era ${b.upgradeEra}!`);
+      return;
+    }
+    const cost = this.getUpgradeCost(tile.building);
+    if (!cost || !this.canAfford(cost)) {
+      UI.toast('Recursos insuficientes para evoluir ao Nível 2.');
+      return;
+    }
+
+    this.spend(cost);
+    tile.level = 2;
+    Sound.play('build');
+    UI.closeModal('mobile-tile-modal');
+    UI.toast(`✨ ${CIVILIZATIONS[state.civId].names[tile.building]} evoluiu para Nível 2!`);
+    Medals.checkAll();
+    this.save();
+    UI.renderAll();
+  },
+
+  canAdvanceEra() {
+    if (state.era >= 3) return { ok: false, reason: 'Era máxima atingida.' };
+    const eraObj = ERAS[state.era];
+    if (state.techs.length < eraObj.requiredTechs) {
+      return { ok: false, reason: `Pesquise pelo menos ${eraObj.requiredTechs} invenções.` };
+    }
+    const cost = this.scaleCost(eraObj.nextCost);
+    if (!this.canAfford(cost)) {
+      return { ok: false, reason: 'Junte os recursos necessários.' };
+    }
+    return { ok: true, reason: '' };
+  },
+
+  advanceEra() {
+    const check = this.canAdvanceEra();
+    if (!check.ok) {
+      UI.toast(check.reason);
+      return;
+    }
+    this.spend(this.scaleCost(ERAS[state.era].nextCost));
+    state.era += 1;
+    Sound.play('era');
+
+    const nextEra = ERAS[state.era];
+    state.journal.unshift({
+      year: state.year,
+      type: 'milestone',
+      title: `Era ${state.era}: ${nextEra.name} (${nextEra.century})`,
+      text: nextEra.desc
+    });
+
+    UI.toast(`🎉 Bem-vindo à Era ${state.era}: ${nextEra.name}!`);
+    this.save();
+    UI.renderAll();
+  },
+
+  researchTech(techId) {
+    if (state.techs.includes(techId)) return;
+    const tech = TECHS.find(t => t.id === techId);
+    if (!tech) return;
+    const cost = this.getTechCost(tech);
+    if (state.resources.knowledge < cost) {
+      UI.toast('Conhecimento (📜) insuficiente para esta invenção.');
+      return;
+    }
+
+    state.resources.knowledge -= cost;
+    state.techs.push(techId);
+    state.journal.unshift({
+      year: state.year,
+      type: 'milestone',
+      title: `Invenção: ${tech.name}`,
+      text: tech.fact
+    });
+
+    Sound.play('era');
+    Medals.checkAll();
+    this.save();
+    UI.renderAll();
+    UI.openTechModal();
+  },
+
+  nextTurn() {
+    Sound.play('turn');
+    state.turn += 1;
+    state.year += 20;
+    state.turnsSinceEvent += 1;
+    state.tutorial.turnOrCaravan = true;
+
+    // 1. Colher recursos
+    state.tiles.forEach((tile) => {
+      const y = this.getTileYield(tile);
+      const parts = [];
+      if (y.food) { state.resources.food += y.food; parts.push(`+${y.food}🌾`); }
+      if (y.wood) { state.resources.wood += y.wood; parts.push(`+${y.wood}🪵`); }
+      if (y.stone) { state.resources.stone += y.stone; parts.push(`+${y.stone}🪨`); }
+      if (y.gold) { state.resources.gold += y.gold; parts.push(`+${y.gold}🪙`); }
+      if (y.knowledge) { state.resources.knowledge += y.knowledge; parts.push(`+${y.knowledge}📜`); }
+      if (parts.length > 0) {
+        UI.spawnFloatingText(tile.index, parts.slice(0, 2).join(' '));
+      }
+    });
+
+    // 2. Processar Caravanas
+    const stillTraveling = [];
+    state.caravans.forEach((c) => {
+      c.turnsLeft -= 1;
+      if (c.turnsLeft <= 0) {
+        state.resources.gold += c.goldReward;
+        state.resources.knowledge += c.knowledgeReward;
+        state.caravansCompleted = (state.caravansCompleted || 0) + 1;
+        this.changeRelation(c.targetId, 8);
+        const targetName = CIVILIZATIONS[c.targetId].name;
+        state.journal.unshift({
+          year: state.year,
+          type: 'milestone',
+          title: `Caravana retornou de ${CIVILIZATIONS[c.targetId].capital}`,
+          text: `Nossa caravana com o ${targetName} voltou trazendo +${c.goldReward} 🪙 Ouro, +${c.knowledgeReward} 📜 Conhecimento e +8 Relação.`
+        });
+        UI.toast(`🐪 Caravana voltou de ${CIVILIZATIONS[c.targetId].capital}: +${c.goldReward}🪙 +${c.knowledgeReward}📜!`);
+      } else {
+        stillTraveling.push(c);
+      }
+    });
+    state.caravans = stillTraveling;
+    Medals.checkAll();
+
+    // 3. Disparar Evento Histórico Real
+    if (state.turnsSinceEvent >= 2) {
+      const available = EVENTS.filter(e => e.minEra <= state.era && !state.usedEvents.includes(e.id));
+      if (available.length > 0 && (state.turnsSinceEvent >= 3 || Math.random() < 0.65)) {
+        const ev = available[Math.floor(Math.random() * available.length)];
+        state.usedEvents.push(ev.id);
+        state.turnsSinceEvent = 0;
+        this.save();
+        UI.renderAll();
+        UI.openEventModal(ev);
+        return;
+      }
+    }
+
+    this.save();
+    UI.renderAll();
+  },
+
+  chooseEventOption(ev, choiceIndex) {
+    const feedback = ev.choices[choiceIndex].apply(state);
+    state.journal.unshift({
+      year: state.year,
+      type: 'event',
+      title: ev.title,
+      text: `${feedback} (Fato: ${ev.fact})`
+    });
+    Sound.play('click');
+    UI.closeModal('event-modal');
+    UI.toast(feedback);
+    Medals.checkAll();
+    this.save();
+    UI.renderAll();
+  }
+};
+
+// ---------- INTERFACE (UI) ----------
+const UI = {
+  toggleFullscreen() {
+    try {
+      if (!document.fullscreenElement) {
+        if (document.documentElement.requestFullscreen) {
+          document.documentElement.requestFullscreen().catch(() => {
+            this.toast('Tela cheia não suportada neste navegador.');
+          });
+        } else {
+          this.toast('Tela cheia não suportada neste navegador.');
+        }
+      } else if (document.exitFullscreen) {
+        document.exitFullscreen();
+      }
+    } catch (e) {
+      this.toast('Tela cheia não suportada neste navegador.');
+    }
+  },
+
+  updateMedalCount() {
+    const count = Medals.getUnlocked().length;
+    const el = document.getElementById('start-medals-count');
+    const elMenu = document.getElementById('menu-medals-count');
+    if (el) el.textContent = `${count}/${MEDALS.length}`;
+    if (elMenu) elMenu.textContent = `${count}/${MEDALS.length}`;
+  },
+
+  toggleHeaderMenu(event) {
+    if (event) event.stopPropagation();
+    const menu = document.getElementById('header-menu-dropdown');
+    if (menu) menu.classList.toggle('hidden');
+  },
+
+  closeHeaderMenu() {
+    const menu = document.getElementById('header-menu-dropdown');
+    if (menu) menu.classList.add('hidden');
+  },
+
+  setPanelTab(tab) {
+    panelTab = tab;
+    Sound.play('click');
+    this.renderSidePanel();
+  },
+
+  formatCost(cost) {
+    if (!cost) return '';
+    const icons = { food: '🌾', wood: '🪵', stone: '🪨', gold: '🪙', knowledge: '📜' };
+    return Object.entries(cost).map(([k, v]) => `${v}${icons[k]}`).join(' ');
+  },
+
+  toast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.remove('hidden');
+    clearTimeout(this._toastTimer);
+    this._toastTimer = setTimeout(() => el.classList.add('hidden'), 3200);
+  },
+
+  openModal(id) {
+    document.getElementById(id).classList.remove('hidden');
+  },
+
+  closeModal(id) {
+    document.getElementById(id).classList.add('hidden');
+  },
+
+  renderAll() {
+    this.renderHud();
+    this.renderTutorial();
+    this.renderObjectiveBar();
+    this.renderMap();
+    this.renderSidePanel();
+  },
+
+  renderTutorial() {
+    const bar = document.getElementById('tutorial-bar');
+    const t = state.tutorial;
+    const allDone = t.explored && t.built && t.turnOrCaravan;
+    if (t.dismissed || allDone) {
+      bar.classList.add('hidden');
+      return;
+    }
+    bar.classList.remove('hidden');
+    document.getElementById('tut-step-1').innerHTML = `${t.explored ? '✅' : '⬜'} 1. Explore um território na neblina`;
+    document.getElementById('tut-step-2').innerHTML = `${t.built ? '✅' : '⬜'} 2. Construa uma estrutura`;
+    document.getElementById('tut-step-3').innerHTML = `${t.turnOrCaravan ? '✅' : '⬜'} 3. Passe o turno ou envie uma caravana`;
+  },
+
+  getNextObjective() {
+    if (state.won) {
+      return {
+        text: `🏆 Maravilha concluída! Explore o mapa no Modo Livre ou complete todas as medalhas.`,
+        btnLabel: '🏅 Medalhas',
+        action: () => UI.openMedalsModal()
+      };
+    }
+
+    const eraObj = ERAS[state.era];
+    const canEra = Game.canAdvanceEra();
+    if (state.era < 3 && canEra.ok) {
+      return {
+        text: `Tudo pronto! Você já pode avançar para a Era ${state.era + 1} (${ERAS[state.era + 1].name}).`,
+        btnLabel: `⬆️ Avançar Era ${state.era + 1}`,
+        action: () => Game.advanceEra()
+      };
+    }
+
+    const availableTech = TECHS.find(t => !state.techs.includes(t.id) && state.resources.knowledge >= Game.getTechCost(t));
+    if (availableTech) {
+      return {
+        text: `Você já tem Conhecimento (📜) para pesquisar "${availableTech.name}"!`,
+        btnLabel: '💡 Abrir Invenções',
+        action: () => UI.openTechModal()
+      };
+    }
+
+    if (state.era < 3 && state.techs.length < eraObj.requiredTechs) {
+      const faltam = eraObj.requiredTechs - state.techs.length;
+      const hasScholar = state.tiles.some(t => t.building === 'scholar');
+      if (!hasScholar) {
+        return {
+          text: `Construa ${CIVILIZATIONS[state.civId].names.scholar} (📜) para gerar Conhecimento e pesquisar invenções.`,
+          btnLabel: null,
+          action: null
+        };
+      }
+      return {
+        text: `Pesquise mais ${faltam} invenção(ões) para liberar a Era ${state.era + 1}.`,
+        btnLabel: '💡 Ver Invenções',
+        action: () => UI.openTechModal()
+      };
+    }
+
+    if (state.caravans.length === 0 && (state.caravansCompleted || 0) === 0 && state.resources.food >= 20 && state.resources.gold >= 15) {
+      return {
+        text: 'Envie sua 1ª caravana comercial em Diplomacia para lucrar Ouro e Conhecimento.',
+        btnLabel: '🐪 Diplomacia',
+        action: () => UI.openDiplomacyModal()
+      };
+    }
+
+    if (state.era === 2 && Game.getTotalDefense() < 16) {
+      return {
+        text: 'As Cruzadas se aproximam! Construa uma Muralha (🛡️) ou firme um Pacto de Paz.',
+        btnLabel: '🐪 Diplomacia',
+        action: () => UI.openDiplomacyModal()
+      };
+    }
+
+    if (state.era < 3) {
+      const scaled = Game.scaleCost(eraObj.nextCost);
+      return {
+        text: `Junte ${this.formatCost(scaled)} para avançar para a Era ${state.era + 1}.`,
+        btnLabel: null,
+        action: null
+      };
+    }
+
+    const wonderCost = Game.scaleCost(BUILDINGS.wonder.cost);
+    return {
+      text: `Era 3! Junte ${this.formatCost(wonderCost)} e construa a ${CIVILIZATIONS[state.civId].wonderName} em um terreno vazio.`,
+      btnLabel: null,
+      action: null
+    };
+  },
+
+  renderObjectiveBar() {
+    const bar = document.getElementById('objective-bar');
+    const tutBar = document.getElementById('tutorial-bar');
+    if (!tutBar.classList.contains('hidden')) {
+      bar.classList.add('hidden');
+      return;
+    }
+    const obj = this.getNextObjective();
+    bar.classList.remove('hidden');
+    document.getElementById('objective-text').textContent = obj.text;
+    const btn = document.getElementById('objective-action-btn');
+    currentObjectiveAction = obj.action;
+    if (obj.btnLabel && obj.action) {
+      btn.textContent = obj.btnLabel;
+      btn.classList.remove('hidden');
+    } else {
+      btn.classList.add('hidden');
+    }
+  },
+
+  runObjectiveAction() {
+    if (typeof currentObjectiveAction === 'function') {
+      Sound.play('click');
+      currentObjectiveAction();
+    }
+  },
+
+  renderHud() {
+    const civ = CIVILIZATIONS[state.civId];
+    const eraObj = ERAS[state.era];
+    const diff = DIFFICULTIES[state.difficulty];
+
+    document.getElementById('hud-emblem').innerHTML = civ.emblemSvg;
+    document.getElementById('hud-civ-name').textContent = civ.name;
+    document.getElementById('hud-era-badge').textContent = `Era ${state.era}`;
+    document.getElementById('hud-diff-badge').textContent = diff.name;
+    document.getElementById('hud-turn-label').textContent = `Turno ${state.turn}`;
+    document.getElementById('hud-year').textContent = `${state.year} d.C.`;
+    document.getElementById('hud-era-name').textContent = `${eraObj.name}`;
+    const inc = Game.getTotalTurnIncome();
+    document.getElementById('res-food').textContent = state.resources.food;
+    document.getElementById('inc-food').textContent = `+${inc.food}/t`;
+    document.getElementById('res-wood').textContent = state.resources.wood;
+    document.getElementById('inc-wood').textContent = `+${inc.wood}/t`;
+    document.getElementById('res-stone').textContent = state.resources.stone;
+    document.getElementById('inc-stone').textContent = `+${inc.stone}/t`;
+    document.getElementById('res-gold').textContent = state.resources.gold;
+    document.getElementById('inc-gold').textContent = `+${inc.gold}/t`;
+    document.getElementById('res-knowledge').textContent = state.resources.knowledge;
+    document.getElementById('inc-knowledge').textContent = `+${inc.knowledge}/t`;
+    document.getElementById('res-defense').textContent = Game.getTotalDefense();
+
+    // Badge de caravanas ativas
+    const badge = document.getElementById('caravan-badge');
+    if (state.caravans.length > 0) {
+      badge.textContent = state.caravans.length;
+      badge.classList.remove('hidden');
+    } else {
+      badge.classList.add('hidden');
+    }
+
+    // Ponto azul em Invenções quando houver pesquisa disponível
+    const techDot = document.getElementById('tech-ready-dot');
+    const hasTechReady = TECHS.some(t => !state.techs.includes(t.id) && state.resources.knowledge >= Game.getTechCost(t));
+    if (techDot) {
+      techDot.classList.toggle('hidden', !hasTechReady);
+    }
+
+    // Botões de Avançar Era
+    const eraBtnD = document.getElementById('btn-advance-era-desktop');
+    const eraBtnM = document.getElementById('btn-advance-era-mobile');
+    if (state.era < 3) {
+      const check = Game.canAdvanceEra();
+      const scaledCost = Game.scaleCost(eraObj.nextCost);
+      eraBtnD.classList.toggle('opacity-60', !check.ok);
+      eraBtnM.classList.toggle('opacity-60', !check.ok);
+      eraBtnD.classList.toggle('era-ready-glow', check.ok);
+      eraBtnM.classList.toggle('era-ready-glow', check.ok);
+      document.getElementById('era-btn-label-desktop').textContent =
+        check.ok ? `✨ Pronto! Avançar Era ${state.era + 1}` : `⬆️ Era ${state.era + 1} (${state.techs.length}/${eraObj.requiredTechs} 💡)`;
+      document.getElementById('era-btn-cost-desktop').textContent = this.formatCost(scaledCost);
+      eraBtnM.textContent = check.ok ? `✨ Era ${state.era + 1}!` : `⬆️ Era ${state.era + 1}`;
+    } else {
+      eraBtnD.classList.add('opacity-60');
+      eraBtnM.classList.add('opacity-60');
+      eraBtnD.classList.remove('era-ready-glow');
+      eraBtnM.classList.remove('era-ready-glow');
+      document.getElementById('era-btn-label-desktop').textContent = '✨ Era 3 (Cruzadas)';
+      document.getElementById('era-btn-cost-desktop').textContent = 'Maravilha liberada!';
+      eraBtnM.textContent = '✨ Era 3';
+    }
+  },
+
+  renderMap() {
+    const grid = document.getElementById('map-grid');
+    grid.innerHTML = '';
+    const civ = CIVILIZATIONS[state.civId];
+
+    state.tiles.forEach((tile) => {
+      const div = document.createElement('div');
+      div.id = `tile-${tile.index}`;
+
+      if (!tile.revealed) {
+        const explorable = Game.isExplorable(tile.index);
+        div.className = `tile tile-fog ${explorable ? 'tile-fog-explorable' : 'tile-fog-locked'} ${state.selectedTile === tile.index ? 'selected' : ''}`;
+        div.onclick = () => Game.selectTile(tile.index, true);
+        div.innerHTML = SVG.fog(explorable);
+        grid.appendChild(div);
+        return;
+      }
+
+      div.className = `tile terrain-${tile.terrain} ${state.selectedTile === tile.index ? 'selected' : ''}`;
+      div.onclick = () => Game.selectTile(tile.index, true);
+
+      let content = SVG.terrainBg(tile.terrain);
+      if (tile.isCityCenter) {
+        content += `<div class="relative z-10 flex flex-col items-center">
+          ${SVG.cityCenter(state.era)}
+          <span class="text-[9px] font-bold bg-[#0f1b24]/90 text-[#ecc470] px-1.5 rounded -mt-1 max-w-[92%] truncate">${civ.capital}</span>
+        </div>`;
+      } else if (tile.building) {
+        content += `<div class="relative z-10 flex flex-col items-center">
+          ${SVG.building(tile.building, tile.level)}
+          ${tile.level >= 2 ? `<span class="absolute -top-1 -right-1 text-[9px] font-extrabold bg-[#d4a853] text-[#0f1b24] px-1 rounded-full shadow">Nv.2</span>` : ''}
+        </div>`;
+      }
+
+      div.innerHTML = content;
+      grid.appendChild(div);
+    });
+  },
+
+  spawnFloatingText(tileIndex, text) {
+    const tileEl = document.getElementById(`tile-${tileIndex}`);
+    if (!tileEl) return;
+    const span = document.createElement('span');
+    span.className = 'floating-yield';
+    span.textContent = text;
+    tileEl.appendChild(span);
+    setTimeout(() => span.remove(), 1300);
+  },
+
+  getTerrainRecommendation(terrain, buildingId) {
+    if (terrain === 'plains' && buildingId === 'farm') return '+2 🌾';
+    if (terrain === 'river' && buildingId === 'farm') return '+3 🌾';
+    if (terrain === 'river' && buildingId === 'market') return '+2 🪙';
+    if (terrain === 'forest' && buildingId === 'lumber') return '+2 🪵';
+    if (terrain === 'mountain' && buildingId === 'quarry') return '+2 🪨';
+    if (terrain === 'mountain' && buildingId === 'defense') return '+2 🛡️';
+    return null;
+  },
+
+  updatePanelTabButtons() {
+    const activeCls = 'py-1.5 rounded-lg text-xs font-bold bg-[#d4a84f] text-[#0f1b24] transition';
+    const idleCls = 'py-1.5 rounded-lg text-xs font-semibold text-[#c8d4df] hover:text-[#f4ebd9] transition';
+    ['desktop', 'mobile'].forEach((prefix) => {
+      const tBtn = document.getElementById(`tab-${prefix}-tile`);
+      const kBtn = document.getElementById(`tab-${prefix}-kingdom`);
+      if (tBtn) tBtn.className = panelTab === 'tile' ? activeCls : idleCls;
+      if (kBtn) kBtn.className = panelTab === 'kingdom' ? activeCls : idleCls;
+    });
+    const mTitle = document.getElementById('mobile-sheet-title');
+    if (mTitle) mTitle.textContent = panelTab === 'tile' ? 'Ações do Terreno' : 'Resumo do Meu Reino';
+  },
+
+  renderSidePanel() {
+    this.updatePanelTabButtons();
+    if (panelTab === 'kingdom') {
+      const html = this.buildKingdomTabHtml();
+      document.getElementById('desktop-panel-content').innerHTML = html;
+      document.getElementById('mobile-panel-content').innerHTML = html;
+      return;
+    }
+    this.renderTilePanel();
+  },
+
+  buildKingdomTabHtml() {
+    const civ = CIVILIZATIONS[state.civId];
+    const inc = Game.getTotalTurnIncome();
+    const def = Game.getTotalDefense();
+    const revealed = state.tiles.filter(t => t.revealed).length;
+
+    const erasHtml = [1, 2, 3].map((eNum) => {
+      const active = state.era === eNum;
+      const done = state.era > eNum;
+      return `
+        <div class="flex items-center justify-between text-xs px-2.5 py-1.5 rounded-lg border ${active ? 'bg-[#1d3142] border-[#d4a84f] text-[#ecc470]' : done ? 'bg-emerald-950/40 border-emerald-700/50 text-emerald-300' : 'bg-[#0f1b24] border-slate-800 text-[#9eb1c2]'}">
+          <span class="font-semibold">${done ? '✅' : active ? '⭐' : '🔒'} Era ${eNum}: ${ERAS[eNum].name}</span>
+          <span class="text-[10px]">${ERAS[eNum].century}</span>
+        </div>
+      `;
+    }).join('');
+
+    const caravansHtml = state.caravans.length === 0
+      ? `<div class="text-xs text-[#9eb1c2]">Nenhuma caravana viajando agora.</div>`
+      : state.caravans.map(c => `
+          <div class="text-xs flex items-center justify-between py-1 border-b border-slate-800 last:border-0">
+            <span>🐪 ${CIVILIZATIONS[c.targetId].capital} (+${c.goldReward}🪙)</span>
+            <span class="text-[#ecc470] font-bold">${c.turnsLeft}t</span>
+          </div>
+        `).join('');
+
+    return `
+      <div class="space-y-3">
+        <!-- Produção por Turno -->
+        <div class="bg-[#0f1b24] border border-slate-700 rounded-xl p-3">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-[#ecc470]">Produção por Turno</span>
+            <span class="text-[11px] text-[#9eb1c2]">🗺️ ${revealed}/40 terras</span>
+          </div>
+          <div class="grid grid-cols-3 gap-1.5 text-xs text-center">
+            <div class="bg-[#162633] rounded-lg p-1.5 border border-slate-700/70"><div class="text-[10px] text-[#9eb1c2]">Comida</div><div class="font-bold text-emerald-300">+${inc.food} 🌾</div></div>
+            <div class="bg-[#162633] rounded-lg p-1.5 border border-slate-700/70"><div class="text-[10px] text-[#9eb1c2]">Madeira</div><div class="font-bold text-amber-200">+${inc.wood} 🪵</div></div>
+            <div class="bg-[#162633] rounded-lg p-1.5 border border-slate-700/70"><div class="text-[10px] text-[#9eb1c2]">Pedra</div><div class="font-bold text-slate-200">+${inc.stone} 🪨</div></div>
+            <div class="bg-[#162633] rounded-lg p-1.5 border border-slate-700/70"><div class="text-[10px] text-[#9eb1c2]">Ouro</div><div class="font-bold text-[#ecc470]">+${inc.gold} 🪙</div></div>
+            <div class="bg-[#162633] rounded-lg p-1.5 border border-slate-700/70"><div class="text-[10px] text-[#9eb1c2]">Saber</div><div class="font-bold text-sky-300">+${inc.knowledge} 📜</div></div>
+            <div class="bg-[#1b1620] rounded-lg p-1.5 border border-[#b84a54]/50"><div class="text-[10px] text-rose-200/80">Defesa</div><div class="font-bold text-rose-300">${def} 🛡️</div></div>
+          </div>
+        </div>
+
+        <!-- Progresso das 3 Eras -->
+        <div class="bg-[#0f1b24] border border-slate-700 rounded-xl p-3 space-y-1.5">
+          <div class="text-xs font-bold uppercase tracking-wider text-[#ecc470] mb-1">Progresso das Eras</div>
+          ${erasHtml}
+        </div>
+
+        <!-- Resumo de Caravanas -->
+        <div class="bg-[#0f1b24] border border-slate-700 rounded-xl p-3">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-300">Rotas & Caravanas</span>
+            <button onclick="UI.openDiplomacyModal()" class="text-[11px] text-[#ecc470] underline underline-offset-2">Abrir</button>
+          </div>
+          ${caravansHtml}
+        </div>
+
+        <!-- Legenda Rápida dos Ícones -->
+        <div class="bg-[#0f1b24] border border-slate-700 rounded-xl p-3">
+          <div class="text-xs font-bold uppercase tracking-wider text-[#9eb1c2] mb-2">Legenda Rápida</div>
+          <div class="grid grid-cols-2 gap-1.5 text-[11px] text-[#c8d4df]">
+            <div>🌾 <strong>Comida:</strong> explorar e caravanas</div>
+            <div>🪵 <strong>Madeira:</strong> obras iniciais</div>
+            <div>🪨 <strong>Pedra:</strong> muralhas e Nível 2</div>
+            <div>🪙 <strong>Ouro:</strong> diplomacia e obras</div>
+            <div>📜 <strong>Saber:</strong> invenções reais</div>
+            <div>🛡️ <strong>Defesa:</strong> protege nas Cruzadas</div>
+          </div>
+          <div class="mt-2 pt-2 border-t border-slate-800 text-[11px] text-[#ecc470]">
+            <strong>${civ.name}:</strong> ${civ.bonusText}
+          </div>
+        </div>
+      </div>
+    `;
+  },
+
+  renderTilePanel() {
+    const tile = state.tiles[state.selectedTile];
+    const civ = CIVILIZATIONS[state.civId];
+    const mobileBtn = document.getElementById('btn-mobile-tile');
+    let html = '';
+
+    if (!tile.revealed) {
+      const cost = Game.getExploreCost();
+      const can = state.resources.food >= cost;
+      mobileBtn.textContent = `🧭 Terra Desconhecida • Explorar (${cost}🌾)`;
+      html = `
+        <div class="bg-[#0f1b24] border border-[#d4a853]/50 rounded-xl p-4 space-y-3">
+          <div class="flex items-center gap-2">
+            <span class="text-2xl">🧭</span>
+            <div>
+              <h4 class="font-medieval font-bold text-[#ecc470] text-sm">Terra Desconhecida</h4>
+              <p class="text-[11px] text-[#9eb1c2]">Coberta pela neblina do mapa</p>
+            </div>
+          </div>
+          <p class="text-xs text-[#d6e0e9] leading-relaxed">
+            Envie batedores para revelar este terreno e descobrir rios, montanhas ou achados históricos reais.
+          </p>
+          <button onclick="Game.exploreSelected()" ${can ? '' : 'disabled'} class="${can ? 'btn-gold' : 'bg-slate-800 text-slate-500 cursor-not-allowed'} w-full py-2.5 rounded-xl text-xs font-bold">
+            🧭 Explorar Terra (${cost} 🌾 Comida)
+          </button>
+        </div>
+      `;
+      document.getElementById('desktop-panel-content').innerHTML = html;
+      document.getElementById('mobile-panel-content').innerHTML = html;
+      return;
+    }
+
+    const terrain = TERRAINS[tile.terrain];
+    if (tile.isCityCenter) {
+      mobileBtn.textContent = `🏰 ${civ.capital}`;
+    } else if (tile.building) {
+      mobileBtn.textContent = `${BUILDINGS[tile.building].icon} ${civ.names[tile.building]} (Nv.${tile.level})`;
+    } else {
+      mobileBtn.textContent = `🗺️ ${terrain.name} • Construir`;
+    }
+
+    html += `
+      <div class="bg-[#0f1b24] border border-slate-700 rounded-xl p-3 mb-3">
+        <div class="flex items-center justify-between">
+          <span class="font-medieval font-bold text-[#ecc470] text-sm">${tile.isCityCenter ? civ.capital : terrain.name}</span>
+          <span class="text-[11px] text-[#9eb1c2]">${tile.isCityCenter ? 'Capital' : `Casa #${tile.index + 1}`}</span>
+        </div>
+        <p class="text-xs text-[#c8d4df] mt-1">${tile.isCityCenter ? `Coração do ${civ.name}. Evolui visualmente nas 3 Eras.` : terrain.bonus}</p>
+      </div>
+    `;
+
+    if (tile.isCityCenter) {
+      const y = Game.getTileYield(tile);
+      html += `
+        <div class="text-xs text-[#f3e7cf] bg-[#1d3142] p-3 rounded-xl border border-slate-700 space-y-2">
+          <div class="font-bold text-[#ecc470]">Produção da Capital por turno:</div>
+          <div>+${y.food} 🌾 • +${y.wood} 🪵 • +${y.gold} 🪙 • +${y.knowledge} 📜</div>
+          <div class="pt-2 border-t border-slate-600/60 text-[#c8d4df]">
+            <strong>Bônus da civilização:</strong> ${civ.bonusText}
+          </div>
+        </div>
+      `;
+    } else if (tile.building) {
+      const b = BUILDINGS[tile.building];
+      const bName = civ.names[tile.building];
+      const y = Game.getTileYield(tile);
+      const yieldStr = tile.building === 'defense'
+        ? `🛡️ +${8 * (tile.level >= 2 ? 2 : 1) + (tile.terrain === 'mountain' ? 2 : 0)} Defesa ativa`
+        : `${y.food ? `+${y.food}🌾 ` : ''}${y.wood ? `+${y.wood}🪵 ` : ''}${y.stone ? `+${y.stone}🪨 ` : ''}${y.gold ? `+${y.gold}🪙 ` : ''}${y.knowledge ? `+${y.knowledge}📜` : ''}/turno`;
+
+      const upCost = Game.getUpgradeCost(tile.building);
+      const canUpgrade = tile.level < 2 && upCost && state.era >= b.upgradeEra && Game.canAfford(upCost);
+
+      html += `
+        <div class="bg-[#1d3142] border border-slate-600 rounded-xl p-3 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <div class="font-bold text-[#f3e7cf] text-sm">${b.icon} ${bName}</div>
+            <span class="text-[11px] px-2 py-0.5 rounded-full bg-[#d4a853]/25 text-[#ecc470] font-bold">Nível ${tile.level}</span>
+          </div>
+          <p class="text-xs text-[#c8d4df]">${b.desc}</p>
+          <div class="text-xs font-semibold text-emerald-300">Efeito: ${yieldStr}</div>
+          ${tile.level < 2 && upCost ? `
+            <button onclick="Game.upgradeSelected()" class="w-full mt-1 py-2.5 px-3 rounded-xl text-xs font-bold ${canUpgrade ? 'btn-gold' : 'bg-[#0f1b24] text-[#9eb1c2] border border-slate-700'}">
+              ${state.era < b.upgradeEra
+                ? `🔒 Evoluir para Nível 2 (Libera na Era ${b.upgradeEra})`
+                : `⬆️ Evoluir para Nível 2 (${this.formatCost(upCost)})`}
+            </button>
+          ` : `<div class="text-[11px] text-[#ecc470] pt-1 font-semibold">✨ Estrutura no nível máximo!</div>`}
+        </div>
+      `;
+    } else {
+      html += `<div class="text-xs font-bold uppercase tracking-wider text-[#9eb1c2] mb-2">Construir neste terreno:</div><div class="space-y-2">`;
+
+      // Ordenar: construções com bônus neste terreno primeiro, depois liberadas, depois bloqueadas
+      const sortedBuildings = Object.values(BUILDINGS).sort((a, b) => {
+        const recA = this.getTerrainRecommendation(tile.terrain, a.id) ? 1 : 0;
+        const recB = this.getTerrainRecommendation(tile.terrain, b.id) ? 1 : 0;
+        if (recA !== recB) return recB - recA;
+        const lockA = state.era < a.eraRequired ? 1 : 0;
+        const lockB = state.era < b.eraRequired ? 1 : 0;
+        return lockA - lockB;
+      });
+
+      sortedBuildings.forEach((b) => {
+        const locked = state.era < b.eraRequired;
+        const cost = Game.scaleCost(b.cost);
+        const can = !locked && Game.canAfford(cost);
+        const bName = civ.names[b.id];
+        const recBonus = this.getTerrainRecommendation(tile.terrain, b.id);
+        const highlightCls = recBonus && !locked
+          ? (can ? 'bg-[#1d3832] hover:bg-[#23453d] border-[#2e8b6e] hover:border-[#ecc470]' : 'bg-[#132623] border-[#2e8b6e]/50 opacity-75')
+          : (can ? 'bg-[#1d3142] hover:bg-[#274056] border-slate-600 hover:border-[#d4a853]' : 'bg-[#111e29] border-slate-800 opacity-60');
+
+        html += `
+          <button onclick="Game.buildOnSelected('${b.id}')" class="w-full text-left p-2.5 rounded-xl border transition flex items-center justify-between gap-2 ${highlightCls}">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="text-xs font-bold text-[#f3e7cf] truncate">${b.icon} ${bName}</span>
+                ${recBonus && !locked ? `<span class="text-[10px] px-1.5 py-0.5 rounded-full bg-emerald-900/80 border border-emerald-500/50 text-emerald-200 font-bold shrink-0">⭐ Ideal aqui (${recBonus})</span>` : ''}
+              </div>
+              <div class="text-[11px] text-[#9eb1c2] truncate mt-0.5">${locked ? `🔒 Libera na Era ${b.eraRequired}` : b.desc}</div>
+            </div>
+            <div class="text-[11px] font-bold ${can ? 'text-[#ecc470]' : 'text-rose-300/80'} shrink-0 text-right">
+              ${this.formatCost(cost)}
+            </div>
+          </button>
+        `;
+      });
+      html += `</div>`;
+    }
+
+    document.getElementById('desktop-panel-content').innerHTML = html;
+    document.getElementById('mobile-panel-content').innerHTML = html;
+  },
+
+  openMobileTileSheet() {
+    this.renderSidePanel();
+    this.openModal('mobile-tile-modal');
+  },
+
+  openDiplomacyModal() {
+    // 1. Caravanas em Trânsito
+    const carList = document.getElementById('active-caravans-list');
+    if (state.caravans.length === 0) {
+      carList.innerHTML = `<span class="text-[#9eb1c2]">Nenhuma caravana viajando no momento. Envie uma para lucrar com Ouro e Conhecimento!</span>`;
+    } else {
+      carList.innerHTML = state.caravans.map(c => `
+        <div class="flex items-center justify-between py-1 border-b border-slate-800 last:border-0">
+          <span>🐪 Rota para <strong>${CIVILIZATIONS[c.targetId].capital}</strong> (+${c.goldReward}🪙, +${c.knowledgeReward}📜)</span>
+          <span class="text-[#ecc470] font-bold">Volta em ${c.turnsLeft} turno(s)</span>
+        </div>
+      `).join('');
+    }
+
+    // 2. Cards dos 2 Reinos Vizinhos
+    const neighborsEl = document.getElementById('neighbors-list');
+    neighborsEl.innerHTML = Object.entries(state.diplomacy).map(([id, dip]) => {
+      const civ = CIVILIZATIONS[id];
+      const status = Game.getRelationLabel(dip.relation, dip.allied);
+      const canCaravan = state.resources.food >= 20 && state.resources.gold >= 15;
+      const canScholars = state.resources.gold >= 25;
+      const canPact = !dip.allied && dip.relation >= 65 && state.resources.gold >= 30;
+
+      return `
+        <div class="bg-[#0f1b24] border ${dip.allied ? 'border-[#2e8b6e]' : 'border-slate-700'} rounded-xl p-4 flex flex-col justify-between space-y-3">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <div class="flex items-center gap-2">
+                <div class="w-9 h-9 rounded-lg bg-[#162633] border border-[#d4a853]/40 flex items-center justify-center shrink-0">${civ.emblemSvg}</div>
+                <div>
+                  <h4 class="font-medieval font-bold text-sm text-[#f3e7cf]">${civ.name}</h4>
+                  <div class="text-[11px] text-[#9eb1c2]">Capital: ${civ.capital}</div>
+                </div>
+              </div>
+              <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-[#162633] border border-slate-700 ${status.cls}">${status.text}</span>
+            </div>
+
+            <!-- Barra de Relação -->
+            <div class="mb-2">
+              <div class="flex justify-between text-[11px] mb-1">
+                <span class="text-[#c8d4df]">Relação Diplomática</span>
+                <span class="font-bold text-[#ecc470]">${dip.relation}/100</span>
+              </div>
+              <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+                <div class="h-full ${dip.allied ? 'bg-emerald-400' : 'bg-[#d4a853]'}" style="width:${dip.relation}%"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="space-y-2 pt-2 border-t border-slate-800">
+            <button onclick="Game.sendCaravan('${id}')" ${canCaravan ? '' : 'disabled'} class="${canCaravan ? 'btn-gold' : 'bg-slate-800 text-slate-500 cursor-not-allowed'} w-full py-2 px-3 rounded-lg text-xs font-bold flex items-center justify-between">
+              <span>🐪 Enviar Caravana (2 turnos)</span>
+              <span>20🌾 15🪙</span>
+            </button>
+            <button onclick="Game.exchangeScholars('${id}')" ${canScholars ? '' : 'disabled'} class="btn-soft w-full py-2 px-3 rounded-lg text-xs font-semibold flex items-center justify-between">
+              <span>📜 Intercâmbio de Sábios (+18📜)</span>
+              <span class="text-[#ecc470]">25🪙</span>
+            </button>
+            ${dip.allied
+              ? `<div class="text-center text-xs font-bold text-emerald-300 bg-emerald-950/60 border border-emerald-700/50 py-2 rounded-lg">🤝 Pacto de Paz Ativo (+30% Caravanas • +5 🛡️)</div>`
+              : `<button onclick="Game.signPact('${id}')" ${canPact ? '' : 'disabled'} class="btn-soft w-full py-2 px-3 rounded-lg text-xs font-semibold flex items-center justify-between">
+                  <span>🤝 Pacto de Paz (Relação 65+)</span>
+                  <span class="text-[#ecc470]">30🪙</span>
+                </button>`
+            }
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    this.openModal('diplomacy-modal');
+  },
+
+  openTechModal() {
+    const list = document.getElementById('tech-list');
+    list.innerHTML = TECHS.map((t) => {
+      const owned = state.techs.includes(t.id);
+      const cost = Game.getTechCost(t);
+      const can = !owned && state.resources.knowledge >= cost;
+      return `
+        <div class="bg-[#0f1b24] border ${owned ? 'border-emerald-500/60' : 'border-slate-700'} rounded-xl p-3 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <h4 class="font-bold text-sm text-[#ecc470]">${t.name}</h4>
+              ${owned
+                ? `<span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-900/70 text-emerald-300 font-bold">Pesquisada</span>`
+                : `<span class="text-xs font-bold text-sky-300">${cost} 📜</span>`}
+            </div>
+            <p class="text-xs text-[#c8d4df] mb-2">${t.fact}</p>
+            <div class="text-[11px] font-semibold text-emerald-300 mb-3">Efeito: ${t.effectText}</div>
+          </div>
+          ${owned ? '' : `
+            <button onclick="Game.researchTech('${t.id}')" ${can ? '' : 'disabled'} class="${can ? 'btn-gold' : 'bg-slate-800 text-slate-500 cursor-not-allowed'} w-full py-1.5 rounded-lg text-xs font-bold">
+              ${can ? 'Pesquisar Invenção' : 'Precisa de mais 📜'}
+            </button>
+          `}
+        </div>
+      `;
+    }).join('');
+    this.openModal('tech-modal');
+  },
+
+  setJournalFilter(filter) {
+    journalFilter = filter;
+    ['all', 'event', 'milestone'].forEach(f => {
+      const btn = document.getElementById(`jfilter-${f}`);
+      if (btn) {
+        btn.className = f === filter
+          ? 'px-3 py-1 rounded-lg text-xs font-bold bg-[#d4a84f] text-[#0f1b24]'
+          : 'px-3 py-1 rounded-lg text-xs font-semibold bg-[#0f1b24] text-[#c8d4df] border border-slate-700';
+      }
+    });
+    this.renderJournalList();
+  },
+
+  renderJournalList() {
+    const list = document.getElementById('journal-list');
+    const entries = state.journal.filter(e => journalFilter === 'all' || (e.type || 'milestone') === journalFilter);
+    if (entries.length === 0) {
+      list.innerHTML = `<div class="text-xs text-[#9eb1c2] text-center py-6">Nenhum registro nesta categoria ainda.</div>`;
+      return;
+    }
+    list.innerHTML = entries.map(entry => `
+      <div class="bg-[#0f1b24] border border-slate-700 rounded-xl p-3">
+        <div class="flex items-center justify-between gap-2">
+          <div class="text-[11px] font-bold text-[#ecc470]">${entry.year} d.C. • ${entry.title}</div>
+          <span class="text-[10px] px-1.5 py-0.5 rounded bg-[#162633] text-[#9eb1c2]">${entry.type === 'event' ? 'Evento' : 'Marco'}</span>
+        </div>
+        <p class="text-xs text-[#f4ebd9] mt-1">${entry.text}</p>
+      </div>
+    `).join('');
+  },
+
+  openJournalModal() {
+    this.setJournalFilter(journalFilter);
+    this.openModal('journal-modal');
+  },
+
+  openMedalsModal() {
+    const unlocked = Medals.getUnlocked();
+    const list = document.getElementById('medals-list');
+    list.innerHTML = MEDALS.map(m => {
+      const ok = unlocked.includes(m.id);
+      return `
+        <div class="bg-[#0f1b24] border ${ok ? 'border-[#d4a84f]' : 'border-slate-800 opacity-65'} rounded-xl p-3 flex items-start gap-3">
+          <div class="text-2xl shrink-0 ${ok ? '' : 'grayscale'}">${m.icon}</div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <h4 class="font-bold text-sm ${ok ? 'text-[#ecc470]' : 'text-slate-300'}">${m.name}</h4>
+              ${ok ? `<span class="text-[10px] px-1.5 py-0.5 rounded-full bg-emerald-900/70 text-emerald-300 font-bold">Desbloqueada</span>` : ''}
+            </div>
+            <p class="text-xs text-[#c8d4df] mt-0.5">${m.desc}</p>
+          </div>
+        </div>
+      `;
+    }).join('');
+    this.openModal('medals-modal');
+  },
+
+  openEventModal(ev) {
+    document.getElementById('event-year').textContent = `${state.year} d.C.`;
+    document.getElementById('event-title').textContent = ev.title;
+    document.getElementById('event-desc').textContent = ev.desc;
+    document.getElementById('event-fact').textContent = ev.fact;
+    const container = document.getElementById('event-choices');
+    container.innerHTML = '';
+    ev.choices.forEach((choice, idx) => {
+      const btn = document.createElement('button');
+      btn.className = 'w-full text-left p-3 rounded-xl bg-[#0f1b24] hover:bg-[#1d3142] border border-[#d4a853]/45 hover:border-[#ecc470] text-xs sm:text-sm font-semibold text-[#f3e7cf] transition';
+      btn.textContent = choice.label;
+      btn.onclick = () => Game.chooseEventOption(ev, idx);
+      container.appendChild(btn);
+    });
+    this.openModal('event-modal');
+  },
+
+  showVictoryModal() {
+    const civ = CIVILIZATIONS[state.civId];
+    const unlockedCount = Medals.getUnlocked().length;
+    const revealedCount = state.tiles.filter(t => t.revealed).length;
+
+    document.getElementById('victory-subtitle').textContent =
+      `${civ.name} (${civ.capital}) • ${civ.wonderName} concluída em ${state.year} d.C.`;
+    document.getElementById('victory-history').textContent = civ.historySummary;
+
+    document.getElementById('victory-stats').innerHTML = `
+      <div><div class="text-[#9eb1c2]">Turnos</div><div class="text-base font-bold text-[#f4ebd9]">${state.turn}</div></div>
+      <div><div class="text-[#9eb1c2]">Territórios</div><div class="text-base font-bold text-emerald-300">${revealedCount}/40</div></div>
+      <div><div class="text-[#9eb1c2]">Invenções</div><div class="text-base font-bold text-sky-300">${state.techs.length}/${TECHS.length}</div></div>
+      <div><div class="text-[#9eb1c2]">Medalhas</div><div class="text-base font-bold text-[#ecc470]">🏅 ${unlockedCount}/${MEDALS.length}</div></div>
+    `;
+
+    const timeline = document.getElementById('victory-timeline');
+    timeline.innerHTML = [...state.journal].reverse().slice(0, 10).map(e => `
+      <div class="bg-[#0f1b24] border border-slate-700/80 rounded-lg px-3 py-2 text-xs">
+        <span class="font-bold text-[#ecc470]">${e.year} d.C.</span> — <strong class="text-[#f4ebd9]">${e.title}</strong>
+      </div>
+    `).join('');
+
+    this.openModal('victory-modal');
+  }
+};
+
+// Fecha o menu suspenso do cabeçalho ao clicar fora
+document.addEventListener('click', (e) => {
+  const menu = document.getElementById('header-menu-dropdown');
+  const btn = document.getElementById('btn-header-menu');
+  if (menu && !menu.classList.contains('hidden') && !menu.contains(e.target) && (!btn || !btn.contains(e.target))) {
+    menu.classList.add('hidden');
+  }
+});
+
+window.onload = () => {
+  Game.init();
+};
+  

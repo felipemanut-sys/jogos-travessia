@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f1b24" />
+  <title>Era dos Reinos — Estratégia Histórica Medieval | Jogos Travessia</title>
+  <meta name="description" content="Jogo educativo de estratégia histórica medieval: comande o Reino Franco, o Califado Abássida ou o Império Bizantino ao longo de 3 Eras, explore territórios, negocie caravanas e construa grandes maravilhas." />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="pt_BR" />
+  <meta property="og:site_name" content="Jogos Travessia Educação" />
+  <meta property="og:title" content="Era dos Reinos — Da Alta Idade Média às Cruzadas" />
+  <meta property="og:description" content="Comande o Reino Franco, o Califado Abássida ou o Império Bizantino em 3 Eras históricas, com 14 eventos reais, rotas de caravanas e 8 medalhas." />
+  <meta property="og:url" content="https://jogos.travessiaeducacao.com.br/era-dos-reinos/" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Era dos Reinos — Estratégia Histórica Medieval" />
+  <meta name="twitter:description" content="Jogo educativo de estratégia medieval da Travessia Educação com 3 civilizações, 3 Eras e 14 eventos históricos reais." />
+  <link rel="canonical" href="https://jogos.travessiaeducacao.com.br/era-dos-reinos/" />
+  <link rel="icon" type="image/png" href="/favicon.png?v=2" />
+  <link rel="shortcut icon" href="/favicon.ico?v=2" />
+  <link rel="apple-touch-icon" href="/favicon.png?v=2" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/tailwind.css" />
+  <link rel="stylesheet" href="./css/style.css" />
+</head>
+<body>
+
+  <div id="app-root">
+    <!-- ================= TELA INICIAL ================= -->
+    <section id="start-screen" class="h-full w-full overflow-y-auto custom-scroll flex flex-col items-center justify-center p-4 sm:p-6">
+      <div class="max-w-4xl w-full bg-[#162633]/95 border border-[#d4a84f]/45 rounded-2xl p-5 sm:p-7 shadow-2xl">
+        <!-- Barra superior da Tela Inicial -->
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b border-slate-700/70">
+          <div class="flex items-center gap-2">
+            <div class="w-9 h-9 rounded-xl bg-[#0f1b24] border border-[#d4a84f]/60 flex items-center justify-center shrink-0" aria-label="Brasão Era dos Reinos">
+              <svg viewBox="0 0 40 40" class="w-6 h-6">
+                <path d="M20 4 L34 10 V21 C34 29 27 34 20 37 C13 34 6 29 6 21 V10 Z" fill="#1d3142" stroke="#d4a84f" stroke-width="2"/>
+                <path d="M12 24 L15 14 L20 19 L25 14 L28 24 Z" fill="#ecc470"/>
+                <rect x="12" y="25" width="16" height="3" rx="1" fill="#d4a84f"/>
+              </svg>
+            </div>
+            <div class="leading-tight">
+              <div class="font-medieval text-sm font-bold text-[#ecc470]">Era dos Reinos</div>
+              <div class="text-[11px] text-[#9eb1c2]">Da Alta Idade Média às Cruzadas</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <a href="/" class="btn-soft px-2.5 py-1.5 rounded-lg text-xs font-semibold text-[#c8d4df] hover:text-[#ecc470] inline-flex items-center gap-1" title="Voltar para a Ludoteca Travessia">← <span class="hidden sm:inline">Ludoteca</span></a>
+            <button onclick="UI.openModal('help-modal')" class="btn-soft px-2.5 py-1.5 rounded-lg text-xs font-semibold">❓ Como Jogar</button>
+            <button onclick="UI.openMedalsModal()" class="btn-soft px-2.5 py-1.5 rounded-lg text-xs font-semibold text-[#ecc470] border-[#d4a84f]/50">🏅 Medalhas <span id="start-medals-count" class="ml-0.5 text-[10px] bg-[#0f1b24] px-1.5 py-0.5 rounded-full">0/8</span></button>
+            <button id="btn-sound-start" onclick="Sound.toggle()" class="btn-soft px-2 py-1.5 rounded-lg text-xs font-semibold" title="Som Liga/Desliga">🔊</button>
+            <button onclick="UI.toggleFullscreen()" class="btn-soft px-2 py-1.5 rounded-lg text-xs font-semibold" title="Tela Cheia">⛶</button>
+          </div>
+        </div>
+
+        <div class="text-center mb-5">
+          <h1 class="font-medieval text-3xl sm:text-4xl font-extrabold text-[#f4ebd9] tracking-wide">
+            Era dos Reinos
+          </h1>
+          <p class="text-[#c8d4df] text-sm mt-1.5 max-w-2xl mx-auto">
+            Guie uma civilização real, explore terras desconhecidas, envie caravanas comerciais, negocie com reinos vizinhos e construa sua Maravilha.
+          </p>
+        </div>
+
+        <!-- Banner de continuar partida salva -->
+        <div id="continue-banner" class="hidden mb-4 p-3 rounded-xl bg-[#1d3142] border border-[#d4a84f]/55 flex flex-col sm:flex-row items-center justify-between gap-3">
+          <div class="text-sm text-[#f4ebd9]">
+            <span class="text-[#ecc470] font-bold">Partida salva:</span>
+            <span id="continue-info" class="ml-1"></span>
+          </div>
+          <div class="flex gap-2 w-full sm:w-auto">
+            <button onclick="Game.loadSavedGame()" class="btn-gold flex-1 sm:flex-none px-4 py-2 rounded-lg text-sm">
+              Continuar Partida
+            </button>
+            <button onclick="Game.clearSave()" class="px-3 py-2 rounded-lg text-xs font-semibold bg-[#0f1b24] hover:bg-[#2a191e] text-[#f4ebd9] border border-slate-600">
+              Apagar
+            </button>
+          </div>
+        </div>
+
+        <!-- Seletor de Dificuldade -->
+        <div class="mb-5 bg-[#0f1b24] border border-slate-700/80 rounded-xl p-3">
+          <div class="text-xs font-bold uppercase tracking-wider text-[#d4a84f] mb-2 text-center sm:text-left">
+            1. Escolha o ritmo da partida (Dificuldade)
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <button id="diff-explorer" onclick="Game.setDifficulty('explorer')" class="text-left p-2.5 rounded-xl border-2 border-[#2e8b6e] bg-[#142b26] transition">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-sm text-emerald-300">🧭 Explorador</span>
+                <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-900/70 text-emerald-200 font-bold">Recomendado</span>
+              </div>
+              <p class="text-xs text-[#c8d4df] mt-1">Recursos iniciais generosos, custos mais suaves e eventos mais leves. Ideal para aprender.</p>
+            </button>
+            <button id="diff-strategist" onclick="Game.setDifficulty('strategist')" class="text-left p-2.5 rounded-xl border-2 border-slate-700 bg-[#162633] transition">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-sm text-[#ecc470]">⚔️ Estrategista</span>
+                <span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-900/60 text-amber-200 font-bold">Desafio</span>
+              </div>
+              <p class="text-xs text-[#c8d4df] mt-1">Recursos equilibrados e tensões das Cruzadas mais intensas. Desbloqueia medalha exclusiva.</p>
+            </button>
+          </div>
+        </div>
+
+        <!-- Cards das 3 Civilizações -->
+        <div class="text-xs font-bold uppercase tracking-wider text-[#d4a84f] mb-2 text-center sm:text-left">
+          2. Escolha sua Civilização
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+          <!-- Reino Franco -->
+          <button onclick="Game.startNewGame('franks')" class="text-left group bg-[#0f1b24] hover:bg-[#13222e] border border-slate-700 hover:border-[#d4a84f] rounded-xl p-4 transition flex flex-col justify-between shadow-lg">
+            <div>
+              <div class="flex items-center gap-3 mb-2.5">
+                <div class="w-11 h-11 rounded-xl bg-[#1b365d] border border-[#d4a84f]/55 flex items-center justify-center shrink-0">
+                  <svg viewBox="0 0 40 40" class="w-7 h-7">
+                    <path d="M20 4 L34 10 V21 C34 29 27 34 20 37 C13 34 6 29 6 21 V10 Z" fill="#1d4ed8" stroke="#d4a84f" stroke-width="2"/>
+                    <path d="M20 11 C22 15 22 19 20 25 C18 19 18 15 20 11 Z M13 18 C16 17 18 19 20 22 C17 22 14 21 13 18 Z M27 18 C24 17 22 19 20 22 C23 22 26 21 27 18 Z" fill="#facc15"/>
+                  </svg>
+                </div>
+                <div>
+                  <span class="text-[11px] uppercase tracking-wider text-sky-300 font-bold">Capital: Aquisgrão</span>
+                  <h2 class="font-medieval text-base font-bold text-[#f4ebd9] group-hover:text-[#ecc470]">Reino Franco</h2>
+                </div>
+              </div>
+              <p class="text-xs text-[#c8d4df] leading-relaxed mb-3">
+                Expandiu a agricultura na Europa Ocidental, incentivou escolas e protegeu suas fronteiras.
+              </p>
+            </div>
+            <div class="space-y-1 pt-2 border-t border-slate-800 text-xs">
+              <div class="text-emerald-300 font-semibold">🌾 +20% Comida em Fazendas e +Defesa inicial</div>
+              <div class="text-[#ecc470]">🏛️ Catedral de Aquisgrão</div>
+            </div>
+          </button>
+
+          <!-- Califado Abássida -->
+          <button onclick="Game.startNewGame('abbasids')" class="text-left group bg-[#0f1b24] hover:bg-[#13222e] border border-slate-700 hover:border-[#d4a84f] rounded-xl p-4 transition flex flex-col justify-between shadow-lg">
+            <div>
+              <div class="flex items-center gap-3 mb-2.5">
+                <div class="w-11 h-11 rounded-xl bg-[#164231] border border-[#d4a84f]/55 flex items-center justify-center shrink-0">
+                  <svg viewBox="0 0 40 40" class="w-7 h-7">
+                    <circle cx="20" cy="20" r="15" fill="#15803d" stroke="#d4a84f" stroke-width="2"/>
+                    <path d="M23 11 A9 9 0 1 0 23 29 A7 7 0 1 1 23 11 Z" fill="#facc15"/>
+                    <polygon points="26,16 27.3,19 30.5,19.3 28,21.4 28.8,24.5 26,22.8 23.2,24.5 24,21.4 21.5,19.3 24.7,19" fill="#facc15"/>
+                  </svg>
+                </div>
+                <div>
+                  <span class="text-[11px] uppercase tracking-wider text-emerald-300 font-bold">Capital: Bagdá</span>
+                  <h2 class="font-medieval text-base font-bold text-[#f4ebd9] group-hover:text-[#ecc470]">Califado Abássida</h2>
+                </div>
+              </div>
+              <p class="text-xs text-[#c8d4df] leading-relaxed mb-3">
+                Centro de ciência, matemática, medicina e caravanas entre a Ásia e o Mediterrâneo.
+              </p>
+            </div>
+            <div class="space-y-1 pt-2 border-t border-slate-800 text-xs">
+              <div class="text-sky-300 font-semibold">📜 +25% Conhecimento e desconto em Invenções</div>
+              <div class="text-[#ecc470]">🏛️ Grande Casa da Sabedoria</div>
+            </div>
+          </button>
+
+          <!-- Império Bizantino -->
+          <button onclick="Game.startNewGame('byzantines')" class="text-left group bg-[#0f1b24] hover:bg-[#13222e] border border-slate-700 hover:border-[#d4a84f] rounded-xl p-4 transition flex flex-col justify-between shadow-lg">
+            <div>
+              <div class="flex items-center gap-3 mb-2.5">
+                <div class="w-11 h-11 rounded-xl bg-[#4c1d45] border border-[#d4a84f]/55 flex items-center justify-center shrink-0">
+                  <svg viewBox="0 0 40 40" class="w-7 h-7">
+                    <path d="M20 4 L34 10 V21 C34 29 27 34 20 37 C13 34 6 29 6 21 V10 Z" fill="#7e22ce" stroke="#d4a84f" stroke-width="2"/>
+                    <rect x="18" y="10" width="4" height="20" rx="1" fill="#facc15"/>
+                    <rect x="11" y="17" width="18" height="4" rx="1" fill="#facc15"/>
+                  </svg>
+                </div>
+                <div>
+                  <span class="text-[11px] uppercase tracking-wider text-purple-300 font-bold">Capital: Constantinopla</span>
+                  <h2 class="font-medieval text-base font-bold text-[#f4ebd9] group-hover:text-[#ecc470]">Império Bizantino</h2>
+                </div>
+              </div>
+              <p class="text-xs text-[#c8d4df] leading-relaxed mb-3">
+                Ponte entre Europa e Ásia, famoso por seus mercados ricos e muralhas lendárias.
+              </p>
+            </div>
+            <div class="space-y-1 pt-2 border-t border-slate-800 text-xs">
+              <div class="text-amber-300 font-semibold">🪙 +25% Ouro em Mercados/Caravanas e Muralhas fortes</div>
+              <div class="text-[#ecc470]">🏛️ Basílica de Santa Sofia</div>
+            </div>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= TELA PRINCIPAL DO JOGO ================= -->
+    <section id="game-screen" class="hidden h-full w-full flex flex-col overflow-hidden">
+      <!-- TOPO: Civilização, Recursos, Defesa e Botões -->
+      <header class="shrink-0 bg-[#162633] border-b border-[#d4a84f]/30 px-2.5 sm:px-4 py-2">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <!-- Identidade e Era -->
+          <div class="flex items-center gap-2 min-w-0">
+            <div id="hud-emblem" class="w-8 h-8 rounded-lg bg-[#0f1b24] border border-[#d4a84f]/55 flex items-center justify-center shrink-0"></div>
+            <div class="leading-tight truncate">
+              <div class="flex items-center gap-1.5">
+                <span id="hud-civ-name" class="font-medieval font-bold text-sm sm:text-base text-[#ecc470] truncate"></span>
+                <span id="hud-era-badge" class="text-[10px] px-1.5 py-0.5 rounded bg-[#0f1b24] border border-slate-600 text-[#f4ebd9] font-semibold">Era 1</span>
+                <span id="hud-diff-badge" class="hidden sm:inline text-[10px] px-1.5 py-0.5 rounded bg-emerald-950/80 border border-emerald-700/60 text-emerald-300 font-semibold">Explorador</span>
+              </div>
+              <div class="text-[11px] text-[#c8d4df] flex items-center gap-1.5">
+                <span id="hud-turn-label" class="font-semibold text-[#f4ebd9]">Turno 1</span>
+                <span class="text-slate-500">•</span>
+                <span id="hud-year" class="font-semibold text-[#ecc470]">780 d.C.</span>
+                <span class="text-slate-500 hidden sm:inline">•</span>
+                <span id="hud-era-name" class="truncate hidden sm:inline">Aldeias e Reinos</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Recursos + Defesa do Reino -->
+          <div class="flex items-center gap-1.5 overflow-x-auto py-0.5">
+            <div class="flex items-center gap-1 bg-[#0f1b24] border border-slate-700/80 rounded-lg px-2 py-1 text-xs" title="Comida (explorar terras e caravanas)">
+              <span>🌾</span><span id="res-food" class="font-bold text-emerald-300">0</span>
+              <span id="inc-food" class="text-[10px] text-emerald-400/85 hidden md:inline">+0/t</span>
+            </div>
+            <div class="flex items-center gap-1 bg-[#0f1b24] border border-slate-700/80 rounded-lg px-2 py-1 text-xs" title="Madeira (construções e evoluções)">
+              <span>🪵</span><span id="res-wood" class="font-bold text-amber-200">0</span>
+              <span id="inc-wood" class="text-[10px] text-amber-300/85 hidden md:inline">+0/t</span>
+            </div>
+            <div class="flex items-center gap-1 bg-[#0f1b24] border border-slate-700/80 rounded-lg px-2 py-1 text-xs" title="Pedra (muralhas, Nível 2 e Maravilha)">
+              <span>🪨</span><span id="res-stone" class="font-bold text-slate-200">0</span>
+              <span id="inc-stone" class="text-[10px] text-slate-400 hidden md:inline">+0/t</span>
+            </div>
+            <div class="flex items-center gap-1 bg-[#0f1b24] border border-slate-700/80 rounded-lg px-2 py-1 text-xs" title="Ouro (caravanas, pactos e grandes obras)">
+              <span>🪙</span><span id="res-gold" class="font-bold text-[#ecc470]">0</span>
+              <span id="inc-gold" class="text-[10px] text-[#d4a84f]/85 hidden md:inline">+0/t</span>
+            </div>
+            <div class="flex items-center gap-1 bg-[#0f1b24] border border-slate-700/80 rounded-lg px-2 py-1 text-xs" title="Conhecimento (pesquisar invenções reais)">
+              <span>📜</span><span id="res-knowledge" class="font-bold text-sky-300">0</span>
+              <span id="inc-knowledge" class="text-[10px] text-sky-400/85 hidden md:inline">+0/t</span>
+            </div>
+            <div class="flex items-center gap-1 bg-[#1b1620] border border-[#b84a54]/60 rounded-lg px-2 py-1 text-xs" title="Defesa do Reino (protege nas Cruzadas)">
+              <span>🛡️</span><span id="res-defense" class="font-bold text-rose-300">0</span>
+            </div>
+          </div>
+
+          <!-- Botões de Navegação (3 centrais + Menu compacto) -->
+          <div class="flex items-center gap-1.5 relative">
+            <button onclick="UI.openDiplomacyModal()" class="btn-soft px-2.5 py-1.5 rounded-lg text-xs font-semibold text-emerald-300 border-[#2e8b6e]/60 flex items-center gap-1">
+              <span>🐪</span><span class="hidden sm:inline">Diplomacia</span>
+              <span id="caravan-badge" class="hidden ml-0.5 px-1.5 rounded-full bg-[#d4a84f] text-[#0f1b24] text-[10px] font-extrabold">0</span>
+            </button>
+            <button onclick="UI.openTechModal()" class="relative btn-soft px-2.5 py-1.5 rounded-lg text-xs font-semibold text-[#ecc470] border-[#d4a84f]/45 flex items-center gap-1">
+              <span>💡</span><span class="hidden sm:inline">Invenções</span>
+              <span id="tech-ready-dot" class="hidden notif-dot" title="Nova invenção pronta para pesquisar!"></span>
+            </button>
+            <button onclick="UI.openJournalModal()" class="btn-soft px-2.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1" title="Diário Histórico">
+              <span>📖</span><span class="hidden sm:inline">Diário</span>
+            </button>
+
+            <!-- Menu secundário compacto -->
+            <div class="relative">
+              <button id="btn-header-menu" onclick="UI.toggleHeaderMenu(event)" class="btn-soft px-2.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1" title="Mais opções">
+                <span>⚙️</span><span class="hidden md:inline">Menu</span>
+              </button>
+              <div id="header-menu-dropdown" class="hidden absolute right-0 mt-1.5 w-48 bg-[#162633] border border-[#d4a84f]/55 rounded-xl shadow-2xl p-1.5 z-50 space-y-1">
+                <button onclick="UI.closeHeaderMenu(); UI.openMedalsModal();" class="w-full text-left px-2.5 py-2 rounded-lg hover:bg-[#1d3142] text-xs font-semibold text-[#ecc470] flex items-center justify-between">
+                  <span>🏅 Medalhas</span>
+                  <span id="menu-medals-count" class="text-[10px] bg-[#0f1b24] px-1.5 py-0.5 rounded-full text-[#f4ebd9]">0/8</span>
+                </button>
+                <button onclick="UI.closeHeaderMenu(); UI.openModal('help-modal');" class="w-full text-left px-2.5 py-2 rounded-lg hover:bg-[#1d3142] text-xs font-semibold text-[#f4ebd9]">
+                  ❓ Como Jogar
+                </button>
+                <button id="btn-sound-menu" onclick="Sound.toggle()" class="w-full text-left px-2.5 py-2 rounded-lg hover:bg-[#1d3142] text-xs font-semibold text-[#f4ebd9]">
+                  🔊 Som: Ligado
+                </button>
+                <button onclick="UI.closeHeaderMenu(); UI.toggleFullscreen();" class="w-full text-left px-2.5 py-2 rounded-lg hover:bg-[#1d3142] text-xs font-semibold text-[#f4ebd9]">
+                  ⛶ Tela Cheia
+                </button>
+                <div class="border-t border-slate-700/80 my-1"></div>
+                <button onclick="UI.closeHeaderMenu(); Game.confirmNewGame();" class="w-full text-left px-2.5 py-2 rounded-lg hover:bg-rose-950/60 text-xs font-semibold text-rose-200">
+                  🏠 Menu Inicial
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- FAIXA DO TUTORIAL RÁPIDO (1º TURNO) -->
+      <div id="tutorial-bar" class="hidden shrink-0 bg-[#1c2e3d] border-b border-[#d4a853]/35 px-3 py-1.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+          <span class="px-2 py-0.5 rounded bg-[#d4a853]/20 text-[#ecc470] font-bold uppercase text-[10px]">Guia Rápido</span>
+          <span id="tut-step-1" class="text-[#f3e7cf]">⬜ 1. Explore um território na neblina</span>
+          <span id="tut-step-2" class="text-[#c8d4df]">⬜ 2. Construa uma estrutura</span>
+          <span id="tut-step-3" class="text-[#c8d4df]">⬜ 3. Passe o turno ou envie uma caravana</span>
+        </div>
+        <button onclick="Game.skipTutorial()" class="text-[11px] text-[#9eb1c2] hover:text-[#ecc470] underline underline-offset-2 shrink-0">
+          Pular guia
+        </button>
+      </div>
+
+      <!-- BARRA DINÂMICA DE PRÓXIMO OBJETIVO (APÓS O TUTORIAL) -->
+      <div id="objective-bar" class="hidden shrink-0 bg-[#13212c] border-b border-slate-700/70 px-3 py-1.5 flex items-center justify-between gap-2 text-xs">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="px-2 py-0.5 rounded bg-[#2e8b6e]/25 text-emerald-300 border border-[#2e8b6e]/40 font-bold uppercase text-[10px] shrink-0">Próximo Passo</span>
+          <span id="objective-text" class="text-[#f4ebd9] truncate"></span>
+        </div>
+        <button id="objective-action-btn" onclick="UI.runObjectiveAction()" class="hidden btn-soft px-2.5 py-1 rounded-lg text-[11px] font-bold text-[#ecc470] border-[#d4a84f]/50 shrink-0"></button>
+      </div>
+
+      <!-- CORPO PRINCIPAL: Mapa + Painel Lateral (Desktop) -->
+      <main class="flex-1 min-h-0 flex flex-col lg:flex-row overflow-hidden">
+        <!-- Área do Mapa -->
+        <div class="flex-1 min-h-0 p-2 sm:p-4 flex items-center justify-center overflow-hidden relative">
+          <div id="map-grid" class="map-grid"></div>
+        </div>
+
+        <!-- Painel Lateral (Desktop) -->
+        <aside class="hidden lg:flex w-80 xl:w-96 shrink-0 bg-[#162633] border-l border-[#d4a853]/25 flex-col p-4 overflow-hidden">
+          <!-- Abas do Painel Lateral -->
+          <div class="grid grid-cols-2 gap-1.5 p-1 bg-[#0f1b24] border border-slate-700/80 rounded-xl mb-3 shrink-0">
+            <button id="tab-desktop-tile" onclick="UI.setPanelTab('tile')" class="py-1.5 rounded-lg text-xs font-bold bg-[#d4a84f] text-[#0f1b24] transition">
+              🗺️ Terreno
+            </button>
+            <button id="tab-desktop-kingdom" onclick="UI.setPanelTab('kingdom')" class="py-1.5 rounded-lg text-xs font-semibold text-[#c8d4df] hover:text-[#f4ebd9] transition">
+              🏰 Meu Reino
+            </button>
+          </div>
+
+          <div id="desktop-panel-content" class="flex-1 min-h-0 overflow-y-auto custom-scroll pr-1"></div>
+
+          <!-- Rodapé do Painel Desktop -->
+          <div class="pt-3 mt-3 border-t border-slate-700/80 space-y-2 shrink-0">
+            <button id="btn-advance-era-desktop" onclick="Game.advanceEra()" class="btn-soft w-full py-2 px-3 rounded-xl border-[#d4a853]/50 text-xs font-semibold text-[#ecc470] flex items-center justify-between gap-2">
+              <span id="era-btn-label-desktop" class="truncate">Avançar para Era 2</span>
+              <span id="era-btn-cost-desktop" class="text-[11px] text-[#f3e7cf] shrink-0"></span>
+            </button>
+            <button onclick="Game.nextTurn()" class="btn-gold w-full py-3 rounded-xl text-sm flex items-center justify-center gap-2">
+              <span>⏳ Próximo Turno</span>
+              <span class="text-xs opacity-80">(+20 anos)</span>
+            </button>
+          </div>
+        </aside>
+      </main>
+
+      <!-- BARRA INFERIOR FIXA (CELULAR / TABLET) -->
+      <footer class="lg:hidden shrink-0 bg-[#162633] border-t border-[#d4a853]/30 px-3 py-2 flex items-center justify-between gap-2 mobile-bottom-bar">
+        <button id="btn-mobile-tile" onclick="UI.openMobileTileSheet()" class="flex-1 py-2 px-2.5 rounded-xl bg-[#0f1b24] border border-slate-600 text-left text-xs text-[#f3e7cf] truncate">
+          🗺️ Toque num terreno
+        </button>
+        <button id="btn-advance-era-mobile" onclick="Game.advanceEra()" class="btn-soft py-2 px-2.5 rounded-xl border-[#d4a853]/50 text-xs font-bold text-[#ecc470] shrink-0">
+          ⬆️ Era
+        </button>
+        <button onclick="Game.nextTurn()" class="btn-gold py-2 px-3.5 rounded-xl text-xs shrink-0">
+          ⏳ +20 anos
+        </button>
+      </footer>
+    </section>
+
+    <!-- ================= MODAL: AÇÕES DO TERRENO (CELULAR) ================= -->
+    <div id="mobile-tile-modal" class="hidden fixed inset-0 z-40 bg-black/75 flex items-end justify-center p-2">
+      <div class="w-full max-w-lg max-h-[82dvh] bg-[#162633] border border-[#d4a853]/45 rounded-2xl p-4 flex flex-col shadow-2xl">
+        <div class="flex items-center justify-between pb-2 mb-2 border-b border-slate-700">
+          <h3 id="mobile-sheet-title" class="font-medieval text-base font-bold text-[#d4a853]">Ações do Terreno</h3>
+          <button onclick="UI.closeModal('mobile-tile-modal')" class="px-2.5 py-1 rounded-lg bg-[#0f1b24] text-[#f3e7cf] text-xs">Fechar ✕</button>
+        </div>
+        <!-- Abas no Celular -->
+        <div class="grid grid-cols-2 gap-1.5 p-1 bg-[#0f1b24] border border-slate-700/80 rounded-xl mb-3 shrink-0">
+          <button id="tab-mobile-tile" onclick="UI.setPanelTab('tile')" class="py-1.5 rounded-lg text-xs font-bold bg-[#d4a84f] text-[#0f1b24] transition">
+            🗺️ Terreno
+          </button>
+          <button id="tab-mobile-kingdom" onclick="UI.setPanelTab('kingdom')" class="py-1.5 rounded-lg text-xs font-semibold text-[#c8d4df] transition">
+            🏰 Meu Reino
+          </button>
+        </div>
+        <div id="mobile-panel-content" class="overflow-y-auto custom-scroll flex-1"></div>
+      </div>
+    </div>
+
+    <!-- ================= MODAL: DIPLOMACIA & ROTAS (NOVO NA ETAPA 3) ================= -->
+    <div id="diplomacy-modal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-3">
+      <div class="w-full max-w-3xl max-h-[88dvh] bg-[#162633] border border-[#2e8b6e]/70 rounded-2xl p-4 sm:p-6 flex flex-col shadow-2xl">
+        <div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-700">
+          <div>
+            <h3 class="font-medieval text-xl font-bold text-emerald-300">🐪 Diplomacia & Rotas Comerciais</h3>
+            <p class="text-xs text-[#c8d4df]">Envie caravanas, troque sábios e firme pactos de paz com os outros reinos medievais.</p>
+          </div>
+          <button onclick="UI.closeModal('diplomacy-modal')" class="px-3 py-1.5 rounded-lg bg-[#0f1b24] hover:bg-slate-800 text-[#f3e7cf] text-xs font-semibold">Fechar ✕</button>
+        </div>
+
+        <div class="overflow-y-auto custom-scroll space-y-4 pr-1">
+          <!-- Caravanas em Trânsito -->
+          <div id="active-caravans-box" class="bg-[#0f1b24] border border-[#d4a853]/40 rounded-xl p-3">
+            <div class="text-xs font-bold uppercase tracking-wider text-[#ecc470] mb-1.5">Caravanas em Trânsito</div>
+            <div id="active-caravans-list" class="text-xs text-[#c8d4df]"></div>
+          </div>
+
+          <!-- Cards dos 2 Reinos Vizinhos -->
+          <div id="neighbors-list" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= MODAL: INVENÇÕES HISTÓRICAS ================= -->
+    <div id="tech-modal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-3">
+      <div class="w-full max-w-2xl max-h-[85dvh] bg-[#162633] border border-[#d4a853]/50 rounded-2xl p-4 sm:p-6 flex flex-col shadow-2xl">
+        <div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-700">
+          <div>
+            <h3 class="font-medieval text-xl font-bold text-[#d4a853]">💡 Invenções da Idade Média</h3>
+            <p class="text-xs text-[#c8d4df]">Use Conhecimento (📜) para pesquisar marcos reais e avançar pelas Eras.</p>
+          </div>
+          <button onclick="UI.closeModal('tech-modal')" class="px-3 py-1.5 rounded-lg bg-[#0f1b24] hover:bg-slate-800 text-[#f3e7cf] text-xs font-semibold">Fechar ✕</button>
+        </div>
+        <div id="tech-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3 overflow-y-auto custom-scroll pr-1"></div>
+      </div>
+    </div>
+
+    <!-- ================= MODAL: DIÁRIO HISTÓRICO ================= -->
+    <div id="journal-modal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-3">
+      <div class="w-full max-w-xl max-h-[85dvh] bg-[#162633] border border-[#d4a84f]/50 rounded-2xl p-4 sm:p-6 flex flex-col shadow-2xl">
+        <div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-700">
+          <div>
+            <h3 class="font-medieval text-xl font-bold text-[#ecc470]">📖 Diário Histórico</h3>
+            <p class="text-xs text-[#c8d4df]">Crônica das descobertas, caravanas, pactos, invenções e eventos.</p>
+          </div>
+          <button onclick="UI.closeModal('journal-modal')" class="px-3 py-1.5 rounded-lg bg-[#0f1b24] hover:bg-slate-800 text-[#f4ebd9] text-xs font-semibold">Fechar ✕</button>
+        </div>
+        <!-- Filtros do Diário -->
+        <div class="flex gap-2 mb-3">
+          <button id="jfilter-all" onclick="UI.setJournalFilter('all')" class="px-3 py-1 rounded-lg text-xs font-bold bg-[#d4a84f] text-[#0f1b24]">Todos</button>
+          <button id="jfilter-event" onclick="UI.setJournalFilter('event')" class="px-3 py-1 rounded-lg text-xs font-semibold bg-[#0f1b24] text-[#c8d4df] border border-slate-700">Eventos</button>
+          <button id="jfilter-milestone" onclick="UI.setJournalFilter('milestone')" class="px-3 py-1 rounded-lg text-xs font-semibold bg-[#0f1b24] text-[#c8d4df] border border-slate-700">Marcos</button>
+        </div>
+        <div id="journal-list" class="space-y-2.5 overflow-y-auto custom-scroll pr-1"></div>
+      </div>
+    </div>
+
+    <!-- ================= MODAL: MEDALHAS DE CONQUISTA (NOVO NA ETAPA 4) ================= -->
+    <div id="medals-modal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-3">
+      <div class="w-full max-w-2xl max-h-[85dvh] bg-[#162633] border border-[#d4a84f]/55 rounded-2xl p-4 sm:p-6 flex flex-col shadow-2xl">
+        <div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-700">
+          <div>
+            <h3 class="font-medieval text-xl font-bold text-[#ecc470]">🏅 Medalhas de Conquista</h3>
+            <p class="text-xs text-[#c8d4df]">Suas medalhas ficam salvas entre partidas. Tente desbloquear todas as 8!</p>
+          </div>
+          <button onclick="UI.closeModal('medals-modal')" class="px-3 py-1.5 rounded-lg bg-[#0f1b24] hover:bg-slate-800 text-[#f4ebd9] text-xs font-semibold">Fechar ✕</button>
+        </div>
+        <div id="medals-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3 overflow-y-auto custom-scroll pr-1"></div>
+      </div>
+    </div>
+
+    <!-- ================= MODAL: EVENTO HISTÓRICO ================= -->
+    <div id="event-modal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-3">
+      <div class="w-full max-w-lg bg-[#162633] border-2 border-[#d4a853] rounded-2xl p-5 sm:p-6 shadow-2xl">
+        <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#d4a853] mb-1">
+          <span>📜 Evento Histórico</span>
+          <span>•</span>
+          <span id="event-year"></span>
+        </div>
+        <h3 id="event-title" class="font-medieval text-xl font-bold text-[#f3e7cf] mb-2"></h3>
+        <p id="event-desc" class="text-sm text-[#d6e0e9] leading-relaxed mb-3"></p>
+        <!-- Selo Fato Histórico Real -->
+        <div class="bg-[#0f1b24] border-l-4 border-[#2e8b6e] rounded-r-lg p-2.5 mb-4">
+          <div class="text-[10px] font-bold uppercase tracking-wider text-emerald-300 mb-0.5">Fato Histórico Real</div>
+          <p id="event-fact" class="text-xs text-[#c8d4df] leading-relaxed"></p>
+        </div>
+        <div id="event-choices" class="space-y-2.5"></div>
+      </div>
+    </div>
+
+    <!-- ================= MODAL: COMO JOGAR (4 PASSOS) ================= -->
+    <div id="help-modal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-3">
+      <div class="w-full max-w-lg max-h-[88dvh] bg-[#162633] border border-[#d4a84f]/50 rounded-2xl p-5 flex flex-col shadow-2xl">
+        <div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-700">
+          <h3 class="font-medieval text-xl font-bold text-[#ecc470]">Como Jogar em 4 Passos</h3>
+          <button onclick="UI.closeModal('help-modal')" class="px-2.5 py-1 rounded-lg bg-[#0f1b24] text-[#f4ebd9] text-xs">✕</button>
+        </div>
+        <div class="space-y-2.5 text-sm text-[#d6e0e9] overflow-y-auto custom-scroll pr-1">
+          <div class="flex gap-3 items-start bg-[#0f1b24] p-3 rounded-xl border border-slate-700">
+            <span class="text-xl">🧭</span>
+            <div>
+              <div class="font-bold text-[#ecc470]">1. Explore a Neblina</div>
+              <p class="text-xs text-[#c8d4df]">Toque nos quadrados com borda dourada tracejada para explorar novas terras por 10 Comida e descobrir achados históricos.</p>
+            </div>
+          </div>
+          <div class="flex gap-3 items-start bg-[#0f1b24] p-3 rounded-xl border border-slate-700">
+            <span class="text-xl">🏗️</span>
+            <div>
+              <div class="font-bold text-[#ecc470]">2. Construa e Evolua (Nv.2)</div>
+              <p class="text-xs text-[#c8d4df]">Aproveite os bônus de terreno (Rios, Florestas e Montanhas) e evolua suas estruturas para o Nível 2 para dobrar a produção.</p>
+            </div>
+          </div>
+          <div class="flex gap-3 items-start bg-[#0f1b24] p-3 rounded-xl border border-slate-700">
+            <span class="text-xl">🐪</span>
+            <div>
+              <div class="font-bold text-[#ecc470]">3. Comércio, Diplomacia e Defesa</div>
+              <p class="text-xs text-[#c8d4df]">Envie caravanas, troque sábios e firme Pactos de Paz com os vizinhos. Construa Muralhas para proteger seu reino nas Cruzadas.</p>
+            </div>
+          </div>
+          <div class="flex gap-3 items-start bg-[#0f1b24] p-3 rounded-xl border border-slate-700">
+            <span class="text-xl">🏛️</span>
+            <div>
+              <div class="font-bold text-[#ecc470]">4. Avance nas 3 Eras e Erga a Maravilha</div>
+              <p class="text-xs text-[#c8d4df]">Pesquise invenções reais, chegue à Era 3 e construa a Grande Maravilha da sua civilização para vencer e ganhar medalhas!</p>
+            </div>
+          </div>
+        </div>
+        <button onclick="UI.closeModal('help-modal')" class="btn-gold w-full mt-4 py-2.5 rounded-xl text-sm shrink-0">
+          Entendi, vamos jogar!
+        </button>
+      </div>
+    </div>
+
+    <!-- ================= MODAL: CONFIRMAR NOVA PARTIDA ================= -->
+    <div id="newgame-modal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-3">
+      <div class="w-full max-w-sm bg-[#162633] border border-[#d4a84f]/55 rounded-2xl p-5 text-center shadow-2xl">
+        <div class="text-3xl mb-2">🏠</div>
+        <h3 class="font-medieval text-lg font-bold text-[#ecc470]">Voltar ao Menu Inicial?</h3>
+        <p class="text-xs text-[#c8d4df] mt-1.5 mb-4">
+          Sua partida atual já está salva automaticamente. Você poderá continuar depois ou iniciar uma nova civilização.
+        </p>
+        <div class="flex gap-2">
+          <button onclick="UI.closeModal('newgame-modal')" class="btn-soft flex-1 py-2 rounded-xl text-xs font-semibold">Cancelar</button>
+          <button onclick="Game.returnToMenu()" class="btn-gold flex-1 py-2 rounded-xl text-xs">Ir ao Menu</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= MODAL: VITÓRIA (CRÔNICA ILUSTRADA) ================= -->
+    <div id="victory-modal" class="hidden fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-3">
+      <div class="w-full max-w-2xl max-h-[90dvh] bg-[#162633] border-2 border-[#d4a84f] rounded-2xl p-5 sm:p-6 flex flex-col shadow-2xl">
+        <div class="text-center pb-3 border-b border-slate-700">
+          <div class="text-3xl mb-1">🏆</div>
+          <h2 class="font-medieval text-2xl sm:text-3xl font-extrabold text-[#ecc470]">Crônica Ilustrada do seu Reino</h2>
+          <p id="victory-subtitle" class="text-xs text-[#c8d4df] mt-1"></p>
+        </div>
+
+        <div class="overflow-y-auto custom-scroll space-y-4 my-3 pr-1">
+          <!-- Resumo histórico real da civilização -->
+          <div class="bg-[#0f1b24] border-l-4 border-[#d4a84f] rounded-r-xl p-3.5 text-left">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-[#ecc470] mb-1">História Real da sua Civilização</div>
+            <p id="victory-history" class="text-xs sm:text-sm text-[#f4ebd9] leading-relaxed"></p>
+          </div>
+
+          <!-- Estatísticas -->
+          <div id="victory-stats" class="grid grid-cols-2 sm:grid-cols-4 gap-2 bg-[#0f1b24] p-3 rounded-xl border border-slate-700 text-xs text-center"></div>
+
+          <!-- Linha do tempo dos fatos vividos -->
+          <div class="text-left">
+            <div class="text-xs font-bold uppercase tracking-wider text-[#ecc470] mb-2">Linha do Tempo da sua Partida</div>
+            <div id="victory-timeline" class="space-y-2 max-h-44 overflow-y-auto custom-scroll pr-1"></div>
+          </div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-2 pt-2 border-t border-slate-700 shrink-0">
+          <button onclick="UI.closeModal('victory-modal')" class="btn-soft flex-1 py-2.5 rounded-xl text-sm font-semibold">
+            🗺️ Continuar no Modo Livre
+          </button>
+          <button onclick="Game.returnToMenu()" class="btn-gold flex-1 py-2.5 rounded-xl text-sm">
+            🔄 Nova Partida
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast de aviso e Medalha -->
+    <div id="toast" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 bg-[#0f1b24] border border-[#d4a84f] text-[#f4ebd9] text-xs font-semibold px-4 py-2 rounded-full shadow-xl text-center max-w-[90vw]"></div>
+  </div>
+
+  <script src="./js/assets.js"></script>
+  <script src="./js/cloud-sync.js"></script>
+  <script src="./js/game.js"></script>
+</body>
+</html>

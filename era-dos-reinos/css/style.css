@@ -1,0 +1,234 @@
+:root {
+  --bg-deep: #0f1b24;
+  --panel-bg: #162633;
+  --panel-soft: #1d3142;
+  --gold: #d4a84f;
+  --gold-bright: #ecc470;
+  --emerald: #2e8b6e;
+  --ruby: #b84a54;
+  --parchment: #f4ebd9;
+  --text-main: #f4ebd9;
+  --text-muted: #9eb1c2;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100vh;
+  height: 100dvh;
+  width: 100vw;
+  overflow: hidden;
+  background-color: var(--bg-deep);
+  color: var(--text-main);
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+}
+
+.font-medieval {
+  font-family: 'Cinzel', Georgia, serif;
+}
+
+#app-root {
+  height: 100vh;
+  height: 100dvh;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  background:
+    radial-gradient(circle at 12% 14%, rgba(212, 168, 79, 0.09), transparent 42%),
+    radial-gradient(circle at 88% 86%, rgba(46, 139, 110, 0.11), transparent 46%),
+    var(--bg-deep);
+}
+
+/* Grade do Mapa 8x5 */
+.map-grid {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  grid-template-rows: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+  width: 100%;
+  height: 100%;
+  max-width: 980px;
+  max-height: 600px;
+  margin: auto;
+}
+
+.tile {
+  position: relative;
+  border-radius: 10px;
+  border: 2px solid rgba(243, 231, 207, 0.1);
+  cursor: pointer;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+}
+
+.tile:hover {
+  border-color: rgba(212, 168, 83, 0.8);
+  filter: brightness(1.08);
+  z-index: 2;
+}
+
+.tile.selected {
+  border-color: var(--gold-bright);
+  box-shadow: 0 0 0 2px rgba(212, 168, 83, 0.45), 0 6px 18px rgba(0, 0, 0, 0.5);
+  z-index: 3;
+}
+
+/* Terrenos */
+.terrain-plains {
+  background: linear-gradient(145deg, #2d4d3a 0%, #213a2c 100%);
+}
+.terrain-forest {
+  background: linear-gradient(145deg, #1b3d30 0%, #132b22 100%);
+}
+.terrain-mountain {
+  background: linear-gradient(145deg, #3e4a59 0%, #2a333f 100%);
+}
+.terrain-river {
+  background: linear-gradient(145deg, #1c526e 0%, #143c52 100%);
+}
+
+/* Neblina de exploração */
+.tile-fog {
+  background:
+    radial-gradient(circle at 30% 30%, rgba(243, 231, 207, 0.06), transparent 55%),
+    linear-gradient(145deg, #15222d 0%, #0d161e 100%);
+  border-color: rgba(158, 177, 194, 0.12);
+}
+
+.tile-fog-locked {
+  cursor: default;
+  opacity: 0.72;
+}
+.tile-fog-locked:hover {
+  border-color: rgba(158, 177, 194, 0.12);
+  filter: none;
+}
+
+.tile-fog-explorable {
+  border: 2px dashed rgba(212, 168, 83, 0.6);
+  background:
+    radial-gradient(circle at 50% 50%, rgba(212, 168, 83, 0.14), transparent 65%),
+    linear-gradient(145deg, #192937 0%, #111d27 100%);
+}
+
+/* Números flutuantes de produção */
+@keyframes floatUpFade {
+  0% { opacity: 0; transform: translate(-50%, 6px) scale(0.85); }
+  20% { opacity: 1; transform: translate(-50%, -6px) scale(1.04); }
+  100% { opacity: 0; transform: translate(-50%, -30px) scale(0.95); }
+}
+
+.floating-yield {
+  position: absolute;
+  left: 50%;
+  top: 34%;
+  pointer-events: none;
+  z-index: 20;
+  font-weight: 800;
+  font-size: 0.74rem;
+  color: var(--parchment);
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.9);
+  background: rgba(15, 27, 36, 0.92);
+  border: 1px solid rgba(212, 168, 83, 0.65);
+  padding: 2px 6px;
+  border-radius: 999px;
+  white-space: nowrap;
+  animation: floatUpFade 1.25s ease-out forwards;
+}
+
+/* Botão dourado medieval sem trepidação no hover */
+.btn-gold {
+  background: linear-gradient(180deg, #e7be6a 0%, #c1923a 100%);
+  color: #101b24;
+  font-weight: 700;
+  border: 1px solid #f5dca0;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+  transition: filter 0.15s ease, box-shadow 0.15s ease;
+}
+.btn-gold:hover:not(:disabled) {
+  filter: brightness(1.08);
+  box-shadow: 0 4px 14px rgba(212, 168, 83, 0.3);
+}
+.btn-gold:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  filter: grayscale(0.4);
+}
+
+.btn-soft {
+  background-color: #1d3142;
+  color: #f3e7cf;
+  border: 1px solid rgba(158, 177, 194, 0.35);
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+.btn-soft:hover:not(:disabled) {
+  background-color: #274056;
+  border-color: rgba(212, 168, 83, 0.6);
+}
+.btn-soft:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+@keyframes pulseGold {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(236, 196, 112, 0.55); border-color: #ecc470; }
+  50% { box-shadow: 0 0 0 5px rgba(236, 196, 112, 0); border-color: #fff3c4; }
+}
+
+.era-ready-glow {
+  background: linear-gradient(180deg, #3c3219 0%, #262011 100%) !important;
+  border-color: #ecc470 !important;
+  animation: pulseGold 1.8s infinite;
+}
+
+.notif-dot {
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  background-color: #38bdf8;
+  border: 1.5px solid #0f1b24;
+  box-shadow: 0 0 8px rgba(56, 189, 248, 0.9);
+}
+
+.custom-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.custom-scroll::-webkit-scrollbar-track {
+  background: rgba(15, 27, 36, 0.4);
+}
+.custom-scroll::-webkit-scrollbar-thumb {
+  background: rgba(212, 168, 83, 0.4);
+  border-radius: 999px;
+}
+
+@media (max-width: 768px) {
+  .map-grid { gap: 4px; }
+  .tile { border-radius: 7px; }
+}
+  
+
+/* Suporte seguro a safe-area em celulares (evita corte nos botões inferiores) */
+.mobile-bottom-bar {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+}
+
+/* Camada opcional de assets .webp com fallback para SVG inline */
+.asset-webp-wrap {
+  position: relative;
+}
+.asset-webp-wrap img {
+  display: block;
+}

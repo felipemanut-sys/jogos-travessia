@@ -481,6 +481,19 @@
           screenAlt: 'Tela de jogo do Dia de Feira — Economia e Gestão'
         },
         {
+          id: 'era-dos-reinos',
+          title: 'Era dos Reinos',
+          category: 'estrategia',
+          categoryLabel: 'Estratégia • História Medieval',
+          dailyTag: false,
+          desc: 'Comande o Reino Franco, o Califado Abássida ou o Império Bizantino em 3 Eras, explore territórios, negocie caravanas e construa grandes maravilhas.',
+          defaultBadge: '3 Reinos • 3 Eras',
+          status: 'live',
+          route: '/era-dos-reinos/',
+          screenImg: "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 360'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%230f1b24'/%3E%3Cstop offset='100%25' stop-color='%231d3142'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='640' height='360' fill='url(%23bg)'/%3E%3Ccircle cx='500' cy='90' r='110' fill='%23d4a84f' opacity='0.10'/%3E%3Ccircle cx='120' cy='280' r='100' fill='%232e8b6e' opacity='0.12'/%3E%3Cg transform='translate(378,66)'%3E%3Crect x='0' y='0' width='220' height='152' rx='14' fill='%23162633' stroke='%23d4a84f' stroke-opacity='0.45' stroke-width='2'/%3E%3Crect x='14' y='14' width='42' height='36' rx='6' fill='%232d4d3a'/%3E%3Crect x='64' y='14' width='42' height='36' rx='6' fill='%231b3d30'/%3E%3Crect x='114' y='14' width='42' height='36' rx='6' fill='%231c526e'/%3E%3Crect x='164' y='14' width='42' height='36' rx='6' fill='%2315222d' stroke='%23d4a84f' stroke-dasharray='4 3'/%3E%3Crect x='14' y='58' width='42' height='36' rx='6' fill='%233e4a59'/%3E%3Crect x='64' y='58' width='42' height='36' rx='6' fill='%232d4d3a' stroke='%23ecc470' stroke-width='2'/%3E%3Crect x='114' y='58' width='42' height='36' rx='6' fill='%232d4d3a'/%3E%3Crect x='164' y='58' width='42' height='36' rx='6' fill='%231b3d30'/%3E%3Crect x='14' y='102' width='42' height='36' rx='6' fill='%2315222d' stroke='%2364748b'/%3E%3Crect x='64' y='102' width='42' height='36' rx='6' fill='%231c526e'/%3E%3Crect x='114' y='102' width='42' height='36' rx='6' fill='%233e4a59'/%3E%3Crect x='164' y='102' width='42' height='36' rx='6' fill='%2315222d' stroke='%23d4a84f' stroke-dasharray='4 3'/%3E%3Crect x='74' y='68' width='22' height='18' rx='2' fill='%23f3e7cf' stroke='%23d4a84f' stroke-width='1.5'/%3E%3Cpath d='M78 68 Q85 57 92 68 Z' fill='%23d4a84f'/%3E%3C/g%3E%3Cg transform='translate(46,72)'%3E%3Cpath d='M22 2 L42 10 V24 C42 35 33 42 22 46 C11 42 2 35 2 24 V10 Z' fill='%231d3142' stroke='%23d4a84f' stroke-width='2.5'/%3E%3Cpath d='M12 29 L16 16 L22 22 L28 16 L32 29 Z' fill='%23ecc470'/%3E%3Crect x='12' y='30' width='20' height='4' rx='1.5' fill='%23d4a84f'/%3E%3C/g%3E%3Ctext x='46' y='168' fill='%23ecc470' font-family='Georgia,serif' font-size='32' font-weight='700'%3EEra dos Reinos%3C/text%3E%3Ctext x='46' y='198' fill='%23f4ebd9' font-family='sans-serif' font-size='14' opacity='0.9'%3EDa Alta Idade M%C3%A9dia %C3%A0s Cruzadas%3C/text%3E%3Ctext x='46' y='236' fill='%239eb1c2' font-family='sans-serif' font-size='12'%3E3 Civiliza%C3%A7%C3%B5es %E2%80%A2 14 Eventos Reais %E2%80%A2 8 Medalhas%3C/text%3E%3C/svg%3E",
+          screenAlt: 'Tela de jogo do Era dos Reinos — Estratégia Histórica Medieval'
+        },
+        {
           id: 'sentinela',
           title: 'Sentinela',
           category: 'estrategia',
@@ -518,7 +531,8 @@
         'rota-fenicia': null,
         'terra-mansa': null,
         'carga-certa': null,
-        'dia-de-feira': null
+        'dia-de-feira': null,
+        'era-dos-reinos': null
       };
 
       function escapeHtml(value) {
@@ -761,6 +775,43 @@
         };
       }
 
+      function summarizeEraDosReinos(local, medals) {
+        const medalCount = Array.isArray(medals) ? medals.length : 0;
+        if (!local || typeof local !== 'object' || !local.civId) {
+          if (medalCount === 0) return null;
+          return {
+            hasProgress: true,
+            updatedAt: 1,
+            pct: Math.min(100, Math.round((medalCount / 8) * 100)),
+            badge: `🏅 ${medalCount}/8`,
+            progressText: `${medalCount}/8 medalhas conquistadas`,
+            heroTitle: 'Continue sua jornada em Era dos Reinos.',
+            heroSummary: `Você já conquistou ${medalCount} de 8 medalhas históricas medievais.`
+          };
+        }
+        const civLabels = {
+          franks: 'Reino Franco',
+          abbasids: 'Califado Abássida',
+          byzantines: 'Império Bizantino'
+        };
+        const civName = civLabels[local.civId] || 'Reino Medieval';
+        const era = Math.max(1, Math.min(3, Number(local.era) || 1));
+        const turn = Math.max(1, Number(local.turn) || 1);
+        const year = Number(local.year) || (780 + (turn - 1) * 20);
+        const pct = local.won
+          ? 100
+          : Math.min(95, Math.max(10, Math.round(((era - 1) * 33) + Math.min(30, turn * 2))));
+        return {
+          hasProgress: true,
+          updatedAt: toTimestamp(local.updatedAt) || 1,
+          pct,
+          badge: `Era ${era} • Turno ${turn}`,
+          progressText: `${civName} • ${year} d.C.${medalCount > 0 ? ` • 🏅 ${medalCount}/8` : ''}`,
+          heroTitle: `Retome o comando do ${civName}.`,
+          heroSummary: `Você está na Era ${era} (${year} d.C., Turno ${turn}) em Era dos Reinos${medalCount > 0 ? ` com ${medalCount}/8 medalhas` : ''}.`
+        };
+      }
+
       function readLocalProgress() {
         const portal = safeReadJson('travessia_portal_v1') || {};
         const bioLocal = safeReadJson('travessia_biosfera_v4');
@@ -772,6 +823,8 @@
         const tmLocal = safeReadJson('terra_mansa_save_v1');
         const ccLocal = safeReadJson('carga_certa_save_v5');
         const dfLocal = safeReadJson('dia_de_feira_save_v5');
+        const edrLocal = safeReadJson('era_dos_reinos_save_v4');
+        const edrMedals = safeReadJson('era_dos_reinos_medalhas_v1');
 
         progressMap.biosfera = summarizeBiosfera(bioLocal, portal.biosfera);
         progressMap.gridzero = summarizeGridZero(gzLocal);
@@ -781,19 +834,21 @@
         progressMap['terra-mansa'] = summarizeTerraMansa(tmLocal);
         progressMap['carga-certa'] = summarizeCargaCerta(ccLocal);
         progressMap['dia-de-feira'] = summarizeDiaDeFeira(dfLocal);
+        progressMap['era-dos-reinos'] = summarizeEraDosReinos(edrLocal, edrMedals);
       }
 
       async function fetchCloudProgress() {
         if (!currentUser) return;
         const portal = safeReadJson('travessia_portal_v1') || {};
 
-        const [bioRes, gzRes, atRes, tmRes, ccRes, dfRes] = await Promise.allSettled([
+        const [bioRes, gzRes, atRes, tmRes, ccRes, dfRes, edrRes] = await Promise.allSettled([
           fetch('/api/saves?game=biosfera', { credentials: 'include' }).then(r => r.ok ? r.json() : null),
           fetch('/api/saves?game=gridzero', { credentials: 'include' }).then(r => r.ok ? r.json() : null),
           fetch('/api/games/area-tecnica/progress', { credentials: 'include' }).then(r => r.ok ? r.json() : null),
           fetch('/api/saves?game=terra-mansa', { credentials: 'include' }).then(r => r.ok ? r.json() : null),
           fetch('/api/saves?game=carga-certa', { credentials: 'include' }).then(r => r.ok ? r.json() : null),
-          fetch('/api/saves?game=dia_de_feira', { credentials: 'include' }).then(r => r.ok ? r.json() : null)
+          fetch('/api/saves?game=dia_de_feira', { credentials: 'include' }).then(r => r.ok ? r.json() : null),
+          fetch('/api/saves?game=era-dos-reinos', { credentials: 'include' }).then(r => r.ok ? r.json() : null)
         ]);
 
         if (bioRes.status === 'fulfilled' && bioRes.value && bioRes.value.data) {
@@ -846,10 +901,21 @@
             progressMap['dia-de-feira'] = summary;
           }
         }
+
+        if (edrRes.status === 'fulfilled' && edrRes.value && edrRes.value.data) {
+          const rawData = edrRes.value.data;
+          const gameState = rawData.game_state !== undefined ? rawData.game_state : (rawData.civId ? rawData : null);
+          const remoteMedals = Array.isArray(rawData.medals) ? rawData.medals : [];
+          const mergedState = gameState ? { ...gameState, updatedAt: edrRes.value.updatedAt || rawData.updatedAt || gameState.updatedAt } : null;
+          const summary = summarizeEraDosReinos(mergedState, remoteMedals);
+          if (summary && (!progressMap['era-dos-reinos'] || summary.updatedAt >= progressMap['era-dos-reinos'].updatedAt)) {
+            progressMap['era-dos-reinos'] = summary;
+          }
+        }
       }
 
       function getLastPlayedGame() {
-        const liveIds = ['biosfera', 'gridzero', 'area-tecnica', 'super-fight', 'rota-fenicia', 'terra-mansa', 'carga-certa', 'dia-de-feira'];
+        const liveIds = ['biosfera', 'gridzero', 'area-tecnica', 'super-fight', 'rota-fenicia', 'terra-mansa', 'carga-certa', 'dia-de-feira', 'era-dos-reinos'];
         let lastId = null;
         let lastTs = -1;
 
