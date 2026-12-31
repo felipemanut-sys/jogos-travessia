@@ -1,11 +1,11 @@
 /* =========================================================================
    ERA DOS REINOS — CAMADA DE ASSETS (.WEBP POR CIVILIZAÇÃO + FALLBACK SVG)
    =========================================================================
-   Conecta todas as 46 artes .webp oficiais em `./assets/` (capa, 3 brasões,
-   3 maravilhas 16:9, 15 terrenos exclusivos por civilização incluindo
-   rio-simples, e 24 sprites de construções por civilização), sempre com
-   fallback imediato para o SVG inline via `onerror` caso qualquer imagem
-   falhe ao carregar.
+   Conecta todas as 49 artes .webp oficiais em `./assets/` (capa, 3 brasões,
+   3 maravilhas 16:9, 3 molduras/texturas de interface, 15 terrenos exclusivos
+   por civilização incluindo rio-simples, e 24 sprites de construções por
+   civilização), sempre com fallback imediato para o SVG inline via `onerror`
+   caso qualquer imagem falhe ao carregar.
    ========================================================================= */
 
 (function (global) {
@@ -39,6 +39,10 @@
   const manifest = {
     // Capa oficial
     cover: './assets/capa-era-dos-reinos.webp',
+    // Molduras e textura medieval da interface
+    'ui-corner-ornament': './assets/ornamento-canto.webp',
+    'ui-medieval-frame': './assets/moldura-medieval.webp',
+    'ui-table-texture': './assets/textura-mesa.webp',
     // Brasões das 3 civilizações
     'emblem-franks': './assets/brasao-franco.webp',
     'emblem-abbasids': './assets/brasao-abassida.webp',

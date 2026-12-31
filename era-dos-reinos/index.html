@@ -252,8 +252,8 @@
             <div class="leading-tight min-w-0">
               <div class="flex items-center gap-1.5 flex-wrap">
                 <span id="hud-civ-name" class="font-medieval font-bold text-sm sm:text-base text-[#ecc470] truncate"></span>
-                <span id="hud-era-badge" class="text-[10px] px-1.5 py-0.5 rounded bg-[#0f1b24] border border-[#d4a84f]/40 text-[#f4ebd9] font-semibold">Era 1</span>
-                <span id="hud-diff-badge" class="hidden xl:inline text-[10px] px-1.5 py-0.5 rounded bg-emerald-950/80 border border-emerald-700/60 text-emerald-300 font-semibold">Explorador</span>
+                <span id="hud-era-badge" class="hud-era-badge">Era 1</span>
+                <span id="hud-diff-badge" class="hud-diff-badge">Explorador</span>
                 <span id="hud-challenge-badge" class="hidden challenge-badge"></span>
               </div>
               <div class="text-[11px] text-[#c8d4df] flex items-center gap-1.5">
@@ -352,6 +352,10 @@
         <div class="flex-1 min-h-0 p-1.5 sm:p-2.5 flex items-center justify-center overflow-hidden relative">
           <div class="map-cartographic-frame">
             <div id="map-grid" class="map-grid"></div>
+            <img src="./assets/ornamento-canto.webp" alt="" aria-hidden="true" class="map-corner-ornament corner-tl" decoding="async" onerror="this.style.display='none'" />
+            <img src="./assets/ornamento-canto.webp" alt="" aria-hidden="true" class="map-corner-ornament corner-tr" decoding="async" onerror="this.style.display='none'" />
+            <img src="./assets/ornamento-canto.webp" alt="" aria-hidden="true" class="map-corner-ornament corner-br" decoding="async" onerror="this.style.display='none'" />
+            <img src="./assets/ornamento-canto.webp" alt="" aria-hidden="true" class="map-corner-ornament corner-bl" decoding="async" onerror="this.style.display='none'" />
             <div class="map-compass-rose" aria-hidden="true">
               <svg viewBox="0 0 48 48" class="w-full h-full">
                 <circle cx="24" cy="24" r="20" fill="rgba(15,27,36,0.55)" stroke="#d4a84f" stroke-width="1.2" stroke-opacity="0.7"/>
@@ -367,7 +371,8 @@
         </div>
 
         <!-- Painel Lateral: Mesa do Conselheiro (Desktop) -->
-        <aside class="counselor-panel hidden lg:flex w-80 xl:w-96 shrink-0 flex-col p-3.5 overflow-hidden">
+        <aside class="counselor-panel relative hidden lg:flex w-80 xl:w-96 shrink-0 flex-col p-3.5 overflow-hidden">
+          <img src="./assets/ornamento-canto.webp" alt="" aria-hidden="true" class="counselor-corner-ornament" decoding="async" onerror="this.style.display='none'" />
           <div class="counselor-title-row mb-2.5 shrink-0">
             <span class="font-medieval text-xs font-bold uppercase tracking-wider text-[#ecc470]">📜 Mesa do Conselheiro</span>
             <span class="counselor-ornament" aria-hidden="true">✦</span>
