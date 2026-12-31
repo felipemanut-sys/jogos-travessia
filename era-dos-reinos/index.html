@@ -358,7 +358,7 @@
       </header>
 
       <!-- CORPO PRINCIPAL: Mundo de Pergaminho + Tabuleiro Hexagonal + Conselheiro Flutuante -->
-      <main class="game-playfield flex-1 min-h-0 relative overflow-hidden">
+      <main id="game-playfield" class="game-playfield flex-1 min-h-0 relative overflow-hidden">
         <!-- Área do Tabuleiro Hexagonal -->
         <div class="hex-board-viewport">
           <div id="map-grid" class="map-grid hex-board"></div>
@@ -383,35 +383,41 @@
           <span>Conselheiro</span>
         </button>
 
-        <!-- Mesa do Conselheiro em Pergaminho Enrolado Real (Aberta por padrão no Desktop/Tablet) -->
-        <aside id="counselor-panel-desktop" class="counselor-panel counselor-parchment counselor-scroll-panel flex-col overflow-hidden">
+        <!-- Mesa do Conselheiro em 3 faixas reais: Rolo Topo + Folha Pergaminho + Rolo Base -->
+        <aside id="counselor-panel-desktop" class="counselor-panel counselor-parchment counselor-scroll-panel flex-col">
+          <div class="counselor-roller counselor-roller-top shrink-0" aria-hidden="true"></div>
+
+          <div class="counselor-sheet flex-1 min-h-0 flex flex-col overflow-hidden">
+            <div class="counselor-title-row mb-2 shrink-0">
+              <span class="font-medieval text-xs font-bold uppercase tracking-wider counselor-heading">📜 Mesa do Conselheiro</span>
+              <button onclick="UI.toggleCounselorPanel()" class="counselor-collapse-btn" title="Recolher pergaminho" aria-label="Recolher pergaminho">▸</button>
+            </div>
+
+            <!-- Abas do Painel -->
+            <div class="counselor-tabs grid grid-cols-2 gap-1.5 p-1 rounded-xl mb-2 shrink-0">
+              <button id="tab-desktop-tile" onclick="UI.setPanelTab('tile')" class="counselor-tab-btn is-active">
+                🗺️ Terreno
+              </button>
+              <button id="tab-desktop-kingdom" onclick="UI.setPanelTab('kingdom')" class="counselor-tab-btn">
+                🏰 Meu Reino
+              </button>
+            </div>
+
+            <div id="era-mission-section-desktop" class="hidden shrink-0"></div>
+            <div id="desktop-panel-content" class="flex-1 min-h-0 overflow-y-auto custom-scroll pr-1"></div>
+
+            <!-- Rodapé da Mesa do Conselheiro: Prévia Próximo Turno + Avançar Era -->
+            <div class="counselor-footer pt-2 mt-2 space-y-2 shrink-0">
+              <div id="next-turn-preview-desktop" class="next-turn-preview"></div>
+              <button id="btn-advance-era-desktop" onclick="Game.advanceEra()" class="counselor-era-btn w-full py-2 px-3 rounded-xl text-xs font-bold flex items-center justify-between gap-2">
+                <span id="era-btn-label-desktop" class="truncate">Avançar para Era 2</span>
+                <span id="era-btn-cost-desktop" class="text-[11px] shrink-0"></span>
+              </button>
+            </div>
+          </div>
+
+          <div class="counselor-roller counselor-roller-bottom shrink-0" aria-hidden="true"></div>
           <img src="./assets/selo-cera-vermelho.webp" alt="" aria-hidden="true" class="counselor-wax-seal" decoding="async" onerror="this.style.display='none'" />
-          <div class="counselor-title-row mb-2 shrink-0">
-            <span class="font-medieval text-xs font-bold uppercase tracking-wider counselor-heading">📜 Mesa do Conselheiro</span>
-            <button onclick="UI.toggleCounselorPanel()" class="counselor-collapse-btn" title="Recolher pergaminho" aria-label="Recolher pergaminho">▸</button>
-          </div>
-
-          <!-- Abas do Painel -->
-          <div class="counselor-tabs grid grid-cols-2 gap-1.5 p-1 rounded-xl mb-2 shrink-0">
-            <button id="tab-desktop-tile" onclick="UI.setPanelTab('tile')" class="counselor-tab-btn is-active">
-              🗺️ Terreno
-            </button>
-            <button id="tab-desktop-kingdom" onclick="UI.setPanelTab('kingdom')" class="counselor-tab-btn">
-              🏰 Meu Reino
-            </button>
-          </div>
-
-          <div id="era-mission-section-desktop" class="hidden shrink-0"></div>
-          <div id="desktop-panel-content" class="flex-1 min-h-0 overflow-y-auto custom-scroll pr-1"></div>
-
-          <!-- Rodapé da Mesa do Conselheiro: Prévia Próximo Turno + Avançar Era -->
-          <div class="counselor-footer pt-2 mt-2 space-y-2 shrink-0">
-            <div id="next-turn-preview-desktop" class="next-turn-preview"></div>
-            <button id="btn-advance-era-desktop" onclick="Game.advanceEra()" class="counselor-era-btn w-full py-2 px-3 rounded-xl text-xs font-bold flex items-center justify-between gap-2">
-              <span id="era-btn-label-desktop" class="truncate">Avançar para Era 2</span>
-              <span id="era-btn-cost-desktop" class="text-[11px] shrink-0"></span>
-            </button>
-          </div>
         </aside>
 
         <!-- Medalhão Circular "Próximo Turno" (Desktop / Tablet — completo no canto inferior direito) -->

@@ -1329,11 +1329,9 @@ html, body {
 .counselor-parchment {
   background-color: #efe2c6;
   background-image:
-    linear-gradient(180deg, rgba(246, 236, 214, 0.84) 0%, rgba(235, 219, 188, 0.88) 100%),
-    url('../assets/pergaminho-conselheiro.webp');
-  background-size: cover, cover;
-  background-position: center, center;
-  border: 2px solid #9c723c;
+    radial-gradient(circle at 20% 15%, rgba(255, 250, 236, 0.45), transparent 55%),
+    linear-gradient(180deg, #f2e4c4 0%, #e5d0a3 100%);
+  border: 2px solid #9c7a48;
   color: #2b1d10;
 }
 
@@ -2109,10 +2107,10 @@ html, body {
 }
 
 /* =========================================================================
-   FIDELIDADE VISUAL: NÉVOA SÉPIA, PERGAMINHO ENROLADO, HUD ESCULPIDO E TELA CHEIA
+   RETOQUE CIRÚRGICO: CONSELHEIRO 3 FAIXAS, HUD LIMPO, MAPA CENTRALIZADO E NÉVOA SÉPIA
    ========================================================================= */
 
-/* 1. Névoa de Fronteira em Sépia Cartográfica (sem tracejado grosso nem pílula branca) */
+/* 1. Névoa de Fronteira em Sépia Cartográfica com Contraste Real */
 .hex-cell {
   padding: 1px;
 }
@@ -2124,21 +2122,23 @@ html, body {
 }
 
 .hex-cell-fog-explorable {
-  padding: 1px;
-  background: rgba(124, 86, 44, 0.55);
+  padding: 1.5px;
+  background: #7d5b32;
   cursor: pointer;
 }
 .hex-cell-fog-explorable:hover,
 .hex-cell-fog-explorable:active {
-  background: #c89848;
-  filter: drop-shadow(0 0 6px rgba(236, 196, 112, 0.65));
+  background: #d4a44c;
+  filter: drop-shadow(0 0 6px rgba(236, 196, 112, 0.72));
   z-index: 5;
 }
 .hex-board .tile-fog-explorable {
-  background-color: #e4d3b0;
-  background-image: url('../assets/nevoa-hex-sepia.webp');
-  background-size: cover;
-  background-position: center;
+  background-color: #cdb68a;
+  background-image:
+    linear-gradient(160deg, rgba(138, 104, 58, 0.34) 0%, rgba(110, 79, 40, 0.28) 100%),
+    url('../assets/nevoa-hex-sepia.webp');
+  background-size: cover, cover;
+  background-position: center, center;
   background-repeat: no-repeat;
 }
 .hex-board .fog-explore-pill {
@@ -2147,48 +2147,99 @@ html, body {
   box-shadow: none;
   border-radius: 0;
   padding: 2px 4px;
-  color: #3a2410;
+  color: #2f1e0e;
   font-family: 'Cinzel', Georgia, serif;
   font-size: 9.5px;
   font-weight: 800;
   letter-spacing: 0.01em;
-  text-shadow: 0 1px 2px rgba(248, 238, 214, 0.9), 0 0 6px rgba(248, 238, 214, 0.75);
+  text-shadow: 0 1px 2px rgba(248, 238, 214, 0.92), 0 0 5px rgba(248, 238, 214, 0.7);
   transition: color 0.15s ease, text-shadow 0.15s ease;
 }
 .hex-cell-fog-explorable:hover .fog-explore-pill,
 .hex-cell-fog-explorable:active .fog-explore-pill {
-  color: #6b3f08;
-  text-shadow: 0 0 8px rgba(247, 216, 124, 0.95), 0 1px 2px rgba(255, 248, 228, 0.95);
+  color: #5c3305;
+  text-shadow: 0 0 8px rgba(247, 216, 124, 0.98), 0 1px 2px rgba(255, 248, 228, 0.95);
 }
 
-/* 2. Mesa do Conselheiro como Pergaminho Enrolado Real (rolos de madeira visíveis) */
+/* 2. Mesa do Conselheiro em 3 Faixas Reais (Rolo Topo + Folha Pergaminho + Rolo Base) */
 @media (min-width: 768px) {
   #counselor-panel-desktop.counselor-scroll-panel {
-    top: 6px;
-    right: 10px;
+    position: absolute;
+    top: 10px;
+    right: 14px;
     bottom: 146px;
-    width: 326px;
-    padding: 44px 26px 44px;
-    background-color: transparent;
-    background-image: url('../assets/pergaminho-conselheiro.webp');
-    background-size: 100% 100%;
-    background-position: center;
-    background-repeat: no-repeat;
+    width: 320px;
+    padding: 0;
+    background: transparent;
+    background-image: none;
     border: 0;
     border-radius: 0;
     box-shadow: none;
-    filter: drop-shadow(0 12px 24px rgba(42, 26, 12, 0.36));
+    overflow: visible;
+    filter: drop-shadow(0 12px 22px rgba(42, 26, 12, 0.34));
   }
 }
 
-.counselor-scroll-panel .counselor-wax-seal {
-  top: 26px;
-  right: 18px;
-  width: 38px;
-  height: 38px;
+.counselor-roller {
+  position: relative;
+  height: 18px;
+  margin: 0 -6px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #b88b52 0%, #7d5428 45%, #4a2e12 85%, #6a441e 100%);
+  border: 1px solid #3c240d;
+  box-shadow: inset 0 2px 3px rgba(255, 232, 184, 0.42), 0 3px 6px rgba(34, 21, 10, 0.38);
+  z-index: 3;
+}
+.counselor-roller::before,
+.counselor-roller::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 11px;
+  height: 22px;
+  border-radius: 4px;
+  background: linear-gradient(180deg, #9c6d38 0%, #5c3a18 55%, #3a220c 100%);
+  border: 1px solid #2b1808;
+  box-shadow: inset 0 1px 2px rgba(255, 224, 168, 0.35);
+}
+.counselor-roller::before { left: -4px; }
+.counselor-roller::after { right: -4px; }
+
+.counselor-sheet {
+  position: relative;
+  z-index: 2;
+  padding: 16px 18px;
+  background-color: #eedeb9;
+  background-image:
+    radial-gradient(circle at 22% 18%, rgba(255, 250, 236, 0.48), transparent 55%),
+    linear-gradient(180deg, #f2e4c4 0%, #e5d0a3 100%);
+  border-left: 1.5px solid #9c7a48;
+  border-right: 1.5px solid #9c7a48;
+  box-shadow: inset 0 8px 10px -8px rgba(59, 38, 16, 0.42), inset 0 -8px 10px -8px rgba(59, 38, 16, 0.42);
+  color: #2b1d10;
 }
 
-/* Remove caixas brancas internas e botão quadrado [x]: texto direto no papel envelhecido */
+/* Selo de cera único no canto inferior direito sobre o rolo inferior (fora da leitura) */
+.counselor-scroll-panel .counselor-wax-seal {
+  position: absolute;
+  top: auto;
+  bottom: -10px;
+  right: 14px;
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+  pointer-events: none;
+  z-index: 6;
+  filter: drop-shadow(0 3px 6px rgba(42, 21, 10, 0.42));
+}
+
+/* Texto direto no papel envelhecido com divisórias sutis em sépia (sem caixas brancas) */
+.counselor-scroll-panel .counselor-title-row {
+  border-bottom: 1px solid rgba(124, 86, 44, 0.38);
+  padding-bottom: 0.45rem;
+  padding-right: 0;
+}
 .counselor-scroll-panel .counselor-collapse-btn {
   background: transparent;
   border: 0;
@@ -2196,7 +2247,7 @@ html, body {
   font-size: 14px;
   min-width: 24px;
   height: 24px;
-  margin-right: 26px;
+  margin-right: 0;
   padding: 0 4px;
 }
 .counselor-scroll-panel .counselor-collapse-btn:hover {
@@ -2219,7 +2270,7 @@ html, body {
   border-bottom: 0 !important;
 }
 .counselor-scroll-panel .counselor-footer {
-  border-top: 1px solid rgba(124, 86, 44, 0.34);
+  border-top: 1px solid rgba(124, 86, 44, 0.36);
 }
 .counselor-scroll-panel .next-turn-preview {
   border-bottom: 0 !important;
@@ -2230,7 +2281,7 @@ html, body {
 .counselor-scroll-panel [class*="bg-[#1d3142]"],
 .counselor-scroll-panel [class*="bg-[#111e29]"],
 .counselor-scroll-panel [class*="bg-[#1b1620]"] {
-  background-color: rgba(130, 92, 48, 0.1) !important;
+  background-color: rgba(130, 92, 48, 0.09) !important;
   border-color: rgba(124, 86, 44, 0.32) !important;
 }
 .counselor-scroll-panel [class*="bg-[#1d3832]"],
@@ -2243,37 +2294,30 @@ html, body {
   border-color: rgba(124, 86, 44, 0.36);
 }
 
-/* 3. Mapa Hexagonal Maior e Integrado ao Fundo (Desktop, Notebook e Tela Cheia) */
-@media (min-width: 1024px) {
-  .hex-board-viewport {
-    --hex-w: clamp(78px, min(calc((100vw - 348px) / 8.5), calc((100dvh - 82px) / 4.4)), 156px);
-    --hex-gap: 2px;
-    padding: 6px 334px 10px 10px;
-  }
-  .expanded-mode .hex-board-viewport {
-    --hex-w: clamp(82px, min(calc((100vw - 340px) / 8.4), calc((100dvh - 70px) / 4.32)), 168px);
-    padding: 2px 330px 4px 6px;
-  }
+/* 3. Menu Superior (HUD) Limpo em Madeira Gradiente CSS (sem efeito fantasma) */
+.parchment-world .hud-bar-medieval {
+  background-color: #24160d;
+  background-image:
+    repeating-linear-gradient(90deg, rgba(255, 224, 178, 0.02) 0px, rgba(255, 224, 178, 0.02) 2px, transparent 2px, transparent 14px),
+    linear-gradient(180deg, #3c2819 0%, #2d1d11 52%, #24160d 100%);
+  background-size: auto, cover;
+  background-repeat: repeat, no-repeat;
+  border-bottom: 2px solid #c69b53;
+  box-shadow:
+    inset 0 -3px 0 #6e4e20,
+    inset 0 1px 0 rgba(255, 234, 186, 0.18),
+    0 6px 18px rgba(24, 14, 6, 0.46);
+  position: relative;
+  z-index: 28;
 }
 
-/* 4. Menu Superior (HUD) Esculpido em Madeira/Bronze + Brasão Sobressaindo + Tela Cheia */
 @media (min-width: 1024px) {
   .parchment-world .hud-bar-medieval {
-    background-color: #261a11;
-    background-image:
-      url('../assets/hud-barra-madeira.webp'),
-      linear-gradient(180deg, #3c2a1d 0%, #261a11 100%);
-    background-size: 100% 100%, cover;
-    background-position: center, center;
-    background-repeat: no-repeat;
-    border-bottom: 2px solid #b8904a;
     overflow: visible;
-    position: relative;
-    z-index: 28;
   }
   .parchment-world .hud-bar-inner {
     justify-content: space-between;
-    gap: 0.65rem;
+    gap: 0.75rem;
   }
   .hud-emblem-shield {
     width: 44px;
@@ -2290,10 +2334,47 @@ html, body {
   line-height: 1;
 }
 
-/* 5. Medalhão de Próximo Turno Completo (ampulheta + PRÓXIMO TURNO + anos + resumo líquido) */
+/* 4. Mapa Hexagonal Centralizado no Espaço Real (aberto vs recolhido vs Tela Cheia) */
+@media (min-width: 1024px) {
+  .hex-board-viewport {
+    --hex-w: clamp(74px, min(calc((100vw - 368px) / 8.75), calc((100dvh - 102px) / 4.6)), 148px);
+    --hex-gap: 2px;
+    padding: 8px 346px 12px 14px;
+    transition: padding 0.2s ease;
+  }
+  .counselor-is-collapsed .hex-board-viewport {
+    --hex-w: clamp(82px, min(calc((100vw - 156px) / 8.75), calc((100dvh - 102px) / 4.6)), 168px);
+    padding: 8px 18px 12px 18px;
+  }
+  .expanded-mode .hex-board-viewport {
+    --hex-w: clamp(78px, min(calc((100vw - 358px) / 8.65), calc((100dvh - 82px) / 4.5)), 158px);
+    padding: 4px 340px 8px 10px;
+  }
+  .expanded-mode .counselor-is-collapsed .hex-board-viewport {
+    --hex-w: clamp(86px, min(calc((100vw - 148px) / 8.65), calc((100dvh - 82px) / 4.5)), 174px);
+    padding: 4px 14px 8px 14px;
+  }
+}
+
+@media (max-width: 1023px) and (min-width: 768px) {
+  .hex-board-viewport {
+    --hex-w: clamp(60px, min(calc((100vw - 332px) / 8.75), calc((100dvh - 110px) / 4.65)), 100px);
+    padding: 8px 318px 12px 10px;
+  }
+  .counselor-is-collapsed .hex-board-viewport {
+    --hex-w: clamp(66px, min(calc((100vw - 36px) / 8.75), calc((100dvh - 110px) / 4.65)), 114px);
+    padding: 8px 14px 12px 14px;
+  }
+  #counselor-panel-desktop.counselor-scroll-panel {
+    width: 296px;
+    right: 10px;
+  }
+}
+
+/* 5. Medalhão de Próximo Turno Completo */
 .turn-medallion-desktop {
-  width: 128px;
-  height: 128px;
+  width: 126px;
+  height: 126px;
   padding: 8px 10px;
 }
 .turn-medallion-summary {

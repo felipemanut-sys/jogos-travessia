@@ -3039,9 +3039,11 @@ const UI = {
   setCounselorCollapsed(collapsed) {
     const panel = document.getElementById('counselor-panel-desktop');
     const reopenBtn = document.getElementById('btn-reopen-counselor');
+    const playfield = document.getElementById('game-playfield');
     if (!panel) return;
     panel.classList.toggle('is-collapsed', Boolean(collapsed));
     if (reopenBtn) reopenBtn.classList.toggle('hidden', !collapsed);
+    if (playfield) playfield.classList.toggle('counselor-is-collapsed', Boolean(collapsed));
   },
 
   toggleCounselorPanel() {
