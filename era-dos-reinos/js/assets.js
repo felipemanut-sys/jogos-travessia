@@ -1,36 +1,103 @@
 /* =========================================================================
-   ERA DOS REINOS — CAMADA DE ASSETS (.WEBP + FALLBACK AUTOMÁTICO PARA SVG)
+   ERA DOS REINOS — CAMADA DE ASSETS (.WEBP POR CIVILIZAÇÃO + FALLBACK SVG)
    =========================================================================
-   Conecta as 11 artes .webp oficiais em `./assets/` com fallback imediato
-   para o SVG inline via `onerror` caso qualquer imagem falhe ao carregar.
-   Construções e capitais continuam em SVG inline sem requisições extras.
+   Conecta todas as 46 artes .webp oficiais em `./assets/` (capa, 3 brasões,
+   3 maravilhas 16:9, 15 terrenos exclusivos por civilização incluindo
+   rio-simples, e 24 sprites de construções por civilização), sempre com
+   fallback imediato para o SVG inline via `onerror` caso qualquer imagem
+   falhe ao carregar.
    ========================================================================= */
 
 (function (global) {
   'use strict';
 
+  const CIV_PREFIX = {
+    franks: 'franco',
+    abbasids: 'abassida',
+    byzantines: 'bizantino'
+  };
+
+  const BUILDING_SLUG = {
+    farm: 'fazenda',
+    lumber: 'serraria',
+    quarry: 'pedreira',
+    market: 'mercado',
+    scholar: 'biblioteca',
+    defense: 'muralha',
+    capital: 'capital',
+    wonder: 'maravilha'
+  };
+
+  const TERRAIN_SLUG = {
+    plains: 'planicie',
+    forest: 'floresta',
+    mountain: 'montanha',
+    river: 'rio',
+    'river-simple': 'rio-simples'
+  };
+
+  const manifest = {
+    // Capa oficial
+    cover: './assets/capa-era-dos-reinos.webp',
+    // Brasões das 3 civilizações
+    'emblem-franks': './assets/brasao-franco.webp',
+    'emblem-abbasids': './assets/brasao-abassida.webp',
+    'emblem-byzantines': './assets/brasao-bizantino.webp',
+    // Maravilhas 16:9 das 3 civilizações
+    'wonder-franks': './assets/maravilha-catedral.webp',
+    'wonder-abbasids': './assets/maravilha-casa-sabedoria.webp',
+    'wonder-byzantines': './assets/maravilha-santa-sofia.webp',
+    // Terrenos do Reino Franco (arquivos base)
+    'terrain-franks-plains': './assets/terreno-planicie.webp',
+    'terrain-franks-forest': './assets/terreno-floresta.webp',
+    'terrain-franks-mountain': './assets/terreno-montanha.webp',
+    'terrain-franks-river': './assets/terreno-rio.webp',
+    'terrain-franks-river-simple': './assets/terreno-rio-simples.webp',
+    // Aliases de retrocompatibilidade
+    'terrain-plains': './assets/terreno-planicie.webp',
+    'terrain-forest': './assets/terreno-floresta.webp',
+    'terrain-mountain': './assets/terreno-montanha.webp',
+    'terrain-river': './assets/terreno-rio.webp',
+    'terrain-river-simple': './assets/terreno-rio-simples.webp',
+    // Terrenos do Califado Abássida
+    'terrain-abbasids-plains': './assets/terreno-abassida-planicie.webp',
+    'terrain-abbasids-forest': './assets/terreno-abassida-floresta.webp',
+    'terrain-abbasids-mountain': './assets/terreno-abassida-montanha.webp',
+    'terrain-abbasids-river': './assets/terreno-abassida-rio.webp',
+    'terrain-abbasids-river-simple': './assets/terreno-abassida-rio-simples.webp',
+    // Terrenos do Império Bizantino
+    'terrain-byzantines-plains': './assets/terreno-bizantino-planicie.webp',
+    'terrain-byzantines-forest': './assets/terreno-bizantino-floresta.webp',
+    'terrain-byzantines-mountain': './assets/terreno-bizantino-montanha.webp',
+    'terrain-byzantines-river': './assets/terreno-bizantino-rio.webp',
+    'terrain-byzantines-river-simple': './assets/terreno-bizantino-rio-simples.webp'
+  };
+
+  // Registra os 24 sprites de construções (8 estruturas x 3 civilizações)
+  Object.keys(CIV_PREFIX).forEach((civId) => {
+    const prefix = CIV_PREFIX[civId];
+    Object.keys(BUILDING_SLUG).forEach((buildingId) => {
+      const slug = BUILDING_SLUG[buildingId];
+      manifest[`sprite-${civId}-${buildingId}`] = `./assets/sprite-${prefix}-${slug}.webp`;
+    });
+  });
+
   const EraAssets = {
     USE_WEBP_ASSETS: true,
+    WEBP_MANIFEST: manifest,
+    _failedKeys: new Set(),
 
-    WEBP_MANIFEST: {
-      // Capa oficial
-      cover: './assets/capa-era-dos-reinos.webp',
-      // Terrenos do mapa 8x5
-      'terrain-plains': './assets/terreno-planicie.webp',
-      'terrain-forest': './assets/terreno-floresta.webp',
-      'terrain-mountain': './assets/terreno-montanha.webp',
-      'terrain-river': './assets/terreno-rio.webp',
-      // Brasões das 3 civilizações
-      'emblem-franks': './assets/brasao-franco.webp',
-      'emblem-abbasids': './assets/brasao-abassida.webp',
-      'emblem-byzantines': './assets/brasao-bizantino.webp',
-      // Maravilhas das 3 civilizações
-      'wonder-franks': './assets/maravilha-catedral.webp',
-      'wonder-abbasids': './assets/maravilha-casa-sabedoria.webp',
-      'wonder-byzantines': './assets/maravilha-santa-sofia.webp'
+    getTerrainPath(civId, terrainKey) {
+      const civ = CIV_PREFIX[civId] ? civId : 'franks';
+      const key = `terrain-${civ}-${terrainKey}`;
+      return this.WEBP_MANIFEST[key] || this.WEBP_MANIFEST[`terrain-${terrainKey}`] || null;
     },
 
-    _failedKeys: new Set(),
+    getBuildingSpritePath(civId, buildingId) {
+      const civ = CIV_PREFIX[civId] ? civId : 'franks';
+      const key = `sprite-${civ}-${buildingId}`;
+      return this.WEBP_MANIFEST[key] || null;
+    },
 
     renderWithFallback(key, svgMarkup, imgClass, altText, opts) {
       if (!this.USE_WEBP_ASSETS || this._failedKeys.has(key)) {
@@ -52,6 +119,32 @@
             `onerror="window.EraAssets && window.EraAssets.handleImageError(this, '${safeKey}')" />` +
           `<span class="asset-svg-fallback hidden items-center justify-center w-full h-full">${svgMarkup}</span>` +
         `</span>`
+      );
+    },
+
+    renderTerrainBg(civId, terrainKey, svgMarkup, flipX) {
+      const civ = CIV_PREFIX[civId] ? civId : 'franks';
+      const key = `terrain-${civ}-${terrainKey}`;
+      const wrapClass = flipX ? 'tile-terrain-wrap terrain-flip-x' : 'tile-terrain-wrap';
+      const slug = TERRAIN_SLUG[terrainKey] || terrainKey;
+      return this.renderWithFallback(key, svgMarkup, 'tile-terrain-bg', slug, {
+        loading: 'eager',
+        wrapClass
+      });
+    },
+
+    renderBuildingSprite(civId, buildingId, svgMarkup, imgClass, altText, lazy) {
+      const civ = CIV_PREFIX[civId] ? civId : 'franks';
+      const key = `sprite-${civ}-${buildingId}`;
+      const wrapClass = lazy
+        ? 'asset-webp-wrap inline-flex items-center justify-center w-full h-full'
+        : 'asset-webp-wrap tile-sprite-wrap';
+      return this.renderWithFallback(
+        key,
+        svgMarkup,
+        imgClass || 'tile-sprite-img',
+        altText || buildingId,
+        { loading: lazy ? 'lazy' : 'eager', wrapClass }
       );
     },
 

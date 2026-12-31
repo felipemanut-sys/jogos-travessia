@@ -971,7 +971,7 @@ const SVG = {
     const cost = Number.isFinite(exploreCost) ? exploreCost : 10;
     return `${mist}<span class="fog-explore-pill">🧭 ${cost}🌾</span>`;
   },
-  terrainBg(type, flipX) {
+  terrainBg(type, flipX, civId) {
     let svg;
     if (type === 'plains') {
       svg = `<svg viewBox="0 0 64 64" class="w-full h-full opacity-35 absolute inset-0 pointer-events-none">
@@ -998,11 +998,11 @@ const SVG = {
       </svg>`;
     }
     const wrapClass = flipX ? 'tile-terrain-wrap terrain-flip-x' : 'tile-terrain-wrap';
-    return window.EraAssets
-      ? window.EraAssets.renderWithFallback(`terrain-${type}`, svg, 'tile-terrain-bg', type, { loading: 'eager', wrapClass })
+    return window.EraAssets && window.EraAssets.renderTerrainBg
+      ? window.EraAssets.renderTerrainBg(civId || (state && state.civId) || 'franks', type, svg, flipX)
       : `<span class="${wrapClass}">${svg}</span>`;
   },
-  cityCenter(era) {
+  cityCenter(era, civId, lazy) {
     let svg;
     if (era === 1) {
       svg = `<svg viewBox="0 0 64 64" class="w-10 h-10 sm:w-11 sm:h-11 drop-shadow">
@@ -1027,11 +1027,12 @@ const SVG = {
         <rect x="26" y="36" width="12" height="16" rx="6" fill="#0f1b24"/>
       </svg>`;
     }
-    return window.EraAssets
-      ? window.EraAssets.renderWithFallback(`city-era-${era}`, svg, 'w-10 h-10 sm:w-11 sm:h-11 object-contain drop-shadow pointer-events-none', `Capital Era ${era}`)
+    const activeCiv = civId || (state && state.civId) || 'franks';
+    return window.EraAssets && window.EraAssets.renderBuildingSprite
+      ? window.EraAssets.renderBuildingSprite(activeCiv, 'capital', svg, lazy ? 'w-full h-full object-contain' : 'tile-sprite-img tile-sprite-capital', `Capital Era ${era}`, Boolean(lazy))
       : svg;
   },
-  building(type, level) {
+  building(type, level, civId, lazy) {
     const lv2 = level >= 2;
     const stroke = lv2 ? '#ecc470' : '#f3e7cf';
     const extraTower = lv2 ? `<rect x="45" y="13" width="9" height="37" rx="1" fill="#d4a853" stroke="#fff7dc" stroke-width="1.3"/><polygon points="44,13 49.5,5 55,13" fill="#b45309"/>` : '';
@@ -1047,10 +1048,12 @@ const SVG = {
     };
     const svg = map[type] || '';
     if (!svg) return '';
-    const lvKey = type === 'wonder' ? 1 : (lv2 ? 2 : 1);
-    const imgCls = type === 'wonder' ? 'w-11 h-11 object-contain drop-shadow pointer-events-none' : 'w-9 h-9 sm:w-10 sm:h-10 object-contain drop-shadow pointer-events-none';
-    return window.EraAssets
-      ? window.EraAssets.renderWithFallback(`building-${type}-${lvKey}`, svg, imgCls, type)
+    const activeCiv = civId || (state && state.civId) || 'franks';
+    const imgCls = lazy
+      ? 'w-full h-full object-contain'
+      : (type === 'wonder' ? 'tile-sprite-img tile-sprite-wonder' : 'tile-sprite-img');
+    return window.EraAssets && window.EraAssets.renderBuildingSprite
+      ? window.EraAssets.renderBuildingSprite(activeCiv, type, svg, imgCls, type, Boolean(lazy))
       : svg;
   }
 };
@@ -2675,6 +2678,24 @@ const UI = {
     const civ = CIVILIZATIONS[state.civId];
     const exploreCost = Game.getExploreCost();
 
+    // Regra da ponte única: apenas a casa de rio mais próxima da Capital usa a arte com ponte ("rio"); demais usam "rio-simples"
+    const capitalTile = state.tiles.find(t => t.isCityCenter);
+    const capIdx = capitalTile ? capitalTile.index : 19;
+    const capR = Math.floor(capIdx / 8);
+    const capC = capIdx % 8;
+    let bridgeRiverIdx = -1;
+    let bestDist = Infinity;
+    state.tiles.forEach((t) => {
+      if (t.terrain !== 'river') return;
+      const r = Math.floor(t.index / 8);
+      const c = t.index % 8;
+      const dist = Math.hypot(r - capR, c - capC);
+      if (dist < bestDist) {
+        bestDist = dist;
+        bridgeRiverIdx = t.index;
+      }
+    });
+
     state.tiles.forEach((tile) => {
       const div = document.createElement('div');
       div.id = `tile-${tile.index}`;
@@ -2717,17 +2738,21 @@ const UI = {
       ].filter(Boolean).join(' ');
       div.onclick = () => Game.selectTile(tile.index, true);
 
+      const terrainArtKey = tile.terrain === 'river' && tile.index !== bridgeRiverIdx
+        ? 'river-simple'
+        : tile.terrain;
       const shouldFlip = tile.terrain !== 'river' && (((tile.index * 7 + row * 3) % 2) === 1);
-      let content = SVG.terrainBg(tile.terrain, shouldFlip);
+      let content = SVG.terrainBg(terrainArtKey, shouldFlip, state.civId);
       if (tile.isCityCenter) {
         content += `<div class="tile-structure">
-          ${SVG.cityCenter(state.era)}
-          <span class="text-[9px] font-bold bg-[#0f1b24]/90 text-[#ecc470] px-1.5 rounded -mt-1 max-w-[92%] truncate border border-[#d4a84f]/50">${civ.capital}</span>
+          ${SVG.cityCenter(state.era, state.civId, false)}
+          <span class="tile-capital-label">${civ.capital}</span>
         </div>`;
       } else if (tile.building) {
-        content += `<div class="tile-structure">
-          ${SVG.building(tile.building, tile.level)}
-          ${tile.level >= 2 ? `<span class="absolute -top-1 -right-1 text-[9px] font-extrabold bg-[#d4a853] text-[#0f1b24] px-1 rounded-full shadow">Nv.2</span>` : ''}
+        const lv2Cls = tile.level >= 2 ? ' tile-lv2' : '';
+        content += `<div class="tile-structure${lv2Cls}">
+          ${SVG.building(tile.building, tile.level, state.civId, false)}
+          ${tile.level >= 2 ? `<span class="tile-lv2-badge">Nv.2</span>` : ''}
         </div>`;
       }
 
@@ -2947,13 +2972,22 @@ const UI = {
       mobileBtn.textContent = `🗺️ ${terrain.name} • Construir`;
     }
 
+    const headerThumb = tile.isCityCenter
+      ? `<div class="panel-sprite-thumb">${SVG.cityCenter(state.era, state.civId, true)}</div>`
+      : (tile.building ? `<div class="panel-sprite-thumb">${SVG.building(tile.building, tile.level, state.civId, true)}</div>` : '');
+
     html += `
       <div class="bg-[#0f1b24] border border-slate-700 rounded-xl p-3 mb-3">
-        <div class="flex items-center justify-between">
-          <span class="font-medieval font-bold text-[#ecc470] text-sm">${tile.isCityCenter ? civ.capital : terrain.name}</span>
-          <span class="text-[11px] text-[#9eb1c2]">${tile.isCityCenter ? 'Capital' : `Casa #${tile.index + 1}`}</span>
+        <div class="flex items-center gap-2.5">
+          ${headerThumb}
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-medieval font-bold text-[#ecc470] text-sm truncate">${tile.isCityCenter ? civ.capital : terrain.name}</span>
+              <span class="text-[11px] text-[#9eb1c2] shrink-0">${tile.isCityCenter ? 'Capital' : `Casa #${tile.index + 1}`}</span>
+            </div>
+            <p class="text-xs text-[#c8d4df] mt-1">${tile.isCityCenter ? `Coração do ${civ.name}. Evolui visualmente nas 3 Eras.` : terrain.bonus}</p>
+          </div>
         </div>
-        <p class="text-xs text-[#c8d4df] mt-1">${tile.isCityCenter ? `Coração do ${civ.name}. Evolui visualmente nas 3 Eras.` : terrain.bonus}</p>
       </div>
     `;
 
