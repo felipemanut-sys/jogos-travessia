@@ -526,22 +526,18 @@
     }
     .map-wrap.dragging { cursor: grabbing; }
 
-    /* Camadas de região totalmente limpas (sem polígonos tracejados cortando o mapa) */
-    .region-overlay {
-      transition: fill 0.18s ease;
-      stroke: none;
-    }
-    .region-overlay.unlocked {
-      fill: transparent;
-      pointer-events: none;
-    }
-    .region-overlay.locked {
-      fill: rgba(139, 115, 85, 0.24);
+    /* Camadas de região totalmente limpas (sem polígonos ou quinas cortando o mapa) */
+    .region-mist {
       cursor: pointer;
+      transition: opacity 0.18s ease;
     }
-    .region-overlay.locked:hover {
-      fill: rgba(139, 115, 85, 0.16);
+    .region-mist:hover { opacity: 0.72; }
+
+    .route-preview-line {
+      stroke-dasharray: 5 5;
+      animation: previewDash 0.9s linear infinite;
     }
+    @keyframes previewDash { to { stroke-dashoffset: -20; } }
 
     .map-float-controls {
       position: absolute;
@@ -1237,13 +1233,14 @@
       flex: 1;
       min-height: 0;
       overflow-y: auto;
-      padding: 9px 10px 10px;
+      padding: 9px 10px 26px;
       -webkit-overflow-scrolling: touch;
     }
     #side-content {
       display: flex;
       flex-direction: column;
       gap: 9px;
+      padding-bottom: 6px;
     }
 
     .side-footer {
@@ -1335,7 +1332,7 @@
     .btn-rest:hover:not(:disabled) { background: #dbeafe; }
 
     /* FRETES (CARDS ENXUTOS DE 2 LINHAS — CABEM TODOS NA TELA SEM APERTO) */
-    .freight-list { display: flex; flex-direction: column; gap: 7px; }
+    .freight-list { display: flex; flex-direction: column; gap: 7px; padding-bottom: 10px; }
     .freight-card {
       background: #fffdf8;
       border: 1.5px solid var(--border);
@@ -1354,7 +1351,15 @@
       background: linear-gradient(180deg, #fef9c3 0%, #fffdf5 60%, #fffdf8 100%);
       box-shadow: 0 2px 8px rgba(212, 160, 23, 0.14);
     }
-    .freight-card.locked { background: #f4efe4; border-style: dashed; border-color: #c8ba9e; opacity: 0.9; }
+    .freight-card.locked {
+      background: #f3eee2;
+      border: 1px dashed #c8ba9e;
+      padding: 6px 9px;
+      gap: 4px;
+      opacity: 0.78;
+    }
+    .freight-card.locked .freight-name { font-size: 0.79rem; color: var(--text-muted); }
+    .freight-card.locked .freight-pay { font-size: 0.77rem; background: var(--bg-soft); color: var(--text-muted); }
 
     .freight-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     .freight-name { font-weight: 900; font-size: 0.84rem; color: var(--text-main); line-height: 1.2; }
@@ -2115,7 +2120,7 @@
             </div>
           </div>
 
-          <div id="hud-clock-box" class="dash-module dash-clock" title="Relógio do prazo da entrega atual">
+          <div id="hud-clock-box" class="dash-module dash-clock hidden" title="Relógio do prazo da entrega atual">
             <div>
               <span class="dash-label">Prazo</span>
               <span id="hud-clock-text" class="dash-value">No pátio</span>
@@ -2155,10 +2160,10 @@
         </button>
       </nav>
 
-      <!-- ZONA DIREITA: CONTROLES UTILITÁRIOS COM ÍCONES SVG NÍTIDOS -->
+      <!-- ZONA DIREITA: CONTROLES UTILITÁRIOS COM ÍCONES SVG NÍTIDOS E DISTINTOS -->
       <div class="hud-actions">
-        <button id="btn-hud-horn" class="btn-hud-icon" title="Tocar buzina" aria-label="Tocar buzina">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11v2a1 1 0 0 0 1 1h3l6 4V6l-6 4H4a1 1 0 0 0-1 1z"/><path d="M17 9a4 4 0 0 1 0 6"/><path d="M20 7a7 7 0 0 1 0 10"/></svg>
+        <button id="btn-hud-horn" class="btn-hud-icon" title="Buzina do caminhão" aria-label="Tocar buzina do caminhão">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0"/><path d="M8 13h5l7-4.5v9L13 13"/><path d="M20 8.5v9"/><path d="M11 13v4"/></svg>
         </button>
         <button id="btn-hud-sound" class="btn-hud-icon" title="Ativar ou silenciar som" aria-label="Ativar ou silenciar som">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg>
@@ -2230,6 +2235,11 @@
               <stop offset="55%" stop-color="#4ca9c7"/>
               <stop offset="100%" stop-color="#358eb0"/>
             </linearGradient>
+            <radialGradient id="lockedMistGrad" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#f3e7ce" stop-opacity="0.26"/>
+              <stop offset="62%" stop-color="#f3e7ce" stop-opacity="0.11"/>
+              <stop offset="100%" stop-color="#f3e7ce" stop-opacity="0"/>
+            </radialGradient>
           </defs>
 
           <!-- Fundo oceânico de segurança caso o WebP demore ou falhe -->
@@ -3004,6 +3014,17 @@
         <circle cx="-11" cy="8" r="3.6" fill="#1f2937" stroke="#fff" stroke-width="1"/>
         <circle cx="2" cy="8" r="3.6" fill="#1f2937" stroke="#fff" stroke-width="1"/>
         <circle cx="17" cy="8" r="3.6" fill="#1f2937" stroke="#fff" stroke-width="1"/>
+      </g>`;
+    }
+
+    function getParkedVehicleMarkerSVG(vehId, colorId) {
+      const pal = getFleetPalette(colorId);
+      return `<g class="parked-vehicle-marker">
+        <circle cx="0" cy="0" r="17.5" fill="none" stroke="#165a3a" stroke-width="1.6" class="city-pulse" opacity="0.65"/>
+        <ellipse cx="0" cy="14.5" rx="11.5" ry="3.2" fill="#0f172a" opacity="0.22"/>
+        <circle cx="0" cy="0" r="14.5" fill="#fffdf8" stroke="#165a3a" stroke-width="2.1"/>
+        <circle cx="0" cy="0" r="11.8" fill="${pal.body}" fill-opacity="0.16" stroke="${pal.body}" stroke-width="0.9"/>
+        <g transform="translate(0, 0.5) scale(0.45)">${getVehicleSVG(vehId, colorId)}</g>
       </g>`;
     }
 
@@ -4178,6 +4199,7 @@
       const target = normalizeSideTab(tab);
       if (Game.trip.isAnimating && target !== 'estrada') return;
       Game.sideTab = target;
+      setPreviewDestination(null);
       SoundEngine.playClick();
       if (!Game.mobileDrawerOpen) setMobileDrawerOpen(true);
       renderSideTabs();
@@ -4790,6 +4812,7 @@
       let smoothAngle = null;
 
       const vehLayer = document.getElementById('layer-vehicle');
+      vehLayer.innerHTML = getVehicleSVG(Game.state.activeVehicle, Game.state.truckColor);
       const midPt = getRoadMidpoint(road);
       if (plannedEvent && ['rain', 'heat', 'fog'].includes(plannedEvent.type)) {
         setLocalizedWeather(plannedEvent.type, midPt.x, midPt.y);
@@ -5204,9 +5227,27 @@
       if (!Game.previewDestCity) return;
       const city = CITIES[Game.previewDestCity];
       if (!city || !isCityUnlocked(city.id)) return;
+
+      let previewPathsHtml = '';
+      if (Game.state.city && Game.state.city !== city.id) {
+        const sp = findShortestPath(Game.state.city, city.id);
+        if (sp && sp.legs && sp.legs.length) {
+          previewPathsHtml = sp.legs.map(leg => {
+            const road = getRoadById(leg.roadId);
+            if (!road) return '';
+            const d = buildRoadPathD(road, road.b === leg.from);
+            return `
+              <path d="${d}" fill="none" stroke="#fffdf8" stroke-width="4.4" stroke-linecap="round" opacity="0.72"/>
+              <path d="${d}" fill="none" stroke="#165a3a" stroke-width="2.3" stroke-linecap="round" class="route-preview-line" opacity="0.92"/>
+            `;
+          }).join('');
+        }
+      }
+
       layer.innerHTML = `
-        <circle cx="${city.x}" cy="${city.y}" r="11" fill="none" stroke="#e0a82e" stroke-width="2.2" class="city-pulse"/>
-        <circle cx="${city.x}" cy="${city.y}" r="7.5" fill="rgba(224, 168, 46, 0.24)" stroke="#1b6b45" stroke-width="1.4"/>
+        ${previewPathsHtml}
+        <circle cx="${city.x}" cy="${city.y}" r="11.5" fill="none" stroke="#e0a82e" stroke-width="2.2" class="city-pulse"/>
+        <circle cx="${city.x}" cy="${city.y}" r="7.2" fill="rgba(224, 168, 46, 0.28)" stroke="#165a3a" stroke-width="1.5"/>
       `;
     }
 
@@ -5236,11 +5277,16 @@
       for (const r of Object.values(REGIONS)) {
         const unlocked = isRegionUnlocked(r.id);
         if (!unlocked) {
-          const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-          p.setAttribute('d', r.polygon);
-          p.setAttribute('class', 'region-overlay locked');
-          p.addEventListener('click', () => switchSideTab('brasil'));
-          layer.appendChild(p);
+          // Halo radial muito suave sem quinas nem bordas retas cortando estados sobre mapa-brasil.webp
+          const mist = document.createElementNS('http://www.w3.org/2000/svg', 'ellipse');
+          mist.setAttribute('cx', String(r.lockPos.x));
+          mist.setAttribute('cy', String(r.lockPos.y));
+          mist.setAttribute('rx', r.id === 'norte' ? '135' : (r.id === 'sul' ? '68' : '92'));
+          mist.setAttribute('ry', r.id === 'norte' ? '92' : (r.id === 'sul' ? '64' : '74'));
+          mist.setAttribute('fill', 'url(#lockedMistGrad)');
+          mist.setAttribute('class', 'region-mist');
+          mist.addEventListener('click', () => switchSideTab('brasil'));
+          layer.appendChild(mist);
 
           const lg = document.createElementNS('http://www.w3.org/2000/svg', 'g');
           lg.classList.add('lock-marker');
@@ -5533,12 +5579,14 @@
       }
 
       const vehLayer = document.getElementById('layer-vehicle');
-      vehLayer.innerHTML = getVehicleSVG(Game.state.activeVehicle, Game.state.truckColor);
       if (!Game.trip.isAnimating) {
         const curr = CITIES[Game.state.city];
-        // Desloca o caminhão estacionado levemente para cima/direita para nunca cobrir o pino nem o nome da cidade
-        vehLayer.setAttribute('transform', `translate(${curr.x + 11}, ${curr.y - 9}) scale(0.52)`);
-        updateVehicleCargoBadge(curr.x + 11, curr.y - 9, Game.phase === 'pitstop' || Game.phase === 'route');
+        // Marcador elegante de atlas (medalhão) deslocado do pino para nunca cobrir o nome da cidade
+        vehLayer.innerHTML = getParkedVehicleMarkerSVG(Game.state.activeVehicle, Game.state.truckColor);
+        vehLayer.setAttribute('transform', `translate(${curr.x + 11}, ${curr.y - 10}) scale(0.62)`);
+        updateVehicleCargoBadge(curr.x + 11, curr.y - 10, Game.phase === 'pitstop' || Game.phase === 'route');
+      } else {
+        vehLayer.innerHTML = getVehicleSVG(Game.state.activeVehicle, Game.state.truckColor);
       }
 
       setPreviewDestination(Game.previewDestCity);
@@ -5603,7 +5651,7 @@
           clockBox.className = 'dash-module dash-clock ' + (ev.totalKm > 0 ? (late ? 'late' : 'ok') : '');
         } else {
           clockText.textContent = 'No pátio';
-          clockBox.className = 'dash-module dash-clock';
+          clockBox.className = 'dash-module dash-clock hidden';
         }
       }
 
@@ -5767,12 +5815,9 @@
       const isHealthy = fuelPct >= 35 && Game.state.conditionPct >= 60 && Game.state.energyPct >= 40;
 
       if (!isPitstop && isHealthy && !Game.serviceExpanded) {
-        const statusSummary = allReady
-          ? 'Caminhão pronto'
-          : `${Math.round(Game.state.fuelLiters)}/${maxL}L • ${Game.state.conditionPct}%`;
         return `
           <div class="service-compact">
-            <span>⛽ ${escapeHtml(city.name)}: <strong>${fmtPrice(city.fuelPrice)}/L</strong> • ${statusSummary}</span>
+            <span>⛽ Diesel em ${escapeHtml(city.name)}: <strong>${fmtPrice(city.fuelPrice)}/L</strong></span>
             <button type="button" onclick="toggleServiceBox()">Posto / Oficina ▾</button>
           </div>
         `;
@@ -5849,13 +5894,14 @@
           `;
         }
         html += renderServiceBox(false);
+        const orderedOffers = [...Game.offers].sort((a, b) => (getOfferLockReason(a) ? 1 : 0) - (getOfferLockReason(b) ? 1 : 0));
         html += `
           <div class="sign-header">
             <span>📦 FRETES EM ${escapeHtml(city.name.toUpperCase())}</span>
             <span class="tag tag-comum">${getCurrentVehicle().short} • ${fmtTon(getCurrentVehicle().capacity)}</span>
           </div>
           <div class="freight-list">
-            ${Game.offers.map(f => {
+            ${orderedOffers.map(f => {
               const lock = getOfferLockReason(f);
               const dest = CITIES[f.dest];
               const cardCls = lock ? 'locked' : ((f.isSpecial || f.isRadioOpp) ? 'special' : (f.isVip ? 'vip' : (f.regionsCount >= 2 ? 'inter' : '')));
@@ -5876,11 +5922,11 @@
                       ${f.regionsCount >= 2 ? '<span class="tag tag-inter">🌎 Inter</span>' : ''}
                     </div>
                     ${lock
-                      ? `<button class="btn-accent" style="padding:5px 9px; font-size:0.72rem; min-height:30px; flex-shrink:0;" onclick="switchSideTab('garage')" title="${escapeHtml(lock)}">🔒 Garagem</button>`
+                      ? `<button class="btn-accent" style="padding:4px 8px; font-size:0.7rem; min-height:28px; flex-shrink:0;" onclick="switchSideTab('garage')" title="${escapeHtml(lock)}">🔒 Garagem</button>`
                       : `<button class="btn-choose-compact" onclick="chooseFreight('${f.id}')">Aceitar</button>`
                     }
                   </div>
-                  ${lock ? `<div style="font-size:0.69rem; font-weight:800; color:#92400e;">🔒 ${escapeHtml(lock)}</div>` : ''}
+                  ${lock ? `<div style="font-size:0.67rem; font-weight:800; color:#92400e;">🔒 ${escapeHtml(lock)}</div>` : ''}
                 </div>
               `;
             }).join('')}
