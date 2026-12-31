@@ -50,14 +50,18 @@
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
+    html, body {
+      height: 100dvh;
+      width: 100%;
+      overflow: hidden;
+    }
+
     body {
       font-family: var(--font);
       background: var(--bg-page);
       color: var(--text-main);
-      min-height: 100dvh;
       display: flex;
       flex-direction: column;
-      overflow-x: hidden;
       line-height: 1.4;
     }
 
@@ -80,6 +84,7 @@
       font-size: 0.94rem;
       font-weight: 800;
       padding: 11px 16px;
+      min-height: 44px;
       border-radius: 13px;
       box-shadow: 0 4px 0 #0e4a2f, 0 8px 16px rgba(22, 108, 69, 0.16);
     }
@@ -91,6 +96,7 @@
       font-size: 0.88rem;
       font-weight: 800;
       padding: 10px 14px;
+      min-height: 40px;
       border-radius: 12px;
       box-shadow: 0 3px 0 #9a4a1c;
     }
@@ -102,6 +108,7 @@
       font-size: 0.84rem;
       font-weight: 800;
       padding: 9px 13px;
+      min-height: 40px;
       border-radius: 11px;
       box-shadow: 0 3px 0 #0369a1;
     }
@@ -113,6 +120,7 @@
       font-size: 0.86rem;
       font-weight: 800;
       padding: 9px 14px;
+      min-height: 40px;
       border-radius: 11px;
       box-shadow: 0 3px 0 #991b1b;
     }
@@ -123,62 +131,65 @@
       font-size: 0.82rem;
       font-weight: 800;
       padding: 8px 12px;
+      min-height: 38px;
       border-radius: 11px;
       border: 1.5px solid var(--border-strong);
     }
     .btn-secondary:hover:not(:disabled) { background: #e4dcc8; }
 
     /* =========================================================================
-       TELA INICIAL — PÔSTER DE ESTRADA BRASILEIRA
+       TELA INICIAL — LIMPA E CONVIDATIVA
        ========================================================================= */
     #start-screen {
       position: fixed;
       inset: 0;
       z-index: 100;
-      min-height: 100dvh;
+      height: 100dvh;
       background:
-        linear-gradient(180deg, rgba(11, 42, 30, 0.32) 0%, rgba(11, 42, 30, 0.18) 45%, rgba(11, 42, 30, 0.48) 100%),
+        linear-gradient(180deg, rgba(11, 42, 30, 0.30) 0%, rgba(11, 42, 30, 0.16) 45%, rgba(11, 42, 30, 0.52) 100%),
         url('./assets/tela-inicial-estrada.webp') center / cover no-repeat,
         linear-gradient(180deg, #f59e4b 0%, #fbbf6a 26%, #9fd8d0 60%, #5fae7e 100%);
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 14px;
+      padding: 16px;
       overflow-y: auto;
     }
-    .start-backdrop { position: absolute; inset: auto 0 0 0; height: 46%; pointer-events: none; opacity: 0.25; }
+    .start-backdrop { position: absolute; inset: auto 0 0 0; height: 42%; pointer-events: none; opacity: 0.22; }
     .start-backdrop svg { width: 100%; height: 100%; display: block; }
 
     .start-card {
       position: relative;
-      background: rgba(255, 253, 248, 0.96);
+      background: rgba(255, 253, 248, 0.94);
       border-radius: 24px;
-      padding: 16px 18px 14px;
-      max-width: 520px;
+      padding: 20px 22px 16px;
+      max-width: 440px;
       width: 100%;
       text-align: center;
-      box-shadow: 0 22px 50px rgba(15, 40, 30, 0.34);
-      border: 4px solid #ffffff;
+      box-shadow: 0 18px 40px rgba(15, 40, 30, 0.32);
+      border: 3px solid #ffffff;
       margin: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
     }
 
-    .start-logo-wrap { margin: 8px auto 4px; display: flex; justify-content: center; align-items: center; }
+    .start-logo-wrap { margin: 2px auto 0; display: flex; justify-content: center; align-items: center; }
     .start-logo-img {
       display: block;
       width: 100%;
-      max-width: 300px;
-      max-height: 120px;
+      max-width: 310px;
+      max-height: 132px;
       height: auto;
       object-fit: contain;
-    }
-    @media (max-width: 640px) {
-      .start-logo-img { max-width: 230px; max-height: 92px; }
     }
 
     .start-pill {
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 6px;
+      align-self: center;
       background: var(--sign-yellow);
       color: var(--sign-black);
       font-weight: 900;
@@ -196,106 +207,141 @@
       border-radius: 12px;
       padding: 10px 14px 8px;
       box-shadow: inset 0 0 0 3px var(--sign-green), inset 0 0 0 5px #ffffff, 0 6px 0 #5b4636;
-      margin: 10px auto 4px;
-      max-width: 420px;
+      margin: 6px auto 2px;
+      max-width: 390px;
       position: relative;
     }
     .hw-sign-top { display: flex; align-items: center; justify-content: center; gap: 10px; }
     .start-title {
       font-family: var(--font-sign);
-      font-size: 2.55rem;
+      font-size: 2.35rem;
       font-weight: 900;
       color: #ffffff;
       letter-spacing: 1px;
       line-height: 1;
     }
     .start-title span { color: var(--sign-yellow); }
-    .hw-sign-sub { font-size: 0.8rem; font-weight: 800; opacity: 0.95; margin-top: 4px; letter-spacing: 0.3px; }
-    .sign-posts { display: flex; justify-content: center; gap: 140px; height: 14px; }
+    .hw-sign-sub { font-size: 0.78rem; font-weight: 800; opacity: 0.95; margin-top: 4px; letter-spacing: 0.3px; }
+    .sign-posts { display: flex; justify-content: center; gap: 120px; height: 12px; }
     .sign-posts span { width: 8px; background: #7b6a5a; border-radius: 0 0 3px 3px; }
 
-    .start-truck-wrap { margin: 2px auto 0; max-width: 300px; }
-    .start-truck-wrap svg { width: 100%; height: auto; display: block; }
-
-    .start-company {
-      font-size: 0.95rem;
-      font-weight: 900;
-      color: var(--text-main);
-      margin: 2px 0 8px;
+    .start-subtitle {
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      line-height: 1.35;
     }
-    .start-company small { display: block; font-size: 0.72rem; color: var(--text-muted); font-weight: 700; }
+    .start-company-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      align-self: center;
+      background: var(--green-soft);
+      color: var(--sign-green-dark);
+      border: 1.5px solid #86efac;
+      border-radius: 999px;
+      padding: 3px 12px;
+      font-size: 0.78rem;
+      font-weight: 900;
+    }
 
     .save-preview {
       background: var(--bg-soft);
       border: 1.5px solid var(--border);
       border-radius: 14px;
-      padding: 8px 10px;
-      margin-bottom: 12px;
+      padding: 9px 11px;
       display: grid;
       grid-template-columns: repeat(2, 1fr);
-      gap: 5px;
+      gap: 6px;
       font-size: 0.8rem;
       font-weight: 700;
       text-align: left;
     }
 
-    .start-actions { display: flex; flex-direction: column; gap: 8px; }
-    .start-actions-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .start-note { margin-top: 10px; font-size: 0.72rem; color: var(--text-muted); }
+    .start-cta {
+      width: 100%;
+      font-size: 1.06rem;
+      padding: 14px 18px;
+      min-height: 52px;
+      border-radius: 15px;
+    }
+
+    .start-links {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-top: 2px;
+    }
+    .start-link {
+      background: transparent;
+      color: var(--sign-green-dark);
+      font-size: 0.82rem;
+      font-weight: 800;
+      padding: 8px 10px;
+      min-height: 40px;
+      border-radius: 9px;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .start-link:hover { background: var(--bg-soft); text-decoration: underline; }
+    .start-note { font-size: 0.71rem; color: var(--text-muted); font-weight: 600; }
 
     /* =========================================================================
-       PAINEL DE CABINE (HUD)
+       PAINEL DE CABINE (HUD) — 1 LINHA ENXUTA
        ========================================================================= */
     #hud {
       background: linear-gradient(180deg, #2b3038 0%, #1f2329 100%);
       border-bottom: 3px solid var(--sign-yellow);
       padding: 6px 10px;
-      position: sticky;
-      top: 0;
+      flex-shrink: 0;
       z-index: 40;
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
       color: #f8fafc;
     }
 
     .hud-inner {
-      max-width: 1520px;
+      max-width: 1600px;
       margin: 0 auto;
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 6px 10px;
+      gap: 8px;
     }
 
-    .hud-left { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
+    .hud-left { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; }
 
     .hud-logo {
       background: var(--sign-green);
       border-radius: 8px;
       box-shadow: inset 0 0 0 2px var(--sign-green), inset 0 0 0 3.5px #ffffff;
-      padding: 4px 10px 4px 6px;
+      padding: 4px 9px 4px 6px;
       display: flex;
       align-items: center;
-      gap: 7px;
-      min-width: 0;
+      gap: 6px;
+      flex-shrink: 0;
     }
     .hud-logo-text { display: flex; flex-direction: column; line-height: 1.05; min-width: 0; }
-    .hud-logo-title { font-family: var(--font-sign); font-weight: 900; font-size: 0.98rem; letter-spacing: 0.6px; color: #ffffff; }
+    .hud-logo-title { font-family: var(--font-sign); font-weight: 900; font-size: 0.94rem; letter-spacing: 0.5px; color: #ffffff; white-space: nowrap; }
     .hud-logo-title span { color: var(--sign-yellow); }
-    .hud-company { font-size: 0.66rem; font-weight: 800; color: #d1fae5; max-width: 150px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .hud-company { font-size: 0.65rem; font-weight: 800; color: #d1fae5; max-width: 135px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
     .medal-badge {
       background: linear-gradient(135deg, #fef08a 0%, #f59e0b 100%);
       color: #78350f;
-      font-size: 0.66rem;
+      font-size: 0.65rem;
       font-weight: 900;
-      padding: 2px 8px;
+      padding: 2px 7px;
       border-radius: 999px;
       border: 1.5px solid #d97706;
       white-space: nowrap;
     }
 
-    .hud-stats { display: flex; flex-wrap: wrap; align-items: stretch; gap: 5px; }
+    .hud-stats { display: flex; align-items: stretch; gap: 6px; min-width: 0; flex-wrap: nowrap; overflow: hidden; }
 
     .dash-module {
       background: #14171c;
@@ -309,24 +355,24 @@
       font-weight: 800;
       color: #e5e7eb;
       min-height: 38px;
+      flex-shrink: 0;
     }
-    .dash-label { font-size: 0.58rem; text-transform: uppercase; letter-spacing: 0.5px; color: #9ca3af; font-weight: 900; display: block; line-height: 1.1; }
+    .dash-label { font-size: 0.57rem; text-transform: uppercase; letter-spacing: 0.5px; color: #9ca3af; font-weight: 900; display: block; line-height: 1.1; }
     .dash-value { font-size: 0.8rem; font-weight: 900; color: #ffffff; line-height: 1.15; white-space: nowrap; }
-    .gauge { width: 40px; height: 24px; flex-shrink: 0; display: block; }
+    .gauge { width: 38px; height: 22px; flex-shrink: 0; display: block; }
     .gauge-track { fill: none; stroke: #3a404b; stroke-width: 6; stroke-linecap: round; }
     .gauge-fill { fill: none; stroke-width: 6; stroke-linecap: round; transition: stroke-dasharray 0.25s ease, stroke 0.25s ease; }
 
     .dash-money .dash-value {
       font-family: 'Courier New', ui-monospace, monospace;
       color: #86efac;
-      font-size: 0.95rem;
-      letter-spacing: 0.5px;
-      text-shadow: 0 0 6px rgba(134, 239, 172, 0.35);
+      font-size: 0.92rem;
+      letter-spacing: 0.4px;
     }
     .dash-clock.late .dash-value { color: #fca5a5; }
     .dash-clock.ok .dash-value { color: #86efac; }
 
-    .rep-stars { position: relative; display: inline-block; font-size: 0.92rem; letter-spacing: 1px; line-height: 1; white-space: nowrap; }
+    .rep-stars { position: relative; display: inline-block; font-size: 0.88rem; letter-spacing: 1px; line-height: 1; white-space: nowrap; }
     .rep-stars-bg { color: #4b5563; }
     .rep-stars-fg { position: absolute; left: 0; top: 0; overflow: hidden; color: #facc15; white-space: nowrap; }
 
@@ -342,22 +388,8 @@
       align-items: center;
       gap: 4px;
       white-space: nowrap;
+      flex-shrink: 0;
     }
-
-    .hud-pill {
-      background: #14171c;
-      border: 1.5px solid #3a404b;
-      border-radius: 10px;
-      padding: 4px 8px;
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      font-size: 0.74rem;
-      font-weight: 800;
-      color: #e5e7eb;
-    }
-    .hud-pill.reg { cursor: pointer; color: #bbf7d0; border-color: #166534; }
-    .hud-pill.reg:hover { background: #1f2a22; }
 
     .bar-track { width: 100%; height: 6px; background: #ddd6c5; border-radius: 999px; overflow: hidden; }
     .bar-fill { height: 100%; border-radius: 999px; transition: width 0.2s ease, background-color 0.25s ease; }
@@ -370,136 +402,79 @@
     .bar-energy.warn { background: #eab308; }
     .bar-energy.low { background: #dc2626; }
 
-    .hud-actions { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+    .hud-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
     .sync-status {
-      font-size: 0.68rem;
+      font-size: 0.72rem;
       font-weight: 800;
-      color: #d1d5db;
-      background: #14171c;
-      padding: 4px 8px;
+      color: var(--text-muted);
+      background: var(--bg-soft);
+      padding: 5px 10px;
       border-radius: 999px;
-      border: 1px solid #3a404b;
-      white-space: nowrap;
+      border: 1px solid var(--border-strong);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      align-self: center;
     }
-    .sync-status.cloud { background: #0c2a3d; color: #bae6fd; border-color: #0369a1; }
+    .sync-status.cloud { background: #e0f2fe; color: #0369a1; border-color: #7dd3fc; }
 
     .btn-hud-icon {
       background: #3a404b;
       border: 1.5px solid #555d6b;
       color: #ffffff;
-      font-size: 0.84rem;
+      font-size: 0.86rem;
       font-weight: 800;
-      padding: 6px 9px;
-      min-height: 34px;
+      padding: 6px 10px;
+      min-height: 38px;
+      min-width: 38px;
       border-radius: 10px;
       display: inline-flex;
       align-items: center;
-      gap: 4px;
+      justify-content: center;
+      gap: 5px;
+      white-space: nowrap;
     }
     .btn-hud-icon:hover { background: #4b5260; }
+    .btn-hud-icon.fs-active { background: var(--sign-green); border-color: #4ade80; color: #ffffff; }
+    .btn-hud-label { font-size: 0.76rem; font-weight: 800; }
 
     /* =========================================================================
-       LAYOUT PRINCIPAL (2 COLUNAS RESPONSIVAS)
+       LAYOUT PRINCIPAL (100dvh SEM ROLAGEM DUPLA)
        ========================================================================= */
     #main-layout {
-      max-width: 1520px;
+      max-width: 1600px;
       width: 100%;
       margin: 0 auto;
-      padding: 10px 12px 24px;
+      padding: 10px;
       display: grid;
-      grid-template-columns: minmax(0, 1.52fr) minmax(365px, 1fr);
-      gap: 12px;
-      align-items: start;
+      grid-template-columns: minmax(0, 1fr) 372px;
+      gap: 10px;
       flex: 1;
+      min-height: 0;
+      overflow: hidden;
     }
 
     /* =========================================================================
-       MAPA DO BRASIL
+       MAPA DO BRASIL + CONTROLES FLUTUANTES LIMPOS
        ========================================================================= */
     .map-card {
       background: var(--bg-card);
       border: 2px solid var(--border);
       border-radius: var(--radius-lg);
-      box-shadow: var(--shadow-md);
+      box-shadow: var(--shadow-sm);
       overflow: hidden;
       position: relative;
-    }
-
-    .map-camera-bar {
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 6px;
-      padding: 7px 10px;
-      background: #faf7ef;
-      border-bottom: 1.5px solid var(--border);
-    }
-
-    .cam-buttons { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
-    .btn-cam {
-      background: #ffffff;
-      border: 1.5px solid var(--border-strong);
-      color: var(--text-main);
-      font-size: 0.73rem;
-      font-weight: 800;
-      padding: 5px 8px;
-      border-radius: 9px;
-    }
-    .btn-cam:hover { background: var(--bg-soft); }
-    .btn-cam.active { background: var(--green); border-color: var(--green-dark); color: #ffffff; }
-    .btn-cam.locked-cam { opacity: 0.72; border-style: dashed; }
-
-    .zoom-controls { display: flex; align-items: center; gap: 4px; }
-    .btn-zoom {
-      height: 28px;
-      min-width: 28px;
-      padding: 0 7px;
-      border-radius: 8px;
-      background: #ffffff;
-      border: 1.5px solid var(--border-strong);
-      font-weight: 900;
-      font-size: 0.85rem;
-      color: var(--text-main);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .btn-zoom:hover { background: var(--bg-soft); }
-
-    .map-subbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 6px;
-      padding: 6px 12px;
-      background: #f5f2e8;
-      border-bottom: 1px solid var(--border);
-      font-size: 0.75rem;
-    }
-    .map-status-tip {
-      font-weight: 800;
-      color: var(--blue-dark);
-      background: var(--blue-soft);
-      padding: 3px 10px;
-      border-radius: 999px;
-    }
-    .gps-pill {
-      font-size: 0.71rem;
-      font-weight: 800;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: var(--green-soft);
-      color: #166534;
-      border: 1px solid #86efac;
+      flex-direction: column;
+      height: 100%;
+      min-height: 0;
     }
 
     .map-wrap {
       position: relative;
       width: 100%;
-      aspect-ratio: 900 / 820;
-      max-height: 75vh;
+      flex: 1;
+      min-height: 0;
       background: #7ad5ea;
       user-select: none;
       overflow: hidden;
@@ -507,6 +482,58 @@
       touch-action: none;
     }
     .map-wrap.dragging { cursor: grabbing; }
+
+    .map-float-controls {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      background: rgba(255, 253, 248, 0.94);
+      border: 1.5px solid var(--border-strong);
+      border-radius: 13px;
+      padding: 5px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.16);
+    }
+    .map-ctrl-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .map-ctrl-divider { height: 1px; background: var(--border); }
+    .map-ctrl-btn {
+      width: 38px;
+      height: 36px;
+      border-radius: 9px;
+      background: #ffffff;
+      border: 1.5px solid var(--border);
+      font-weight: 900;
+      font-size: 0.96rem;
+      color: var(--text-main);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+    }
+    .map-ctrl-btn:hover { background: var(--bg-soft); border-color: var(--sign-green); }
+
+    .map-gps-float {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      z-index: 18;
+      pointer-events: none;
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: rgba(220, 252, 231, 0.95);
+      color: #14532d;
+      border: 1.5px solid #4ade80;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.12);
+    }
 
     #map-svg { width: 100%; height: 100%; display: block; }
 
@@ -701,18 +728,31 @@
       50% { transform: translateX(10px); opacity: 0.44; }
     }
 
-    /* RÁDIO PX COM PERSONAGENS BRASILEIROS */
+    /* RÁDIO PX FLUTUANTE NO CANTO INFERIOR DO MAPA (AUTO-RECOLHE) */
+    #radio-px-floating {
+      position: absolute;
+      left: 10px;
+      bottom: 10px;
+      z-index: 22;
+      max-width: min(360px, calc(100% - 20px));
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+      pointer-events: none;
+    }
     .radio-px-card {
-      background: linear-gradient(135deg, #1e242b 0%, #27303a 100%);
+      pointer-events: auto;
+      background: rgba(30, 36, 43, 0.95);
       color: #f8fafc;
       border: 2px solid #475569;
       border-left: 5px solid var(--sign-yellow);
-      border-radius: 13px;
+      border-radius: 14px;
       padding: 8px 10px;
       display: flex;
       align-items: center;
       gap: 9px;
-      box-shadow: var(--shadow-sm);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+      max-width: 100%;
     }
     .radio-avatar {
       width: 44px;
@@ -741,9 +781,9 @@
       gap: 6px;
       margin-bottom: 2px;
     }
-    .radio-speaker { font-size: 0.74rem; font-weight: 900; color: #fde68a; }
+    .radio-speaker { font-size: 0.74rem; font-weight: 900; color: #fde68a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .radio-badge {
-      font-size: 0.6rem;
+      font-size: 0.58rem;
       font-weight: 900;
       background: #0b6b3a;
       color: #dcfce7;
@@ -752,8 +792,50 @@
       padding: 1px 6px;
       letter-spacing: 0.4px;
       white-space: nowrap;
+      flex-shrink: 0;
     }
+    .radio-close {
+      background: rgba(255, 255, 255, 0.14);
+      color: #f8fafc;
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 900;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-left: 2px;
+    }
+    .radio-close:hover { background: rgba(255, 255, 255, 0.28); }
     .radio-msg { font-size: 0.76rem; font-weight: 700; color: #f1f5f9; line-height: 1.3; }
+    .radio-reopen-btn {
+      pointer-events: auto;
+      width: 44px;
+      height: 44px;
+      border-radius: 999px;
+      background: #1e242b;
+      color: #fde68a;
+      border: 2px solid var(--sign-yellow);
+      font-size: 1.15rem;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.26);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+    .radio-reopen-btn:hover { background: #2d3748; }
+    .radio-reopen-dot {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      background: #22c55e;
+      border: 1.5px solid #1e242b;
+    }
 
     /* SELETOR DE RITMO DE DIREÇÃO */
     .pace-box {
@@ -771,10 +853,12 @@
       border: 2px solid var(--border-strong);
       border-radius: 10px;
       padding: 6px 4px;
+      min-height: 44px;
       text-align: center;
       display: flex;
       flex-direction: column;
       align-items: center;
+      justify-content: center;
       gap: 2px;
       font-size: 0.72rem;
       font-weight: 900;
@@ -798,12 +882,13 @@
     }
     .company-input {
       width: 100%;
-      padding: 7px 10px;
+      padding: 8px 10px;
+      min-height: 40px;
       border-radius: 9px;
       border: 1.5px solid var(--border-strong);
       background: #ffffff;
       font-family: inherit;
-      font-size: 0.84rem;
+      font-size: 0.86rem;
       font-weight: 800;
       color: var(--text-main);
     }
@@ -813,11 +898,12 @@
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      padding: 5px 8px;
+      padding: 6px 9px;
+      min-height: 36px;
       border-radius: 999px;
       background: #ffffff;
       border: 2px solid var(--border);
-      font-size: 0.7rem;
+      font-size: 0.72rem;
       font-weight: 800;
       color: var(--text-main);
     }
@@ -825,23 +911,36 @@
     .color-dot { width: 13px; height: 13px; border-radius: 999px; border: 1.5px solid rgba(0,0,0,0.25); display: inline-block; }
 
     /* =========================================================================
-       PAINEL LATERAL COM ABAS LIMPAS
+       PAINEL LATERAL (3 ABAS + FAIXA PRÓXIMO PASSO + RODAPÉ FIXO)
        ========================================================================= */
     .side-panel {
       background: var(--bg-card);
       border: 2px solid var(--border);
       border-radius: var(--radius-lg);
-      box-shadow: var(--shadow-md);
-      padding: 11px;
+      box-shadow: var(--shadow-sm);
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      height: 100%;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .drawer-toggle-bar {
+      display: none;
+    }
+
+    .side-header {
+      padding: 9px 10px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex-shrink: 0;
     }
 
     .side-tabs {
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 4px;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
       background: var(--bg-soft);
       padding: 4px;
       border-radius: 12px;
@@ -850,17 +949,88 @@
     .side-tab {
       background: transparent;
       color: var(--text-muted);
-      font-size: 0.71rem;
-      font-weight: 800;
-      padding: 7px 3px;
+      font-size: 0.8rem;
+      font-weight: 900;
+      padding: 8px 6px;
+      min-height: 44px;
       border-radius: 9px;
       display: flex;
-      flex-direction: column;
       align-items: center;
-      gap: 2px;
+      justify-content: center;
+      gap: 6px;
     }
     .side-tab:hover { background: rgba(255,255,255,0.65); }
     .side-tab.active { background: var(--sign-green); color: #ffffff; box-shadow: 0 2px 6px rgba(11,107,58,0.28); }
+
+    .next-step-bar {
+      background: #e0f2fe;
+      color: #075985;
+      border: 1.5px solid #7dd3fc;
+      border-radius: 11px;
+      padding: 7px 10px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      line-height: 1.25;
+    }
+    .next-step-bar.ready {
+      background: #dcfce7;
+      color: #14532d;
+      border-color: #4ade80;
+    }
+    .next-step-bar.travel {
+      background: #fef3c7;
+      color: #78350f;
+      border-color: #f59e0b;
+    }
+
+    .side-scroll {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 9px 10px 10px;
+      -webkit-overflow-scrolling: touch;
+    }
+    #side-content {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .side-footer {
+      flex-shrink: 0;
+      padding: 8px 10px;
+      background: #faf7ef;
+      border-top: 1.5px solid var(--border);
+      display: flex;
+      gap: 7px;
+      align-items: center;
+    }
+    .side-footer > button { flex: 1; }
+    .side-footer > .btn-footer-sm { flex: 0 0 auto; }
+
+    .menu-action-list { display: flex; flex-direction: column; gap: 8px; }
+    .menu-action-btn {
+      width: 100%;
+      min-height: 46px;
+      padding: 10px 13px;
+      border-radius: 12px;
+      background: #ffffff;
+      border: 2px solid var(--border-strong);
+      color: var(--text-main);
+      font-size: 0.88rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      text-decoration: none;
+    }
+    .menu-action-btn:hover { background: var(--bg-soft); border-color: var(--sign-green); }
+    .menu-action-btn.danger { color: #b91c1c; border-color: #fca5a5; background: #fef2f2; }
+    .menu-action-btn.danger:hover { background: #fee2e2; }
 
     .section-title {
       font-size: 0.96rem;
@@ -1154,18 +1324,203 @@
       position: fixed; inset: 0; pointer-events: none; z-index: 200;
     }
 
-    @media (max-width: 1040px) {
-      #main-layout { grid-template-columns: 1fr; }
-      .map-wrap { max-height: 60dvh; }
+    /* MODO FOCO (FALLBACK DE TELA CHEIA PARA iOS / NAVEGADORES SEM FULLSCREEN API) */
+    body.focus-mode #main-layout {
+      padding: 4px;
+      gap: 6px;
     }
-    @media (max-width: 640px) {
+    body.focus-mode .map-legend {
+      display: none;
+    }
+    body.focus-mode #hud {
+      padding: 4px 8px;
+    }
+    body.focus-mode .hud-logo {
+      display: none;
+    }
+    @media (min-width: 900px) {
+      body.focus-mode #main-layout {
+        grid-template-columns: minmax(0, 1fr) 340px;
+      }
+    }
+
+    @media (max-width: 1120px) {
+      .btn-hud-label { display: none; }
+      .hud-company { max-width: 96px; }
+    }
+
+    /* CELULAR / TABLET COMPACTO (< 900px): MAPA FULL + GAVETA RECOLHÍVEL */
+    @media (max-width: 899px) {
+      #hud {
+        padding: 5px 8px;
+        border-bottom-width: 2px;
+      }
+      .hud-inner {
+        flex-wrap: wrap;
+        gap: 5px 6px;
+      }
+      .hud-left {
+        display: contents;
+      }
+      .hud-logo {
+        order: 1;
+        padding: 3px 8px 3px 5px;
+      }
+      .hud-logo .br-shield { display: none; }
+      .hud-company { display: none; }
+      .hud-logo-title { font-size: 0.88rem; }
+      .hud-actions {
+        order: 2;
+        gap: 5px;
+      }
+      #btn-hud-horn { display: none; }
+      .btn-hud-icon {
+        min-width: 44px;
+        min-height: 44px;
+        padding: 0;
+        font-size: 1rem;
+      }
+      .hud-stats {
+        order: 3;
+        width: 100%;
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 4px;
+      }
+      .hud-rep-module,
+      #hud-streak-badge {
+        display: none !important;
+      }
+      .dash-module {
+        padding: 3px 5px;
+        min-height: 36px;
+        justify-content: center;
+        text-align: center;
+        gap: 3px;
+      }
+      .dash-module .gauge { display: none; }
+      .dash-label { font-size: 0.54rem; }
+      .dash-value { font-size: 0.74rem; }
+      .dash-money .dash-value { font-size: 0.78rem; }
+
+      #main-layout {
+        display: flex;
+        flex-direction: column;
+        padding: 0;
+        gap: 0;
+        position: relative;
+      }
+
+      .map-card {
+        border: none;
+        border-radius: 0;
+        flex: 1;
+        min-height: 0;
+        padding-bottom: 58px;
+      }
+      .map-legend {
+        display: none;
+      }
+      #road-hover-bar {
+        padding: 5px 8px;
+        font-size: 0.71rem;
+        min-height: 30px;
+      }
+      .map-ctrl-btn {
+        width: 44px;
+        height: 44px;
+        font-size: 1.05rem;
+      }
+      #radio-px-floating {
+        bottom: 12px;
+        left: 8px;
+        max-width: calc(100% - 68px);
+      }
+
+      /* GAVETA RECOLHÍVEL (BOTTOM SHEET) */
+      .side-panel {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 45;
+        height: 68dvh;
+        max-height: calc(100dvh - 102px);
+        border-radius: 18px 18px 0 0;
+        border-width: 2px 0 0 0;
+        border-color: var(--sign-green);
+        box-shadow: 0 -8px 24px rgba(15, 23, 42, 0.24);
+        transition: height 0.22s ease;
+      }
+      body.drawer-collapsed .side-panel {
+        height: 58px;
+      }
+      body.drawer-collapsed .side-header,
+      body.drawer-collapsed .side-scroll,
+      body.drawer-collapsed .side-footer {
+        display: none;
+      }
+      .drawer-toggle-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        min-height: 56px;
+        padding: 6px 12px;
+        background: #faf7ef;
+        border-bottom: 1.5px solid var(--border);
+        flex-shrink: 0;
+        cursor: pointer;
+      }
+      body.drawer-collapsed .drawer-toggle-bar {
+        border-bottom: none;
+        background: #1f2329;
+        color: #ffffff;
+      }
+      .drawer-pill-handle {
+        width: 34px;
+        height: 4px;
+        border-radius: 999px;
+        background: #94a3b8;
+        position: absolute;
+        top: 5px;
+        left: 50%;
+        transform: translateX(-50%);
+      }
+      .drawer-summary {
+        flex: 1;
+        min-width: 0;
+        font-size: 0.78rem;
+        font-weight: 800;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        text-align: left;
+      }
+      .btn-drawer-toggle {
+        background: var(--sign-green);
+        color: #ffffff;
+        font-size: 0.78rem;
+        font-weight: 900;
+        padding: 8px 12px;
+        min-height: 44px;
+        border-radius: 11px;
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+      body.drawer-collapsed .btn-drawer-toggle {
+        background: var(--sign-yellow);
+        color: var(--sign-black);
+      }
+
+      .btn-choose, .btn-service, .sub-tab {
+        min-height: 44px;
+      }
+      .btn-choose { font-size: 0.88rem; }
       .howto-grid { grid-template-columns: 1fr; }
+      .start-card { padding: 16px 14px; }
+      .start-logo-img { max-width: 240px; max-height: 100px; }
       .start-title { font-size: 2rem; }
-      .start-card { padding: 14px 12px; }
-      .dash-module { padding: 3px 6px; min-height: 34px; }
-      .gauge { width: 34px; height: 20px; }
-      .side-tab { font-size: 0.65rem; padding: 7px 2px; }
-      .start-actions-row { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -1174,7 +1529,7 @@
   <canvas id="confetti-canvas" class="hidden"></canvas>
 
   <!-- =========================================================================
-       TELA INICIAL — PÔSTER DE ESTRADA BRASILEIRA
+       TELA INICIAL — LIMPA E CONVIDATIVA
        ========================================================================= -->
   <section id="start-screen">
     <div class="start-backdrop" aria-hidden="true">
@@ -1187,7 +1542,7 @@
     </div>
 
     <div class="start-card">
-      <span class="start-pill">🇧🇷 Atlas Rodoviário do Brasil • Logística &amp; Geografia</span>
+      <span class="start-pill">🇧🇷 Atlas Rodoviário do Brasil</span>
 
       <div class="start-logo-wrap">
         <img
@@ -1211,11 +1566,10 @@
         <div class="sign-posts" aria-hidden="true"><span></span><span></span></div>
       </div>
 
-      <div class="start-truck-wrap" id="start-truck-wrap" aria-hidden="true"></div>
+      <p class="start-subtitle">Planeje rotas, gerencie sua frota e faça entregas pelas 5 regiões do Brasil!</p>
 
-      <div class="start-company">
-        <span id="start-company-label">TransBrasil Express</span>
-        <small>Sua frota pronta para pegar a estrada</small>
+      <div id="start-company-badge" class="start-company-badge hidden">
+        🚚 <span id="start-company-label">TransBrasil Express</span>
       </div>
 
       <div id="start-save-preview" class="save-preview hidden">
@@ -1225,28 +1579,18 @@
         <span>🗺️ <strong id="preview-regions">1/5 regiões</strong></span>
       </div>
 
-      <div class="custom-card" style="margin-bottom:10px;">
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; font-size:0.75rem; font-weight:900; color:var(--sign-green-dark);">
-          <span>🎨 Sua Transportadora</span>
-          <span style="font-size:0.68rem; color:var(--text-muted); font-weight:700;">Salvo na sua carreira</span>
-        </div>
-        <input id="start-company-input" class="company-input" type="text" maxlength="24" placeholder="Ex.: TransBrasil Express" aria-label="Nome da transportadora"/>
-        <div class="color-swatch-row" id="start-color-swatches"></div>
-      </div>
+      <button id="btn-start-play" class="btn-primary start-cta">🚚 Começar a jogar</button>
 
-      <div class="start-actions">
-        <button id="btn-start-play" class="btn-primary">🚚 Nova Transportadora</button>
-        <div class="start-actions-row">
-          <button id="btn-start-new" class="btn-accent hidden">🔄 Começar do Zero</button>
-          <button id="btn-start-howto" class="btn-secondary">❓ Como Jogar</button>
-        </div>
+      <div class="start-links">
+        <button id="btn-start-howto" type="button" class="start-link">❓ Como jogar</button>
+        <a href="../" class="start-link">🏠 Voltar ao portal</a>
       </div>
       <p class="start-note">Progresso salvo automaticamente • jogos.travessiaeducacao.com.br</p>
     </div>
   </section>
 
   <!-- =========================================================================
-       PAINEL DE CABINE (HUD)
+       PAINEL DE CABINE (HUD) — BARRA ENXUTA
        ========================================================================= -->
   <header id="hud" class="hidden">
     <div class="hud-inner">
@@ -1274,7 +1618,7 @@
               <path id="hud-fuel-arc" class="gauge-fill" stroke="#f59e0b" stroke-dasharray="50.3 50.3" d="M 6 22 A 16 16 0 0 1 38 22"/>
             </svg>
             <div>
-              <span class="dash-label">⛽ Tanque</span>
+              <span class="dash-label">⛽ Diesel</span>
               <span id="hud-fuel-text" class="dash-value">80/80L</span>
             </div>
           </div>
@@ -1297,7 +1641,7 @@
             </div>
           </div>
 
-          <div class="dash-module" title="Reputação da transportadora">
+          <div class="dash-module hud-rep-module" title="Reputação da transportadora">
             <div>
               <span class="dash-label">Reputação</span>
               <div style="display:flex; align-items:center; gap:5px;">
@@ -1311,41 +1655,27 @@
           </div>
 
           <div id="hud-streak-badge" class="streak-badge hidden" title="Entregas perfeitas seguidas (no prazo e sem avaria)">🔥 0x</div>
-          <div class="hud-pill" title="Veículo atual">🚛 <span id="hud-veh">Van (1,5t)</span></div>
-          <button id="btn-hud-regions" class="hud-pill reg" title="Abrir painel de Regiões">🗺️ 1/5</button>
         </div>
       </div>
 
       <div class="hud-actions">
-        <span id="hud-sync-status" class="sync-status">💾 Salvo no aparelho</span>
-        <button id="btn-hud-horn" class="btn-hud-icon" title="Tocar buzina">📯</button>
-        <button id="btn-hud-sound" class="btn-hud-icon" title="Ativar ou silenciar som">🔊</button>
-        <button id="btn-hud-save" class="btn-hud-icon" title="Salvar, exportar ou importar progresso">💾 Salvar</button>
-        <button id="btn-hud-howto" class="btn-hud-icon" title="Como Jogar">?</button>
+        <button id="btn-hud-horn" class="btn-hud-icon" title="Tocar buzina" aria-label="Tocar buzina">📯</button>
+        <button id="btn-hud-sound" class="btn-hud-icon" title="Ativar ou silenciar som" aria-label="Ativar ou silenciar som">🔊</button>
+        <button id="btn-hud-fullscreen" class="btn-hud-icon" title="Tela cheia" aria-label="Tela cheia" aria-pressed="false">
+          <span id="hud-fs-icon" aria-hidden="true">⛶</span>
+          <span id="hud-fs-label" class="btn-hud-label">Tela cheia</span>
+        </button>
+        <button id="btn-hud-menu" class="btn-hud-icon" title="Menu do jogo" aria-label="Abrir menu">⚙️<span class="btn-hud-label">Menu</span></button>
       </div>
     </div>
   </header>
 
   <!-- =========================================================================
-       ÁREA PRINCIPAL
+       ÁREA PRINCIPAL (100dvh — MAPA + PAINEL/GAVETA DE 3 ABAS)
        ========================================================================= -->
   <main id="main-layout" class="hidden">
     <!-- MAPA DO BRASIL -->
     <section class="map-card">
-      <div class="map-camera-bar">
-        <div class="cam-buttons" id="camera-buttons"></div>
-        <div class="zoom-controls">
-          <button class="btn-zoom" id="btn-zoom-in" title="Aproximar">+</button>
-          <button class="btn-zoom" id="btn-zoom-out" title="Afastar">−</button>
-          <button class="btn-zoom" id="btn-zoom-center" title="Centralizar no veículo">◎</button>
-        </div>
-      </div>
-
-      <div class="map-subbar">
-        <div id="map-status-tip" class="map-status-tip">1. Escolha um frete no painel ao lado</div>
-        <span id="hud-gps-badge" class="gps-pill hidden">📡 GPS Inteligente Ativo</span>
-      </div>
-
       <div id="road-hover-bar">
         <div class="road-hover-left">
           <span class="br-shield sm"><span class="br-shield-top">BR</span><span class="br-shield-num">MAP</span></span>
@@ -1355,6 +1685,18 @@
       </div>
 
       <div class="map-wrap" id="map-wrap">
+        <span id="hud-gps-badge" class="map-gps-float hidden">📡 GPS Ativo</span>
+
+        <div class="map-float-controls" role="group" aria-label="Controles do mapa">
+          <div class="map-ctrl-group">
+            <button class="map-ctrl-btn" id="btn-zoom-in" type="button" title="Aproximar mapa" aria-label="Aproximar">+</button>
+            <button class="map-ctrl-btn" id="btn-zoom-out" type="button" title="Afastar mapa" aria-label="Afastar">−</button>
+          </div>
+          <div class="map-ctrl-divider"></div>
+          <button class="map-ctrl-btn" id="btn-zoom-center" type="button" title="Centralizar no caminhão" aria-label="Centralizar no caminhão">◎</button>
+          <button class="map-ctrl-btn" id="btn-zoom-brasil" type="button" title="Ver Brasil inteiro" aria-label="Ver Brasil inteiro">🇧🇷</button>
+        </div>
+
         <svg id="map-svg" viewBox="0 0 900 860" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Mapa interativo completo do Brasil com 5 regiões e 22 cidades">
           <defs>
             <linearGradient id="oceanGrad" x1="0" y1="0" x2="1" y2="1">
@@ -1411,6 +1753,7 @@
 
         <div id="map-tooltip" class="hidden"></div>
         <div id="map-toast-layer"></div>
+        <div id="radio-px-floating"></div>
       </div>
 
       <div class="map-legend">
@@ -1421,17 +1764,28 @@
       </div>
     </section>
 
-    <!-- PAINEL LATERAL COM ABAS + RÁDIO PX -->
-    <aside class="side-panel">
-      <nav class="side-tabs" id="side-tabs" aria-label="Abas do painel">
-        <button class="side-tab active" data-tab="freights" onclick="switchSideTab('freights')"><span>📦</span><span>Fretes</span></button>
-        <button class="side-tab" data-tab="route" onclick="switchSideTab('route')"><span>🗺️</span><span>Rota</span></button>
-        <button class="side-tab" data-tab="garage" onclick="switchSideTab('garage')"><span>🔧</span><span>Garagem</span></button>
-        <button class="side-tab" data-tab="regions" onclick="switchSideTab('regions')"><span>🇧🇷</span><span>Regiões</span></button>
-        <button class="side-tab" data-tab="diary" onclick="switchSideTab('diary')"><span>📖</span><span>Diário</span></button>
-      </nav>
-      <div id="radio-px-slot"></div>
-      <div id="side-content" style="display:flex; flex-direction:column; gap:10px;"></div>
+    <!-- PAINEL DE CONTROLE (3 ABAS + GAVETA RECOLHÍVEL NO CELULAR) -->
+    <aside class="side-panel" id="side-panel">
+      <div class="drawer-toggle-bar" id="drawer-toggle-bar" onclick="toggleMobileDrawer()">
+        <span class="drawer-pill-handle" aria-hidden="true"></span>
+        <div class="drawer-summary" id="drawer-summary">📦 Passo 1: Escolha um frete</div>
+        <button type="button" class="btn-drawer-toggle" id="btn-drawer-toggle" onclick="event.stopPropagation(); toggleMobileDrawer();">Ver mapa ▼</button>
+      </div>
+
+      <div class="side-header">
+        <nav class="side-tabs" id="side-tabs" aria-label="Abas do painel">
+          <button class="side-tab active" data-tab="estrada" onclick="switchSideTab('estrada')"><span>🛣️</span><span>Estrada</span></button>
+          <button class="side-tab" data-tab="garage" onclick="switchSideTab('garage')"><span>🔧</span><span>Garagem</span></button>
+          <button class="side-tab" data-tab="brasil" onclick="switchSideTab('brasil')"><span>🇧🇷</span><span>Brasil</span></button>
+        </nav>
+        <div id="next-step-bar" class="next-step-bar">🧭 Passo 1: Escolha um frete para começar</div>
+      </div>
+
+      <div class="side-scroll" id="side-scroll">
+        <div id="side-content"></div>
+      </div>
+
+      <div class="side-footer hidden" id="side-footer"></div>
     </aside>
   </main>
 
@@ -2158,7 +2512,7 @@
 
     const Game = {
       state: createInitialState(),
-      sideTab: 'freights', // 'freights' | 'route' | 'garage' | 'regions' | 'diary'
+      sideTab: 'estrada', // 'estrada' | 'garage' | 'brasil'
       garageSubTab: 'vehicles', // 'vehicles' | 'upgrades' | 'custom'
       phase: 'freight',    // 'freight' | 'route' | 'travel' | 'pitstop' | 'summary'
       offers: [],
@@ -2176,6 +2530,10 @@
         charId: 'bia',
         text: 'Câmbio! Escolha seu primeiro frete em São Paulo e bora rodar pelo Brasil!'
       },
+      radioOpen: false,
+      radioTimer: null,
+      mobileDrawerOpen: true,
+      focusMode: false,
       trip: {
         legIndex: 0, elapsedHours: 0, cargoIntegrity: 100,
         spentFuel: 0, spentTolls: 0, spentOther: 0, debt: 0, isAnimating: false,
@@ -2272,12 +2630,39 @@
       };
     }
 
+    function closeRadioPX() {
+      if (Game.radioTimer) { clearTimeout(Game.radioTimer); Game.radioTimer = null; }
+      Game.radioOpen = false;
+      renderRadioPX();
+    }
+
+    function openRadioPX(autoHideMs = 7000) {
+      if (Game.radioTimer) { clearTimeout(Game.radioTimer); Game.radioTimer = null; }
+      Game.radioOpen = true;
+      renderRadioPX();
+      if (autoHideMs > 0) {
+        Game.radioTimer = setTimeout(() => {
+          Game.radioTimer = null;
+          Game.radioOpen = false;
+          renderRadioPX();
+        }, autoHideMs);
+      }
+    }
+
     function renderRadioPX() {
-      const slot = document.getElementById('radio-px-slot');
+      const slot = document.getElementById('radio-px-floating');
       if (!slot) return;
       const ch = RADIO_CHARACTERS[Game.radio.charId] || RADIO_CHARACTERS.bia;
+      if (!Game.radioOpen) {
+        slot.innerHTML = `
+          <button type="button" class="radio-reopen-btn" id="btn-radio-reopen" onclick="openRadioPX()" title="Abrir última mensagem do Rádio PX (${escapeHtml(ch.name)})" aria-label="Abrir Rádio PX">
+            📻<span class="radio-reopen-dot" aria-hidden="true"></span>
+          </button>
+        `;
+        return;
+      }
       slot.innerHTML = `
-        <div class="radio-px-card" role="status" aria-live="polite">
+        <div class="radio-px-card" role="status" aria-live="polite" onclick="closeRadioPX()">
           <div class="radio-avatar" aria-hidden="true">
             <img class="radio-avatar-img" src="${ch.img}" alt="${escapeHtml(ch.name)}" loading="eager" decoding="async" onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='flex';" />
             <span style="display:none; width:100%; height:100%; align-items:center; justify-content:center;">${ch.avatar}</span>
@@ -2285,10 +2670,11 @@
           <div class="radio-body">
             <div class="radio-top">
               <span class="radio-speaker">📻 ${escapeHtml(ch.name)}</span>
-              <span class="radio-badge">PX • CANAL 5</span>
+              <span class="radio-badge">PX 5</span>
             </div>
             <div class="radio-msg">“${escapeHtml(Game.radio.text)}”</div>
           </div>
+          <button type="button" class="radio-close" onclick="event.stopPropagation(); closeRadioPX();" title="Recolher Rádio PX" aria-label="Fechar recado do Rádio PX">✕</button>
         </div>
       `;
     }
@@ -2296,7 +2682,7 @@
     function triggerRadioPX(charId, text, withBeep = true) {
       Game.radio = { charId: RADIO_CHARACTERS[charId] ? charId : 'bia', text };
       if (withBeep) SoundEngine.playRadioBeep();
-      renderRadioPX();
+      openRadioPX(5500);
     }
 
     function setCompanyName(name, saveNowFlag = true) {
@@ -2305,8 +2691,6 @@
       if (lbl) lbl.textContent = Game.state.companyName;
       const hudComp = document.getElementById('hud-company');
       if (hudComp) hudComp.textContent = Game.state.companyName;
-      const poster = document.getElementById('start-truck-wrap');
-      if (poster) poster.innerHTML = getPosterTruckSVG(Game.state.truckColor, Game.state.companyName);
       if (saveNowFlag) saveLocal();
     }
 
@@ -2315,8 +2699,8 @@
       Game.state.truckColor = colorId;
       SoundEngine.playClick();
       saveLocal();
-      renderStartCustomization();
-      if (!document.getElementById('hud').classList.contains('hidden')) {
+      const hudEl = document.getElementById('hud');
+      if (hudEl && !hudEl.classList.contains('hidden')) {
         renderAll();
       }
     }
@@ -2339,19 +2723,18 @@
       debounceTimer: null
     };
 
+    function getSyncStatusInfo() {
+      if (CloudSyncState.mode === 'cloud') return { text: '☁️ Salvo na nuvem', cls: 'sync-status cloud' };
+      if (CloudSyncState.mode === 'syncing') return { text: '⏳ Salvando...', cls: 'sync-status cloud' };
+      return { text: '💾 Salvo no aparelho', cls: 'sync-status' };
+    }
+
     function updateSyncBadge() {
-      const el = document.getElementById('hud-sync-status');
+      const el = document.getElementById('menu-sync-status');
       if (!el) return;
-      if (CloudSyncState.mode === 'cloud') {
-        el.textContent = '☁️ Salvo na nuvem';
-        el.className = 'sync-status cloud';
-      } else if (CloudSyncState.mode === 'syncing') {
-        el.textContent = '⏳ Salvando...';
-        el.className = 'sync-status cloud';
-      } else {
-        el.textContent = '💾 Salvo no aparelho';
-        el.className = 'sync-status';
-      }
+      const info = getSyncStatusInfo();
+      el.textContent = info.text;
+      el.className = info.cls;
     }
 
     function saveLocal() {
@@ -2403,7 +2786,7 @@
           const hudEl = document.getElementById('hud');
           if (hudEl && !hudEl.classList.contains('hidden')) {
             Game.phase = 'freight';
-            Game.sideTab = 'freights';
+            Game.sideTab = 'estrada';
             Game.activeFreight = null;
             Game.plannedLegs = [];
             rollRoadAlerts();
@@ -2489,7 +2872,6 @@
       Game.cameraFocus = key;
       if (key === 'brasil') animateCameraTo(BRASIL_VIEWBOX);
       else if (REGIONS[key]) animateCameraTo(REGIONS[key].viewBox);
-      renderCameraButtons();
     }
 
     function zoomCamera(factor) {
@@ -2512,8 +2894,12 @@
     function setupMapPan() {
       const wrap = document.getElementById('map-wrap');
       const svg = document.getElementById('map-svg');
+      if (!wrap || !svg) return;
       let dragging = false, sx = 0, sy = 0, startVB = null;
 
+      function isOverlayTarget(target) {
+        return Boolean(target && target.closest && target.closest('.map-float-controls, #radio-px-floating, .map-gps-float'));
+      }
       function onDown(clientX, clientY) {
         dragging = true; sx = clientX; sy = clientY;
         startVB = [...Game.currentViewBox];
@@ -2522,6 +2908,7 @@
       function onMove(clientX, clientY) {
         if (!dragging || !startVB) return;
         const rect = wrap.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
         const dx = (clientX - sx) * (startVB[2] / rect.width);
         const dy = (clientY - sy) * (startVB[3] / rect.height);
         const nx = Math.max(0, Math.min(900 - startVB[2], startVB[0] - dx));
@@ -2531,12 +2918,14 @@
       }
       function onUp() { dragging = false; wrap.classList.remove('dragging'); }
 
-      wrap.addEventListener('mousedown', e => { if (e.button === 0) onDown(e.clientX, e.clientY); });
+      wrap.addEventListener('mousedown', e => {
+        if (e.button === 0 && !isOverlayTarget(e.target)) onDown(e.clientX, e.clientY);
+      });
       window.addEventListener('mousemove', e => onMove(e.clientX, e.clientY));
       window.addEventListener('mouseup', onUp);
 
       wrap.addEventListener('touchstart', e => {
-        if (e.touches.length === 1) onDown(e.touches[0].clientX, e.touches[0].clientY);
+        if (e.touches.length === 1 && !isOverlayTarget(e.target)) onDown(e.touches[0].clientX, e.touches[0].clientY);
       }, { passive: true });
       wrap.addEventListener('touchmove', e => {
         if (e.touches.length === 1 && dragging) onMove(e.touches[0].clientX, e.touches[0].clientY);
@@ -2544,18 +2933,111 @@
       wrap.addEventListener('touchend', onUp);
     }
 
-    function renderCameraButtons() {
-      const wrap = document.getElementById('camera-buttons');
-      const items = [
-        { key: 'brasil', label: '🇧🇷 Brasil', locked: false },
-        ...Object.values(REGIONS).map(r => ({
-          key: r.id, label: (isRegionUnlocked(r.id) ? '' : '🔒 ') + r.name, locked: !isRegionUnlocked(r.id)
-        }))
-      ];
-      wrap.innerHTML = items.map(it => `
-        <button class="btn-cam ${Game.cameraFocus === it.key ? 'active' : ''} ${it.locked ? 'locked-cam' : ''}"
-                onclick="focusCamera('${it.key}')">${it.label}</button>
-      `).join('');
+    // -------------------------------------------------------------------------
+    // 5B. GAVETA MOBILE E TELA CHEIA (NATIVA + FALLBACK MODO FOCO)
+    // -------------------------------------------------------------------------
+    function setMobileDrawerOpen(open) {
+      Game.mobileDrawerOpen = Boolean(open);
+      document.body.classList.toggle('drawer-collapsed', !Game.mobileDrawerOpen);
+      renderDrawerBar();
+    }
+
+    function toggleMobileDrawer() {
+      SoundEngine.playClick();
+      setMobileDrawerOpen(!Game.mobileDrawerOpen);
+    }
+
+    function renderDrawerBar() {
+      const btn = document.getElementById('btn-drawer-toggle');
+      const sum = document.getElementById('drawer-summary');
+      if (btn) btn.textContent = Game.mobileDrawerOpen ? 'Ver mapa ▼' : 'Abrir painel ▲';
+      if (!sum) return;
+
+      if (Game.phase === 'travel' && Game.activeFreight) {
+        const leg = Game.plannedLegs[Game.trip.legIndex];
+        const pct = Game.plannedLegs.length ? Math.round(((Game.trip.legIndex + 0.5) / Game.plannedLegs.length) * 100) : 0;
+        sum.textContent = leg
+          ? `🚚 ${CITIES[leg.from].name} → ${CITIES[leg.to].name} (${pct}%)`
+          : `🚚 Em viagem para ${CITIES[Game.activeFreight.dest].name}`;
+      } else if (Game.phase === 'pitstop') {
+        sum.textContent = `🛑 Parada em ${CITIES[Game.state.city].name} — toque para seguir`;
+      } else if (Game.phase === 'summary') {
+        sum.textContent = '📋 Entrega concluída! Veja o recibo';
+      } else if (Game.phase === 'route' && Game.activeFreight) {
+        const ev = evaluateRoute();
+        sum.textContent = ev.reachesDest
+          ? `✅ Rota pronta (${ev.totalKm} km) — iniciar viagem!`
+          : `🗺️ Trace rota até ${CITIES[Game.activeFreight.dest].name}`;
+      } else {
+        sum.textContent = `📦 Fretes em ${CITIES[Game.state.city].name} (${CITIES[Game.state.city].uf})`;
+      }
+    }
+
+    function isNativeFullscreen() {
+      return Boolean(document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement);
+    }
+
+    function isFullscreenActive() {
+      return isNativeFullscreen() || Game.focusMode;
+    }
+
+    function updateFullscreenButton() {
+      const btn = document.getElementById('btn-hud-fullscreen');
+      const icon = document.getElementById('hud-fs-icon');
+      const label = document.getElementById('hud-fs-label');
+      if (!btn) return;
+      const active = isFullscreenActive();
+      btn.classList.toggle('fs-active', active);
+      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+      btn.title = active ? 'Sair da tela cheia' : 'Tela cheia';
+      btn.setAttribute('aria-label', active ? 'Sair da tela cheia' : 'Tela cheia');
+      if (icon) icon.textContent = active ? '✕' : '⛶';
+      if (label) label.textContent = active ? 'Sair' : 'Tela cheia';
+    }
+
+    function setFocusMode(active) {
+      Game.focusMode = Boolean(active);
+      document.body.classList.toggle('focus-mode', Game.focusMode);
+      if (Game.focusMode) setMobileDrawerOpen(false);
+      updateFullscreenButton();
+    }
+
+    async function toggleFullscreen() {
+      SoundEngine.playClick();
+      const root = document.documentElement;
+      const canNative = Boolean(
+        root && (root.requestFullscreen || root.webkitRequestFullscreen || root.msRequestFullscreen)
+        && document.fullscreenEnabled !== false
+      );
+
+      if (isNativeFullscreen()) {
+        try {
+          if (document.exitFullscreen) await document.exitFullscreen();
+          else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+          else if (document.msExitFullscreen) document.msExitFullscreen();
+        } catch (e) {}
+        setFocusMode(false);
+        return;
+      }
+
+      if (Game.focusMode) {
+        setFocusMode(false);
+        return;
+      }
+
+      if (canNative) {
+        try {
+          if (root.requestFullscreen) await root.requestFullscreen();
+          else if (root.webkitRequestFullscreen) root.webkitRequestFullscreen();
+          else if (root.msRequestFullscreen) root.msRequestFullscreen();
+          updateFullscreenButton();
+          return;
+        } catch (e) {
+          // Fallback automático para Modo Foco caso o navegador bloqueie/não suporte
+        }
+      }
+
+      setFocusMode(true);
     }
 
     // -------------------------------------------------------------------------
@@ -3007,10 +3489,19 @@
     // -------------------------------------------------------------------------
     // 10. FLUXO DE ROTA, VIAGEM E IMPREVISTOS BRASILEIROS
     // -------------------------------------------------------------------------
+    function normalizeSideTab(tab) {
+      if (tab === 'freights' || tab === 'route') return 'estrada';
+      if (tab === 'regions' || tab === 'diary') return 'brasil';
+      if (tab === 'garage' || tab === 'brasil' || tab === 'estrada') return tab;
+      return 'estrada';
+    }
+
     function switchSideTab(tab) {
-      if (Game.trip.isAnimating && tab !== 'route') return;
-      Game.sideTab = tab;
+      const target = normalizeSideTab(tab);
+      if (Game.trip.isAnimating && target !== 'estrada') return;
+      Game.sideTab = target;
       SoundEngine.playClick();
+      if (!Game.mobileDrawerOpen) setMobileDrawerOpen(true);
       renderSideTabs();
       renderSidePanel();
     }
@@ -3026,7 +3517,7 @@
         safetyBonus: false
       };
       Game.phase = 'route';
-      Game.sideTab = 'route';
+      Game.sideTab = 'estrada';
       if (CITIES[f.origin].region !== CITIES[f.dest].region) focusCamera('brasil');
       if (f.radioLine) {
         triggerRadioPX(f.speaker || 'bia', f.radioLine, true);
@@ -3045,7 +3536,7 @@
       Game.plannedLegs = [];
       Game.activeWeather = null;
       Game.phase = 'freight';
-      Game.sideTab = 'freights';
+      Game.sideTab = 'estrada';
       renderAll();
     }
 
@@ -3115,7 +3606,8 @@
       SoundEngine.playHorn();
       Game.trip.legIndex = 0;
       Game.phase = 'travel';
-      Game.sideTab = 'route';
+      Game.sideTab = 'estrada';
+      setMobileDrawerOpen(false);
       renderAll();
       runCurrentLeg();
     }
@@ -3768,6 +4260,8 @@
 
         if (Game.stopAtEveryCity || needsAlertStop) {
           Game.phase = 'pitstop';
+          Game.sideTab = 'estrada';
+          setMobileDrawerOpen(true);
           renderAll();
         } else {
           renderAll();
@@ -3779,6 +4273,8 @@
     function continueFromPitstop() {
       if (Game.phase !== 'pitstop') return;
       Game.phase = 'travel';
+      Game.sideTab = 'estrada';
+      setMobileDrawerOpen(false);
       renderAll();
       runCurrentLeg();
     }
@@ -3870,7 +4366,8 @@
       };
 
       Game.phase = 'summary';
-      Game.sideTab = 'route';
+      Game.sideTab = 'estrada';
+      setMobileDrawerOpen(true);
       saveLocal();
       renderAll();
     }
@@ -3881,7 +4378,7 @@
       Game.lastReceipt = null;
       Game.activeWeather = null;
       Game.phase = 'freight';
-      Game.sideTab = 'freights';
+      Game.sideTab = 'estrada';
       rollRoadAlerts();
       generateOffers();
       renderAll();
@@ -3992,7 +4489,7 @@
         if (!unlocked) {
           const lg = document.createElementNS('http://www.w3.org/2000/svg', 'g');
           lg.classList.add('lock-marker');
-          lg.addEventListener('click', () => switchSideTab('regions'));
+          lg.addEventListener('click', () => switchSideTab('brasil'));
 
           const rx = r.lockPos.x, ry = r.lockPos.y;
           const box = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
@@ -4114,10 +4611,11 @@
           && ((road.a === lastCity && !visited.includes(road.b)) || (road.b === lastCity && !visited.includes(road.a)));
 
         const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
-        if (isClickable) {
-          g.classList.add('road-clickable');
-          g.addEventListener('click', () => addRoadToRoute(road.id));
-        }
+        if (isClickable) g.classList.add('road-clickable');
+        g.addEventListener('click', () => {
+          showRoadHoverInfo(road);
+          if (isClickable) addRoadToRoute(road.id);
+        });
 
         const spec = ROAD_SPECS[road.type] || ROAD_SPECS.gratuita;
         const tollTxt = road.toll > 0 ? ` • ${road.type === 'balsa' ? 'Balsa' : 'Pedágio'} ${fmtMoney(road.toll)}` : ' • Gratuita';
@@ -4264,7 +4762,10 @@
 
         const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
         g.classList.add('city-group');
-        g.addEventListener('click', () => addCityToRoute(city.id));
+        g.addEventListener('click', () => {
+          showCityHoverInfo(city);
+          addCityToRoute(city.id);
+        });
         g.addEventListener('mouseenter', () => {
           showCityHoverInfo(city);
           tooltip.textContent = `${city.name} (${city.uf}) • ⛽ ${fmtPrice(city.fuelPrice)}/L`;
@@ -4329,18 +4830,12 @@
         updateVehicleCargoBadge(curr.x, curr.y, Game.phase === 'pitstop' || Game.phase === 'route');
       }
 
-      document.getElementById('hud-gps-badge').classList.toggle('hidden', !Game.state.upgrades.gps);
-
-      const tipEl = document.getElementById('map-status-tip');
-      if (Game.phase === 'freight') tipEl.textContent = '1. Escolha um frete na aba Fretes';
-      else if (Game.phase === 'route') tipEl.textContent = `2. Clique nas cidades conectadas até ${CITIES[Game.activeFreight.dest].name}`;
-      else if (Game.phase === 'travel') tipEl.textContent = '3. Na estrada! Acompanhe a viagem no mapa';
-      else if (Game.phase === 'pitstop') tipEl.textContent = `Parada em ${CITIES[Game.state.city].name}`;
-      else tipEl.textContent = '4. Entrega concluída! Veja o fechamento da conta';
+      const gpsBadge = document.getElementById('hud-gps-badge');
+      if (gpsBadge) gpsBadge.classList.toggle('hidden', !Game.state.upgrades.gps);
     }
 
     // -------------------------------------------------------------------------
-    // 13. HUD (PAINEL DE CABINE) E PAINEL LATERAL (5 ABAS)
+    // 13. HUD (PAINEL DE CABINE) E PAINEL LATERAL (3 ABAS: ESTRADA, GARAGEM, BRASIL)
     // -------------------------------------------------------------------------
     function setArcGauge(elId, pct, color) {
       const el = document.getElementById(elId);
@@ -4354,7 +4849,6 @@
 
     function updateHud() {
       const s = Game.state;
-      const veh = getCurrentVehicle();
       const maxL = getMaxFuelLiters();
       const fuelPct = Math.round((s.fuelLiters / maxL) * 100);
       const condPct = Math.round(s.conditionPct);
@@ -4362,19 +4856,22 @@
       const compEl = document.getElementById('hud-company');
       if (compEl) compEl.textContent = s.companyName;
 
-      document.getElementById('hud-money').textContent = fmtMoney(s.money);
-      document.getElementById('hud-rep').textContent = fmtRep(s.reputation);
+      const moneyEl = document.getElementById('hud-money');
+      if (moneyEl) moneyEl.textContent = fmtMoney(s.money);
+      const repEl = document.getElementById('hud-rep');
+      if (repEl) repEl.textContent = fmtRep(s.reputation);
       const starsEl = document.getElementById('hud-rep-stars');
       if (starsEl) starsEl.style.width = `${Math.max(0, Math.min(100, (s.reputation / 5) * 100))}%`;
 
-      document.getElementById('hud-veh').textContent = `${veh.short} (${fmtTon(veh.capacity)})`;
-      document.getElementById('btn-hud-regions').textContent = `🗺️ ${s.unlockedRegions.length}/5`;
-      document.getElementById('hud-brasil-medal').classList.toggle('hidden', s.unlockedRegions.length < 5);
+      const brasilMedal = document.getElementById('hud-brasil-medal');
+      if (brasilMedal) brasilMedal.classList.toggle('hidden', s.unlockedRegions.length < 5);
 
-      document.getElementById('hud-fuel-text').textContent = `${Math.round(s.fuelLiters)}/${maxL}L`;
+      const fuelTxt = document.getElementById('hud-fuel-text');
+      if (fuelTxt) fuelTxt.textContent = `${Math.round(s.fuelLiters)}/${maxL}L`;
       setArcGauge('hud-fuel-arc', fuelPct, fuelPct < 25 ? '#ef4444' : '#f59e0b');
 
-      document.getElementById('hud-cond-text').textContent = `${condPct}%`;
+      const condTxt = document.getElementById('hud-cond-text');
+      if (condTxt) condTxt.textContent = `${condPct}%`;
       setArcGauge('hud-cond-arc', condPct, condPct < 35 ? '#ef4444' : (condPct < 65 ? '#eab308' : '#22c55e'));
 
       const clockBox = document.getElementById('hud-clock-box');
@@ -4407,14 +4904,86 @@
         }
       }
 
-      document.getElementById('btn-hud-sound').textContent = s.muted ? '🔇' : '🔊';
+      const soundBtn = document.getElementById('btn-hud-sound');
+      if (soundBtn) soundBtn.textContent = s.muted ? '🔇' : '🔊';
       updateSyncBadge();
+      updateFullscreenButton();
+      renderDrawerBar();
     }
 
     function renderSideTabs() {
       document.querySelectorAll('.side-tab').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.tab === Game.sideTab);
       });
+    }
+
+    function renderNextStepBar() {
+      const bar = document.getElementById('next-step-bar');
+      if (!bar) return;
+      if (Game.sideTab !== 'estrada') {
+        bar.classList.add('hidden');
+        return;
+      }
+      bar.classList.remove('hidden');
+      let cls = 'next-step-bar';
+      let txt = '🧭 Passo 1: Escolha um frete para começar';
+
+      if (Game.phase === 'route' && Game.activeFreight) {
+        const ev = evaluateRoute();
+        if (ev.reachesDest) {
+          cls += ' ready';
+          txt = '✅ Passo 3: Confira o diesel, o ritmo e pé na estrada!';
+        } else {
+          txt = '🗺️ Passo 2: Clique nas cidades no mapa (ou use Rota Sugerida)';
+        }
+      } else if (Game.phase === 'travel' && Game.activeFreight) {
+        cls += ' travel';
+        txt = `🚚 Na estrada: entregando ${Game.activeFreight.product} em ${CITIES[Game.activeFreight.dest].name}`;
+      } else if (Game.phase === 'pitstop') {
+        cls += ' travel';
+        txt = `🛑 Parada em ${CITIES[Game.state.city].name}: abasteça ou siga viagem`;
+      } else if (Game.phase === 'summary') {
+        cls += ' ready';
+        txt = '🎉 Entrega concluída! Confira o recibo e escolha o próximo frete';
+      }
+
+      bar.className = cls;
+      bar.textContent = txt;
+    }
+
+    function renderSideFooter() {
+      const footer = document.getElementById('side-footer');
+      if (!footer) return;
+      let html = '';
+
+      if (Game.sideTab === 'estrada') {
+        if (Game.phase === 'freight') {
+          html = `<button class="btn-secondary" onclick="rollRoadAlerts(); generateOffers(); SoundEngine.playClick(); renderAll();">↻ Atualizar fretes</button>`;
+        } else if (Game.phase === 'route' && Game.activeFreight) {
+          const ev = evaluateRoute();
+          const destName = CITIES[Game.activeFreight.dest].name;
+          html = `
+            <button class="btn-blue btn-footer-sm" onclick="applySuggestedRoute()">✨ Sugerida</button>
+            <button class="btn-primary" onclick="startTrip()" ${ev.reachesDest ? '' : 'disabled'}>
+              ${ev.reachesDest ? '🚚 Iniciar Viagem!' : `Clique até ${escapeHtml(destName)}`}
+            </button>
+          `;
+        } else if (Game.phase === 'travel') {
+          html = `
+            <button class="btn-secondary" onclick="toggleSpeed()">⚡ Velocidade: ${Game.speedMultiplier}x</button>
+            <button class="btn-secondary" onclick="toggleStopMode()">${Game.stopAtEveryCity ? '🛑 Parar cidades' : '⏩ Seguir direto'}</button>
+          `;
+        } else if (Game.phase === 'pitstop') {
+          html = `<button class="btn-primary" onclick="continueFromPitstop()">🚚 Seguir Viagem</button>`;
+        } else if (Game.phase === 'summary') {
+          html = `<button class="btn-primary" onclick="nextFreight()">📦 Escolher Próximo Frete</button>`;
+        }
+      } else if (Game.phase !== 'freight') {
+        html = `<button class="btn-primary" onclick="switchSideTab('estrada')">🛣️ Voltar para a Estrada</button>`;
+      }
+
+      footer.innerHTML = html;
+      footer.classList.toggle('hidden', !html);
     }
 
     function renderPaceSelector() {
@@ -4477,58 +5046,47 @@
 
     function renderSidePanel() {
       const box = document.getElementById('side-content');
+      if (!box) return;
       let html = '';
 
-      // ABA 1: FRETES
-      if (Game.sideTab === 'freights') {
-        const city = CITIES[Game.state.city];
-        html += renderServiceBox(false);
-        html += `
-          <div class="sign-header">
-            <span>📦 FRETES EM ${escapeHtml(city.name.toUpperCase())}</span>
-            <button class="btn-secondary" style="padding:4px 9px; font-size:0.72rem;" onclick="rollRoadAlerts(); generateOffers(); SoundEngine.playClick(); renderAll();">↻ Novos</button>
-          </div>
-          <div class="freight-list">
-            ${Game.offers.map(f => {
-              const lock = getOfferLockReason(f);
-              const dest = CITIES[f.dest];
-              const cardCls = lock ? 'locked' : (f.isSpecial ? 'special' : (f.isVip ? 'vip' : (f.regionsCount >= 2 ? 'inter' : '')));
-              return `
-                <div class="freight-card ${cardCls}">
-                  <div class="freight-head">
-                    <div class="freight-name">${f.icon} ${escapeHtml(f.product)}</div>
-                    <div class="freight-pay">${fmtMoney(f.payment)}</div>
-                  </div>
-                  <div class="freight-dest">${city.name} (${city.uf}) → ${dest.name} (${dest.uf})</div>
-                  <div class="tags-row">
-                    ${f.isSpecial ? '<span class="tag tag-special">🌟 Especial do Brasil</span>' : ''}
-                    ${f.isReturnLoad ? '<span class="tag tag-return">🔄 Carga de Retorno</span>' : ''}
-                    <span class="tag ${f.tagCls}">${f.tag}</span>
-                    <span class="tag tag-time">⚖️ ${fmtTon(f.weight)}</span>
-                    <span class="tag tag-time">⏱️ ${fmtHours(f.deadlineHours)}</span>
-                    ${f.isVip ? '<span class="tag tag-vip">⭐ VIP</span>' : ''}
-                    ${f.regionsCount >= 2 ? '<span class="tag tag-inter">🌎 Inter-regional</span>' : ''}
-                  </div>
-                  ${lock
-                    ? `<div class="lock-banner"><span>🔒 ${lock}</span><button class="btn-accent" style="padding:4px 8px; font-size:0.71rem;" onclick="switchSideTab('garage')">Garagem</button></div>`
-                    : `<button class="btn-choose" onclick="chooseFreight('${f.id}')">Aceitar Frete</button>`
-                  }
-                </div>
-              `;
-            }).join('')}
-          </div>
-        `;
-      }
-
-      // ABA 2: ROTA / VIAGEM / FECHAMENTO
-      else if (Game.sideTab === 'route') {
+      // ABA 1: ESTRADA (UNIFICA FRETES + ROTA + VIAGEM + PARADA + FECHAMENTO)
+      if (Game.sideTab === 'estrada') {
         if (Game.phase === 'freight') {
+          const city = CITIES[Game.state.city];
+          html += renderServiceBox(false);
           html += `
-            <div class="info-card" style="text-align:center; padding:18px 12px;">
-              <div style="font-size:2rem;">📦</div>
-              <strong>Nenhum frete ativo ainda</strong>
-              <p style="font-size:0.8rem; color:var(--text-muted);">Escolha uma entrega na aba Fretes para montar sua rota no mapa.</p>
-              <button class="btn-primary" style="margin-top:6px;" onclick="switchSideTab('freights')">Ver Fretes Disponíveis</button>
+            <div class="sign-header">
+              <span>📦 FRETES EM ${escapeHtml(city.name.toUpperCase())}</span>
+              <span class="tag tag-comum">${getCurrentVehicle().short} • ${fmtTon(getCurrentVehicle().capacity)}</span>
+            </div>
+            <div class="freight-list">
+              ${Game.offers.map(f => {
+                const lock = getOfferLockReason(f);
+                const dest = CITIES[f.dest];
+                const cardCls = lock ? 'locked' : (f.isSpecial ? 'special' : (f.isVip ? 'vip' : (f.regionsCount >= 2 ? 'inter' : '')));
+                return `
+                  <div class="freight-card ${cardCls}">
+                    <div class="freight-head">
+                      <div class="freight-name">${f.icon} ${escapeHtml(f.product)}</div>
+                      <div class="freight-pay">${fmtMoney(f.payment)}</div>
+                    </div>
+                    <div class="freight-dest">${city.name} (${city.uf}) → ${dest.name} (${dest.uf})</div>
+                    <div class="tags-row">
+                      ${f.isSpecial ? '<span class="tag tag-special">🌟 Especial do Brasil</span>' : ''}
+                      ${f.isReturnLoad ? '<span class="tag tag-return">🔄 Carga de Retorno</span>' : ''}
+                      <span class="tag ${f.tagCls}">${f.tag}</span>
+                      <span class="tag tag-time">⚖️ ${fmtTon(f.weight)}</span>
+                      <span class="tag tag-time">⏱️ ${fmtHours(f.deadlineHours)}</span>
+                      ${f.isVip ? '<span class="tag tag-vip">⭐ VIP</span>' : ''}
+                      ${f.regionsCount >= 2 ? '<span class="tag tag-inter">🌎 Inter-regional</span>' : ''}
+                    </div>
+                    ${lock
+                      ? `<div class="lock-banner"><span>🔒 ${lock}</span><button class="btn-accent" style="padding:5px 9px; font-size:0.73rem; min-height:34px;" onclick="switchSideTab('garage')">Garagem</button></div>`
+                      : `<button class="btn-choose" onclick="chooseFreight('${f.id}')">Aceitar Frete</button>`
+                    }
+                  </div>
+                `;
+              }).join('')}
             </div>
           `;
         } else if (Game.phase === 'route') {
@@ -4540,7 +5098,7 @@
           html += `
             <div class="sign-header">
               <span>🗺️ PLANEJAMENTO DE ROTA</span>
-              <button class="btn-secondary" style="padding:4px 9px; font-size:0.72rem;" onclick="backToFreights()">Trocar</button>
+              <button class="btn-secondary" style="padding:4px 9px; font-size:0.72rem; min-height:30px;" onclick="backToFreights()">Trocar</button>
             </div>
             <div class="info-card">
               <div class="info-row"><strong>${f.icon} ${escapeHtml(f.product)} (${fmtTon(f.weight)})</strong><strong style="color:#15803d;">${fmtMoney(f.payment)}</strong></div>
@@ -4579,11 +5137,6 @@
             html += `<div class="alert-box alert-warn">⚠️ <strong>Alertas do GPS:</strong><br>${ev.gpsAlerts.join('<br>')}</div>`;
           }
           html += renderServiceBox(false);
-          html += `
-            <button class="btn-primary" onclick="startTrip()" ${ev.reachesDest ? '' : 'disabled'}>
-              ${ev.reachesDest ? '🚚 Iniciar Viagem!' : `Clique no mapa até ${CITIES[f.dest].name}`}
-            </button>
-          `;
         } else if (Game.phase === 'travel') {
           const f = Game.activeFreight;
           const leg = Game.plannedLegs[Game.trip.legIndex];
@@ -4593,7 +5146,7 @@
           html += `
             <div class="sign-header">
               <span>🚚 NA ESTRADA!</span>
-              <button class="btn-secondary" style="padding:4px 9px; font-size:0.72rem;" onclick="toggleSpeed()">Animação: ${Game.speedMultiplier}x</button>
+              <span class="tag tag-special">${pct}%</span>
             </div>
             <div class="bar-track" style="height:9px;"><div class="bar-fill bar-cond" style="width:${pct}%"></div></div>
             <div class="info-card">
@@ -4602,12 +5155,6 @@
               <div class="info-row"><span>Ritmo:</span><strong>${pace.icon} ${pace.label}</strong></div>
               <div class="info-row"><span>Relógio:</span><strong>${fmtHours(Game.trip.elapsedHours)} / ${fmtHours(f.deadlineHours)}</strong></div>
               <div class="info-row"><span>Condição da carga:</span><strong>${Game.trip.cargoIntegrity}% intacta</strong></div>
-            </div>
-            <div class="toggle-row">
-              <span>Paradas:</span>
-              <button class="btn-secondary" style="padding:5px 9px; font-size:0.72rem;" onclick="toggleStopMode()">
-                ${Game.stopAtEveryCity ? '🛑 Parar em cada cidade' : '⏩ Seguir direto'}
-              </button>
             </div>
           `;
         } else if (Game.phase === 'pitstop') {
@@ -4627,7 +5174,6 @@
             </div>
             ${Game.state.fuelLiters < nm.fuelLiters + 5 ? `<div class="alert-box alert-danger">⛽ Abasteça aqui para evitar pane seca!</div>` : ''}
             ${renderServiceBox(true)}
-            <button class="btn-primary" onclick="continueFromPitstop()">🚚 Seguir Viagem</button>
           `;
         } else if (Game.phase === 'summary' && Game.lastReceipt) {
           const r = Game.lastReceipt;
@@ -4658,12 +5204,11 @@
               </div>
               <div style="font-weight:700; color:#92400e;">${r.repReason}</div>
             </div>
-            <button class="btn-primary" onclick="nextFreight()">📦 Escolher Próximo Frete</button>
           `;
         }
       }
 
-      // ABA 3: GARAGEM (FROTA, MELHORIAS E PINTURA)
+      // ABA 2: GARAGEM (FROTA, MELHORIAS E PINTURA)
       else if (Game.sideTab === 'garage') {
         const s = Game.state;
         html += `
@@ -4698,8 +5243,8 @@
                   ${active
                     ? '<span class="tag tag-comum">Dirigindo</span>'
                     : owned
-                      ? `<button class="btn-blue" style="padding:6px 10px; font-size:0.76rem;" onclick="selectVehicle('${v.id}')">Usar este</button>`
-                      : `<button class="btn-accent" style="padding:6px 10px; font-size:0.76rem;" onclick="buyVehicle('${v.id}')" ${canBuy ? '' : 'disabled'}>Comprar</button>`
+                      ? `<button class="btn-blue" style="padding:6px 12px; font-size:0.78rem;" onclick="selectVehicle('${v.id}')">Usar este</button>`
+                      : `<button class="btn-accent" style="padding:6px 12px; font-size:0.78rem;" onclick="buyVehicle('${v.id}')" ${canBuy ? '' : 'disabled'}>Comprar</button>`
                   }
                 </div>
               </div>
@@ -4719,7 +5264,7 @@
                   <span class="garage-price">${owned ? '✅ Equipado' : fmtMoney(u.price)}</span>
                   ${owned
                     ? '<span class="tag tag-comum">Ativo na frota</span>'
-                    : `<button class="btn-primary" style="padding:6px 11px; font-size:0.76rem;" onclick="buyUpgrade('${u.id}')" ${canBuy ? '' : 'disabled'}>Comprar</button>`
+                    : `<button class="btn-primary" style="padding:6px 12px; font-size:0.78rem; min-height:38px;" onclick="buyUpgrade('${u.id}')" ${canBuy ? '' : 'disabled'}>Comprar</button>`
                   }
                 </div>
               </div>
@@ -4741,17 +5286,26 @@
               </div>
               <div style="background:#ffffff; border:1.5px solid var(--border); border-radius:12px; padding:8px; margin-top:4px; text-align:center;">
                 ${getPosterTruckSVG(s.truckColor, s.companyName)}
-                <div style="font-size:0.72rem; color:var(--text-muted); font-weight:700;">A pintura é aplicada no mapa, na garagem e na tela inicial!</div>
+                <div style="font-size:0.72rem; color:var(--text-muted); font-weight:700;">A pintura é aplicada no seu veículo no mapa e na garagem!</div>
               </div>
             </div>
           `;
         }
       }
 
-      // ABA 4: REGIÕES
-      else if (Game.sideTab === 'regions') {
+      // ABA 3: BRASIL (UNIFICA REGIÕES + DIÁRIO E MEDALHAS)
+      else if (Game.sideTab === 'brasil') {
         const s = Game.state;
         const count = s.unlockedRegions.length;
+        const medals = [
+          { icon: '📦', name: 'Primeira Entrega', desc: 'Conclua sua primeira viagem no Carga Certa.', earned: s.deliveries >= 1 },
+          { icon: '🔥', name: 'Combo Perfeito', desc: 'Alcance 3 entregas perfeitas seguidas (+30%).', earned: (s.bestStreak || 0) >= 3 },
+          { icon: '⭐', name: 'Motorista 5 Estrelas', desc: 'Alcance reputação máxima de 5,0 ★.', earned: s.reputation >= 5.0 },
+          { icon: '🚚', name: 'Frota Completa', desc: 'Tenha os 4 veículos na sua garagem.', earned: s.ownedVehicles.length >= 4 },
+          { icon: '🏆', name: 'Brasil Conectado', desc: 'Desbloqueie todas as 5 regiões do país.', earned: s.unlockedRegions.length >= 5 }
+        ];
+        const earnedCount = medals.filter(m => m.earned).length;
+
         html += `
           <div class="sign-header">
             <span>🇧🇷 REGIÕES DO BRASIL</span>
@@ -4772,28 +5326,20 @@
               <div style="font-size:0.74rem; font-weight:700; color:#334155;">📍 ${citiesStr}</div>
               <div style="font-size:0.72rem; color:var(--text-muted); font-style:italic;">💡 ${r.fact}</div>
               ${unlocked
-                ? `<button class="btn-secondary" style="align-self:flex-start; padding:5px 9px; font-size:0.73rem;" onclick="focusCamera('${r.id}')">Focar no mapa</button>`
-                : `<button class="btn-primary" style="padding:8px 10px; font-size:0.79rem;" onclick="unlockRegion('${r.id}')" ${canUnlock ? '' : 'disabled'}>
+                ? `<button class="btn-secondary" style="align-self:flex-start; padding:6px 10px; font-size:0.74rem;" onclick="focusCamera('${r.id}'); setMobileDrawerOpen(false);">Ver no mapa</button>`
+                : `<button class="btn-primary" style="padding:8px 10px; font-size:0.8rem;" onclick="unlockRegion('${r.id}')" ${canUnlock ? '' : 'disabled'}>
                      ${canUnlock ? `🔓 Desbloquear ${r.name} (${fmtMoney(r.cost)})` : `Requer ${fmtMoney(r.cost)} e ${fmtRep(r.minRep)}`}
                    </button>`
               }
             </div>
           `;
         }).join('');
-      }
 
-      // ABA 5: DIÁRIO DA FROTA E MEDALHAS
-      else if (Game.sideTab === 'diary') {
-        const s = Game.state;
-        const medals = [
-          { icon: '📦', name: 'Primeira Entrega', desc: 'Conclua sua primeira viagem no Carga Certa.', earned: s.deliveries >= 1 },
-          { icon: '🔥', name: 'Combo Perfeito', desc: 'Alcance 3 entregas perfeitas seguidas (+30%).', earned: (s.bestStreak || 0) >= 3 },
-          { icon: '⭐', name: 'Motorista 5 Estrelas', desc: 'Alcance reputação máxima de 5,0 ★.', earned: s.reputation >= 5.0 },
-          { icon: '🚚', name: 'Frota Completa', desc: 'Tenha os 4 veículos na sua garagem.', earned: s.ownedVehicles.length >= 4 },
-          { icon: '🏆', name: 'Brasil Conectado', desc: 'Desbloqueie todas as 5 regiões do país.', earned: s.unlockedRegions.length >= 5 }
-        ];
         html += `
-          <div class="sign-header"><span>📖 DIÁRIO — ${escapeHtml(s.companyName.toUpperCase())}</span></div>
+          <div class="sign-header" style="margin-top:6px;">
+            <span>📖 DIÁRIO — ${escapeHtml(s.companyName.toUpperCase())}</span>
+            <span class="tag tag-comum">⭐ ${fmtRep(s.reputation)}</span>
+          </div>
           <div class="stats-grid">
             <div class="stat-tile"><strong>${s.deliveries}</strong><span>Entregas</span></div>
             <div class="stat-tile"><strong>${s.totalKm.toLocaleString('pt-BR')} km</strong><span>Percorridos</span></div>
@@ -4802,7 +5348,10 @@
             <div class="stat-tile"><strong>🔥 ${s.perfectStreak || 0}x</strong><span>Sequência atual</span></div>
             <div class="stat-tile"><strong>🏅 ${s.bestStreak || 0}x</strong><span>Melhor sequência</span></div>
           </div>
-          <div class="section-title" style="margin-top:4px;"><span>🏅 Medalhas</span></div>
+          <div class="section-title" style="margin-top:4px;">
+            <span>🏅 Medalhas da Frota</span>
+            <span class="tag tag-time">${earnedCount}/${medals.length}</span>
+          </div>
           ${medals.map(m => `
             <div class="medal-card ${m.earned ? 'earned' : ''}">
               <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
@@ -4816,6 +5365,9 @@
       }
 
       box.innerHTML = html;
+      renderNextStepBar();
+      renderSideFooter();
+      renderDrawerBar();
 
       // Liga listener do nome da transportadora na aba Pintura da Garagem
       const gInput = document.getElementById('garage-company-input');
@@ -4827,7 +5379,6 @@
 
     function renderAll() {
       updateHud();
-      renderCameraButtons();
       renderSideTabs();
       renderRadioPX();
       renderMap();
@@ -4835,7 +5386,7 @@
     }
 
     // -------------------------------------------------------------------------
-    // 14. MODAIS (PLACA DE ADVERTÊNCIA, COMO JOGAR, SALVAR/EXPORTAR/IMPORTAR)
+    // 14. MODAIS (MENU ÚNICO, PLACA DE ADVERTÊNCIA, COMO JOGAR, SALVAR/IMPORTAR)
     // -------------------------------------------------------------------------
     function showMapToast(svgX, svgY, text, type = 'good') {
       const layer = document.getElementById('map-toast-layer');
@@ -4869,6 +5420,59 @@
         btn.addEventListener('click', a.onClick);
         wrap.appendChild(btn);
       });
+      document.getElementById('modal-overlay').classList.remove('hidden');
+    }
+
+    function confirmResetCareer() {
+      showSimpleModal('🔄', 'Reiniciar carreira do zero?',
+        'Isso vai apagar seu progresso atual e começar uma nova transportadora em São Paulo.',
+        [
+          {
+            label: 'Sim, começar do zero', cls: 'btn-danger',
+            onClick: () => {
+              localStorage.removeItem(SAVE_KEY);
+              Game.state = createInitialState();
+              Game.phase = 'freight';
+              Game.sideTab = 'estrada';
+              Game.activeFreight = null;
+              Game.plannedLegs = [];
+              Game.lastOriginCity = null;
+              saveLocal();
+              rollRoadAlerts();
+              generateOffers();
+              closeModal();
+              focusCamera('sudeste');
+              setMobileDrawerOpen(true);
+              renderAll();
+            }
+          },
+          { label: 'Cancelar', cls: 'btn-secondary', onClick: closeModal }
+        ]);
+    }
+
+    function openMenuModal() {
+      SoundEngine.playClick();
+      const card = document.getElementById('modal-card');
+      card.classList.remove('warn-sign');
+      const syncInfo = getSyncStatusInfo();
+      const veh = getCurrentVehicle();
+      card.innerHTML = `
+        <div class="sign-header" style="justify-content:center;"><span>⚙️ MENU — ${escapeHtml(Game.state.companyName.toUpperCase())}</span></div>
+        <div style="display:flex; flex-direction:column; align-items:center; gap:5px;">
+          <span id="menu-sync-status" class="${syncInfo.cls}">${syncInfo.text}</span>
+          <span style="font-size:0.76rem; font-weight:700; color:var(--text-muted);">🚚 ${escapeHtml(veh.name)} • ⭐ ${fmtRep(Game.state.reputation)} • 🗺️ ${Game.state.unlockedRegions.length}/5 regiões</span>
+        </div>
+        <div class="menu-action-list">
+          <button type="button" class="menu-action-btn" id="btn-menu-howto"><span>❓ Como jogar</span><span>›</span></button>
+          <button type="button" class="menu-action-btn" id="btn-menu-save"><span>💾 Salvar / Exportar / Importar</span><span>›</span></button>
+          <button type="button" class="menu-action-btn danger" id="btn-menu-reset"><span>🔄 Reiniciar carreira</span><span>›</span></button>
+          <a href="../" class="menu-action-btn"><span>🏠 Voltar ao portal</span><span>↗</span></a>
+        </div>
+        <button type="button" class="btn-secondary" onclick="closeModal()">Fechar</button>
+      `;
+      document.getElementById('btn-menu-howto').addEventListener('click', showHowToPlay);
+      document.getElementById('btn-menu-save').addEventListener('click', openSaveModal);
+      document.getElementById('btn-menu-reset').addEventListener('click', confirmResetCareer);
       document.getElementById('modal-overlay').classList.remove('hidden');
     }
 
@@ -4912,19 +5516,19 @@
         <div class="howto-grid">
           <div class="howto-step">
             <h3>1. Escolha o frete</h3>
-            <p>Aproveite Fretes Especiais dourados e Cargas de Retorno saindo da sua cidade atual.</p>
+            <p>Na aba Estrada, aceite fretes da sua cidade — aproveite Especiais dourados e Cargas de Retorno.</p>
           </div>
           <div class="howto-step">
             <h3>2. Monte rota e ritmo</h3>
-            <p>Compare pedágio, terra e balsa. Escolha ritmo Econômico, Normal ou Acelerado.</p>
+            <p>Clique nas cidades no mapa (ou use Rota Sugerida) e escolha ritmo Econômico, Normal ou Acelerado.</p>
           </div>
           <div class="howto-step">
             <h3>3. Cuide da cabine</h3>
-            <p>Observe combustível, saúde e prazo no painel e ouça as dicas do Rádio PX.</p>
+            <p>Acompanhe caixa, diesel, saúde e prazo no topo e clique no ícone do Rádio PX para ler recados.</p>
           </div>
           <div class="howto-step">
-            <h3>4. Emende entregas perfeitas</h3>
-            <p>Entregas no prazo e intactas geram até +30% de bônus para conectar as 5 regiões!</p>
+            <h3>4. Expanda pelo Brasil</h3>
+            <p>Compre veículos na Garagem e desbloqueie as 5 regiões na aba Brasil!</p>
           </div>
         </div>
         <button class="btn-primary" id="btn-close-howto">Entendi, vamos rodar!</button>
@@ -4975,61 +5579,14 @@
         fb.classList.remove('hidden');
       });
 
-      document.getElementById('btn-reset-career').addEventListener('click', () => {
-        showSimpleModal('🔄', 'Reiniciar carreira do zero?',
-          'Isso vai apagar seu progresso atual e começar uma nova transportadora em São Paulo.',
-          [
-            {
-              label: 'Sim, começar do zero', cls: 'btn-danger',
-              onClick: () => {
-                localStorage.removeItem(SAVE_KEY);
-                Game.state = createInitialState();
-                Game.phase = 'freight';
-                Game.sideTab = 'freights';
-                Game.activeFreight = null;
-                Game.plannedLegs = [];
-                Game.lastOriginCity = null;
-                saveLocal();
-                rollRoadAlerts();
-                generateOffers();
-                closeModal();
-                focusCamera('sudeste');
-                renderAll();
-              }
-            },
-            { label: 'Cancelar', cls: 'btn-secondary', onClick: closeModal }
-          ]);
-      });
-
+      document.getElementById('btn-reset-career').addEventListener('click', confirmResetCareer);
       document.getElementById('modal-overlay').classList.remove('hidden');
     }
 
     // -------------------------------------------------------------------------
-    // 15. INICIALIZAÇÃO E PERSONALIZAÇÃO NA TELA INICIAL
+    // 15. INICIALIZAÇÃO, TELA INICIAL E EVENTOS GLOBAIS
     // -------------------------------------------------------------------------
-    function renderStartCustomization() {
-      const s = Game.state;
-      const poster = document.getElementById('start-truck-wrap');
-      if (poster) poster.innerHTML = getPosterTruckSVG(s.truckColor, s.companyName);
-      const lbl = document.getElementById('start-company-label');
-      if (lbl) lbl.textContent = s.companyName;
-      const inp = document.getElementById('start-company-input');
-      if (inp && document.activeElement !== inp) inp.value = s.companyName;
-
-      const swatches = document.getElementById('start-color-swatches');
-      if (swatches) {
-        swatches.innerHTML = Object.values(TRUCK_COLORS).map(c => `
-          <button type="button" class="color-swatch ${s.truckColor === c.id ? 'active' : ''}" onclick="setTruckColor('${c.id}')">
-            <span class="color-dot" style="background:${c.body};"></span>
-            <span>${c.name}</span>
-          </button>
-        `).join('');
-      }
-    }
-
     function enterGame() {
-      const inp = document.getElementById('start-company-input');
-      if (inp && inp.value.trim()) Game.state.companyName = sanitizeCompanyName(inp.value);
       SoundEngine.setMuted(Game.state.muted);
       document.getElementById('start-screen').classList.add('hidden');
       document.getElementById('hud').classList.remove('hidden');
@@ -5040,6 +5597,8 @@
       Game.cameraFocus = startFocus;
       Game.currentViewBox = startFocus === 'brasil' ? [...BRASIL_VIEWBOX] : [...REGIONS.sudeste.viewBox];
       document.getElementById('map-svg').setAttribute('viewBox', Game.currentViewBox.join(' '));
+      Game.sideTab = 'estrada';
+      setMobileDrawerOpen(true);
       triggerRadioPX('bia', `Bem-vindo à estrada, ${Game.state.companyName}! Escolha um frete para começar.`, false);
       renderAll();
       if (!Game.state.tutorialSeen) showHowToPlay();
@@ -5048,56 +5607,34 @@
     function setupStartScreen() {
       const saved = loadLocal();
       const btnPlay = document.getElementById('btn-start-play');
-      const btnNew = document.getElementById('btn-start-new');
       const preview = document.getElementById('start-save-preview');
+      const compBadge = document.getElementById('start-company-badge');
+      const compLabel = document.getElementById('start-company-label');
 
-      if (saved && (saved.deliveries > 0 || saved.money !== 900 || saved.unlockedRegions.length > 1 || saved.ownedVehicles.length > 1)) {
+      if (saved && hasMeaningfulProgress(saved)) {
         Game.state = saved;
-        btnPlay.textContent = '🚚 Continuar Carreira';
-        btnNew.classList.remove('hidden');
-        preview.classList.remove('hidden');
+        if (btnPlay) btnPlay.textContent = '🚚 Continuar';
+        if (preview) preview.classList.remove('hidden');
+        if (compBadge) compBadge.classList.remove('hidden');
+        if (compLabel) compLabel.textContent = saved.companyName;
         document.getElementById('preview-money').textContent = fmtMoney(saved.money);
         document.getElementById('preview-rep').textContent = fmtRep(saved.reputation);
         document.getElementById('preview-veh').textContent = VEHICLES[saved.activeVehicle].name;
         document.getElementById('preview-regions').textContent = `${saved.unlockedRegions.length}/5 regiões`;
       } else {
         Game.state = saved || createInitialState();
-        btnPlay.textContent = '🚚 Nova Transportadora';
-        btnNew.classList.add('hidden');
-        preview.classList.add('hidden');
+        if (btnPlay) btnPlay.textContent = '🚚 Começar a jogar';
+        if (preview) preview.classList.add('hidden');
+        if (compBadge) compBadge.classList.add('hidden');
       }
-      renderStartCustomization();
     }
 
-    document.getElementById('start-company-input').addEventListener('input', e => setCompanyName(e.target.value, false));
-    document.getElementById('start-company-input').addEventListener('change', e => setCompanyName(e.target.value, true));
     document.getElementById('btn-start-play').addEventListener('click', () => {
-      const inp = document.getElementById('start-company-input');
-      if (inp) Game.state.companyName = sanitizeCompanyName(inp.value);
       saveLocal();
       enterGame();
     });
     document.getElementById('btn-start-howto').addEventListener('click', showHowToPlay);
-    document.getElementById('btn-start-new').addEventListener('click', () => {
-      showSimpleModal('🔄', 'Começar Nova Transportadora?',
-        'Isso vai apagar a carreira salva neste navegador e recomeçar do zero em São Paulo.',
-        [
-          {
-            label: 'Sim, começar do zero', cls: 'btn-accent',
-            onClick: () => {
-              localStorage.removeItem(SAVE_KEY);
-              Game.state = createInitialState();
-              Game.lastOriginCity = null;
-              saveLocal();
-              closeModal();
-              enterGame();
-            }
-          },
-          { label: 'Cancelar', cls: 'btn-secondary', onClick: closeModal }
-        ]);
-    });
 
-    document.getElementById('btn-hud-regions').addEventListener('click', () => switchSideTab('regions'));
     document.getElementById('btn-hud-horn').addEventListener('click', () => SoundEngine.playHorn());
     document.getElementById('btn-hud-sound').addEventListener('click', () => {
       Game.state.muted = !Game.state.muted;
@@ -5105,15 +5642,26 @@
       saveLocal();
       updateHud();
     });
-    document.getElementById('btn-hud-save').addEventListener('click', openSaveModal);
-    document.getElementById('btn-hud-howto').addEventListener('click', showHowToPlay);
+    document.getElementById('btn-hud-fullscreen').addEventListener('click', toggleFullscreen);
+    document.getElementById('btn-hud-menu').addEventListener('click', openMenuModal);
+
     document.getElementById('btn-zoom-in').addEventListener('click', () => zoomCamera(0.8));
     document.getElementById('btn-zoom-out').addEventListener('click', () => zoomCamera(1.25));
     document.getElementById('btn-zoom-center').addEventListener('click', centerOnVehicle);
+    document.getElementById('btn-zoom-brasil').addEventListener('click', () => focusCamera('brasil'));
+
+    document.addEventListener('fullscreenchange', updateFullscreenButton);
+    document.addEventListener('webkitfullscreenchange', updateFullscreenButton);
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && Game.focusMode && !isNativeFullscreen()) {
+        setFocusMode(false);
+      }
+    });
 
     window.onload = function () {
       setupMapPan();
       setupStartScreen();
+      updateFullscreenButton();
     };
   </script>
   <script>
