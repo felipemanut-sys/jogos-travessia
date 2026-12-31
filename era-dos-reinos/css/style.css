@@ -44,23 +44,66 @@ html, body {
     var(--bg-deep);
 }
 
-/* Grade do Mapa 8x5 */
+/* Moldura Cartográfica Medieval */
+.map-cartographic-frame {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  max-width: 1180px;
+  max-height: 700px;
+  margin: auto;
+  padding: 6px;
+  border-radius: 14px;
+  border: 2px solid rgba(212, 168, 79, 0.45);
+  outline: 1px solid rgba(212, 168, 79, 0.22);
+  outline-offset: -5px;
+  background:
+    radial-gradient(circle at 18% 18%, rgba(212, 168, 79, 0.08), transparent 48%),
+    radial-gradient(circle at 82% 84%, rgba(46, 139, 110, 0.08), transparent 50%),
+    linear-gradient(155deg, #172734 0%, #0d1720 100%);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.42), inset 0 0 18px rgba(0, 0, 0, 0.35);
+  overflow: hidden;
+}
+
+.map-compass-rose {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  width: 34px;
+  height: 34px;
+  opacity: 0.55;
+  pointer-events: none;
+  z-index: 6;
+}
+
+/* Grade Contínua do Mapa 8x5 */
 .map-grid {
+  --civ-frontier: rgba(212, 168, 79, 0.72);
   display: grid;
   grid-template-columns: repeat(8, minmax(0, 1fr));
   grid-template-rows: repeat(5, minmax(0, 1fr));
-  gap: 6px;
+  gap: 2px;
   width: 100%;
   height: 100%;
-  max-width: 980px;
-  max-height: 600px;
-  margin: auto;
+  background-color: rgba(9, 17, 24, 0.72);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.map-grid.civ-franks {
+  --civ-frontier: rgba(96, 165, 250, 0.82);
+}
+.map-grid.civ-abbasids {
+  --civ-frontier: rgba(52, 211, 153, 0.82);
+}
+.map-grid.civ-byzantines {
+  --civ-frontier: rgba(192, 132, 252, 0.82);
 }
 
 .tile {
   position: relative;
-  border-radius: 10px;
-  border: 2px solid rgba(243, 231, 207, 0.1);
+  border-radius: 3px;
+  border: 1px solid rgba(243, 231, 207, 0.07);
   cursor: pointer;
   transition: border-color 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
   overflow: hidden;
@@ -71,15 +114,29 @@ html, body {
 }
 
 .tile:hover {
-  border-color: rgba(212, 168, 83, 0.8);
-  filter: brightness(1.08);
-  z-index: 2;
+  border-color: rgba(212, 168, 83, 0.78);
+  filter: brightness(1.07);
+  z-index: 3;
 }
 
 .tile.selected {
-  border-color: var(--gold-bright);
-  box-shadow: 0 0 0 2px rgba(212, 168, 83, 0.45), 0 6px 18px rgba(0, 0, 0, 0.5);
-  z-index: 3;
+  border-color: var(--gold-bright) !important;
+  box-shadow: inset 0 0 0 1.5px rgba(236, 196, 112, 0.85), 0 0 0 1px rgba(212, 168, 83, 0.5);
+  z-index: 4;
+}
+
+/* Fronteiras reais do reino contra a neblina */
+.border-frontier-top {
+  border-top: 2px solid var(--civ-frontier);
+}
+.border-frontier-right {
+  border-right: 2px solid var(--civ-frontier);
+}
+.border-frontier-bottom {
+  border-bottom: 2px solid var(--civ-frontier);
+}
+.border-frontier-left {
+  border-left: 2px solid var(--civ-frontier);
 }
 
 /* Terrenos */
@@ -96,28 +153,86 @@ html, body {
   background: linear-gradient(145deg, #1c526e 0%, #143c52 100%);
 }
 
-/* Neblina de exploração */
+/* Espelhamento horizontal determinístico apenas na camada de fundo do terreno */
+.tile-terrain-wrap.terrain-flip-x {
+  transform: scaleX(-1);
+}
+
+/* Presença visual das construções, Capital e Maravilha */
+.tile-structure {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  transform: scale(1.1);
+}
+.tile-structure::before {
+  content: '';
+  position: absolute;
+  bottom: 1px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 70%;
+  height: 9px;
+  border-radius: 999px;
+  background: radial-gradient(ellipse at center, rgba(6, 12, 18, 0.72) 0%, rgba(6, 12, 18, 0) 75%);
+  pointer-events: none;
+  z-index: -1;
+}
+.tile-capital {
+  box-shadow: inset 0 0 16px rgba(236, 196, 112, 0.28);
+}
+.tile-wonder {
+  box-shadow: inset 0 0 22px rgba(236, 196, 112, 0.42), 0 0 10px rgba(212, 168, 79, 0.28);
+  border-color: rgba(236, 196, 112, 0.78);
+}
+
+/* Névoa contínua e exploração inteligente */
 .tile-fog {
   background:
-    radial-gradient(circle at 30% 30%, rgba(243, 231, 207, 0.06), transparent 55%),
-    linear-gradient(145deg, #15222d 0%, #0d161e 100%);
-  border-color: rgba(158, 177, 194, 0.12);
+    radial-gradient(circle at 32% 28%, rgba(244, 235, 217, 0.05), transparent 58%),
+    linear-gradient(155deg, #121f2a 0%, #0b131b 100%);
+  border-color: rgba(15, 27, 36, 0.4);
 }
 
 .tile-fog-locked {
   cursor: default;
-  opacity: 0.72;
 }
 .tile-fog-locked:hover {
-  border-color: rgba(158, 177, 194, 0.12);
+  border-color: rgba(15, 27, 36, 0.4);
   filter: none;
 }
 
 .tile-fog-explorable {
-  border: 2px dashed rgba(212, 168, 83, 0.6);
   background:
-    radial-gradient(circle at 50% 50%, rgba(212, 168, 83, 0.14), transparent 65%),
-    linear-gradient(145deg, #192937 0%, #111d27 100%);
+    radial-gradient(circle at 50% 50%, rgba(212, 168, 79, 0.14), transparent 68%),
+    linear-gradient(155deg, #172734 0%, #0e1923 100%);
+  border-color: rgba(212, 168, 79, 0.34);
+}
+.tile-fog-explorable:hover,
+.tile-fog-explorable:active {
+  border-color: rgba(236, 196, 112, 0.85);
+  box-shadow: inset 0 0 16px rgba(212, 168, 79, 0.22);
+}
+
+.fog-explore-pill {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: rgba(15, 27, 36, 0.84);
+  border: 1px solid rgba(212, 168, 79, 0.58);
+  color: #ecc470;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.1;
+  white-space: nowrap;
+  pointer-events: none;
 }
 
 /* Números flutuantes de produção */
@@ -215,8 +330,12 @@ html, body {
 }
 
 @media (max-width: 768px) {
-  .map-grid { gap: 4px; }
-  .tile { border-radius: 7px; }
+  .map-cartographic-frame { padding: 4px; border-radius: 10px; outline-offset: -3px; }
+  .map-compass-rose { width: 24px; height: 24px; right: 6px; bottom: 6px; opacity: 0.42; }
+  .map-grid { gap: 1px; border-radius: 6px; }
+  .tile { border-radius: 2px; }
+  .tile-structure { transform: scale(1.04); }
+  .fog-explore-pill { font-size: 8.5px; padding: 1px 4px; }
 }
   
 

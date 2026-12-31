@@ -962,14 +962,16 @@ const EVENTS = [
 
 // ---------- SVGS INLINE ----------
 const SVG = {
-  fog(explorable) {
-    return `<svg viewBox="0 0 64 64" class="w-full h-full opacity-70 pointer-events-none">
-      <path d="M8 26 Q20 18 32 24 T56 22" fill="none" stroke="${explorable ? '#d4a853' : '#64748b'}" stroke-width="1.5" stroke-dasharray="3 3"/>
-      <path d="M12 42 Q26 35 40 42 T58 38" fill="none" stroke="${explorable ? '#d4a853' : '#475569'}" stroke-width="1.5" stroke-dasharray="2 3"/>
-      ${explorable ? `<circle cx="32" cy="32" r="10" fill="rgba(212,168,83,0.16)" stroke="#d4a853" stroke-width="1.5"/><path d="M32 25 L34.5 32 L32 39 L29.5 32 Z" fill="#ecc470"/>` : `<text x="32" y="36" text-anchor="middle" fill="#64748b" font-size="14" font-family="Cinzel, serif">?</text>`}
+  fog(explorable, exploreCost) {
+    const mist = `<svg viewBox="0 0 64 64" class="w-full h-full opacity-30 absolute inset-0 pointer-events-none">
+      <path d="M-4 24 Q16 14 34 22 T68 20" fill="none" stroke="${explorable ? '#d4a84f' : '#9eb1c2'}" stroke-width="1.4" stroke-opacity="${explorable ? '0.45' : '0.28'}"/>
+      <path d="M-4 44 Q20 34 40 43 T68 40" fill="none" stroke="${explorable ? '#d4a84f' : '#64748b'}" stroke-width="1.2" stroke-opacity="${explorable ? '0.35' : '0.22'}"/>
     </svg>`;
+    if (!explorable) return mist;
+    const cost = Number.isFinite(exploreCost) ? exploreCost : 10;
+    return `${mist}<span class="fog-explore-pill">🧭 ${cost}🌾</span>`;
   },
-  terrainBg(type) {
+  terrainBg(type, flipX) {
     let svg;
     if (type === 'plains') {
       svg = `<svg viewBox="0 0 64 64" class="w-full h-full opacity-35 absolute inset-0 pointer-events-none">
@@ -995,9 +997,10 @@ const SVG = {
         <path d="M0 40 Q16 32 32 40 T64 40" fill="none" stroke="#38bdf8" stroke-width="2.5"/>
       </svg>`;
     }
+    const wrapClass = flipX ? 'tile-terrain-wrap terrain-flip-x' : 'tile-terrain-wrap';
     return window.EraAssets
-      ? window.EraAssets.renderWithFallback(`terrain-${type}`, svg, 'tile-terrain-bg', type, { loading: 'eager', wrapClass: 'tile-terrain-wrap' })
-      : svg;
+      ? window.EraAssets.renderWithFallback(`terrain-${type}`, svg, 'tile-terrain-bg', type, { loading: 'eager', wrapClass })
+      : `<span class="${wrapClass}">${svg}</span>`;
   },
   cityCenter(era) {
     let svg;
@@ -2602,8 +2605,10 @@ const UI = {
 
   renderMap() {
     const grid = document.getElementById('map-grid');
+    grid.className = `map-grid civ-${state.civId}`;
     grid.innerHTML = '';
     const civ = CIVILIZATIONS[state.civId];
+    const exploreCost = Game.getExploreCost();
 
     state.tiles.forEach((tile) => {
       const div = document.createElement('div');
@@ -2613,29 +2618,49 @@ const UI = {
         const explorable = Game.isExplorable(tile.index);
         div.className = `tile tile-fog ${explorable ? 'tile-fog-explorable' : 'tile-fog-locked'} ${state.selectedTile === tile.index ? 'selected' : ''}`;
         div.onclick = () => Game.selectTile(tile.index, true);
-        div.innerHTML = SVG.fog(explorable);
+        div.innerHTML = SVG.fog(explorable, exploreCost);
         grid.appendChild(div);
         return;
       }
 
+      const row = Math.floor(tile.index / 8);
+      const col = tile.index % 8;
+      const frontierClasses = [];
+      if (row > 0 && !state.tiles[tile.index - 8].revealed) frontierClasses.push('border-frontier-top');
+      if (col < 7 && !state.tiles[tile.index + 1].revealed) frontierClasses.push('border-frontier-right');
+      if (row < 4 && !state.tiles[tile.index + 8].revealed) frontierClasses.push('border-frontier-bottom');
+      if (col > 0 && !state.tiles[tile.index - 1].revealed) frontierClasses.push('border-frontier-left');
+
       const hasStructure = tile.isCityCenter || Boolean(tile.building);
+      const specialCls = tile.isCityCenter
+        ? 'tile-capital'
+        : (tile.building === 'wonder' ? 'tile-wonder' : '');
       const animCls = [
         _anim.revealedTile === tile.index ? 'tile-just-revealed' : '',
         _anim.builtTile === tile.index ? 'tile-just-built' : '',
         _anim.upgradedTile === tile.index ? 'tile-just-upgraded' : ''
       ].filter(Boolean).join(' ');
 
-      div.className = `tile terrain-${tile.terrain} ${hasStructure ? 'has-structure' : ''} ${state.selectedTile === tile.index ? 'selected' : ''} ${animCls}`.trim();
+      div.className = [
+        'tile',
+        `terrain-${tile.terrain}`,
+        hasStructure ? 'has-structure' : '',
+        specialCls,
+        ...frontierClasses,
+        state.selectedTile === tile.index ? 'selected' : '',
+        animCls
+      ].filter(Boolean).join(' ');
       div.onclick = () => Game.selectTile(tile.index, true);
 
-      let content = SVG.terrainBg(tile.terrain);
+      const shouldFlip = tile.terrain !== 'river' && (((tile.index * 7 + row * 3) % 2) === 1);
+      let content = SVG.terrainBg(tile.terrain, shouldFlip);
       if (tile.isCityCenter) {
-        content += `<div class="relative z-10 flex flex-col items-center">
+        content += `<div class="tile-structure">
           ${SVG.cityCenter(state.era)}
-          <span class="text-[9px] font-bold bg-[#0f1b24]/90 text-[#ecc470] px-1.5 rounded -mt-1 max-w-[92%] truncate">${civ.capital}</span>
+          <span class="text-[9px] font-bold bg-[#0f1b24]/90 text-[#ecc470] px-1.5 rounded -mt-1 max-w-[92%] truncate border border-[#d4a84f]/50">${civ.capital}</span>
         </div>`;
       } else if (tile.building) {
-        content += `<div class="relative z-10 flex flex-col items-center">
+        content += `<div class="tile-structure">
           ${SVG.building(tile.building, tile.level)}
           ${tile.level >= 2 ? `<span class="absolute -top-1 -right-1 text-[9px] font-extrabold bg-[#d4a853] text-[#0f1b24] px-1 rounded-full shadow">Nv.2</span>` : ''}
         </div>`;
