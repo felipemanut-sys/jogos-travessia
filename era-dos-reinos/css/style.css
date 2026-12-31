@@ -456,6 +456,53 @@ html, body {
   padding: 0.75rem;
 }
 
+/* ================= MISSÕES DE ERA & PERFIL DO GOVERNANTE ================= */
+.era-mission-box {
+  background: linear-gradient(155deg, #13222e 0%, #0f1b24 100%);
+  border: 1px solid rgba(212, 168, 79, 0.45);
+  border-radius: 12px;
+  padding: 0.65rem 0.75rem;
+  margin-bottom: 0.75rem;
+}
+.era-mission-box.completed {
+  border-color: rgba(46, 139, 110, 0.75);
+  background: linear-gradient(155deg, #122a24 0%, #0f1b24 100%);
+}
+.era-mission-bar-track {
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.2);
+  overflow: hidden;
+  margin-top: 0.4rem;
+}
+.era-mission-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #d4a84f 0%, #2e8b6e 100%);
+  transition: width 0.25s ease;
+}
+.era-mission-done-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  font-size: 10px;
+  font-weight: 700;
+  color: #6ee7b7;
+  background: rgba(6, 78, 59, 0.55);
+  border: 1px solid rgba(46, 139, 110, 0.55);
+  border-radius: 999px;
+  padding: 1px 7px;
+  white-space: nowrap;
+}
+.ruler-profile-card {
+  background: linear-gradient(150deg, #1a2d3d 0%, #0f1b24 100%);
+  border: 1px solid rgba(212, 168, 79, 0.55);
+  border-radius: 12px;
+  padding: 0.85rem 1rem;
+  text-align: left;
+}
+
 /* Respeita preferência de movimento reduzido */
 @media (prefers-reduced-motion: reduce) {
   .tile-just-revealed,

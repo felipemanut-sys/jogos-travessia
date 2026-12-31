@@ -65,6 +65,20 @@ const Sound = {
       osc.connect(gain);
       gain.connect(this.ctx.destination);
 
+      const playTone = (freq, start, dur, wave, peakGain) => {
+        const o = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        o.type = wave || 'triangle';
+        o.frequency.setValueAtTime(freq, start);
+        g.gain.setValueAtTime(0.0001, start);
+        g.gain.linearRampToValueAtTime(peakGain, start + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.0008, start + dur);
+        o.connect(g);
+        g.connect(this.ctx.destination);
+        o.start(start);
+        o.stop(start + dur + 0.02);
+      };
+
       if (type === 'click') {
         osc.type = 'sine';
         osc.frequency.setValueAtTime(520, now);
@@ -86,18 +100,26 @@ const Sound = {
         gain.gain.setValueAtTime(0.09, now);
         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
         osc.start(now); osc.stop(now + 0.2);
-      } else if (type === 'era' || type === 'victory' || type === 'pact') {
-        const notes = type === 'victory' ? [440, 554, 659, 880] : [330, 440, 554];
-        notes.forEach((freq, i) => {
-          const o = this.ctx.createOscillator();
-          const g = this.ctx.createGain();
-          o.type = 'triangle';
-          o.frequency.setValueAtTime(freq, now + i * 0.1);
-          g.gain.setValueAtTime(0.08, now + i * 0.1);
-          g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.1 + 0.26);
-          o.connect(g); g.connect(this.ctx.destination);
-          o.start(now + i * 0.1); o.stop(now + i * 0.1 + 0.26);
+      } else if (type === 'era') {
+        // Fanfarra curta medieval (quinta justa + oitava: Ré4 -> Lá4 -> Ré5)
+        playTone(293.66, now, 0.22, 'triangle', 0.075);
+        playTone(440.00, now + 0.10, 0.24, 'triangle', 0.08);
+        playTone(587.33, now + 0.21, 0.36, 'triangle', 0.085);
+        playTone(293.66, now + 0.21, 0.36, 'sine', 0.045);
+      } else if (type === 'pact' || type === 'mission') {
+        // Acorde diplomático suave (Dó4 - Mi4 - Sol4 - Dó5)
+        playTone(261.63, now, 0.28, 'sine', 0.055);
+        playTone(329.63, now + 0.06, 0.28, 'sine', 0.055);
+        playTone(392.00, now + 0.12, 0.30, 'triangle', 0.06);
+        playTone(523.25, now + 0.19, 0.34, 'sine', 0.05);
+      } else if (type === 'victory') {
+        // Celebração curta ao concluir a Maravilha
+        [293.66, 369.99, 440.00, 587.33].forEach((freq, i) => {
+          playTone(freq, now + i * 0.09, 0.32, 'triangle', 0.08);
         });
+        playTone(440.00, now + 0.34, 0.50, 'sine', 0.05);
+        playTone(587.33, now + 0.34, 0.50, 'triangle', 0.075);
+        playTone(880.00, now + 0.38, 0.48, 'sine', 0.045);
       } else if (type === 'turn') {
         osc.type = 'sine';
         osc.frequency.setValueAtTime(380, now);
@@ -224,6 +246,33 @@ const CODEX_ENTRIES = [
     hint: 'Conclua um evento exclusivo do Império Bizantino.'
   }
 ];
+
+const ERA_MISSIONS = {
+  1: {
+    id: 'era1_harvest',
+    era: 1,
+    title: 'Colheita Segura',
+    desc: 'Atingir +12 Comida/turno ou erguer 3 construções.',
+    reward: { food: 20, wood: 15 },
+    rewardText: '+20 🌾 e +15 🪵'
+  },
+  2: {
+    id: 'era2_bridges',
+    era: 2,
+    title: 'Pontes e Caravanas',
+    desc: 'Enviar 1 caravana comercial ou aceitar 1 proposta diplomática.',
+    reward: { gold: 25, knowledge: 10 },
+    rewardText: '+25 🪙 e +10 📜'
+  },
+  3: {
+    id: 'era3_shield',
+    era: 3,
+    title: 'Escudo do Reino',
+    desc: 'Alcançar Defesa 15 ou pesquisar 4 invenções.',
+    reward: { gold: 30, stone: 20 },
+    rewardText: '+30 🪙 e +20 🪨'
+  }
+};
 
 const DIFFICULTIES = {
   explorer: {
@@ -1434,10 +1483,12 @@ const Game = {
       goldReward,
       knowledgeReward
     });
+    state.caravansSent = (state.caravansSent || 0) + 1;
     state.tutorial.turnOrCaravan = true;
 
     Sound.play('caravan');
     UI.toast(`🐪 Caravana enviada para ${CIVILIZATIONS[targetId].capital}! Retorna em 2 turnos.`);
+    this.checkEraMissions();
     this.save();
     UI.renderAll();
     UI.openDiplomacyModal();
@@ -1495,10 +1546,139 @@ const Game = {
 
     Sound.play('pact');
     UI.toast(`🤝 Pacto de Paz firmado com o ${targetName}!`);
+    this.checkEraMissions();
     Medals.checkAll();
     this.save();
     UI.renderAll();
     UI.openDiplomacyModal();
+  },
+
+  // ---------- MISSÕES DE ERA & PERFIL DO GOVERNANTE ----------
+  getEraMissionProgress(eraNum) {
+    const mission = ERA_MISSIONS[eraNum];
+    if (!mission || !state) return null;
+    const completed = Array.isArray(state.completedMissions) ? state.completedMissions : [];
+    const alreadyDone = completed.includes(mission.id);
+
+    if (eraNum === 1) {
+      const foodInc = this.getTotalTurnIncome().food;
+      const builtCount = state.tiles.filter(t => t.building).length;
+      const pct = alreadyDone ? 100 : Math.min(100, Math.round(Math.max((foodInc / 12) * 100, (builtCount / 3) * 100)));
+      const met = foodInc >= 12 || builtCount >= 3;
+      return {
+        mission,
+        done: alreadyDone,
+        met,
+        pct,
+        progressText: `Comida +${foodInc}/12 • Obras ${builtCount}/3`
+      };
+    }
+
+    if (eraNum === 2) {
+      const caravansCount = (state.caravansSent || 0) + (state.caravansCompleted || 0) + (state.caravans ? state.caravans.length : 0);
+      const offersCount = state.offersAccepted || 0;
+      const met = caravansCount >= 1 || offersCount >= 1;
+      const pct = (alreadyDone || met) ? 100 : 0;
+      return {
+        mission,
+        done: alreadyDone,
+        met,
+        pct,
+        progressText: `Caravanas ${Math.min(1, caravansCount)}/1 • Propostas ${Math.min(1, offersCount)}/1`
+      };
+    }
+
+    const def = this.getTotalDefense();
+    const techCount = state.techs ? state.techs.length : 0;
+    const pct = alreadyDone ? 100 : Math.min(100, Math.round(Math.max((def / 15) * 100, (techCount / 4) * 100)));
+    const met = def >= 15 || techCount >= 4;
+    return {
+      mission,
+      done: alreadyDone,
+      met,
+      pct,
+      progressText: `Defesa ${def}/15 • Invenções ${techCount}/4`
+    };
+  },
+
+  checkEraMissions() {
+    if (!state) return;
+    if (!Array.isArray(state.completedMissions)) {
+      state.completedMissions = [];
+    }
+    for (let eNum = 1; eNum <= state.era; eNum++) {
+      const info = this.getEraMissionProgress(eNum);
+      if (info && !info.done && info.met) {
+        const m = info.mission;
+        state.completedMissions.push(m.id);
+        Object.entries(m.reward).forEach(([k, v]) => {
+          state.resources[k] = (state.resources[k] || 0) + v;
+        });
+        state.journal.unshift({
+          year: state.year,
+          type: 'milestone',
+          title: `Missão de Era: ${m.title}`,
+          text: `Cumprimos a missão da Era ${m.era} e recebemos ${m.rewardText}!`
+        });
+        Sound.play('mission');
+        UI.toast(`🎯 Missão concluída: ${m.title} (${m.rewardText})!`);
+      }
+    }
+  },
+
+  computeRulerProfile() {
+    if (!state) {
+      return {
+        icon: '👑',
+        title: 'Construtor de Impérios',
+        desc: 'Equilibrou crescimento urbano, exploração territorial e gestão dos recursos do reino.'
+      };
+    }
+    const scholars = state.tiles.filter(t => t.building === 'scholar').length;
+    const markets = state.tiles.filter(t => t.building === 'market').length;
+    const defenses = state.tiles.filter(t => t.building === 'defense').length;
+    const lv2Count = state.tiles.filter(t => t.building && t.level >= 2).length;
+    const revealed = state.tiles.filter(t => t.revealed).length;
+    const inc = this.getTotalTurnIncome();
+    const totalDef = this.getTotalDefense();
+    const caravansTotal = (state.caravansSent || 0) + (state.caravansCompleted || 0);
+    const offersTotal = state.offersAccepted || 0;
+    const dipValues = Object.values(state.diplomacy || {});
+    const pacts = dipValues.filter(d => d.allied).length;
+    const avgRel = dipValues.length ? dipValues.reduce((sum, d) => sum + d.relation, 0) / dipValues.length : 50;
+
+    const scores = [
+      {
+        id: 'sage',
+        score: (state.techs.length * 4) + (scholars * 5) + Math.floor(inc.knowledge / 3),
+        icon: '📚',
+        title: 'Sábio das Bibliotecas',
+        desc: 'Priorizou invenções históricas, bibliotecas e o avanço do conhecimento ao longo das três Eras.'
+      },
+      {
+        id: 'routes',
+        score: (caravansTotal * 5) + (offersTotal * 4) + (markets * 4) + (pacts * 6) + Math.floor((avgRel - 50) / 8),
+        icon: '🐪',
+        title: 'Mestre das Rotas',
+        desc: 'Destacou-se no comércio de caravanas, mercados ativos e alianças diplomáticas com os reinos vizinhos.'
+      },
+      {
+        id: 'walls',
+        score: Math.floor(totalDef * 0.9) + (defenses * 5) + (avgRel >= 65 ? 4 : 0),
+        icon: '🛡️',
+        title: 'Guardião das Muralhas',
+        desc: 'Protegeu o povo com muralhas sólidas e manteve a estabilidade do reino mesmo durante as tensões das Cruzadas.'
+      },
+      {
+        id: 'empire',
+        score: (lv2Count * 5) + Math.floor(revealed * 0.9) + 4,
+        icon: '🏛️',
+        title: 'Construtor de Impérios',
+        desc: 'Conduziu uma expansão equilibrada, combinando exploração do mapa e estruturas evoluídas ao Nível 2.'
+      }
+    ];
+    scores.sort((a, b) => b.score - a.score);
+    return scores[0];
   },
 
   // ---------- PRODUÇÃO E CONSTRUÇÕES ----------
@@ -1664,6 +1844,7 @@ const Game = {
       return;
     }
 
+    this.checkEraMissions();
     Medals.checkAll();
     this.save();
     UI.renderAll();
@@ -1690,6 +1871,7 @@ const Game = {
     Sound.play('build');
     UI.closeModal('mobile-tile-modal');
     UI.toast(`✨ ${CIVILIZATIONS[state.civId].names[tile.building]} evoluiu para Nível 2!`);
+    this.checkEraMissions();
     Medals.checkAll();
     this.save();
     UI.renderAll();
@@ -1727,6 +1909,7 @@ const Game = {
     });
 
     UI.toast(`🎉 Bem-vindo à Era ${state.era}: ${nextEra.name}!`);
+    this.checkEraMissions();
     this.save();
     UI.renderAll();
     UI.flashEraHeader();
@@ -1753,6 +1936,7 @@ const Game = {
 
     Sound.play('era');
     Codex.unlock(techId);
+    this.checkEraMissions();
     Medals.checkAll();
     this.save();
     UI.renderAll();
@@ -1832,6 +2016,7 @@ const Game = {
         rewardParts.push(`+${v}${icons[k] || ''}`);
       });
       this.changeRelation(offer.neighborId, offer.relationAccept);
+      state.offersAccepted = (state.offersAccepted || 0) + 1;
       state.journal.unshift({
         year: state.year,
         type: 'milestone',
@@ -1842,6 +2027,7 @@ const Game = {
       UI.toast(`🤝 Proposta de ${civ.name} aceita (${rewardParts.join(' ')})!`);
       activeNeighborOffer = null;
       UI.closeModal('neighbor-offer-modal');
+      this.checkEraMissions();
       Medals.checkAll();
       this.save();
       UI.renderAll();
@@ -1916,6 +2102,7 @@ const Game = {
       }
     });
     state.caravans = stillTraveling;
+    this.checkEraMissions();
     Medals.checkAll();
 
     // 3. Disparar Evento Histórico Real (incluindo eventos exclusivos da civilização)
@@ -2336,8 +2523,39 @@ const UI = {
     if (mTitle) mTitle.textContent = panelTab === 'tile' ? 'Ações do Terreno' : 'Resumo do Meu Reino';
   },
 
+  renderEraMissionBanner() {
+    const info = Game.getEraMissionProgress(state.era);
+    const dEl = document.getElementById('era-mission-section-desktop');
+    const mEl = document.getElementById('era-mission-section-mobile');
+    if (!info || panelTab !== 'kingdom') {
+      if (dEl) { dEl.classList.add('hidden'); dEl.innerHTML = ''; }
+      if (mEl) { mEl.classList.add('hidden'); mEl.innerHTML = ''; }
+      return;
+    }
+    const m = info.mission;
+    const html = `
+      <div class="era-mission-box ${info.done ? 'completed' : ''}">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[10px] font-bold uppercase tracking-wider text-[#ecc470]">🎯 Missão da Era ${m.era}</span>
+          ${info.done
+            ? `<span class="era-mission-done-badge">✓ Concluída</span>`
+            : `<span class="text-[10px] text-emerald-300 font-semibold">${m.rewardText}</span>`}
+        </div>
+        <div class="text-xs font-bold text-[#f4ebd9] mt-0.5">${m.title}</div>
+        <div class="text-[11px] text-[#c8d4df] leading-snug mt-0.5">${m.desc}</div>
+        <div class="era-mission-bar-track">
+          <div class="era-mission-bar-fill" style="width:${info.pct}%"></div>
+        </div>
+        <div class="text-[10px] text-[#9eb1c2] mt-1">${info.done ? `Recompensa recebida (${m.rewardText})` : info.progressText}</div>
+      </div>
+    `;
+    if (dEl) { dEl.innerHTML = html; dEl.classList.remove('hidden'); }
+    if (mEl) { mEl.innerHTML = html; mEl.classList.remove('hidden'); }
+  },
+
   renderSidePanel() {
     this.updatePanelTabButtons();
+    this.renderEraMissionBanner();
     if (panelTab === 'kingdom') {
       const html = this.buildKingdomTabHtml();
       document.getElementById('desktop-panel-content').innerHTML = html;
@@ -2819,7 +3037,10 @@ const UI = {
   showVictoryModal() {
     const civ = CIVILIZATIONS[state.civId];
     const unlockedCount = Medals.getUnlocked().length;
+    const codexCount = Codex.getUnlocked().length;
+    const missionsCount = Array.isArray(state.completedMissions) ? state.completedMissions.length : 0;
     const revealedCount = state.tiles.filter(t => t.revealed).length;
+    const profile = Game.computeRulerProfile();
 
     document.getElementById('victory-subtitle').textContent =
       `${civ.name} (${civ.capital}) • ${civ.wonderName} concluída em ${state.year} d.C.`;
@@ -2829,6 +3050,20 @@ const UI = {
         ? window.EraAssets.renderWonder(state.civId, SVG.building('wonder', 1), 'era-wonder-img', civ.wonderName)
         : '';
     }
+    const profileCard = document.getElementById('victory-ruler-profile');
+    const rulerTitle = document.getElementById('victory-ruler-title');
+    const rulerDesc = document.getElementById('victory-ruler-desc');
+    const codexEl = document.getElementById('victory-codex-count');
+    const missionsEl = document.getElementById('victory-missions-count');
+    if (profileCard) profileCard.classList.remove('hidden');
+    if (rulerTitle) rulerTitle.textContent = `${profile.icon} ${profile.title}`;
+    if (rulerDesc) rulerDesc.textContent = profile.desc;
+    if (codexEl) codexEl.textContent = `${codexCount}/${CODEX_ENTRIES.length}`;
+    if (missionsEl) missionsEl.textContent = `${missionsCount}/3`;
+
+    const copyBtn = document.getElementById('btn-copy-summary');
+    if (copyBtn) copyBtn.textContent = '📋 Copiar resumo da partida';
+
     document.getElementById('victory-history').textContent = civ.historySummary;
 
     document.getElementById('victory-stats').innerHTML = `
@@ -2846,6 +3081,70 @@ const UI = {
     `).join('');
 
     this.openModal('victory-modal');
+  },
+
+  copyMatchSummary() {
+    if (!state) return;
+    const civ = CIVILIZATIONS[state.civId];
+    const diff = DIFFICULTIES[state.difficulty || 'explorer'];
+    const profile = Game.computeRulerProfile();
+    const medalsCount = Medals.getUnlocked().length;
+    const codexCount = Codex.getUnlocked().length;
+    const missionsCount = Array.isArray(state.completedMissions) ? state.completedMissions.length : 0;
+
+    const summary = [
+      'Era dos Reinos — Resumo da Partida',
+      `Civilização: ${civ.name} (${civ.capital})`,
+      `Dificuldade: ${diff.name}`,
+      `Turnos: ${state.turn} (Ano ${state.year} d.C.)`,
+      `Perfil do Governante: ${profile.title}`,
+      `Maravilha: ${civ.wonderName}`,
+      `Missões de Era: ${missionsCount}/3`,
+      `Medalhas: ${medalsCount}/${MEDALS.length}`,
+      `Códice Medieval: ${codexCount}/${CODEX_ENTRIES.length}`
+    ].join('\n');
+
+    const markCopied = () => {
+      const btn = document.getElementById('btn-copy-summary');
+      if (btn) {
+        btn.textContent = '✓ Resumo copiado!';
+        setTimeout(() => { btn.textContent = '📋 Copiar resumo da partida'; }, 2200);
+      }
+      Sound.play('click');
+      this.toast('📋 Resumo copiado!');
+    };
+
+    const fallbackCopy = () => {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = summary;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        const ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        if (ok) {
+          markCopied();
+        } else {
+          this.toast('Não foi possível copiar automaticamente neste navegador.');
+        }
+      } catch (e) {
+        this.toast('Não foi possível copiar automaticamente neste navegador.');
+      }
+    };
+
+    try {
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        navigator.clipboard.writeText(summary).then(markCopied).catch(fallbackCopy);
+      } else {
+        fallbackCopy();
+      }
+    } catch (e) {
+      fallbackCopy();
+    }
   }
 };
 

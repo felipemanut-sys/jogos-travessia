@@ -357,6 +357,7 @@
             </button>
           </div>
 
+          <div id="era-mission-section-desktop" class="hidden shrink-0"></div>
           <div id="desktop-panel-content" class="flex-1 min-h-0 overflow-y-auto custom-scroll pr-1"></div>
 
           <!-- Rodapé do Painel Desktop -->
@@ -403,6 +404,7 @@
             🏰 Meu Reino
           </button>
         </div>
+        <div id="era-mission-section-mobile" class="hidden shrink-0"></div>
         <div id="mobile-panel-content" class="overflow-y-auto custom-scroll flex-1"></div>
       </div>
     </div>
@@ -608,6 +610,20 @@
           <!-- Ilustração da Grande Maravilha concluída -->
           <div id="victory-wonder-art" class="era-victory-wonder"></div>
 
+          <!-- Perfil do Governante -->
+          <div id="victory-ruler-profile" class="ruler-profile-card">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-300">Perfil do Governante</span>
+              <div class="flex items-center gap-2 text-[11px] font-semibold">
+                <span class="text-[#ecc470]">📖 Códice: <strong id="victory-codex-count">0/12</strong></span>
+                <span class="text-slate-500">•</span>
+                <span class="text-emerald-300">🎯 Missões: <strong id="victory-missions-count">0/3</strong></span>
+              </div>
+            </div>
+            <h3 id="victory-ruler-title" class="font-medieval text-base sm:text-lg font-bold text-[#ecc470]"></h3>
+            <p id="victory-ruler-desc" class="text-xs text-[#d6e0e9] leading-relaxed mt-0.5"></p>
+          </div>
+
           <!-- Resumo histórico real da civilização -->
           <div class="bg-[#0f1b24] border-l-4 border-[#d4a84f] rounded-r-xl p-3.5 text-left">
             <div class="text-[11px] font-bold uppercase tracking-wider text-[#ecc470] mb-1">História Real da sua Civilização</div>
@@ -625,6 +641,9 @@
         </div>
 
         <div class="flex flex-col sm:flex-row gap-2 pt-2 border-t border-slate-700 shrink-0">
+          <button id="btn-copy-summary" onclick="UI.copyMatchSummary()" class="btn-soft py-2.5 px-3.5 rounded-xl text-xs sm:text-sm font-semibold text-[#ecc470] border-[#d4a84f]/50 shrink-0">
+            📋 Copiar resumo da partida
+          </button>
           <button onclick="UI.closeModal('victory-modal')" class="btn-soft flex-1 py-2.5 rounded-xl text-sm font-semibold">
             🗺️ Continuar no Modo Livre
           </button>
