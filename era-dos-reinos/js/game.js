@@ -961,13 +961,12 @@ const EVENTS = [
 // ---------- SVGS INLINE ----------
 const SVG = {
   fog(explorable, exploreCost) {
-    const mist = `<svg viewBox="0 0 64 64" class="w-full h-full opacity-30 absolute inset-0 pointer-events-none">
-      <path d="M-4 24 Q16 14 34 22 T68 20" fill="none" stroke="${explorable ? '#d4a84f' : '#9eb1c2'}" stroke-width="1.4" stroke-opacity="${explorable ? '0.45' : '0.28'}"/>
-      <path d="M-4 44 Q20 34 40 43 T68 40" fill="none" stroke="${explorable ? '#d4a84f' : '#64748b'}" stroke-width="1.2" stroke-opacity="${explorable ? '0.35' : '0.22'}"/>
-    </svg>`;
-    if (!explorable) return mist;
+    if (!explorable) return '';
     const cost = Number.isFinite(exploreCost) ? exploreCost : 10;
-    return `${mist}<span class="fog-explore-pill">🧭 ${cost}🌾</span>`;
+    const dashedHex = `<svg viewBox="0 0 100 115" preserveAspectRatio="none" class="hex-fog-outline" aria-hidden="true">
+      <polygon points="50,3 97,29 97,86 50,112 3,86 3,29" fill="none" stroke="#8c6232" stroke-width="2.6" stroke-dasharray="7 5" stroke-opacity="0.72"/>
+    </svg>`;
+    return `${dashedHex}<span class="fog-explore-pill">Explorar ${cost} 🌾</span>`;
   },
   terrainBg(type, flipX, civId) {
     let svg;
@@ -1326,11 +1325,18 @@ const Game = {
   getNeighbors(index) {
     const row = Math.floor(index / 8);
     const col = index % 8;
+    const isOdd = (row % 2) === 1;
+    const deltas = isOdd
+      ? [[0, -1], [0, 1], [-1, 0], [-1, 1], [1, 0], [1, 1]]
+      : [[0, -1], [0, 1], [-1, -1], [-1, 0], [1, -1], [1, 0]];
     const res = [];
-    if (row > 0) res.push(index - 8);
-    if (row < 4) res.push(index + 8);
-    if (col > 0) res.push(index - 1);
-    if (col < 7) res.push(index + 1);
+    deltas.forEach(([dr, dc]) => {
+      const nr = row + dr;
+      const nc = col + dc;
+      if (nr >= 0 && nr < 5 && nc >= 0 && nc < 8) {
+        res.push(nr * 8 + nc);
+      }
+    });
     return res;
   },
 
@@ -1875,8 +1881,10 @@ const Game = {
     Sound.play('click');
     UI.renderMap();
     UI.renderSidePanel();
-    if (openMobileSheet && window.innerWidth < 1024) {
+    if (openMobileSheet && window.innerWidth < 768) {
       UI.openMobileTileSheet();
+    } else if (openMobileSheet && window.innerWidth >= 768) {
+      UI.setCounselorCollapsed(false);
     }
   },
 
@@ -2504,9 +2512,25 @@ const UI = {
     }
   },
 
+  setCounselorCollapsed(collapsed) {
+    const panel = document.getElementById('counselor-panel-desktop');
+    const reopenBtn = document.getElementById('btn-reopen-counselor');
+    if (!panel) return;
+    panel.classList.toggle('is-collapsed', Boolean(collapsed));
+    if (reopenBtn) reopenBtn.classList.toggle('hidden', !collapsed);
+  },
+
+  toggleCounselorPanel() {
+    const panel = document.getElementById('counselor-panel-desktop');
+    if (!panel) return;
+    const next = !panel.classList.contains('is-collapsed');
+    Sound.play('click');
+    this.setCounselorCollapsed(next);
+  },
+
   renderMap() {
     const grid = document.getElementById('map-grid');
-    grid.className = `map-grid civ-${state.civId}`;
+    grid.className = `map-grid hex-board civ-${state.civId}`;
     grid.innerHTML = '';
     const civ = CIVILIZATIONS[state.civId];
     const exploreCost = Game.getExploreCost();
@@ -2529,69 +2553,89 @@ const UI = {
       }
     });
 
-    state.tiles.forEach((tile) => {
-      const div = document.createElement('div');
-      div.id = `tile-${tile.index}`;
+    for (let row = 0; row < 5; row++) {
+      const rowEl = document.createElement('div');
+      rowEl.className = `hex-row ${row % 2 === 1 ? 'hex-row-odd' : 'hex-row-even'}`;
 
-      if (!tile.revealed) {
-        const explorable = Game.isExplorable(tile.index);
-        div.className = `tile tile-fog ${explorable ? 'tile-fog-explorable' : 'tile-fog-locked'} ${state.selectedTile === tile.index ? 'selected' : ''}`;
+      for (let col = 0; col < 8; col++) {
+        const idx = row * 8 + col;
+        const tile = state.tiles[idx];
+        const isSelected = state.selectedTile === tile.index;
+
+        const cell = document.createElement('div');
+        const div = document.createElement('div');
+        div.id = `tile-${tile.index}`;
+
+        if (!tile.revealed) {
+          const explorable = Game.isExplorable(tile.index);
+          cell.className = [
+            'hex-cell',
+            explorable ? 'hex-cell-fog-explorable' : 'hex-cell-fog-locked',
+            isSelected ? 'is-selected' : ''
+          ].filter(Boolean).join(' ');
+          div.className = `tile tile-fog ${explorable ? 'tile-fog-explorable' : 'tile-fog-locked'} ${isSelected ? 'selected' : ''}`;
+          if (explorable) {
+            div.onclick = () => Game.selectTile(tile.index, true);
+          }
+          div.innerHTML = SVG.fog(explorable, exploreCost);
+          cell.appendChild(div);
+          rowEl.appendChild(cell);
+          continue;
+        }
+
+        const hasStructure = tile.isCityCenter || Boolean(tile.building);
+        const specialCls = tile.isCityCenter
+          ? 'tile-capital'
+          : (tile.building === 'wonder' ? 'tile-wonder' : '');
+        const animCls = [
+          _anim.revealedTile === tile.index ? 'tile-just-revealed' : '',
+          _anim.builtTile === tile.index ? 'tile-just-built' : '',
+          _anim.upgradedTile === tile.index ? 'tile-just-upgraded' : ''
+        ].filter(Boolean).join(' ');
+
+        cell.className = [
+          'hex-cell',
+          'hex-cell-revealed',
+          tile.isCityCenter ? 'is-capital' : '',
+          tile.building === 'wonder' ? 'is-wonder' : '',
+          isSelected ? 'is-selected' : ''
+        ].filter(Boolean).join(' ');
+
+        div.className = [
+          'tile',
+          `terrain-${tile.terrain}`,
+          hasStructure ? 'has-structure' : '',
+          specialCls,
+          isSelected ? 'selected' : '',
+          animCls
+        ].filter(Boolean).join(' ');
         div.onclick = () => Game.selectTile(tile.index, true);
-        div.innerHTML = SVG.fog(explorable, exploreCost);
-        grid.appendChild(div);
-        return;
+
+        const terrainArtKey = tile.terrain === 'river' && tile.index !== bridgeRiverIdx
+          ? 'river-simple'
+          : tile.terrain;
+        const shouldFlip = tile.terrain !== 'river' && (((tile.index * 7 + row * 3) % 2) === 1);
+        let content = SVG.terrainBg(terrainArtKey, shouldFlip, state.civId);
+        if (tile.isCityCenter) {
+          content += `<div class="tile-structure">
+            ${SVG.cityCenter(state.era, state.civId, false)}
+            <span class="tile-capital-label">${civ.capital}</span>
+          </div>`;
+        } else if (tile.building) {
+          const lv2Cls = tile.level >= 2 ? ' tile-lv2' : '';
+          content += `<div class="tile-structure${lv2Cls}">
+            ${SVG.building(tile.building, tile.level, state.civId, false)}
+            ${tile.level >= 2 ? `<span class="tile-lv2-badge">Nv.2</span>` : ''}
+          </div>`;
+        }
+
+        div.innerHTML = content;
+        cell.appendChild(div);
+        rowEl.appendChild(cell);
       }
 
-      const row = Math.floor(tile.index / 8);
-      const col = tile.index % 8;
-      const frontierClasses = [];
-      if (row > 0 && !state.tiles[tile.index - 8].revealed) frontierClasses.push('border-frontier-top');
-      if (col < 7 && !state.tiles[tile.index + 1].revealed) frontierClasses.push('border-frontier-right');
-      if (row < 4 && !state.tiles[tile.index + 8].revealed) frontierClasses.push('border-frontier-bottom');
-      if (col > 0 && !state.tiles[tile.index - 1].revealed) frontierClasses.push('border-frontier-left');
-
-      const hasStructure = tile.isCityCenter || Boolean(tile.building);
-      const specialCls = tile.isCityCenter
-        ? 'tile-capital'
-        : (tile.building === 'wonder' ? 'tile-wonder' : '');
-      const animCls = [
-        _anim.revealedTile === tile.index ? 'tile-just-revealed' : '',
-        _anim.builtTile === tile.index ? 'tile-just-built' : '',
-        _anim.upgradedTile === tile.index ? 'tile-just-upgraded' : ''
-      ].filter(Boolean).join(' ');
-
-      div.className = [
-        'tile',
-        `terrain-${tile.terrain}`,
-        hasStructure ? 'has-structure' : '',
-        specialCls,
-        ...frontierClasses,
-        state.selectedTile === tile.index ? 'selected' : '',
-        animCls
-      ].filter(Boolean).join(' ');
-      div.onclick = () => Game.selectTile(tile.index, true);
-
-      const terrainArtKey = tile.terrain === 'river' && tile.index !== bridgeRiverIdx
-        ? 'river-simple'
-        : tile.terrain;
-      const shouldFlip = tile.terrain !== 'river' && (((tile.index * 7 + row * 3) % 2) === 1);
-      let content = SVG.terrainBg(terrainArtKey, shouldFlip, state.civId);
-      if (tile.isCityCenter) {
-        content += `<div class="tile-structure">
-          ${SVG.cityCenter(state.era, state.civId, false)}
-          <span class="tile-capital-label">${civ.capital}</span>
-        </div>`;
-      } else if (tile.building) {
-        const lv2Cls = tile.level >= 2 ? ' tile-lv2' : '';
-        content += `<div class="tile-structure${lv2Cls}">
-          ${SVG.building(tile.building, tile.level, state.civId, false)}
-          ${tile.level >= 2 ? `<span class="tile-lv2-badge">Nv.2</span>` : ''}
-        </div>`;
-      }
-
-      div.innerHTML = content;
-      grid.appendChild(div);
-    });
+      grid.appendChild(rowEl);
+    }
 
     _anim.revealedTile = null;
     _anim.builtTile = null;

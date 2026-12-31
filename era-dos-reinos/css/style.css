@@ -1079,6 +1079,620 @@ html, body {
   box-shadow: 0 0 8px rgba(56, 189, 248, 0.9);
 }
 
+/* =========================================================================
+   MUNDO DE PERGAMINHO + TABULEIRO HEXAGONAL 8x5 + CONSELHEIRO FLUTUANTE
+   ========================================================================= */
+
+/* 1. Fundo de Pergaminho (área de jogo) */
+.parchment-world {
+  background-color: #dfd0af;
+  background-image:
+    radial-gradient(circle at 50% 45%, rgba(255, 248, 232, 0.2), rgba(124, 86, 44, 0.16) 85%),
+    url('../assets/fundo-pergaminho-mapa.webp'),
+    linear-gradient(155deg, #e8dcc2 0%, #d7c49e 100%);
+  background-size: cover, cover, cover;
+  background-position: center, center, center;
+  background-repeat: no-repeat;
+}
+
+.game-playfield {
+  position: relative;
+  width: 100%;
+}
+
+/* 2. HUD Madeira Escura / Couro com Friso Dourado-Bronze */
+.parchment-world .hud-bar-medieval {
+  background-color: #2a1d13;
+  background-image:
+    linear-gradient(180deg, rgba(59, 42, 28, 0.94) 0%, rgba(42, 29, 19, 0.97) 100%),
+    url('../assets/textura-mesa.webp');
+  background-repeat: no-repeat, repeat;
+  background-size: auto, 256px 256px;
+  border-bottom: 2px solid #c89d54;
+  box-shadow: 0 4px 16px rgba(34, 21, 10, 0.42);
+}
+
+.parchment-world .hud-era-badge {
+  background: rgba(29, 19, 12, 0.92);
+  border: 1px solid rgba(212, 168, 79, 0.62);
+  color: #fbf3e2;
+}
+
+.parchment-world .hud-res-pill {
+  background: linear-gradient(180deg, #271a11 0%, #1c120b 100%);
+  border: 1px solid rgba(200, 157, 84, 0.55);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.52);
+}
+.parchment-world .hud-res-defense {
+  background: linear-gradient(180deg, #3b1c20 0%, #271215 100%);
+  border-color: rgba(207, 99, 109, 0.68);
+}
+
+/* Botões Placa de Bronze no HUD */
+.hud-bronze-btn {
+  background: linear-gradient(180deg, #694b2b 0%, #4b331b 100%);
+  color: #fbf1da;
+  border: 1px solid #d4a84f;
+  box-shadow: inset 0 1px 0 rgba(255, 236, 186, 0.28), 0 2px 6px rgba(0, 0, 0, 0.3);
+  transition: filter 0.15s ease, border-color 0.15s ease;
+}
+.hud-bronze-btn:hover:not(:disabled) {
+  filter: brightness(1.1);
+  border-color: #f7d87c;
+}
+
+/* 3. Tabuleiro Hexagonal 8x5 (odd-r offset + clip-path 6 lados) */
+.hex-board-viewport {
+  --hex-w: clamp(66px, min(calc((100vw - 372px) / 8.85), calc((100dvh - 102px) / 4.72)), 132px);
+  --hex-h: calc(var(--hex-w) * 1.12);
+  --hex-gap: 3px;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 344px 14px 18px;
+  overflow: hidden;
+}
+
+.map-grid.hex-board {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  width: auto;
+  height: auto;
+  gap: 0;
+  background: transparent;
+  border-radius: 0;
+  overflow: visible;
+  padding: 6px;
+}
+
+.hex-row {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: var(--hex-gap);
+}
+.hex-row + .hex-row {
+  margin-top: calc(var(--hex-h) * -0.25 + var(--hex-gap));
+}
+.hex-row-odd {
+  margin-left: calc(var(--hex-w) * 0.5 + var(--hex-gap) * 0.5);
+}
+
+.hex-cell {
+  position: relative;
+  width: var(--hex-w);
+  height: var(--hex-h);
+  flex-shrink: 0;
+  clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+  padding: 2px;
+  transition: filter 0.15s ease, transform 0.15s ease;
+}
+
+.hex-cell-revealed {
+  background: linear-gradient(160deg, #b88b4a 0%, #7d5929 100%);
+}
+.hex-cell-revealed:hover {
+  background: linear-gradient(160deg, #e5be6c 0%, #a37532 100%);
+  z-index: 4;
+}
+.hex-cell.is-capital {
+  background: linear-gradient(160deg, #f0cb72 0%, #a6782a 100%);
+}
+.hex-cell.is-wonder {
+  background: linear-gradient(160deg, #ffe28c 0%, #c8912d 100%);
+}
+.hex-cell.is-selected {
+  background: linear-gradient(160deg, #fff1b8 0%, #f0c048 100%) !important;
+  filter: drop-shadow(0 0 8px rgba(247, 216, 124, 0.92));
+  z-index: 8;
+}
+
+/* Interior hexagonal da casa */
+.hex-board .tile {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  border-radius: 0;
+  clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+  box-shadow: none;
+}
+.hex-board .tile.selected {
+  box-shadow: none;
+}
+.hex-board .tile.selected::before {
+  display: none;
+}
+.hex-board .tile.has-structure::after {
+  background: radial-gradient(circle at 50% 52%, rgba(20, 14, 8, 0.34) 0%, rgba(20, 14, 8, 0.12) 72%, rgba(20, 14, 8, 0.22) 100%);
+}
+
+/* Sprites centralizados dentro do hexágono + badges dentro da área segura do polígono */
+.hex-board .tile-sprite-wrap {
+  padding: 6% 4% 8%;
+}
+.hex-board .tile-sprite-img {
+  width: 84%;
+  height: 84%;
+  max-width: 88%;
+  max-height: 86%;
+  object-fit: contain;
+}
+.hex-board .tile-sprite-capital,
+.hex-board .tile-sprite-wonder {
+  width: 88%;
+  height: 86%;
+  max-width: 90%;
+  max-height: 88%;
+}
+.hex-board .tile-capital-label {
+  bottom: 13%;
+  max-width: 84%;
+  background: rgba(42, 29, 19, 0.94);
+  border-color: rgba(212, 168, 79, 0.72);
+  color: #f7d87c;
+  font-size: 9px;
+}
+.hex-board .tile-lv2-badge {
+  top: 21%;
+  right: 7%;
+  z-index: 6;
+}
+
+/* 4. Névoa de Guerra Orgânica em Pergaminho */
+.hex-cell-fog-locked {
+  background: rgba(124, 86, 44, 0.08);
+  opacity: 0.05;
+  pointer-events: none;
+}
+.hex-board .tile-fog-locked {
+  background: transparent;
+}
+
+.hex-cell-fog-explorable {
+  background: rgba(140, 98, 50, 0.18);
+  cursor: pointer;
+}
+.hex-cell-fog-explorable:hover {
+  background: rgba(184, 139, 74, 0.42);
+  z-index: 5;
+}
+.hex-board .tile-fog-explorable {
+  background: radial-gradient(circle at 50% 50%, rgba(246, 236, 212, 0.62) 0%, rgba(224, 206, 171, 0.42) 100%);
+}
+.hex-fog-outline {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+.hex-board .fog-explore-pill {
+  background: rgba(42, 29, 19, 0.9);
+  border: 1px solid rgba(212, 168, 79, 0.72);
+  color: #f7d87c;
+  font-size: 9.5px;
+  padding: 2px 6px;
+  box-shadow: 0 2px 6px rgba(34, 21, 10, 0.35);
+}
+
+/* Rosa-dos-Ventos discreta no canto inferior esquerdo do pergaminho */
+.parchment-world .map-compass-rose {
+  left: 14px;
+  right: auto;
+  bottom: 14px;
+  width: 40px;
+  height: 40px;
+  opacity: 0.58;
+  z-index: 6;
+}
+
+/* 5. Mesa do Conselheiro em Pergaminho Flutuante (Desktop & Tablet) */
+#counselor-panel-desktop.counselor-parchment {
+  position: absolute;
+  top: 12px;
+  right: 14px;
+  bottom: 118px;
+  width: 320px;
+  z-index: 25;
+  border-radius: 16px;
+  padding: 14px;
+  box-shadow: 0 14px 34px rgba(42, 26, 12, 0.38), inset 0 0 0 1px rgba(255, 248, 230, 0.45);
+}
+#counselor-panel-desktop.counselor-parchment.is-collapsed {
+  display: none !important;
+}
+
+.counselor-parchment {
+  background-color: #efe2c6;
+  background-image:
+    linear-gradient(180deg, rgba(246, 236, 214, 0.84) 0%, rgba(235, 219, 188, 0.88) 100%),
+    url('../assets/pergaminho-conselheiro.webp');
+  background-size: cover, cover;
+  background-position: center, center;
+  border: 2px solid #9c723c;
+  color: #2b1d10;
+}
+
+.counselor-wax-seal {
+  position: absolute;
+  top: -8px;
+  right: 12px;
+  width: 42px;
+  height: 42px;
+  object-fit: contain;
+  pointer-events: none;
+  z-index: 5;
+  filter: drop-shadow(0 3px 5px rgba(42, 21, 10, 0.35));
+}
+
+.counselor-heading {
+  color: #4d2f14;
+}
+
+.counselor-collapse-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  background: rgba(94, 67, 38, 0.14);
+  border: 1px solid rgba(124, 86, 44, 0.45);
+  color: #3b2612;
+  font-weight: 800;
+  font-size: 12px;
+  cursor: pointer;
+  margin-right: 34px;
+}
+.counselor-collapse-btn:hover {
+  background: rgba(94, 67, 38, 0.24);
+}
+
+.counselor-reopen-btn {
+  position: absolute;
+  top: 12px;
+  right: 14px;
+  z-index: 26;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.45rem 0.8rem;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #f3e4c3 0%, #dfc89c 100%);
+  border: 1.5px solid #8c6232;
+  color: #2b1d10;
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 12px;
+  font-weight: 700;
+  box-shadow: 0 6px 18px rgba(42, 26, 12, 0.32);
+  cursor: pointer;
+}
+.counselor-reopen-btn:hover {
+  filter: brightness(1.04);
+}
+
+/* Contraste de tinta escura AAA dentro do Pergaminho do Conselheiro */
+.counselor-parchment .counselor-title-row {
+  border-bottom-color: rgba(124, 86, 44, 0.35);
+  padding-right: 0;
+}
+.counselor-parchment .counselor-tabs {
+  background: rgba(107, 74, 38, 0.14);
+  border: 1px solid rgba(124, 86, 44, 0.42);
+  box-shadow: inset 0 1px 3px rgba(59, 42, 28, 0.12);
+}
+.counselor-parchment .counselor-tab-btn {
+  color: #4d351e;
+}
+.counselor-parchment .counselor-tab-btn:hover {
+  color: #2b1d10;
+}
+.counselor-parchment .counselor-tab-btn.is-active {
+  background: linear-gradient(180deg, #694826 0%, #4b3218 100%);
+  color: #fbf2dd;
+  border-color: #c89d54;
+}
+.counselor-parchment .counselor-card,
+.counselor-parchment .counselor-card-soft {
+  background: rgba(255, 249, 236, 0.72);
+  border: 1.5px solid rgba(140, 98, 50, 0.45);
+  border-image: none;
+  color: #2b1d10;
+  box-shadow: 0 2px 6px rgba(59, 42, 28, 0.08);
+}
+.counselor-parchment .counselor-footer {
+  border-top-color: rgba(124, 86, 44, 0.35);
+}
+.counselor-parchment .next-turn-preview {
+  background: rgba(255, 249, 236, 0.78);
+  border: 1px solid rgba(140, 98, 50, 0.48);
+  color: #2b1d10;
+}
+.counselor-parchment .next-turn-yields {
+  color: #2b1d10;
+}
+.counselor-parchment .next-turn-caravan {
+  border-top-color: rgba(140, 98, 50, 0.3);
+  color: #7c4a12;
+}
+.counselor-parchment .era-mission-box {
+  background: rgba(255, 249, 236, 0.8);
+  border-color: rgba(140, 98, 50, 0.52);
+  color: #2b1d10;
+}
+.counselor-parchment .era-mission-box.completed {
+  background: rgba(220, 245, 232, 0.78);
+  border-color: rgba(22, 101, 52, 0.5);
+}
+.counselor-parchment .era-mission-done-badge {
+  background: #166534;
+  color: #f0fdf4;
+  border-color: #15803d;
+}
+.counselor-parchment .panel-sprite-thumb {
+  background: rgba(228, 210, 174, 0.75);
+  border-color: rgba(140, 98, 50, 0.55);
+}
+
+/* Override de cores de texto e botões internos gerados dinamicamente no Pergaminho */
+.counselor-parchment [class*="text-[#f4ebd9]"],
+.counselor-parchment [class*="text-[#f3e7cf]"],
+.counselor-parchment .text-slate-200 {
+  color: #2b1d10 !important;
+}
+.counselor-parchment [class*="text-[#c8d4df]"],
+.counselor-parchment [class*="text-[#d6e0e9]"],
+.counselor-parchment [class*="text-[#9eb1c2]"] {
+  color: #5a4025 !important;
+}
+.counselor-parchment [class*="text-[#ecc470]"],
+.counselor-parchment .text-amber-200 {
+  color: #7c4a12 !important;
+}
+.counselor-parchment .text-emerald-300,
+.counselor-parchment .text-emerald-200 {
+  color: #166534 !important;
+}
+.counselor-parchment .text-sky-300 {
+  color: #0369a1 !important;
+}
+.counselor-parchment .text-rose-300,
+.counselor-parchment [class*="text-rose-300"],
+.counselor-parchment [class*="text-rose-200"] {
+  color: #9f1239 !important;
+}
+.counselor-parchment [class*="bg-[#162633]"],
+.counselor-parchment [class*="bg-[#0f1b24]"],
+.counselor-parchment [class*="bg-[#1d3142]"],
+.counselor-parchment [class*="bg-[#111e29]"],
+.counselor-parchment [class*="bg-[#1b1620]"] {
+  background-color: rgba(255, 250, 238, 0.78) !important;
+  border-color: rgba(140, 98, 50, 0.38) !important;
+}
+.counselor-parchment [class*="bg-[#1d3832]"],
+.counselor-parchment [class*="bg-[#132623]"] {
+  background-color: rgba(220, 245, 232, 0.78) !important;
+  border-color: rgba(22, 101, 52, 0.48) !important;
+}
+.counselor-parchment [class*="bg-emerald-900"] {
+  background-color: #166534 !important;
+  color: #f0fdf4 !important;
+  border-color: #15803d !important;
+}
+.counselor-parchment [class*="border-slate-"],
+.counselor-parchment [class*="border-slate-800"] {
+  border-color: rgba(140, 98, 50, 0.32) !important;
+}
+.counselor-parchment .btn-gold {
+  color: #1d1208 !important;
+}
+.counselor-parchment .btn-gold * {
+  color: #1d1208 !important;
+}
+
+.counselor-era-btn {
+  background: linear-gradient(180deg, #5e4124 0%, #3f2a15 100%);
+  color: #fbf2dd !important;
+  border: 1.5px solid #c89d54;
+  box-shadow: 0 2px 8px rgba(42, 26, 12, 0.22);
+}
+.counselor-era-btn span {
+  color: #fbf2dd !important;
+}
+.counselor-era-btn.era-ready-glow {
+  background: linear-gradient(180deg, #b8842c 0%, #7d5414 100%) !important;
+  border-color: #f7d87c !important;
+}
+
+/* 6. Botão Circular "Próximo Turno" (Medalhão no canto inferior direito) */
+.turn-medallion-btn {
+  position: absolute;
+  right: 18px;
+  bottom: max(14px, env(safe-area-inset-bottom));
+  width: 92px;
+  height: 92px;
+  border-radius: 999px;
+  z-index: 30;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 6px;
+  background-color: #9e6d24;
+  background-image:
+    radial-gradient(circle at 50% 45%, rgba(42, 26, 12, 0.38) 0%, rgba(28, 17, 7, 0.62) 100%),
+    url('../assets/medalhao-turno.webp'),
+    radial-gradient(circle at 35% 30%, #f5d27b 0%, #b8832c 62%, #6e4814 100%);
+  background-size: cover, cover, cover;
+  background-position: center;
+  border: 3px solid #f5d27b;
+  box-shadow: 0 8px 22px rgba(34, 21, 10, 0.5), inset 0 1px 4px rgba(255, 245, 214, 0.55);
+  color: #fff7e3;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+}
+.turn-medallion-btn:hover {
+  transform: scale(1.04);
+  filter: brightness(1.06);
+  box-shadow: 0 10px 26px rgba(34, 21, 10, 0.58), 0 0 14px rgba(245, 210, 123, 0.45);
+}
+.turn-medallion-btn:active {
+  transform: scale(0.97);
+}
+.turn-medallion-label {
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 11.5px;
+  font-weight: 800;
+  line-height: 1.1;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+}
+.turn-medallion-years {
+  font-size: 10px;
+  font-weight: 700;
+  color: #fde68a;
+  margin-top: 2px;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+}
+.turn-medallion-btn .royal-seal-dot {
+  top: 2px;
+  right: 4px;
+  width: 13px;
+  height: 13px;
+}
+
+/* 7. Responsividade: Tablet (768px a 1023px) e Celular (até 767px) */
+@media (max-width: 1023px) and (min-width: 768px) {
+  .hex-board-viewport {
+    --hex-w: clamp(64px, min(calc((100vw - 36px) / 8.85), calc((100dvh - 110px) / 4.72)), 104px);
+    padding: 8px 16px 14px;
+  }
+  #counselor-panel-desktop.counselor-parchment {
+    width: 300px;
+    bottom: 114px;
+  }
+}
+
+.mobile-wood-bar {
+  background: linear-gradient(180deg, #3b2a1c 0%, #2a1d13 100%);
+  border-top: 2px solid #c89d54;
+  padding-right: 92px;
+}
+
+@media (max-width: 767px) {
+  /* HUD em 2 linhas limpas e compactas no celular */
+  .parchment-world .hud-bar-inner {
+    flex-wrap: wrap;
+    row-gap: 0.35rem;
+    column-gap: 0.35rem;
+  }
+  .parchment-world .hud-identity {
+    order: 1;
+    flex: 1 1 auto;
+  }
+  .parchment-world .hud-actions {
+    order: 2;
+  }
+  .parchment-world .hud-resources-row {
+    order: 3;
+    flex-basis: 100%;
+    justify-content: space-between;
+    gap: 0.25rem;
+  }
+  .parchment-world .hud-res-pill {
+    padding: 2px 7px;
+    font-size: 11px;
+  }
+  .parchment-world .hud-bronze-btn {
+    min-height: 36px;
+    padding: 0.35rem 0.55rem;
+  }
+
+  /* Tabuleiro hexagonal com pan/scroll suave e área de toque confortável no celular */
+  .hex-board-viewport {
+    --hex-w: clamp(62px, 17vw, 76px);
+    --hex-gap: 2px;
+    padding: 10px 14px 20px;
+    overflow: auto;
+    -webkit-overflow-scrolling: touch;
+    align-items: safe center;
+    justify-content: safe center;
+  }
+  .hex-board .fog-explore-pill {
+    font-size: 8.5px;
+    padding: 1px 5px;
+  }
+  .hex-board .tile-capital-label {
+    font-size: 8px;
+    bottom: 12%;
+  }
+  .hex-board .tile-lv2-badge {
+    font-size: 8px;
+    top: 20%;
+    right: 6%;
+  }
+
+  /* Medalhão menor no canto inferior direito no celular sem cobrir controles */
+  .turn-medallion-mobile {
+    position: fixed;
+    right: 10px;
+    bottom: max(8px, env(safe-area-inset-bottom));
+    width: 72px;
+    height: 72px;
+    z-index: 35;
+  }
+  .turn-medallion-mobile .turn-medallion-label {
+    font-size: 10.5px;
+  }
+  .turn-medallion-mobile .turn-medallion-years {
+    font-size: 9px;
+  }
+
+  .parchment-world .map-compass-rose {
+    width: 28px;
+    height: 28px;
+    left: 8px;
+    bottom: 8px;
+    opacity: 0.45;
+  }
+}
+
+/* Celular deitado (landscape com altura baixa) */
+@media (max-height: 500px) and (max-width: 920px) {
+  .hex-board-viewport {
+    --hex-w: clamp(56px, 13vw, 68px);
+    overflow: auto;
+  }
+  .turn-medallion-btn {
+    width: 68px;
+    height: 68px;
+    right: 10px;
+    bottom: max(8px, env(safe-area-inset-bottom));
+  }
+}
+
 /* Respeita preferência de movimento reduzido */
 @media (prefers-reduced-motion: reduce) {
   .tile-just-revealed,

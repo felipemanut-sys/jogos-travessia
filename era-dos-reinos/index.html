@@ -242,25 +242,25 @@
     </section>
 
     <!-- ================= TELA PRINCIPAL DO JOGO ================= -->
-    <section id="game-screen" class="hidden h-full w-full flex flex-col overflow-hidden">
-      <!-- TOPO UNIFICADO EM 1 LINHA LIMPA -->
+    <section id="game-screen" class="hidden parchment-world h-full w-full flex flex-col overflow-hidden">
+      <!-- TOPO MADEIRA/COURO COM FRISO BRONZE/DOURADO -->
       <header id="game-header" class="hud-bar-medieval shrink-0 px-2.5 sm:px-4 py-1.5">
         <div class="hud-bar-inner">
           <!-- Esquerda: Brasão + Identidade, Era e Ano -->
-          <div class="flex items-center gap-2.5 min-w-0 shrink-0">
-            <div id="hud-emblem" class="hud-emblem-crest rounded-xl bg-[#0f1b24] border border-[#d4a84f]/65 flex items-center justify-center shrink-0 overflow-hidden p-0.5"></div>
+          <div class="hud-identity flex items-center gap-2 min-w-0 shrink-0">
+            <div id="hud-emblem" class="hud-emblem-crest rounded-xl bg-[#24180f] border border-[#d4a84f]/70 flex items-center justify-center shrink-0 overflow-hidden p-0.5"></div>
             <div class="leading-tight min-w-0">
               <div class="flex items-center gap-1.5 flex-wrap">
-                <span id="hud-civ-name" class="font-medieval font-bold text-sm sm:text-base text-[#ecc470] truncate"></span>
+                <span id="hud-civ-name" class="font-medieval font-bold text-sm sm:text-base text-[#f5d588] truncate"></span>
                 <span id="hud-era-badge" class="hud-era-badge">Era 1</span>
                 <span id="hud-diff-badge" class="hud-diff-badge">Explorador</span>
                 <span id="hud-challenge-badge" class="hidden challenge-badge"></span>
               </div>
-              <div class="text-[11px] text-[#c8d4df] flex items-center gap-1.5">
-                <span id="hud-turn-label" class="font-semibold text-[#f4ebd9]">Turno 1</span>
-                <span class="text-slate-500">•</span>
-                <span id="hud-year" class="font-semibold text-[#ecc470]">780 d.C.</span>
-                <span class="text-slate-500 hidden md:inline">•</span>
+              <div class="text-[11px] text-[#e3d2b6] flex items-center gap-1.5">
+                <span id="hud-turn-label" class="font-semibold text-[#fbf3e2]">Turno 1</span>
+                <span class="opacity-60">•</span>
+                <span id="hud-year" class="font-semibold text-[#f5d588]">780 d.C.</span>
+                <span class="opacity-60 hidden md:inline">•</span>
                 <span id="hud-era-name" class="truncate hidden md:inline">Aldeias e Reinos</span>
               </div>
             </div>
@@ -271,22 +271,22 @@
             <div class="hud-res-pill" title="Comida (explorar terras e caravanas)">
               <span class="hud-res-icon">🌾</span>
               <span id="res-food" class="hud-res-val text-emerald-300">0</span>
-              <span id="inc-food" class="hud-res-inc text-emerald-400/90">+0/t</span>
+              <span id="inc-food" class="hud-res-inc text-emerald-300/90">+0/t</span>
             </div>
             <div class="hud-res-pill" title="Madeira (construções e evoluções)">
               <span class="hud-res-icon">🪵</span>
               <span id="res-wood" class="hud-res-val text-amber-200">0</span>
-              <span id="inc-wood" class="hud-res-inc text-amber-300/90">+0/t</span>
+              <span id="inc-wood" class="hud-res-inc text-amber-200/90">+0/t</span>
             </div>
             <div class="hud-res-pill" title="Pedra (muralhas, Nível 2 e Maravilha)">
               <span class="hud-res-icon">🪨</span>
-              <span id="res-stone" class="hud-res-val text-slate-200">0</span>
-              <span id="inc-stone" class="hud-res-inc text-slate-300/85">+0/t</span>
+              <span id="res-stone" class="hud-res-val text-stone-200">0</span>
+              <span id="inc-stone" class="hud-res-inc text-stone-300/90">+0/t</span>
             </div>
             <div class="hud-res-pill" title="Ouro (caravanas, pactos e grandes obras)">
               <span class="hud-res-icon">🪙</span>
-              <span id="res-gold" class="hud-res-val text-[#ecc470]">0</span>
-              <span id="inc-gold" class="hud-res-inc text-[#ecc470]/90">+0/t</span>
+              <span id="res-gold" class="hud-res-val text-[#f7d87c]">0</span>
+              <span id="inc-gold" class="hud-res-inc text-[#f7d87c]/90">+0/t</span>
             </div>
             <div class="hud-res-pill" title="Conhecimento (pesquisar invenções reais)">
               <span class="hud-res-icon">📜</span>
@@ -299,45 +299,45 @@
             </div>
           </div>
 
-          <!-- Direita: Comandos Principais (Diplomacia, Invenções, Diário e Menu) -->
-          <div class="flex items-center gap-1.5 relative shrink-0">
-            <button onclick="UI.openDiplomacyModal()" class="btn-soft px-2.5 py-1.5 rounded-lg text-xs font-semibold text-emerald-300 border-[#2e8b6e]/60 flex items-center gap-1">
+          <!-- Direita: Botões Placa de Bronze (Diplomacia, Invenções, Diário e Menu) -->
+          <div class="hud-actions flex items-center gap-1.5 relative shrink-0">
+            <button onclick="UI.openDiplomacyModal()" class="hud-bronze-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1">
               <span>🐪</span><span class="hidden sm:inline">Diplomacia</span>
-              <span id="caravan-badge" class="hidden ml-0.5 px-1.5 rounded-full bg-[#d4a84f] text-[#0f1b24] text-[10px] font-extrabold">0</span>
+              <span id="caravan-badge" class="hidden ml-0.5 px-1.5 rounded-full bg-[#f5d588] text-[#2a1d13] text-[10px] font-extrabold">0</span>
             </button>
-            <button onclick="UI.openTechModal()" class="relative btn-soft px-2.5 py-1.5 rounded-lg text-xs font-semibold text-[#ecc470] border-[#d4a84f]/45 flex items-center gap-1">
+            <button onclick="UI.openTechModal()" class="relative hud-bronze-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1">
               <span>💡</span><span class="hidden sm:inline">Invenções</span>
               <span id="tech-ready-dot" class="hidden notif-dot" title="Nova invenção pronta para pesquisar!"></span>
             </button>
-            <button onclick="UI.openJournalModal()" class="btn-soft px-2.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1" title="Diário Histórico">
+            <button onclick="UI.openJournalModal()" class="hud-bronze-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1" title="Diário Histórico">
               <span>📖</span><span class="hidden sm:inline">Diário</span>
             </button>
 
             <!-- Menu secundário compacto (inclui Medalhas e Códice) -->
             <div class="relative">
-              <button id="btn-header-menu" onclick="UI.toggleHeaderMenu(event)" class="btn-soft px-2.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1" title="Mais opções">
+              <button id="btn-header-menu" onclick="UI.toggleHeaderMenu(event)" class="hud-bronze-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1" title="Mais opções">
                 <span>⚙️</span><span class="hidden md:inline">Menu</span>
               </button>
-              <div id="header-menu-dropdown" class="hidden absolute right-0 mt-1.5 w-48 bg-[#162633] border border-[#d4a84f]/55 rounded-xl shadow-2xl p-1.5 z-50 space-y-1">
-                <button onclick="UI.closeHeaderMenu(); UI.openMedalsModal();" class="w-full text-left px-2.5 py-2 rounded-lg hover:bg-[#1d3142] text-xs font-semibold text-[#ecc470] flex items-center justify-between">
+              <div id="header-menu-dropdown" class="hidden absolute right-0 mt-1.5 w-48 bg-[#2b1e14] border border-[#c89d54]/70 rounded-xl shadow-2xl p-1.5 z-50 space-y-1">
+                <button onclick="UI.closeHeaderMenu(); UI.openMedalsModal();" class="w-full text-left px-2.5 py-2 rounded-lg hover:bg-[#3e2c1e] text-xs font-semibold text-[#f5d588] flex items-center justify-between">
                   <span>🏅 Medalhas</span>
-                  <span id="menu-medals-count" class="text-[10px] bg-[#0f1b24] px-1.5 py-0.5 rounded-full text-[#f4ebd9]">0/8</span>
+                  <span id="menu-medals-count" class="text-[10px] bg-[#1c130c] px-1.5 py-0.5 rounded-full text-[#fbf3e2]">0/8</span>
                 </button>
-                <button onclick="UI.closeHeaderMenu(); UI.openCodexModal();" class="w-full text-left px-2.5 py-2 rounded-lg hover:bg-[#1d3142] text-xs font-semibold text-emerald-300 flex items-center justify-between">
+                <button onclick="UI.closeHeaderMenu(); UI.openCodexModal();" class="w-full text-left px-2.5 py-2 rounded-lg hover:bg-[#3e2c1e] text-xs font-semibold text-emerald-300 flex items-center justify-between">
                   <span>📖 Códice</span>
-                  <span id="menu-codex-count" class="text-[10px] bg-[#0f1b24] px-1.5 py-0.5 rounded-full text-[#f4ebd9]">0/12</span>
+                  <span id="menu-codex-count" class="text-[10px] bg-[#1c130c] px-1.5 py-0.5 rounded-full text-[#fbf3e2]">0/12</span>
                 </button>
-                <button onclick="UI.closeHeaderMenu(); UI.openModal('help-modal');" class="w-full text-left px-2.5 py-2 rounded-lg hover:bg-[#1d3142] text-xs font-semibold text-[#f4ebd9]">
+                <button onclick="UI.closeHeaderMenu(); UI.openModal('help-modal');" class="w-full text-left px-2.5 py-2 rounded-lg hover:bg-[#3e2c1e] text-xs font-semibold text-[#fbf3e2]">
                   ❓ Como Jogar
                 </button>
-                <button id="btn-sound-menu" onclick="Sound.toggle()" class="w-full text-left px-2.5 py-2 rounded-lg hover:bg-[#1d3142] text-xs font-semibold text-[#f4ebd9]">
+                <button id="btn-sound-menu" onclick="Sound.toggle()" class="w-full text-left px-2.5 py-2 rounded-lg hover:bg-[#3e2c1e] text-xs font-semibold text-[#fbf3e2]">
                   🔊 Som: Ligado
                 </button>
-                <button onclick="UI.closeHeaderMenu(); UI.toggleFullscreen();" class="w-full text-left px-2.5 py-2 rounded-lg hover:bg-[#1d3142] text-xs font-semibold text-[#f4ebd9]">
+                <button onclick="UI.closeHeaderMenu(); UI.toggleFullscreen();" class="w-full text-left px-2.5 py-2 rounded-lg hover:bg-[#3e2c1e] text-xs font-semibold text-[#fbf3e2]">
                   ⛶ Tela Cheia
                 </button>
-                <div class="border-t border-slate-700/80 my-1"></div>
-                <button onclick="UI.closeHeaderMenu(); Game.confirmNewGame();" class="w-full text-left px-2.5 py-2 rounded-lg hover:bg-rose-950/60 text-xs font-semibold text-rose-200">
+                <div class="border-t border-[#c89d54]/30 my-1"></div>
+                <button onclick="UI.closeHeaderMenu(); Game.confirmNewGame();" class="w-full text-left px-2.5 py-2 rounded-lg hover:bg-rose-950/70 text-xs font-semibold text-rose-200">
                   🏠 Menu Inicial
                 </button>
               </div>
@@ -346,40 +346,42 @@
         </div>
       </header>
 
-      <!-- CORPO PRINCIPAL: Mapa + Mesa do Conselheiro (Desktop) -->
-      <main class="flex-1 min-h-0 flex flex-col lg:flex-row overflow-hidden">
-        <!-- Área do Mapa Cartográfico -->
-        <div class="flex-1 min-h-0 p-1.5 sm:p-2.5 flex items-center justify-center overflow-hidden relative">
-          <div class="map-cartographic-frame">
-            <div id="map-grid" class="map-grid"></div>
-            <img src="./assets/ornamento-canto.webp" alt="" aria-hidden="true" class="map-corner-ornament corner-tl" decoding="async" onerror="this.style.display='none'" />
-            <img src="./assets/ornamento-canto.webp" alt="" aria-hidden="true" class="map-corner-ornament corner-tr" decoding="async" onerror="this.style.display='none'" />
-            <img src="./assets/ornamento-canto.webp" alt="" aria-hidden="true" class="map-corner-ornament corner-br" decoding="async" onerror="this.style.display='none'" />
-            <img src="./assets/ornamento-canto.webp" alt="" aria-hidden="true" class="map-corner-ornament corner-bl" decoding="async" onerror="this.style.display='none'" />
-            <div class="map-compass-rose" aria-hidden="true">
-              <svg viewBox="0 0 48 48" class="w-full h-full">
-                <circle cx="24" cy="24" r="20" fill="rgba(15,27,36,0.55)" stroke="#d4a84f" stroke-width="1.2" stroke-opacity="0.7"/>
-                <circle cx="24" cy="24" r="15" fill="none" stroke="#d4a84f" stroke-width="0.7" stroke-dasharray="2 2" stroke-opacity="0.5"/>
-                <polygon points="24,5 27,21 24,24 21,21" fill="#ecc470"/>
-                <polygon points="24,43 27,27 24,24 21,27" fill="#9eb1c2" fill-opacity="0.75"/>
-                <polygon points="43,24 27,27 24,24 27,21" fill="#d4a84f" fill-opacity="0.8"/>
-                <polygon points="5,24 21,27 24,24 21,21" fill="#9eb1c2" fill-opacity="0.75"/>
-                <circle cx="24" cy="24" r="2.2" fill="#f4ebd9"/>
-              </svg>
-            </div>
-          </div>
+      <!-- CORPO PRINCIPAL: Mundo de Pergaminho + Tabuleiro Hexagonal + Conselheiro Flutuante -->
+      <main class="game-playfield flex-1 min-h-0 relative overflow-hidden">
+        <!-- Área do Tabuleiro Hexagonal -->
+        <div class="hex-board-viewport">
+          <div id="map-grid" class="map-grid hex-board"></div>
         </div>
 
-        <!-- Painel Lateral: Mesa do Conselheiro (Desktop) -->
-        <aside class="counselor-panel relative hidden lg:flex w-80 xl:w-96 shrink-0 flex-col p-3.5 overflow-hidden">
-          <img src="./assets/ornamento-canto.webp" alt="" aria-hidden="true" class="counselor-corner-ornament" decoding="async" onerror="this.style.display='none'" />
-          <div class="counselor-title-row mb-2.5 shrink-0">
-            <span class="font-medieval text-xs font-bold uppercase tracking-wider text-[#ecc470]">📜 Mesa do Conselheiro</span>
-            <span class="counselor-ornament" aria-hidden="true">✦</span>
+        <!-- Rosa-dos-Ventos discreta no canto inferior esquerdo do pergaminho -->
+        <div class="map-compass-rose" aria-hidden="true">
+          <svg viewBox="0 0 48 48" class="w-full h-full">
+            <circle cx="24" cy="24" r="20" fill="rgba(59,42,28,0.12)" stroke="#7c562c" stroke-width="1.3" stroke-opacity="0.72"/>
+            <circle cx="24" cy="24" r="15" fill="none" stroke="#7c562c" stroke-width="0.8" stroke-dasharray="2 2" stroke-opacity="0.55"/>
+            <polygon points="24,5 27,21 24,24 21,21" fill="#8b3a2b"/>
+            <polygon points="24,43 27,27 24,24 21,27" fill="#5e4326" fill-opacity="0.75"/>
+            <polygon points="43,24 27,27 24,24 27,21" fill="#8c6232" fill-opacity="0.85"/>
+            <polygon points="5,24 21,27 24,24 21,21" fill="#5e4326" fill-opacity="0.75"/>
+            <circle cx="24" cy="24" r="2.2" fill="#3b2a1c"/>
+          </svg>
+        </div>
+
+        <!-- Botão discreto para reabrir a Mesa do Conselheiro quando recolhida (Tablet/Desktop) -->
+        <button id="btn-reopen-counselor" onclick="UI.toggleCounselorPanel()" class="hidden md:inline-flex counselor-reopen-btn" title="Abrir Mesa do Conselheiro">
+          <span>📜</span>
+          <span>Conselheiro</span>
+        </button>
+
+        <!-- Mesa do Conselheiro em Pergaminho Flutuante (Tablet e Desktop) -->
+        <aside id="counselor-panel-desktop" class="counselor-panel counselor-parchment hidden md:flex flex-col overflow-hidden">
+          <img src="./assets/selo-cera-vermelho.webp" alt="" aria-hidden="true" class="counselor-wax-seal" decoding="async" onerror="this.style.display='none'" />
+          <div class="counselor-title-row mb-2 shrink-0">
+            <span class="font-medieval text-xs font-bold uppercase tracking-wider counselor-heading">📜 Mesa do Conselheiro</span>
+            <button onclick="UI.toggleCounselorPanel()" class="counselor-collapse-btn" title="Recolher Mesa do Conselheiro" aria-label="Recolher Mesa do Conselheiro">✕</button>
           </div>
 
-          <!-- Abas do Painel Lateral -->
-          <div class="counselor-tabs grid grid-cols-2 gap-1.5 p-1 rounded-xl mb-2.5 shrink-0">
+          <!-- Abas do Painel -->
+          <div class="counselor-tabs grid grid-cols-2 gap-1.5 p-1 rounded-xl mb-2 shrink-0">
             <button id="tab-desktop-tile" onclick="UI.setPanelTab('tile')" class="counselor-tab-btn is-active">
               🗺️ Terreno
             </button>
@@ -391,43 +393,49 @@
           <div id="era-mission-section-desktop" class="hidden shrink-0"></div>
           <div id="desktop-panel-content" class="flex-1 min-h-0 overflow-y-auto custom-scroll pr-1"></div>
 
-          <!-- Rodapé da Mesa do Conselheiro: Prévia Próximo Turno + Avançar Era + Selo Real -->
-          <div class="counselor-footer pt-2.5 mt-2.5 space-y-2 shrink-0">
+          <!-- Rodapé da Mesa do Conselheiro: Prévia Próximo Turno + Avançar Era -->
+          <div class="counselor-footer pt-2 mt-2 space-y-2 shrink-0">
             <div id="next-turn-preview-desktop" class="next-turn-preview"></div>
-            <button id="btn-advance-era-desktop" onclick="Game.advanceEra()" class="btn-soft w-full py-2 px-3 rounded-xl border-[#d4a853]/50 text-xs font-semibold text-[#ecc470] flex items-center justify-between gap-2">
+            <button id="btn-advance-era-desktop" onclick="Game.advanceEra()" class="counselor-era-btn w-full py-2 px-3 rounded-xl text-xs font-bold flex items-center justify-between gap-2">
               <span id="era-btn-label-desktop" class="truncate">Avançar para Era 2</span>
-              <span id="era-btn-cost-desktop" class="text-[11px] text-[#f3e7cf] shrink-0"></span>
-            </button>
-            <button id="btn-next-turn-desktop" onclick="Game.nextTurn()" class="btn-gold btn-royal-seal w-full py-3 rounded-xl text-sm flex items-center justify-center gap-2 relative">
-              <span>⏳ Próximo Turno</span>
-              <span id="next-turn-years-desktop" class="text-xs opacity-85">(+20 anos)</span>
-              <span id="next-turn-alert-desktop" class="hidden royal-seal-dot" title="Invenção ou nova Era disponível!"></span>
+              <span id="era-btn-cost-desktop" class="text-[11px] shrink-0"></span>
             </button>
           </div>
         </aside>
+
+        <!-- Medalhão Circular "Próximo Turno" (Tablet / Desktop — canto inferior direito) -->
+        <button id="btn-next-turn-desktop" onclick="Game.nextTurn()" class="turn-medallion-btn hidden md:flex" title="Avançar para o Próximo Turno">
+          <span class="turn-medallion-label">Próximo<br/>Turno</span>
+          <span id="next-turn-years-desktop" class="turn-medallion-years">(+20 anos)</span>
+          <span id="next-turn-alert-desktop" class="hidden royal-seal-dot" title="Invenção ou nova Era disponível!"></span>
+        </button>
+
+        <!-- Medalhão Circular "Próximo Turno" (Celular — menor no canto inferior direito) -->
+        <button id="btn-next-turn-mobile" onclick="Game.nextTurn()" class="turn-medallion-btn turn-medallion-mobile flex md:hidden" title="Avançar para o Próximo Turno">
+          <span class="turn-medallion-label">Turno</span>
+          <span id="next-turn-years-mobile" class="turn-medallion-years">⏳ +20 anos</span>
+          <span id="next-turn-alert-mobile" class="hidden royal-seal-dot" title="Invenção ou nova Era disponível!"></span>
+        </button>
       </main>
 
-      <!-- BARRA INFERIOR FIXA (CELULAR / TABLET) -->
-      <footer class="lg:hidden shrink-0 bg-[#162633] border-t border-[#d4a853]/40 px-3 py-2 flex items-center justify-between gap-2 mobile-bottom-bar">
-        <button id="btn-mobile-tile" onclick="UI.openMobileTileSheet()" class="flex-1 py-2 px-2.5 rounded-xl bg-[#0f1b24] border border-[#d4a84f]/35 text-left text-xs text-[#f3e7cf] truncate">
-          🗺️ Toque num terreno
+      <!-- BARRA INFERIOR FIXA (CELULAR) -->
+      <footer class="md:hidden shrink-0 mobile-wood-bar px-3 py-2 flex items-center gap-2 mobile-bottom-bar">
+        <button id="btn-mobile-tile" onclick="UI.openMobileTileSheet()" class="flex-1 py-2 px-2.5 rounded-xl bg-[#24180f] border border-[#c89d54]/55 text-left text-xs text-[#fbf3e2] truncate">
+          🗺️ Toque num hexágono
         </button>
-        <button id="btn-advance-era-mobile" onclick="Game.advanceEra()" class="btn-soft py-2 px-2.5 rounded-xl border-[#d4a853]/50 text-xs font-bold text-[#ecc470] shrink-0">
+        <button id="btn-advance-era-mobile" onclick="Game.advanceEra()" class="hud-bronze-btn py-2 px-2.5 rounded-xl text-xs font-bold shrink-0">
           ⬆️ Era
-        </button>
-        <button id="btn-next-turn-mobile" onclick="Game.nextTurn()" class="btn-gold btn-royal-seal py-2 px-3.5 rounded-xl text-xs shrink-0 relative">
-          <span id="next-turn-years-mobile">⏳ +20 anos</span>
-          <span id="next-turn-alert-mobile" class="hidden royal-seal-dot" title="Invenção ou nova Era disponível!"></span>
         </button>
       </footer>
     </section>
 
     <!-- ================= MODAL: AÇÕES DO TERRENO / MESA DO CONSELHEIRO (CELULAR) ================= -->
-    <div id="mobile-tile-modal" class="hidden fixed inset-0 z-40 bg-black/75 flex items-end justify-center p-2">
-      <div class="counselor-panel counselor-drawer w-full max-w-lg max-h-[82dvh] rounded-2xl p-4 flex flex-col shadow-2xl">
-        <div class="flex items-center justify-between pb-2 mb-2 border-b border-[#d4a84f]/30">
-          <h3 id="mobile-sheet-title" class="font-medieval text-base font-bold text-[#ecc470]">Ações do Terreno</h3>
-          <button onclick="UI.closeModal('mobile-tile-modal')" class="px-2.5 py-1 rounded-lg bg-[#0f1b24] text-[#f3e7cf] text-xs">Fechar ✕</button>
+    <div id="mobile-tile-modal" class="hidden fixed inset-0 z-40 bg-black/65 flex items-end justify-center p-2">
+      <div class="counselor-panel counselor-parchment counselor-drawer relative w-full max-w-lg max-h-[82dvh] rounded-2xl p-4 flex flex-col shadow-2xl">
+        <img src="./assets/selo-cera-vermelho.webp" alt="" aria-hidden="true" class="counselor-wax-seal" decoding="async" onerror="this.style.display='none'" />
+        <div class="flex items-center justify-between pb-2 mb-2 border-b border-[#8c6232]/35 pr-8">
+          <h3 id="mobile-sheet-title" class="font-medieval text-base font-bold counselor-heading">Ações do Terreno</h3>
+          <button onclick="UI.closeModal('mobile-tile-modal')" class="counselor-collapse-btn px-2.5 py-1 text-xs">Fechar ✕</button>
         </div>
         <!-- Abas no Celular -->
         <div class="counselor-tabs grid grid-cols-2 gap-1.5 p-1 rounded-xl mb-2.5 shrink-0">

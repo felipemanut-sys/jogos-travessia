@@ -1,11 +1,11 @@
 /* =========================================================================
    ERA DOS REINOS — CAMADA DE ASSETS (.WEBP POR CIVILIZAÇÃO + FALLBACK SVG)
    =========================================================================
-   Conecta todas as 49 artes .webp oficiais em `./assets/` (capa, 3 brasões,
-   3 maravilhas 16:9, 3 molduras/texturas de interface, 15 terrenos exclusivos
-   por civilização incluindo rio-simples, e 24 sprites de construções por
-   civilização), sempre com fallback imediato para o SVG inline via `onerror`
-   caso qualquer imagem falhe ao carregar.
+   Conecta todas as 53 artes .webp oficiais em `./assets/` (capa, 3 brasões,
+   3 maravilhas 16:9, 7 artes de interface/pergaminho/medalhão, 15 terrenos
+   exclusivos por civilização incluindo rio-simples, e 24 sprites de
+   construções por civilização), sempre com fallback imediato para o SVG
+   inline via `onerror` caso qualquer imagem falhe ao carregar.
    ========================================================================= */
 
 (function (global) {
@@ -39,10 +39,14 @@
   const manifest = {
     // Capa oficial
     cover: './assets/capa-era-dos-reinos.webp',
-    // Molduras e textura medieval da interface
+    // Molduras, textura medieval e tema pergaminho/hexagonal
     'ui-corner-ornament': './assets/ornamento-canto.webp',
     'ui-medieval-frame': './assets/moldura-medieval.webp',
     'ui-table-texture': './assets/textura-mesa.webp',
+    'ui-map-parchment': './assets/fundo-pergaminho-mapa.webp',
+    'ui-counselor-parchment': './assets/pergaminho-conselheiro.webp',
+    'ui-wax-seal': './assets/selo-cera-vermelho.webp',
+    'ui-turn-medallion': './assets/medalhao-turno.webp',
     // Brasões das 3 civilizações
     'emblem-franks': './assets/brasao-franco.webp',
     'emblem-abbasids': './assets/brasao-abassida.webp',
