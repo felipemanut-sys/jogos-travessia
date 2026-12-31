@@ -120,20 +120,27 @@
           <div class="text-xs font-bold uppercase tracking-wider text-[#d4a84f] mb-2 text-center sm:text-left">
             2. Ritmo da Partida (Dificuldade)
           </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div class="diff-grid-3">
             <button id="diff-explorer" onclick="Game.setDifficulty('explorer')" class="text-left p-2.5 rounded-xl border-2 border-[#2e8b6e] bg-[#142b26] transition">
-              <div class="flex items-center justify-between">
-                <span class="font-bold text-sm text-emerald-300">🧭 Explorador</span>
-                <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-900/70 text-emerald-200 font-bold">Recomendado</span>
+              <div class="flex items-center justify-between gap-1">
+                <span class="font-bold text-sm text-emerald-300">🧭 Aprendiz</span>
+                <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-900/70 text-emerald-200 font-bold">Suave</span>
               </div>
-              <p class="text-xs text-[#c8d4df] mt-1">Recursos iniciais generosos, custos mais suaves e eventos mais leves. Ideal para aprender.</p>
+              <p class="text-xs text-[#c8d4df] mt-1">Recursos generosos, manutenção reduzida e crises mais leves. Ideal para aprender.</p>
             </button>
             <button id="diff-strategist" onclick="Game.setDifficulty('strategist')" class="text-left p-2.5 rounded-xl border-2 border-slate-700 bg-[#162633] transition">
-              <div class="flex items-center justify-between">
+              <div class="flex items-center justify-between gap-1">
                 <span class="font-bold text-sm text-[#ecc470]">⚔️ Estrategista</span>
-                <span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-900/60 text-amber-200 font-bold">Desafio</span>
+                <span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-900/60 text-amber-200 font-bold">Equilibrado</span>
               </div>
-              <p class="text-xs text-[#c8d4df] mt-1">Recursos equilibrados e tensões das Cruzadas mais intensas. Desbloqueia medalha exclusiva.</p>
+              <p class="text-xs text-[#c8d4df] mt-1">Manutenção padrão, defesa equilibrada e tensões reais das Cruzadas. Libera medalha.</p>
+            </button>
+            <button id="diff-grandmaster" onclick="Game.setDifficulty('grandmaster')" class="text-left p-2.5 rounded-xl border-2 border-slate-700 bg-[#162633] transition">
+              <div class="flex items-center justify-between gap-1">
+                <span class="font-bold text-sm text-rose-300">👑 Grão-Mestre</span>
+                <span class="text-[10px] px-2 py-0.5 rounded-full bg-rose-900/70 text-rose-200 font-bold">Exigente</span>
+              </div>
+              <p class="text-xs text-[#c8d4df] mt-1">Manutenção rigorosa, maior exigência de Muralhas e dilemas críticos. Para veteranos.</p>
             </button>
           </div>
         </div>

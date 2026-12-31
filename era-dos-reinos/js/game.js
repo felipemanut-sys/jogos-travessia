@@ -275,17 +275,61 @@ const ERA_MISSIONS = {
 const DIFFICULTIES = {
   explorer: {
     id: 'explorer',
-    name: 'Explorador',
+    name: 'Aprendiz',
     startMult: 1.25,
     costMult: 0.85,
-    penaltyMult: 0.65
+    penaltyMult: 0.65,
+    maintenanceMult: 0.5,
+    defenseReqMult: 0.75
   },
   strategist: {
     id: 'strategist',
     name: 'Estrategista',
     startMult: 1.0,
     costMult: 1.0,
-    penaltyMult: 1.0
+    penaltyMult: 1.0,
+    maintenanceMult: 1.0,
+    defenseReqMult: 1.0
+  },
+  grandmaster: {
+    id: 'grandmaster',
+    name: 'Grão-Mestre',
+    startMult: 0.9,
+    costMult: 1.15,
+    penaltyMult: 1.35,
+    maintenanceMult: 1.4,
+    defenseReqMult: 1.3
+  }
+};
+
+const ROYAL_DECREES = {
+  agrarian: {
+    id: 'agrarian',
+    icon: '🌾',
+    name: 'Fomento Agrário',
+    short: '+20% Comida, -10% Ouro',
+    desc: 'Incentiva lavouras e celeiros em todo o reino.'
+  },
+  free_fair: {
+    id: 'free_fair',
+    icon: '🪙',
+    name: 'Feira Franca',
+    short: '+25% Ouro, -2 Defesa',
+    desc: 'Reduz tarifas nas feiras e atrai mercadores.'
+  },
+  patronage: {
+    id: 'patronage',
+    icon: '📜',
+    name: 'Mecenato Imperial',
+    short: '+25% Saber, -2 Ouro/t',
+    desc: 'Financia escribas, astrônomos e bibliotecas.'
+  },
+  border_guard: {
+    id: 'border_guard',
+    icon: '🛡️',
+    name: 'Guarda de Fronteira',
+    short: '+6 Defesa, -2 Comida/t',
+    desc: 'Mantém patrulhas constantes nas muralhas.'
   }
 };
 
@@ -582,21 +626,49 @@ const EVENTS = [
     id: 'severe_drought',
     minEra: 1,
     title: 'Seca Severa',
-    desc: 'Meses sem chuva diminuíram as colheitas da região. O povo pede apoio do governante.',
-    fact: 'Secas prolongadas eram um grande desafio na Idade Média e exigiam bons estoques de grãos e comércio ativo.',
+    desc: 'Meses sem chuva diminuíram as colheitas da região. O povo pede apoio imediato do governante.',
+    fact: 'Secas prolongadas eram um grande desafio na Idade Média e exigiam bons estoques de grãos, canais de irrigação e comércio ativo.',
     choices: [
       {
-        label: 'Distribuir estoques dos celeiros (perde Comida, +10 📜)',
+        label: (s) => `Distribuir estoques dos celeiros (-${Math.round(12 * Game.getDifficultyConfig(s.difficulty).penaltyMult)} 🌾, +8 Relação)`,
         apply: (s) => {
-          const loss = Math.round(12 * DIFFICULTIES[s.difficulty].penaltyMult);
+          const loss = Math.round(12 * Game.getDifficultyConfig(s.difficulty).penaltyMult);
           s.resources.food = Math.max(0, s.resources.food - loss);
-          s.resources.knowledge += 10;
-          return `Você abriu os celeiros (-${loss} 🌾) e manteve o povo seguro e unido.`;
+          Game.changeAllRelations(8);
+          return `Você abriu os celeiros (-${loss} 🌾) e manteve o povo unido e respeitado.`;
         }
       },
       {
-        label: 'Comprar grãos de vizinhos (-12 🪙, +16 🌾)',
-        apply: (s) => { s.resources.gold = Math.max(0, s.resources.gold - 12); s.resources.food += 16; return 'As caravanas trouxeram alimento a tempo de salvar a vila!'; }
+        label: (s) => {
+          const goldCost = Math.round(12 * Game.getDifficultyConfig(s.difficulty).costMult);
+          return `Comprar grãos de vizinhos (-${goldCost} 🪙, +18 🌾)`;
+        },
+        apply: (s) => {
+          const goldCost = Math.round(12 * Game.getDifficultyConfig(s.difficulty).costMult);
+          if (s.resources.gold >= goldCost) {
+            s.resources.gold -= goldCost;
+            s.resources.food += 18;
+            return `As caravanas trouxeram alimento a tempo (-${goldCost} 🪙, +18 🌾)!`;
+          }
+          const loss = Math.round(10 * Game.getDifficultyConfig(s.difficulty).penaltyMult);
+          s.resources.food = Math.max(0, s.resources.food - loss);
+          return `Faltou Ouro para importar grãos! A seca reduziu os estoques (-${loss} 🌾).`;
+        }
+      },
+      {
+        label: 'Aplicar técnicas hidráulicas de irrigação (usa 10 📜 → +14 🌾 e +10 🪙)',
+        apply: (s) => {
+          if (s.resources.knowledge >= 10) {
+            s.resources.knowledge -= 10;
+            s.resources.food += 14;
+            s.resources.gold += 10;
+            return 'Seus engenheiros abriram canais de irrigação, transformando a seca em safra (+14 🌾, +10 🪙)!';
+          }
+          s.resources.knowledge += 6;
+          const loss = Math.round(8 * Game.getDifficultyConfig(s.difficulty).penaltyMult);
+          s.resources.food = Math.max(0, s.resources.food - loss);
+          return `Faltava Saber (10 📜) para concluir os canais (-${loss} 🌾), mas os estudos renderam +6 📜.`;
+        }
       }
     ]
   },
@@ -652,6 +724,55 @@ const EVENTS = [
     ]
   },
   {
+    id: 'frontier_raiders',
+    minEra: 2,
+    title: 'Salteadores nas Rotas Comerciais',
+    desc: 'Bandos armados ameaçam interceptar mercadores e cobradores de impostos na fronteira do reino.',
+    fact: 'A segurança das estradas medievais dependia de guarnições nas muralhas, acordos locais ou escoltas pagas pelos mercadores.',
+    choices: [
+      {
+        label: (s) => `Repelir com as Muralhas e Guarnição (exige ${Game.getScaledDefenseReq(16)} 🛡️ → +18 🪙 e +8 🪵)`,
+        apply: (s) => {
+          const req = Game.getScaledDefenseReq(16);
+          if (Game.getTotalDefense() >= req) {
+            s.resources.gold += 18;
+            s.resources.wood += 8;
+            return `Guarnições firmes (${Game.getTotalDefense()}/${req} 🛡️) expulsaram os salteadores e recuperaram cargas (+18 🪙, +8 🪵)!`;
+          }
+          const loss = Math.round(14 * Game.getDifficultyConfig(s.difficulty).penaltyMult);
+          s.resources.gold = Math.max(0, s.resources.gold - loss);
+          s.bonusDefense += 3;
+          return `Defesa insuficiente (${Game.getTotalDefense()}/${req} 🛡️): perdemos ${loss} 🪙, mas reforçamos a patrulha (+3 🛡️).`;
+        }
+      },
+      {
+        label: (s) => {
+          const bribe = Math.round(14 * Game.getDifficultyConfig(s.difficulty).costMult);
+          return `Pagar salvo-conduto para evitar saques (-${bribe} 🪙, protege estoques)`;
+        },
+        apply: (s) => {
+          const bribe = Math.round(14 * Game.getDifficultyConfig(s.difficulty).costMult);
+          s.resources.gold = Math.max(0, s.resources.gold - bribe);
+          return `O acordo custou ${bribe} 🪙, mas manteve os mercadores a salvo sem perdas de suprimentos.`;
+        }
+      },
+      {
+        label: 'Traçar rotas alternativas com cartógrafos (usa 12 📜 → +16 🪙 e +10 Relação)',
+        apply: (s) => {
+          if (s.resources.knowledge >= 12) {
+            s.resources.knowledge -= 12;
+            s.resources.gold += 16;
+            Game.changeAllRelations(10);
+            return 'Novas cartas geográficas desviaram os bandos e abriram rotas mais lucrativas (+16 🪙, +10 Relação)!';
+          }
+          const loss = Math.round(10 * Game.getDifficultyConfig(s.difficulty).penaltyMult);
+          s.resources.food = Math.max(0, s.resources.food - loss);
+          return `Sem 12 📜 para mapear rotas seguras, um comboio atrasou (-${loss} 🌾).`;
+        }
+      }
+    ]
+  },
+  {
     id: 'schism_dialogue',
     minEra: 2,
     title: 'Cisma e Diálogo (1054)',
@@ -676,29 +797,47 @@ const EVENTS = [
     fact: 'Em 1095, o Concílio de Clermont deu início às Cruzadas, um período de conflitos, mas também de intenso contato entre Europa e Oriente.',
     choices: [
       {
-        label: 'Reforçar muralhas e proteger a cidade (usa 🛡️ Defesa)',
+        label: (s) => `Manter fronteira firme com Muralhas (exige ${Game.getScaledDefenseReq(18)} 🛡️ ou Aliança → +14 🪨, +12 📜)`,
         apply: (s) => {
           const def = Game.getTotalDefense();
-          const req = s.difficulty === 'strategist' ? 18 : 12;
+          const req = Game.getScaledDefenseReq(18);
           if (def >= req || Game.hasAnyAlliance()) {
-            s.resources.stone += 12;
-            s.resources.knowledge += 10;
-            return 'Sua Defesa e acordos protegeram a população com firmeza! (+12 🪨, +10 📜)';
+            s.resources.stone += 14;
+            s.resources.knowledge += 12;
+            return `Sua Defesa (${def}/${req} 🛡️) e acordos protegeram o reino sem perdas (+14 🪨, +12 📜)!`;
           } else {
-            const loss = Math.round(14 * DIFFICULTIES[s.difficulty].penaltyMult);
+            const loss = Math.round(14 * Game.getDifficultyConfig(s.difficulty).penaltyMult);
             s.resources.food = Math.max(0, s.resources.food - loss);
             s.bonusDefense += 4;
-            return `A tensão exigiu suprimentos extras (-${loss} 🌾), mas suas muralhas foram reforçadas (+4 🛡️).`;
+            return `Defesa abaixo de ${req} 🛡️ exigiu suprimentos extras (-${loss} 🌾), mas reforçou as muralhas (+4 🛡️).`;
           }
         }
       },
       {
-        label: 'Proteger rotas de paz e abrigo para viajantes (-10 🌾, +12 Relação, +14 📜)',
-        apply: (s) => { s.resources.food = Math.max(0, s.resources.food - 10); Game.changeAllRelations(12); s.resources.knowledge += 14; return 'Sua postura diplomática garantiu abrigo e reduziu tensões.'; }
+        label: (s) => {
+          const cost = Math.round(16 * Game.getDifficultyConfig(s.difficulty).costMult);
+          return `Apaziguar expedições com tributo e salvo-conduto (-${cost} 🪙, +14 Relação)`;
+        },
+        apply: (s) => {
+          const cost = Math.round(16 * Game.getDifficultyConfig(s.difficulty).costMult);
+          s.resources.gold = Math.max(0, s.resources.gold - cost);
+          Game.changeAllRelations(14);
+          return `O acordo diplomático custou ${cost} 🪙 e evitou confrontos nas fronteiras (+14 Relação).`;
+        }
       },
       {
-        label: 'Enviar escolta comercial (+6 🛡️, +8 🪙)',
-        apply: (s) => { s.bonusDefense += 6; s.resources.gold += 8; return 'As estradas permaneceram seguras para os mercadores.'; }
+        label: 'Mediação cultural de sábios e tradutores (usa 14 📜 → +20 🪙, +12 Relação)',
+        apply: (s) => {
+          if (s.resources.knowledge >= 14) {
+            s.resources.knowledge -= 14;
+            s.resources.gold += 20;
+            Game.changeAllRelations(12);
+            return 'Seus sábios transformaram a tensão em intercâmbio comercial seguro (+20 🪙, +12 Relação)!';
+          }
+          s.resources.food = Math.max(0, s.resources.food - 10);
+          s.resources.knowledge += 10;
+          return 'Faltou Saber (14 📜) para mediar toda a expedição (-10 🌾), mas você reuniu relatos (+10 📜).';
+        }
       }
     ]
   },
@@ -710,24 +849,48 @@ const EVENTS = [
     fact: 'Muralhas bem planejadas e estoques de água e grãos eram decisivos para resistir a cercos na Idade Média.',
     choices: [
       {
-        label: 'Defender com a força das Muralhas (usa 🛡️ Defesa)',
+        label: (s) => `Defender com a força das Muralhas (exige ${Game.getScaledDefenseReq(20)} 🛡️ ou Aliança → +20 🪙, +12 🪨)`,
         apply: (s) => {
           const def = Game.getTotalDefense();
-          if (def >= 20 || Game.hasAnyAlliance()) {
-            s.resources.gold += 18;
-            s.resources.stone += 10;
-            return 'Suas muralhas inabaláveis evitaram o cerco e renderam respeito! (+18 🪙, +10 🪨)';
+          const req = Game.getScaledDefenseReq(20);
+          if (def >= req || Game.hasAnyAlliance()) {
+            s.resources.gold += 20;
+            s.resources.stone += 12;
+            return `Suas muralhas inabaláveis (${def}/${req} 🛡️) repeliram o cerco sem perdas (+20 🪙, +12 🪨)!`;
           } else {
-            const loss = Math.round(12 * DIFFICULTIES[s.difficulty].penaltyMult);
+            const loss = Math.round(14 * Game.getDifficultyConfig(s.difficulty).penaltyMult);
             s.resources.wood = Math.max(0, s.resources.wood - loss);
             s.bonusDefense += 4;
-            return `Você improvisou defesas (-${loss} 🪵) e reforçou a guarnição (+4 🛡️).`;
+            return `Defesa abaixo de ${req} 🛡️: você improvisou barreiras (-${loss} 🪵) e reforçou a guarnição (+4 🛡️).`;
           }
         }
       },
       {
-        label: 'Negociar trégua com suprimentos (-10 🪙, +10 Relação, +4 🛡️)',
-        apply: (s) => { s.resources.gold = Math.max(0, s.resources.gold - 10); Game.changeAllRelations(10); s.bonusDefense += 4; return 'A diplomacia evitou perdas e garantiu calma na fronteira.'; }
+        label: (s) => {
+          const cost = Math.round(14 * Game.getDifficultyConfig(s.difficulty).costMult);
+          return `Pagar resgate diplomático para encerrar o cerco (-${cost} 🪙, +10 Relação, +4 🛡️)`;
+        },
+        apply: (s) => {
+          const cost = Math.round(14 * Game.getDifficultyConfig(s.difficulty).costMult);
+          s.resources.gold = Math.max(0, s.resources.gold - cost);
+          Game.changeAllRelations(10);
+          s.bonusDefense += 4;
+          return `O acordo (-${cost} 🪙) evitou o confronto e reforçou a guarda (+4 🛡️).`;
+        }
+      },
+      {
+        label: 'Aplicar engenharia defensiva e contraminas (usa 12 📜 → +8 🛡️ e +14 🪨)',
+        apply: (s) => {
+          if (s.resources.knowledge >= 12) {
+            s.resources.knowledge -= 12;
+            s.bonusDefense += 8;
+            s.resources.stone += 14;
+            return 'A engenharia de cerco transformou a crise em fortaleza (+8 🛡️, +14 🪨)!';
+          }
+          const loss = Math.round(10 * Game.getDifficultyConfig(s.difficulty).penaltyMult);
+          s.resources.wood = Math.max(0, s.resources.wood - loss);
+          return `Sem 12 📜 para a engenharia completa, os reparos consumiram ${loss} 🪵.`;
+        }
       }
     ]
   },
@@ -795,7 +958,7 @@ const EVENTS = [
       {
         label: 'Financiar escolas e copistas (-10 🪙, +20 📜, +6 Relação)',
         apply: (s) => {
-          const cost = Math.max(6, Math.round(10 * DIFFICULTIES[s.difficulty].costMult));
+          const cost = Math.max(6, Math.round(10 * Game.getDifficultyConfig(s.difficulty).costMult));
           s.resources.gold = Math.max(0, s.resources.gold - cost);
           s.resources.knowledge += 20;
           Game.changeAllRelations(6);
@@ -805,7 +968,7 @@ const EVENTS = [
       {
         label: 'Apoiar os mosteiros com mantimentos (-8 🌾, +14 📜)',
         apply: (s) => {
-          const cost = Math.max(5, Math.round(8 * DIFFICULTIES[s.difficulty].costMult));
+          const cost = Math.max(5, Math.round(8 * Game.getDifficultyConfig(s.difficulty).costMult));
           s.resources.food = Math.max(0, s.resources.food - cost);
           s.resources.knowledge += 14;
           return `Os monges copiaram novos livros para o reino (-${cost} 🌾, +14 📜).`;
@@ -825,7 +988,7 @@ const EVENTS = [
       {
         label: 'Garantir escolta e pousadas (-10 🪵, +24 🪙, +8 Relação)',
         apply: (s) => {
-          const cost = Math.max(6, Math.round(10 * DIFFICULTIES[s.difficulty].costMult));
+          const cost = Math.max(6, Math.round(10 * Game.getDifficultyConfig(s.difficulty).costMult));
           s.resources.wood = Math.max(0, s.resources.wood - cost);
           s.resources.gold += 24;
           Game.changeAllRelations(8);
@@ -854,7 +1017,7 @@ const EVENTS = [
       {
         label: 'Patrocinar toda a equipe de tradução (-10 🪙, +24 📜)',
         apply: (s) => {
-          const cost = Math.max(6, Math.round(10 * DIFFICULTIES[s.difficulty].costMult));
+          const cost = Math.max(6, Math.round(10 * Game.getDifficultyConfig(s.difficulty).costMult));
           s.resources.gold = Math.max(0, s.resources.gold - cost);
           s.resources.knowledge += 24;
           return `Novos tratados de medicina e matemática foram concluídos (+24 📜)!`;
@@ -882,7 +1045,7 @@ const EVENTS = [
       {
         label: 'Construir os instrumentos de precisão (-12 🪨, +22 📜, +12 🪙)',
         apply: (s) => {
-          const cost = Math.max(7, Math.round(12 * DIFFICULTIES[s.difficulty].costMult));
+          const cost = Math.max(7, Math.round(12 * Game.getDifficultyConfig(s.difficulty).costMult));
           s.resources.stone = Math.max(0, s.resources.stone - cost);
           s.resources.knowledge += 22;
           s.resources.gold += 12;
@@ -911,7 +1074,7 @@ const EVENTS = [
       {
         label: 'Vender o lote nos portos do Bósforo (+26 🪙, -6 🪵)',
         apply: (s) => {
-          const cost = Math.max(4, Math.round(6 * DIFFICULTIES[s.difficulty].costMult));
+          const cost = Math.max(4, Math.round(6 * Game.getDifficultyConfig(s.difficulty).costMult));
           s.resources.wood = Math.max(0, s.resources.wood - cost);
           s.resources.gold += 26;
           return `A seda púrpura rendeu alto lucro nos mercados (+26 🪙)!`;
@@ -939,7 +1102,7 @@ const EVENTS = [
       {
         label: 'Publicar os novos códigos em todo o império (-10 🪙, +18 📜, +6 🛡️)',
         apply: (s) => {
-          const cost = Math.max(6, Math.round(10 * DIFFICULTIES[s.difficulty].costMult));
+          const cost = Math.max(6, Math.round(10 * Game.getDifficultyConfig(s.difficulty).costMult));
           s.resources.gold = Math.max(0, s.resources.gold - cost);
           s.resources.knowledge += 18;
           s.bonusDefense += 6;
@@ -1161,7 +1324,9 @@ const Medals = {
     if (lv2Count >= 4) this.unlock('master_architect');
     if (state.won) {
       this.unlock('wonder_builder');
-      if (state.difficulty === 'strategist') this.unlock('sovereign_strategist');
+      if (state.difficulty === 'strategist' || state.difficulty === 'grandmaster') {
+        this.unlock('sovereign_strategist');
+      }
     }
   }
 };
@@ -1174,6 +1339,36 @@ const Game = {
     UI.updateMedalCount();
     UI.updateCodexCount();
     this.initCloudSync();
+  },
+
+  getDifficultyConfig(diffId) {
+    return DIFFICULTIES[diffId] || DIFFICULTIES.explorer;
+  },
+
+  getScaledDefenseReq(baseReq) {
+    const cfg = this.getDifficultyConfig(state && state.difficulty);
+    return Math.max(6, Math.round(baseReq * (cfg.defenseReqMult || 1.0)));
+  },
+
+  ensureStateDefaults(targetState) {
+    const s = targetState || state;
+    if (!s) return s;
+    if (!s.mode) s.mode = 'classic';
+    if (!s.difficulty || !DIFFICULTIES[s.difficulty]) s.difficulty = 'explorer';
+    if (s.activeDecree === undefined || (s.activeDecree !== null && !ROYAL_DECREES[s.activeDecree])) {
+      s.activeDecree = null;
+    }
+    if (!Number.isFinite(s.decreeCooldown) || s.decreeCooldown < 0) {
+      s.decreeCooldown = 0;
+    }
+    if (typeof s.supplyCrisis !== 'boolean') {
+      s.supplyCrisis = false;
+    }
+    if (!Array.isArray(s.completedMissions)) s.completedMissions = [];
+    if (!Array.isArray(s.techs)) s.techs = [];
+    if (!Array.isArray(s.caravans)) s.caravans = [];
+    if (!s.diplomacy || typeof s.diplomacy !== 'object') s.diplomacy = {};
+    return s;
   },
 
   setMode(modeId) {
@@ -1224,16 +1419,20 @@ const Game = {
   },
 
   setDifficulty(diffId) {
-    selectedDifficulty = diffId;
+    selectedDifficulty = DIFFICULTIES[diffId] ? diffId : 'explorer';
     const expBtn = document.getElementById('diff-explorer');
     const strBtn = document.getElementById('diff-strategist');
-    if (diffId === 'explorer') {
-      expBtn.className = 'text-left p-2.5 rounded-xl border-2 border-[#2e8b6e] bg-[#142b26] transition';
-      strBtn.className = 'text-left p-2.5 rounded-xl border-2 border-slate-700 bg-[#162633] transition';
-    } else {
-      expBtn.className = 'text-left p-2.5 rounded-xl border-2 border-slate-700 bg-[#162633] transition';
-      strBtn.className = 'text-left p-2.5 rounded-xl border-2 border-[#d4a853] bg-[#2a2318] transition';
-    }
+    const gmBtn = document.getElementById('diff-grandmaster');
+    const idleCls = 'text-left p-2.5 rounded-xl border-2 border-slate-700 bg-[#162633] transition';
+    if (expBtn) expBtn.className = selectedDifficulty === 'explorer'
+      ? 'text-left p-2.5 rounded-xl border-2 border-[#2e8b6e] bg-[#142b26] transition'
+      : idleCls;
+    if (strBtn) strBtn.className = selectedDifficulty === 'strategist'
+      ? 'text-left p-2.5 rounded-xl border-2 border-[#d4a853] bg-[#2a2318] transition'
+      : idleCls;
+    if (gmBtn) gmBtn.className = selectedDifficulty === 'grandmaster'
+      ? 'text-left p-2.5 rounded-xl border-2 border-[#b84a54] bg-[#2c171b] transition'
+      : idleCls;
   },
 
   checkSavedGame() {
@@ -1243,7 +1442,7 @@ const Game = {
         const saved = JSON.parse(raw);
         if (saved && saved.civId && CIVILIZATIONS[saved.civId]) {
           const civ = CIVILIZATIONS[saved.civId];
-          const diff = DIFFICULTIES[saved.difficulty || 'explorer'];
+          const diff = this.getDifficultyConfig(saved.difficulty);
           const isCrusade = saved.mode === 'crusade15';
           const modeTag = isCrusade ? ' • Desafio 15t' : '';
           document.getElementById('continue-info').textContent =
@@ -1278,8 +1477,7 @@ const Game = {
     try {
       const raw = SafeStorage.get(SAVE_KEY);
       if (!raw) return;
-      state = JSON.parse(raw);
-      if (!state.mode) state.mode = 'classic';
+      state = this.ensureStateDefaults(JSON.parse(raw));
       Sound.play('click');
       this.enterGameScreen();
     } catch (e) {
@@ -1352,7 +1550,7 @@ const Game = {
 
   scaleCost(cost) {
     if (!cost) return null;
-    const mult = DIFFICULTIES[state.difficulty].costMult;
+    const mult = this.getDifficultyConfig(state && state.difficulty).costMult;
     const scaled = {};
     Object.entries(cost).forEach(([k, v]) => {
       scaled[k] = Math.max(4, Math.round(v * mult));
@@ -1362,7 +1560,7 @@ const Game = {
 
   startNewGame(civId) {
     const civ = CIVILIZATIONS[civId];
-    const diff = DIFFICULTIES[selectedDifficulty];
+    const diff = this.getDifficultyConfig(selectedDifficulty);
     const m = diff.startMult;
     const isCrusade = selectedMode === 'crusade15';
     Sound.play('era');
@@ -1371,7 +1569,7 @@ const Game = {
     Object.keys(CIVILIZATIONS).forEach((id) => {
       if (id !== civId) {
         diplomacy[id] = {
-          relation: selectedDifficulty === 'explorer' ? 50 : 40,
+          relation: selectedDifficulty === 'explorer' ? 50 : (selectedDifficulty === 'grandmaster' ? 35 : 40),
           allied: false
         };
       }
@@ -1380,7 +1578,7 @@ const Game = {
     state = {
       civId,
       mode: isCrusade ? 'crusade15' : 'classic',
-      difficulty: selectedDifficulty,
+      difficulty: diff.id,
       year: isCrusade ? 1095 : 780,
       turn: 1,
       era: isCrusade ? 2 : 1,
@@ -1401,6 +1599,9 @@ const Game = {
             knowledge: Math.round(8 * m)
           },
       bonusDefense: (civId === 'franks' ? 8 : 4) + (isCrusade ? 4 : 0),
+      activeDecree: null,
+      decreeCooldown: 0,
+      supplyCrisis: false,
       techs: [],
       usedEvents: [],
       turnsSinceEvent: isCrusade ? 1 : 0,
@@ -1545,20 +1746,63 @@ const Game = {
   },
 
   getTotalDefense() {
+    this.ensureStateDefaults();
     let def = state.bonusDefense || 0;
     const wallTechBonus = state.techs.includes('wall_eng') ? 4 : 0;
     state.tiles.forEach((t) => {
       if (t.revealed && t.building === 'defense') {
-        def += (8 * (t.level >= 2 ? 2 : 1)) + (t.terrain === 'mountain' ? 2 : 0) + wallTechBonus;
+        const adj = this.getAdjacencyBonus(t.index, 'defense');
+        def += (8 * (t.level >= 2 ? 2 : 1)) + (t.terrain === 'mountain' ? 2 : 0) + wallTechBonus + (adj.defense || 0);
       }
     });
-    Object.values(state.diplomacy).forEach((d) => {
+    Object.values(state.diplomacy || {}).forEach((d) => {
       if (d.allied) def += 5;
     });
     if (state.civId === 'byzantines') {
       def = Math.round(def * 1.2);
     }
-    return def;
+    if (state.activeDecree === 'free_fair') def -= 2;
+    if (state.activeDecree === 'border_guard') def += 6;
+    return Math.max(0, def);
+  },
+
+  setDecree(decreeId) {
+    this.ensureStateDefaults();
+    if (decreeId && !ROYAL_DECREES[decreeId]) return;
+    if ((state.decreeCooldown || 0) > 0) {
+      UI.toast(`⏳ Aguarde ${state.decreeCooldown} turno(s) para alterar o Decreto Real.`);
+      return;
+    }
+    if (state.activeDecree === decreeId) {
+      const old = ROYAL_DECREES[decreeId];
+      state.activeDecree = null;
+      state.decreeCooldown = 3;
+      state.journal.unshift({
+        year: state.year,
+        type: 'milestone',
+        title: `Decreto Revogado: ${old.name}`,
+        text: `O Decreto Real "${old.name}" foi encerrado. Novo decreto disponível em 3 turnos.`
+      });
+      Sound.play('click');
+      UI.toast(`📜 Decreto "${old.name}" revogado (recarga de 3 turnos).`);
+    } else {
+      const dec = ROYAL_DECREES[decreeId];
+      state.activeDecree = decreeId;
+      state.decreeCooldown = 3;
+      state.journal.unshift({
+        year: state.year,
+        type: 'milestone',
+        title: `Decreto Real: ${dec.name}`,
+        text: `Promulgado o decreto "${dec.name}" (${dec.short}). Próxima troca liberada em 3 turnos.`
+      });
+      Sound.play('pact');
+      UI.toast(`👑 Decreto ativo: ${dec.name} (${dec.short})!`);
+    }
+    this.checkEraMissions();
+    Medals.checkAll();
+    if (this.checkCrusadeStatus(false)) return;
+    this.save();
+    UI.renderAll();
   },
 
   hasAnyAlliance() {
@@ -1805,43 +2049,171 @@ const Game = {
     return scores[0];
   },
 
-  // ---------- PRODUÇÃO E CONSTRUÇÕES ----------
-  getTileYield(tile) {
-    const y = { food: 0, wood: 0, stone: 0, gold: 0, knowledge: 0 };
-    if (!tile.revealed) return y;
+  // ---------- PRODUÇÃO, SINERGIAS HEXAGONAIS E MANUTENÇÃO ----------
+  getAdjacencyBonus(tileIndex, buildingId) {
+    const bonus = { food: 0, wood: 0, stone: 0, gold: 0, knowledge: 0, defense: 0, reasons: [] };
+    if (!state || !Array.isArray(state.tiles) || !buildingId) return bonus;
+    const neighborIds = this.getNeighbors(tileIndex);
+    const neighbors = neighborIds
+      .map(idx => state.tiles[idx])
+      .filter(n => n && n.revealed);
+
+    if (buildingId === 'farm') {
+      if (neighbors.some(n => n.terrain === 'river')) {
+        bonus.food += 1;
+        bonus.reasons.push('+1 🌾 (vizinha de Rio)');
+      }
+      if (neighbors.some(n => n.building === 'farm')) {
+        bonus.food += 1;
+        bonus.reasons.push('+1 🌾 (vizinha de Fazenda)');
+      }
+    } else if (buildingId === 'lumber') {
+      if (neighbors.some(n => n.terrain === 'forest')) {
+        bonus.wood += 1;
+        bonus.reasons.push('+1 🪵 (vizinha de Floresta)');
+      }
+      if (neighbors.some(n => n.building === 'farm' || n.building === 'quarry')) {
+        bonus.wood += 1;
+        bonus.reasons.push('+1 🪵 (vizinha de Fazenda/Pedreira)');
+      }
+    } else if (buildingId === 'quarry') {
+      if (neighbors.some(n => n.terrain === 'mountain')) {
+        bonus.stone += 1;
+        bonus.reasons.push('+1 🪨 (vizinha de Montanha)');
+      }
+      if (neighbors.some(n => n.building === 'defense')) {
+        bonus.stone += 1;
+        bonus.reasons.push('+1 🪨 (vizinha de Muralha)');
+      }
+    } else if (buildingId === 'market') {
+      let goldGain = 0;
+      if (neighbors.some(n => n.isCityCenter)) {
+        goldGain += 2;
+        bonus.reasons.push('+2 🪙 (vizinho da Capital)');
+      }
+      const tradeNeighbors = neighbors.filter(
+        n => n.building === 'market' || n.building === 'farm' || n.building === 'lumber'
+      ).length;
+      if (tradeNeighbors > 0) {
+        goldGain += tradeNeighbors;
+        bonus.reasons.push(`+${tradeNeighbors} 🪙 (${tradeNeighbors} obra${tradeNeighbors > 1 ? 's' : ''} comercial/rural)`);
+      }
+      if (goldGain > 4) {
+        goldGain = 4;
+        bonus.reasons = ['+4 🪙 (teto de sinergia comercial)'];
+      }
+      bonus.gold = goldGain;
+    } else if (buildingId === 'scholar') {
+      if (neighbors.some(n => n.isCityCenter || n.building === 'market')) {
+        bonus.knowledge += 2;
+        bonus.reasons.push('+2 📜 (vizinha de Capital/Mercado)');
+      }
+      if (neighbors.some(n => n.building === 'scholar')) {
+        bonus.knowledge += 1;
+        bonus.reasons.push('+1 📜 (vizinha de Biblioteca)');
+      }
+    } else if (buildingId === 'defense') {
+      const defNeighbors = neighbors.filter(n => n.isCityCenter || n.building === 'defense').length;
+      if (defNeighbors > 0) {
+        bonus.defense = defNeighbors * 2;
+        bonus.reasons.push(`+${bonus.defense} 🛡️ (linha defensiva: ${defNeighbors} vizinho${defNeighbors > 1 ? 's' : ''})`);
+      }
+    }
+
+    return bonus;
+  },
+
+  getTileMaintenanceRaw(tile) {
+    const m = { food: 0, gold: 0 };
+    if (!tile || !tile.revealed || !tile.building) return m;
+    if (tile.level >= 2) m.food += 1;
+    if (tile.building === 'scholar') m.gold += 1;
+    if (tile.building === 'defense') m.food += 1;
+    return m;
+  },
+
+  getTotalMaintenance() {
+    this.ensureStateDefaults();
+    const raw = { food: 0, gold: 0 };
+    state.tiles.forEach((t) => {
+      const m = this.getTileMaintenanceRaw(t);
+      raw.food += m.food;
+      raw.gold += m.gold;
+    });
+    const mult = this.getDifficultyConfig(state.difficulty).maintenanceMult || 1.0;
+    const scaleUpkeep = (val) => {
+      if (val <= 0) return 0;
+      if (mult < 1) return Math.floor(val * mult);
+      if (mult > 1) return Math.ceil(val * mult);
+      return val;
+    };
+    return {
+      food: scaleUpkeep(raw.food),
+      gold: scaleUpkeep(raw.gold),
+      rawFood: raw.food,
+      rawGold: raw.gold
+    };
+  },
+
+  getTileYieldBreakdown(tile) {
+    const empty = () => ({ food: 0, wood: 0, stone: 0, gold: 0, knowledge: 0 });
+    const base = empty();
+    const terrain = empty();
+    const tech = empty();
+    const adjacency = empty();
+    const total = empty();
+    if (!tile || !tile.revealed) return { base, terrain, tech, adjacency, total };
 
     if (tile.isCityCenter) {
-      y.food += 4;
-      y.wood += 3;
-      y.gold += 3 + state.era;
-      y.knowledge += 2;
-      return y;
+      base.food = 4;
+      base.wood = 3;
+      base.gold = 3 + state.era;
+      base.knowledge = 2;
+      Object.assign(total, base);
+      return { base, terrain, tech, adjacency, total };
     }
-    if (!tile.building || tile.building === 'defense') return y;
+    if (!tile.building || tile.building === 'defense') {
+      return { base, terrain, tech, adjacency, total };
+    }
 
     const b = BUILDINGS[tile.building];
     const mult = tile.level >= 2 ? 2 : 1;
     Object.entries(b.baseYield).forEach(([k, v]) => {
-      if (k !== 'defense') y[k] = (y[k] || 0) + v * mult;
+      if (k !== 'defense') base[k] = (base[k] || 0) + v * mult;
     });
 
-    if (tile.building === 'farm' && tile.terrain === 'plains') y.food += 2;
-    if (tile.building === 'farm' && tile.terrain === 'river') y.food += 3;
-    if (tile.building === 'lumber' && tile.terrain === 'forest') y.wood += 2;
-    if (tile.building === 'quarry' && tile.terrain === 'mountain') y.stone += 2;
-    if (tile.building === 'market' && tile.terrain === 'river') y.gold += 2;
+    if (tile.building === 'farm' && tile.terrain === 'plains') terrain.food += 2;
+    if (tile.building === 'farm' && tile.terrain === 'river') terrain.food += 3;
+    if (tile.building === 'lumber' && tile.terrain === 'forest') terrain.wood += 2;
+    if (tile.building === 'quarry' && tile.terrain === 'mountain') terrain.stone += 2;
+    if (tile.building === 'market' && tile.terrain === 'river') terrain.gold += 2;
 
-    if (state.techs.includes('heavy_plow') && tile.building === 'farm') y.food += 2;
-    if (state.techs.includes('watermill') && tile.building === 'farm' && tile.terrain === 'river') y.food += 2;
-    if (state.techs.includes('watermill') && tile.building === 'lumber') y.wood += 2;
-    if (state.techs.includes('paper') && tile.building === 'scholar') y.knowledge += 2;
+    if (state.techs.includes('heavy_plow') && tile.building === 'farm') tech.food += 2;
+    if (state.techs.includes('watermill') && tile.building === 'farm' && tile.terrain === 'river') tech.food += 2;
+    if (state.techs.includes('watermill') && tile.building === 'lumber') tech.wood += 2;
+    if (state.techs.includes('paper') && tile.building === 'scholar') tech.knowledge += 2;
+
+    const adj = this.getAdjacencyBonus(tile.index, tile.building);
+    adjacency.food = adj.food;
+    adjacency.wood = adj.wood;
+    adjacency.stone = adj.stone;
+    adjacency.gold = adj.gold;
+    adjacency.knowledge = adj.knowledge;
+
+    ['food', 'wood', 'stone', 'gold', 'knowledge'].forEach((k) => {
+      total[k] = base[k] + terrain[k] + tech[k] + adjacency[k];
+    });
 
     // Bônus das civilizações
-    if (state.civId === 'franks' && tile.building === 'farm') y.food = Math.round(y.food * 1.2);
-    if (state.civId === 'abbasids' && tile.building === 'scholar') y.knowledge = Math.round(y.knowledge * 1.25);
-    if (state.civId === 'byzantines' && tile.building === 'market') y.gold = Math.round(y.gold * 1.25);
+    if (state.civId === 'franks' && tile.building === 'farm') total.food = Math.round(total.food * 1.2);
+    if (state.civId === 'abbasids' && tile.building === 'scholar') total.knowledge = Math.round(total.knowledge * 1.25);
+    if (state.civId === 'byzantines' && tile.building === 'market') total.gold = Math.round(total.gold * 1.25);
 
-    return y;
+    return { base, terrain, tech, adjacency, adjReasons: adj.reasons, total };
+  },
+
+  getTileYield(tile) {
+    return this.getTileYieldBreakdown(tile).total;
   },
 
   getTechCost(tech) {
@@ -1861,13 +2233,51 @@ const Game = {
     return base;
   },
 
-  getTotalTurnIncome() {
-    const total = { food: 0, wood: 0, stone: 0, gold: 0, knowledge: 0 };
-    state.tiles.forEach(t => {
+  getTotalTurnIncomeBreakdown() {
+    this.ensureStateDefaults();
+    const gross = { food: 0, wood: 0, stone: 0, gold: 0, knowledge: 0 };
+    state.tiles.forEach((t) => {
       const y = this.getTileYield(t);
-      Object.keys(total).forEach(k => total[k] += y[k]);
+      Object.keys(gross).forEach((k) => { gross[k] += y[k]; });
     });
-    return total;
+
+    // Efeitos percentuais do Decreto Real ativo
+    const decreeMod = { food: 0, wood: 0, stone: 0, gold: 0, knowledge: 0 };
+    if (state.activeDecree === 'agrarian') {
+      decreeMod.food += Math.round(gross.food * 0.2);
+      decreeMod.gold -= Math.round(gross.gold * 0.1);
+    } else if (state.activeDecree === 'free_fair') {
+      decreeMod.gold += Math.round(gross.gold * 0.25);
+    } else if (state.activeDecree === 'patronage') {
+      decreeMod.knowledge += Math.round(gross.knowledge * 0.25);
+    }
+
+    // Penalidade de Crise de Abastecimento (-25% Ouro e Saber)
+    const crisisMod = { food: 0, wood: 0, stone: 0, gold: 0, knowledge: 0 };
+    if (state.supplyCrisis) {
+      crisisMod.gold = -Math.round(Math.max(0, gross.gold + decreeMod.gold) * 0.25);
+      crisisMod.knowledge = -Math.round(Math.max(0, gross.knowledge + decreeMod.knowledge) * 0.25);
+    }
+
+    // Manutenção de estruturas + custo fixo do Decreto Real
+    const maintenance = this.getTotalMaintenance();
+    const decreeUpkeep = { food: 0, gold: 0 };
+    if (state.activeDecree === 'patronage') decreeUpkeep.gold = 2;
+    if (state.activeDecree === 'border_guard') decreeUpkeep.food = 2;
+
+    const net = {
+      food: gross.food + decreeMod.food - maintenance.food - decreeUpkeep.food,
+      wood: gross.wood + decreeMod.wood,
+      stone: gross.stone + decreeMod.stone,
+      gold: gross.gold + decreeMod.gold + crisisMod.gold - maintenance.gold - decreeUpkeep.gold,
+      knowledge: gross.knowledge + decreeMod.knowledge + crisisMod.knowledge
+    };
+
+    return { gross, decreeMod, crisisMod, maintenance, decreeUpkeep, net };
+  },
+
+  getTotalTurnIncome() {
+    return this.getTotalTurnIncomeBreakdown().net;
   },
 
   selectTile(index, openMobileSheet = false) {
@@ -2079,7 +2489,7 @@ const Game = {
     const civ = CIVILIZATIONS[neighborId];
     if (!civ) return null;
 
-    const mult = DIFFICULTIES[state.difficulty || 'explorer'].costMult;
+    const mult = this.getDifficultyConfig(state.difficulty).costMult;
     const scaleAmt = (n) => Math.max(4, Math.round(n * mult));
     const templates = [
       () => {
@@ -2184,34 +2594,76 @@ const Game = {
   },
 
   nextTurn() {
+    this.ensureStateDefaults();
     Sound.play('turn');
     state.turn += 1;
     state.year += this.isCrusadeMode() ? 5 : 20;
     state.turnsSinceEvent += 1;
     state.turnsSinceOffer = (state.turnsSinceOffer || 0) + 1;
-    state.tutorial.turnOrCaravan = true;
+    state.decreeCooldown = Math.max(0, (state.decreeCooldown || 0) - 1);
+    if (state.tutorial) state.tutorial.turnOrCaravan = true;
 
-    // 1. Colher recursos (guarda textos flutuantes para exibir após renderMap)
+    // 1. Calcular saldo líquido (produção + sinergias + decreto - manutenção - crise)
+    const breakdown = this.getTotalTurnIncomeBreakdown();
+    const net = breakdown.net;
     const pendingFloats = [];
     state.tiles.forEach((tile) => {
       const y = this.getTileYield(tile);
       const parts = [];
-      if (y.food) { state.resources.food += y.food; parts.push(`+${y.food}🌾`); }
-      if (y.wood) { state.resources.wood += y.wood; parts.push(`+${y.wood}🪵`); }
-      if (y.stone) { state.resources.stone += y.stone; parts.push(`+${y.stone}🪨`); }
-      if (y.gold) { state.resources.gold += y.gold; parts.push(`+${y.gold}🪙`); }
-      if (y.knowledge) { state.resources.knowledge += y.knowledge; parts.push(`+${y.knowledge}📜`); }
+      if (y.food) parts.push(`+${y.food}🌾`);
+      if (y.wood) parts.push(`+${y.wood}🪵`);
+      if (y.stone) parts.push(`+${y.stone}🪨`);
+      if (y.gold) parts.push(`+${y.gold}🪙`);
+      if (y.knowledge) parts.push(`+${y.knowledge}📜`);
       if (parts.length > 0) {
         pendingFloats.push({ index: tile.index, text: parts.slice(0, 2).join(' ') });
       }
     });
 
+    const foodAfter = (state.resources.food || 0) + net.food;
+    state.resources.food = Math.max(0, foodAfter);
+    state.resources.wood = Math.max(0, (state.resources.wood || 0) + net.wood);
+    state.resources.stone = Math.max(0, (state.resources.stone || 0) + net.stone);
+    state.resources.gold = Math.max(0, (state.resources.gold || 0) + net.gold);
+    state.resources.knowledge = Math.max(0, (state.resources.knowledge || 0) + net.knowledge);
+
+    // 1.5 Verificar Crise de Abastecimento
+    let turnFeedback = '';
+    if (net.food < 0 && foodAfter <= 0) {
+      if (!state.supplyCrisis) {
+        state.journal.unshift({
+          year: state.year,
+          type: 'event',
+          title: 'Crise de Abastecimento',
+          text: 'Os celeiros zeraram com saldo negativo de Comida! No próximo turno, a produção de Ouro e Saber cai 25% até a Comida voltar a ficar positiva.'
+        });
+      }
+      state.supplyCrisis = true;
+      turnFeedback = '⚠️ Crise de abastecimento! Comida zerada (-25% Ouro e Saber no próximo turno).';
+    } else if (state.supplyCrisis && state.resources.food > 0 && net.food > 0) {
+      state.supplyCrisis = false;
+      state.journal.unshift({
+        year: state.year,
+        type: 'milestone',
+        title: 'Abastecimento Normalizado',
+        text: 'A produção de Comida voltou a ficar positiva e os celeiros foram reabastecidos. Ouro e Saber voltaram ao normal!'
+      });
+      turnFeedback = '🌾 Abastecimento normalizado! Ouro e Saber restaurados.';
+    } else if (state.supplyCrisis) {
+      turnFeedback = '⚠️ Alerta de abastecimento (-25% Ouro e Saber): garanta saldo positivo de Comida!';
+    } else if (state.activeDecree && ROYAL_DECREES[state.activeDecree]) {
+      const dec = ROYAL_DECREES[state.activeDecree];
+      turnFeedback = `${dec.icon} Decreto ativo: ${dec.name} (${dec.short}).`;
+    }
+
     // 2. Processar Caravanas
     const stillTraveling = [];
     const capitalTile = state.tiles.find(t => t.isCityCenter);
+    let caravanReturned = false;
     state.caravans.forEach((c) => {
       c.turnsLeft -= 1;
       if (c.turnsLeft <= 0) {
+        caravanReturned = true;
         state.resources.gold += c.goldReward;
         state.resources.knowledge += c.knowledgeReward;
         state.caravansCompleted = (state.caravansCompleted || 0) + 1;
@@ -2284,6 +2736,9 @@ const Game = {
     this.save();
     UI.renderAll();
     pendingFloats.forEach(f => UI.spawnFloatingText(f.index, f.text));
+    if (!caravanReturned && turnFeedback) {
+      UI.toast(turnFeedback);
+    }
   },
 
   chooseEventOption(ev, choiceIndex) {
@@ -2388,8 +2843,14 @@ const UI = {
     this.renderSidePanel();
   },
 
+  formatSigned(val) {
+    const n = Number(val) || 0;
+    return `${n >= 0 ? '+' : ''}${n}`;
+  },
+
   renderNextTurnPreview() {
-    const inc = Game.getTotalTurnIncome();
+    const bd = Game.getTotalTurnIncomeBreakdown();
+    const inc = bd.net;
     const yearsStep = Game.isCrusadeMode() ? 5 : 20;
     const hasTechReady = TECHS.some(t => !state.techs.includes(t.id) && state.resources.knowledge >= Game.getTechCost(t));
     const canEra = state.era < 3 && Game.canAdvanceEra().ok;
@@ -2413,18 +2874,35 @@ const UI = {
       caravanHtml = `<div class="next-turn-caravan">🐪 Caravana (${dest}) chega em ${soonest.turnsLeft} ${plural}</div>`;
     }
 
+    const totalUpkeepFood = (bd.maintenance.food || 0) + (bd.decreeUpkeep.food || 0);
+    const totalUpkeepGold = (bd.maintenance.gold || 0) + (bd.decreeUpkeep.gold || 0);
+    const upkeepParts = [];
+    if (totalUpkeepFood > 0) upkeepParts.push(`-${totalUpkeepFood}🌾`);
+    if (totalUpkeepGold > 0) upkeepParts.push(`-${totalUpkeepGold}🪙`);
+    const metaNotes = [];
+    if (state.supplyCrisis) metaNotes.push('<span class="text-rose-300 font-bold">⚠️ Crise: -25% 🪙/📜</span>');
+    if (state.activeDecree && ROYAL_DECREES[state.activeDecree]) {
+      const dec = ROYAL_DECREES[state.activeDecree];
+      metaNotes.push(`<span>${dec.icon} ${dec.name}</span>`);
+    }
+    if (upkeepParts.length > 0) metaNotes.push(`<span>Manut.: ${upkeepParts.join(' ')}</span>`);
+    const metaHtml = metaNotes.length > 0
+      ? `<div class="next-turn-meta">${metaNotes.join(' • ')}</div>`
+      : '';
+
     const html = `
       <div class="next-turn-preview-header">
-        <span class="text-[10px] font-bold uppercase tracking-wider text-[#ecc470]">Próximo turno</span>
+        <span class="text-[10px] font-bold uppercase tracking-wider text-[#ecc470]">Próximo turno (líquido)</span>
         <span class="text-[10px] text-[#9eb1c2]">+${yearsStep} anos</span>
       </div>
       <div class="next-turn-yields">
-        <span class="text-emerald-300">+${inc.food} 🌾</span>
-        <span class="text-amber-200">+${inc.wood} 🪵</span>
-        <span class="text-slate-200">+${inc.stone} 🪨</span>
-        <span class="text-[#ecc470]">+${inc.gold} 🪙</span>
-        <span class="text-sky-300">+${inc.knowledge} 📜</span>
+        <span class="${inc.food < 0 ? 'inc-negative' : 'text-emerald-300'}">${this.formatSigned(inc.food)} 🌾</span>
+        <span class="${inc.wood < 0 ? 'inc-negative' : 'text-amber-200'}">${this.formatSigned(inc.wood)} 🪵</span>
+        <span class="${inc.stone < 0 ? 'inc-negative' : 'text-slate-200'}">${this.formatSigned(inc.stone)} 🪨</span>
+        <span class="${inc.gold < 0 ? 'inc-negative' : 'text-[#ecc470]'}">${this.formatSigned(inc.gold)} 🪙</span>
+        <span class="${inc.knowledge < 0 ? 'inc-negative' : 'text-sky-300'}">${this.formatSigned(inc.knowledge)} 📜</span>
       </div>
+      ${metaHtml}
       ${caravanHtml}
     `;
     const boxD = document.getElementById('next-turn-preview-desktop');
@@ -2434,9 +2912,10 @@ const UI = {
   },
 
   renderHud() {
+    Game.ensureStateDefaults();
     const civ = CIVILIZATIONS[state.civId];
     const eraObj = ERAS[state.era];
-    const diff = DIFFICULTIES[state.difficulty];
+    const diff = Game.getDifficultyConfig(state.difficulty);
 
     document.getElementById('hud-emblem').innerHTML = window.EraAssets
       ? window.EraAssets.renderEmblem(state.civId, civ.emblemSvg, 'era-emblem-img', civ.name, false)
@@ -2459,16 +2938,22 @@ const UI = {
     document.getElementById('hud-year').textContent = `${state.year} d.C.`;
     document.getElementById('hud-era-name').textContent = `${eraObj.name}`;
     const inc = Game.getTotalTurnIncome();
+    const setInc = (id, val) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.textContent = `${this.formatSigned(val)}/t`;
+      el.classList.toggle('inc-negative', val < 0);
+    };
     document.getElementById('res-food').textContent = state.resources.food;
-    document.getElementById('inc-food').textContent = `+${inc.food}/t`;
+    setInc('inc-food', inc.food);
     document.getElementById('res-wood').textContent = state.resources.wood;
-    document.getElementById('inc-wood').textContent = `+${inc.wood}/t`;
+    setInc('inc-wood', inc.wood);
     document.getElementById('res-stone').textContent = state.resources.stone;
-    document.getElementById('inc-stone').textContent = `+${inc.stone}/t`;
+    setInc('inc-stone', inc.stone);
     document.getElementById('res-gold').textContent = state.resources.gold;
-    document.getElementById('inc-gold').textContent = `+${inc.gold}/t`;
+    setInc('inc-gold', inc.gold);
     document.getElementById('res-knowledge').textContent = state.resources.knowledge;
-    document.getElementById('inc-knowledge').textContent = `+${inc.knowledge}/t`;
+    setInc('inc-knowledge', inc.knowledge);
     document.getElementById('res-defense').textContent = Game.getTotalDefense();
 
     // Badge de caravanas ativas
@@ -2726,11 +3211,64 @@ const UI = {
     this.renderTilePanel();
   },
 
+  formatAdjacencyTag(adj) {
+    if (!adj) return '';
+    const parts = [];
+    if (adj.food) parts.push(`+${adj.food} 🌾`);
+    if (adj.wood) parts.push(`+${adj.wood} 🪵`);
+    if (adj.stone) parts.push(`+${adj.stone} 🪨`);
+    if (adj.gold) parts.push(`+${adj.gold} 🪙`);
+    if (adj.knowledge) parts.push(`+${adj.knowledge} 📜`);
+    if (adj.defense) parts.push(`+${adj.defense} 🛡️`);
+    return parts.join(' ');
+  },
+
   buildKingdomTabHtml() {
+    Game.ensureStateDefaults();
     const civ = CIVILIZATIONS[state.civId];
-    const inc = Game.getTotalTurnIncome();
+    const bd = Game.getTotalTurnIncomeBreakdown();
+    const inc = bd.net;
     const def = Game.getTotalDefense();
     const revealed = state.tiles.filter(t => t.revealed).length;
+
+    const crisisBannerHtml = state.supplyCrisis
+      ? `
+        <div class="supply-crisis-banner">
+          <div class="font-bold text-xs">⚠️ Crise de Abastecimento</div>
+          <div class="text-[11px] leading-snug mt-0.5">Comida zerada com saldo negativo: Ouro e Saber caem 25% até a Comida voltar a ficar positiva.</div>
+        </div>
+      `
+      : '';
+
+    const cd = state.decreeCooldown || 0;
+    const decreesHtml = Object.values(ROYAL_DECREES).map((d) => {
+      const isActive = state.activeDecree === d.id;
+      const locked = cd > 0;
+      const statusText = isActive
+        ? (locked ? `Ativo (${cd}t)` : 'Ativo • Clique p/ revogar')
+        : (locked ? `Aguarde ${cd}t` : 'Ativar');
+      return `
+        <button onclick="Game.setDecree('${d.id}')" ${locked ? 'disabled' : ''} class="decree-card ${isActive ? 'is-active' : ''} ${locked ? 'is-cooldown' : ''}">
+          <div class="flex items-center justify-between gap-1.5">
+            <span class="font-bold text-xs truncate">${d.icon} ${d.name}</span>
+            <span class="decree-status-pill">${statusText}</span>
+          </div>
+          <div class="text-[11px] font-semibold mt-0.5 decree-effect-line">${d.short}</div>
+        </button>
+      `;
+    }).join('');
+
+    const upkeepParts = [];
+    const totalFoodUpkeep = (bd.maintenance.food || 0) + (bd.decreeUpkeep.food || 0);
+    const totalGoldUpkeep = (bd.maintenance.gold || 0) + (bd.decreeUpkeep.gold || 0);
+    if (totalFoodUpkeep > 0) upkeepParts.push(`-${totalFoodUpkeep} 🌾/t`);
+    if (totalGoldUpkeep > 0) upkeepParts.push(`-${totalGoldUpkeep} 🪙/t`);
+    const upkeepSummaryHtml = upkeepParts.length > 0
+      ? `<div class="mt-2 pt-1.5 border-t border-slate-800 text-[11px] text-[#9eb1c2] flex items-center justify-between">
+           <span>Manutenção e Decretos:</span>
+           <span class="font-bold text-rose-300">${upkeepParts.join(' • ')}</span>
+         </div>`
+      : '';
 
     const erasHtml = [1, 2, 3].map((eNum) => {
       const active = state.era === eNum;
@@ -2754,20 +3292,34 @@ const UI = {
 
     return `
       <div class="space-y-3">
-        <!-- Produção por Turno -->
+        ${crisisBannerHtml}
+
+        <!-- Decretos Reais -->
+        <div class="counselor-card rounded-xl p-3">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-[#ecc470]">👑 Decretos Reais</span>
+            <span class="text-[10px] text-[#9eb1c2]">${cd > 0 ? `⏳ Troca em ${cd}t` : '1 ativo por vez'}</span>
+          </div>
+          <div class="space-y-1.5">
+            ${decreesHtml}
+          </div>
+        </div>
+
+        <!-- Produção Líquida por Turno -->
         <div class="counselor-card rounded-xl p-3">
           <div class="flex items-center justify-between mb-2">
-            <span class="text-xs font-bold uppercase tracking-wider text-[#ecc470]">Produção por Turno</span>
+            <span class="text-xs font-bold uppercase tracking-wider text-[#ecc470]">Saldo por Turno</span>
             <span class="text-[11px] text-[#9eb1c2]">🗺️ ${revealed}/40 terras</span>
           </div>
           <div class="grid grid-cols-3 gap-1.5 text-xs text-center">
-            <div class="bg-[#162633] rounded-lg p-1.5 border border-slate-700/70"><div class="text-[10px] text-[#9eb1c2]">Comida</div><div class="font-bold text-emerald-300">+${inc.food} 🌾</div></div>
-            <div class="bg-[#162633] rounded-lg p-1.5 border border-slate-700/70"><div class="text-[10px] text-[#9eb1c2]">Madeira</div><div class="font-bold text-amber-200">+${inc.wood} 🪵</div></div>
-            <div class="bg-[#162633] rounded-lg p-1.5 border border-slate-700/70"><div class="text-[10px] text-[#9eb1c2]">Pedra</div><div class="font-bold text-slate-200">+${inc.stone} 🪨</div></div>
-            <div class="bg-[#162633] rounded-lg p-1.5 border border-slate-700/70"><div class="text-[10px] text-[#9eb1c2]">Ouro</div><div class="font-bold text-[#ecc470]">+${inc.gold} 🪙</div></div>
-            <div class="bg-[#162633] rounded-lg p-1.5 border border-slate-700/70"><div class="text-[10px] text-[#9eb1c2]">Saber</div><div class="font-bold text-sky-300">+${inc.knowledge} 📜</div></div>
+            <div class="bg-[#162633] rounded-lg p-1.5 border border-slate-700/70"><div class="text-[10px] text-[#9eb1c2]">Comida</div><div class="font-bold ${inc.food < 0 ? 'inc-negative' : 'text-emerald-300'}">${this.formatSigned(inc.food)} 🌾</div></div>
+            <div class="bg-[#162633] rounded-lg p-1.5 border border-slate-700/70"><div class="text-[10px] text-[#9eb1c2]">Madeira</div><div class="font-bold ${inc.wood < 0 ? 'inc-negative' : 'text-amber-200'}">${this.formatSigned(inc.wood)} 🪵</div></div>
+            <div class="bg-[#162633] rounded-lg p-1.5 border border-slate-700/70"><div class="text-[10px] text-[#9eb1c2]">Pedra</div><div class="font-bold ${inc.stone < 0 ? 'inc-negative' : 'text-slate-200'}">${this.formatSigned(inc.stone)} 🪨</div></div>
+            <div class="bg-[#162633] rounded-lg p-1.5 border border-slate-700/70"><div class="text-[10px] text-[#9eb1c2]">Ouro</div><div class="font-bold ${inc.gold < 0 ? 'inc-negative' : 'text-[#ecc470]'}">${this.formatSigned(inc.gold)} 🪙</div></div>
+            <div class="bg-[#162633] rounded-lg p-1.5 border border-slate-700/70"><div class="text-[10px] text-[#9eb1c2]">Saber</div><div class="font-bold ${inc.knowledge < 0 ? 'inc-negative' : 'text-sky-300'}">${this.formatSigned(inc.knowledge)} 📜</div></div>
             <div class="bg-[#1b1620] rounded-lg p-1.5 border border-[#b84a54]/50"><div class="text-[10px] text-rose-200/80">Defesa</div><div class="font-bold text-rose-300">${def} 🛡️</div></div>
           </div>
+          ${upkeepSummaryHtml}
         </div>
 
         <!-- Progresso das 3 Eras -->
@@ -2882,16 +3434,61 @@ const UI = {
     } else if (tile.building) {
       const b = BUILDINGS[tile.building];
       const bName = civ.names[tile.building];
-      const y = Game.getTileYield(tile);
-      const yieldStr = tile.building === 'defense'
-        ? `🛡️ +${8 * (tile.level >= 2 ? 2 : 1) + (tile.terrain === 'mountain' ? 2 : 0)} Defesa ativa`
-        : `${y.food ? `+${y.food}🌾 ` : ''}${y.wood ? `+${y.wood}🪵 ` : ''}${y.stone ? `+${y.stone}🪨 ` : ''}${y.gold ? `+${y.gold}🪙 ` : ''}${y.knowledge ? `+${y.knowledge}📜` : ''}/turno`;
+      const detail = Game.getTileYieldBreakdown(tile);
+      const y = detail.total;
+      const adj = Game.getAdjacencyBonus(tile.index, tile.building);
+      const rawUpkeep = Game.getTileMaintenanceRaw(tile);
+
+      let yieldStr = '';
+      let breakdownLines = [];
+      if (tile.building === 'defense') {
+        const baseDef = 8 * (tile.level >= 2 ? 2 : 1);
+        const terrDef = tile.terrain === 'mountain' ? 2 : 0;
+        const techDef = state.techs.includes('wall_eng') ? 4 : 0;
+        const adjDef = adj.defense || 0;
+        const totalDef = baseDef + terrDef + techDef + adjDef;
+        yieldStr = `🛡️ +${totalDef} Defesa ativa`;
+        breakdownLines.push(`Base +${baseDef}`);
+        if (terrDef) breakdownLines.push(`Terreno +${terrDef}`);
+        if (adjDef) breakdownLines.push(`Vizinhança +${adjDef}`);
+        if (techDef) breakdownLines.push(`Invenção +${techDef}`);
+      } else {
+        yieldStr = `${y.food ? `+${y.food}🌾 ` : ''}${y.wood ? `+${y.wood}🪵 ` : ''}${y.stone ? `+${y.stone}🪨 ` : ''}${y.gold ? `+${y.gold}🪙 ` : ''}${y.knowledge ? `+${y.knowledge}📜` : ''}/turno`;
+        const sumRes = (obj) => {
+          const p = [];
+          if (obj.food) p.push(`+${obj.food}🌾`);
+          if (obj.wood) p.push(`+${obj.wood}🪵`);
+          if (obj.stone) p.push(`+${obj.stone}🪨`);
+          if (obj.gold) p.push(`+${obj.gold}🪙`);
+          if (obj.knowledge) p.push(`+${obj.knowledge}📜`);
+          return p.join(' ');
+        };
+        const baseStr = sumRes(detail.base);
+        const terrStr = sumRes(detail.terrain);
+        const adjStr = sumRes(detail.adjacency);
+        const techStr = sumRes(detail.tech);
+        if (baseStr) breakdownLines.push(`Base ${baseStr}`);
+        if (terrStr) breakdownLines.push(`Terreno ${terrStr}`);
+        if (adjStr) breakdownLines.push(`Vizinhança ${adjStr}`);
+        if (techStr) breakdownLines.push(`Invenção ${techStr}`);
+      }
+
+      const upkeepLineParts = [];
+      if (rawUpkeep.food) upkeepLineParts.push(`-${rawUpkeep.food} 🌾/t`);
+      if (rawUpkeep.gold) upkeepLineParts.push(`-${rawUpkeep.gold} 🪙/t`);
+      const upkeepBadgeHtml = upkeepLineParts.length > 0
+        ? `<div class="upkeep-badge">Manutenção base: ${upkeepLineParts.join(' • ')}</div>`
+        : '';
+
+      const adjReasonsHtml = adj.reasons && adj.reasons.length > 0
+        ? `<div class="text-[11px] text-emerald-300">🔗 ${adj.reasons.join(' • ')}</div>`
+        : '';
 
       const upCost = Game.getUpgradeCost(tile.building);
       const canUpgrade = tile.level < 2 && upCost && state.era >= b.upgradeEra && Game.canAfford(upCost);
 
       html += `
-        <div class="counselor-card-soft rounded-xl p-3 space-y-2.5">
+        <div class="counselor-card-soft rounded-xl p-3 space-y-2">
           <div class="flex items-center justify-between">
             <div class="font-bold text-[#f3e7cf] text-sm">${b.icon} ${bName}</div>
             <span class="text-[11px] px-2 py-0.5 rounded-full bg-[#d4a853]/25 text-[#ecc470] font-bold">Nível ${tile.level}</span>
@@ -2899,6 +3496,9 @@ const UI = {
           ${tile.building === 'wonder' && window.EraAssets ? window.EraAssets.renderWonder(state.civId, SVG.building('wonder', 1), 'era-wonder-img', civ.wonderName) : ''}
           <p class="text-xs text-[#c8d4df]">${b.desc}</p>
           <div class="text-xs font-semibold text-emerald-300">Efeito: ${yieldStr}</div>
+          ${breakdownLines.length > 0 ? `<div class="yield-breakdown-box">${breakdownLines.join(' • ')}</div>` : ''}
+          ${adjReasonsHtml}
+          ${upkeepBadgeHtml}
           ${tile.level < 2 && upCost ? `
             <button onclick="Game.upgradeSelected()" class="w-full mt-1 py-2.5 px-3 rounded-xl text-xs font-bold ${canUpgrade ? 'btn-gold' : 'bg-[#0f1b24] text-[#9eb1c2] border border-slate-700'}">
               ${state.era < b.upgradeEra
@@ -2911,11 +3511,14 @@ const UI = {
     } else {
       html += `<div class="text-xs font-bold uppercase tracking-wider text-[#9eb1c2] mb-2">Construir neste terreno:</div><div class="space-y-2">`;
 
-      // Ordenar: construções com bônus neste terreno primeiro, depois liberadas, depois bloqueadas
+      // Ordenar: construções com bônus neste terreno ou vizinhança primeiro, depois liberadas, depois bloqueadas
       const sortedBuildings = Object.values(BUILDINGS).sort((a, b) => {
         const recA = this.getTerrainRecommendation(tile.terrain, a.id) ? 1 : 0;
         const recB = this.getTerrainRecommendation(tile.terrain, b.id) ? 1 : 0;
         if (recA !== recB) return recB - recA;
+        const adjA = this.formatAdjacencyTag(Game.getAdjacencyBonus(tile.index, a.id)) ? 1 : 0;
+        const adjB = this.formatAdjacencyTag(Game.getAdjacencyBonus(tile.index, b.id)) ? 1 : 0;
+        if (adjA !== adjB) return adjB - adjA;
         const lockA = state.era < a.eraRequired ? 1 : 0;
         const lockB = state.era < b.eraRequired ? 1 : 0;
         return lockA - lockB;
@@ -2927,7 +3530,10 @@ const UI = {
         const can = !locked && Game.canAfford(cost);
         const bName = civ.names[b.id];
         const recBonus = this.getTerrainRecommendation(tile.terrain, b.id);
-        const highlightCls = recBonus && !locked
+        const adjObj = Game.getAdjacencyBonus(tile.index, b.id);
+        const adjTag = this.formatAdjacencyTag(adjObj);
+        const upkeepHint = b.id === 'scholar' ? 'Manut. -1 🪙/t' : (b.id === 'defense' ? 'Manut. -1 🌾/t' : '');
+        const highlightCls = (recBonus || adjTag) && !locked
           ? (can ? 'bg-[#1d3832] hover:bg-[#23453d] border-[#2e8b6e] hover:border-[#ecc470]' : 'bg-[#132623] border-[#2e8b6e]/50 opacity-75')
           : (can ? 'bg-[#1d3142] hover:bg-[#274056] border-slate-600 hover:border-[#d4a853]' : 'bg-[#111e29] border-slate-800 opacity-60');
         const wonderPreview = b.id === 'wonder' && window.EraAssets
@@ -2940,9 +3546,10 @@ const UI = {
               <div class="min-w-0">
                 <div class="flex items-center gap-1.5 flex-wrap">
                   <span class="text-xs font-bold text-[#f3e7cf] truncate">${b.icon} ${bName}</span>
-                  ${recBonus && !locked ? `<span class="text-[10px] px-1.5 py-0.5 rounded-full bg-emerald-900/80 border border-emerald-500/50 text-emerald-200 font-bold shrink-0">⭐ Ideal aqui (${recBonus})</span>` : ''}
+                  ${recBonus && !locked ? `<span class="text-[10px] px-1.5 py-0.5 rounded-full bg-emerald-900/80 border border-emerald-500/50 text-emerald-200 font-bold shrink-0">⭐ Ideal (${recBonus})</span>` : ''}
+                  ${adjTag && !locked ? `<span class="adj-badge">🔗 ${adjTag} por vizinho</span>` : ''}
                 </div>
-                <div class="text-[11px] text-[#9eb1c2] truncate mt-0.5">${locked ? `🔒 Libera na Era ${b.eraRequired}` : b.desc}</div>
+                <div class="text-[11px] text-[#9eb1c2] truncate mt-0.5">${locked ? `🔒 Libera na Era ${b.eraRequired}` : `${b.desc}${upkeepHint ? ` • ${upkeepHint}` : ''}`}</div>
               </div>
               <div class="text-[11px] font-bold ${can ? 'text-[#ecc470]' : 'text-rose-300/80'} shrink-0 text-right">
                 ${this.formatCost(cost)}
@@ -3133,7 +3740,7 @@ const UI = {
     ev.choices.forEach((choice, idx) => {
       const btn = document.createElement('button');
       btn.className = 'w-full text-left p-3 rounded-xl bg-[#0f1b24] hover:bg-[#1d3142] border border-[#d4a853]/45 hover:border-[#ecc470] text-xs sm:text-sm font-semibold text-[#f3e7cf] transition';
-      btn.textContent = choice.label;
+      btn.textContent = typeof choice.label === 'function' ? choice.label(state) : choice.label;
       btn.onclick = () => Game.chooseEventOption(ev, idx);
       container.appendChild(btn);
     });
@@ -3267,7 +3874,7 @@ const UI = {
   copyMatchSummary() {
     if (!state) return;
     const civ = CIVILIZATIONS[state.civId];
-    const diff = DIFFICULTIES[state.difficulty || 'explorer'];
+    const diff = Game.getDifficultyConfig(state.difficulty);
     const profile = Game.computeRulerProfile();
     const medalsCount = Medals.getUnlocked().length;
     const codexCount = Codex.getUnlocked().length;

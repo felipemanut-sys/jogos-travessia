@@ -1984,6 +1984,130 @@ html, body {
   box-shadow: 0 2px 6px rgba(59, 40, 22, 0.28);
 }
 
+/* =========================================================================
+   SPRINT 3: SINERGIAS HEXAGONAIS, MANUTENÇÃO, CRISE E DECRETOS REAIS
+   ========================================================================= */
+.diff-grid-3 {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.6rem;
+}
+@media (min-width: 640px) {
+  .diff-grid-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.inc-negative {
+  color: #fb7185 !important;
+  font-weight: 800;
+}
+.counselor-parchment .inc-negative {
+  color: #9f1239 !important;
+}
+
+.supply-crisis-banner {
+  background: rgba(159, 18, 57, 0.14);
+  border: 1.5px solid #be123c;
+  border-radius: 12px;
+  padding: 0.6rem 0.75rem;
+  color: #881337;
+}
+
+.decree-card {
+  width: 100%;
+  text-align: left;
+  padding: 0.45rem 0.65rem;
+  border-radius: 10px;
+  border: 1.5px solid rgba(140, 98, 50, 0.42);
+  background: rgba(255, 250, 238, 0.74);
+  color: #2b1d10;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+.decree-card:hover:not(:disabled) {
+  border-color: #7c4a12;
+  background: rgba(255, 246, 224, 0.96);
+}
+.decree-card.is-active {
+  background: linear-gradient(180deg, rgba(105, 72, 38, 0.94) 0%, rgba(75, 50, 24, 0.96) 100%);
+  border-color: #d4a84f;
+  color: #fbf2dd !important;
+  box-shadow: 0 2px 8px rgba(42, 26, 12, 0.22);
+}
+.decree-card.is-active * {
+  color: #fbf2dd !important;
+}
+.decree-card.is-cooldown:not(.is-active) {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.decree-status-pill {
+  font-size: 9.5px;
+  font-weight: 800;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(140, 98, 50, 0.16);
+  border: 1px solid rgba(140, 98, 50, 0.35);
+  color: #5a4025;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.decree-card.is-active .decree-status-pill {
+  background: rgba(245, 210, 123, 0.22);
+  border-color: rgba(245, 210, 123, 0.65);
+  color: #fde68a !important;
+}
+.decree-effect-line {
+  color: #6b451a;
+}
+
+.adj-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-size: 10px;
+  font-weight: 800;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(180, 118, 22, 0.18);
+  border: 1px solid rgba(140, 98, 50, 0.55);
+  color: #6b3f0b !important;
+  white-space: nowrap;
+}
+
+.yield-breakdown-box {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: #5a4025;
+  background: rgba(140, 98, 50, 0.1);
+  border: 1px dashed rgba(140, 98, 50, 0.38);
+  border-radius: 8px;
+  padding: 0.3rem 0.5rem;
+}
+
+.upkeep-badge {
+  display: inline-flex;
+  align-items: center;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #9f1239;
+  background: rgba(159, 18, 57, 0.1);
+  border: 1px solid rgba(159, 18, 57, 0.35);
+  border-radius: 8px;
+  padding: 2px 7px;
+}
+
+.next-turn-meta {
+  margin-top: 0.3rem;
+  padding-top: 0.25rem;
+  border-top: 1px dashed rgba(140, 98, 50, 0.28);
+  font-size: 10px;
+  font-weight: 600;
+  color: #5a4025;
+  line-height: 1.3;
+}
+
 /* Respeita preferência de movimento reduzido */
 @media (prefers-reduced-motion: reduce) {
   .tile-just-revealed,
