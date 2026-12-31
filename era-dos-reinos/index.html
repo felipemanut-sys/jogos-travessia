@@ -55,13 +55,24 @@
           </div>
         </div>
 
-        <div class="text-center mb-5">
-          <h1 class="font-medieval text-3xl sm:text-4xl font-extrabold text-[#f4ebd9] tracking-wide">
-            Era dos Reinos
-          </h1>
-          <p class="text-[#c8d4df] text-sm mt-1.5 max-w-2xl mx-auto">
-            Guie uma civilização real, explore terras desconhecidas, envie caravanas comerciais, negocie com reinos vizinhos e construa sua Maravilha.
-          </p>
+        <!-- Banner Capa Oficial (compacto no celular para manter botões acessíveis) -->
+        <div class="era-cover-banner mb-4">
+          <img
+            src="./assets/capa-era-dos-reinos.webp"
+            alt="Ilustração de capa do jogo Era dos Reinos"
+            class="era-cover-img"
+            decoding="async"
+            onerror="this.style.display='none'"
+          />
+          <div class="era-cover-scrim" aria-hidden="true"></div>
+          <div class="era-cover-caption">
+            <h1 class="font-medieval text-2xl sm:text-3xl font-extrabold text-[#f4ebd9] tracking-wide">
+              Era dos Reinos
+            </h1>
+            <p class="text-[#d6e0e9] text-xs sm:text-sm mt-1 max-w-2xl mx-auto">
+              Guie uma civilização real, explore terras desconhecidas, envie caravanas comerciais, negocie com reinos vizinhos e construa sua Maravilha.
+            </p>
+          </div>
         </div>
 
         <!-- Banner de continuar partida salva -->
@@ -112,11 +123,14 @@
           <button onclick="Game.startNewGame('franks')" class="text-left group bg-[#0f1b24] hover:bg-[#13222e] border border-slate-700 hover:border-[#d4a84f] rounded-xl p-4 transition flex flex-col justify-between shadow-lg">
             <div>
               <div class="flex items-center gap-3 mb-2.5">
-                <div class="w-11 h-11 rounded-xl bg-[#1b365d] border border-[#d4a84f]/55 flex items-center justify-center shrink-0">
-                  <svg viewBox="0 0 40 40" class="w-7 h-7">
-                    <path d="M20 4 L34 10 V21 C34 29 27 34 20 37 C13 34 6 29 6 21 V10 Z" fill="#1d4ed8" stroke="#d4a84f" stroke-width="2"/>
-                    <path d="M20 11 C22 15 22 19 20 25 C18 19 18 15 20 11 Z M13 18 C16 17 18 19 20 22 C17 22 14 21 13 18 Z M27 18 C24 17 22 19 20 22 C23 22 26 21 27 18 Z" fill="#facc15"/>
-                  </svg>
+                <div class="w-11 h-11 rounded-xl bg-[#1b365d] border border-[#d4a84f]/55 flex items-center justify-center shrink-0 overflow-hidden p-1">
+                  <img src="./assets/brasao-franco.webp" alt="Brasão do Reino Franco" class="era-emblem-img" decoding="async" onerror="window.EraAssets && window.EraAssets.handleImageError(this, 'emblem-franks')" />
+                  <span class="asset-svg-fallback hidden items-center justify-center w-full h-full">
+                    <svg viewBox="0 0 40 40" class="w-7 h-7">
+                      <path d="M20 4 L34 10 V21 C34 29 27 34 20 37 C13 34 6 29 6 21 V10 Z" fill="#1d4ed8" stroke="#d4a84f" stroke-width="2"/>
+                      <path d="M20 11 C22 15 22 19 20 25 C18 19 18 15 20 11 Z M13 18 C16 17 18 19 20 22 C17 22 14 21 13 18 Z M27 18 C24 17 22 19 20 22 C23 22 26 21 27 18 Z" fill="#facc15"/>
+                    </svg>
+                  </span>
                 </div>
                 <div>
                   <span class="text-[11px] uppercase tracking-wider text-sky-300 font-bold">Capital: Aquisgrão</span>
@@ -127,9 +141,12 @@
                 Expandiu a agricultura na Europa Ocidental, incentivou escolas e protegeu suas fronteiras.
               </p>
             </div>
-            <div class="space-y-1 pt-2 border-t border-slate-800 text-xs">
+            <div class="space-y-2 pt-2 border-t border-slate-800 text-xs">
               <div class="text-emerald-300 font-semibold">🌾 +20% Comida em Fazendas e +Defesa inicial</div>
-              <div class="text-[#ecc470]">🏛️ Catedral de Aquisgrão</div>
+              <div class="era-civ-wonder-row">
+                <img src="./assets/maravilha-catedral.webp" alt="Catedral de Aquisgrão" class="era-civ-wonder-thumb" loading="lazy" decoding="async" onerror="this.style.display='none'" />
+                <span class="text-[#ecc470] font-semibold">🏛️ Catedral de Aquisgrão</span>
+              </div>
             </div>
           </button>
 
@@ -137,12 +154,15 @@
           <button onclick="Game.startNewGame('abbasids')" class="text-left group bg-[#0f1b24] hover:bg-[#13222e] border border-slate-700 hover:border-[#d4a84f] rounded-xl p-4 transition flex flex-col justify-between shadow-lg">
             <div>
               <div class="flex items-center gap-3 mb-2.5">
-                <div class="w-11 h-11 rounded-xl bg-[#164231] border border-[#d4a84f]/55 flex items-center justify-center shrink-0">
-                  <svg viewBox="0 0 40 40" class="w-7 h-7">
-                    <circle cx="20" cy="20" r="15" fill="#15803d" stroke="#d4a84f" stroke-width="2"/>
-                    <path d="M23 11 A9 9 0 1 0 23 29 A7 7 0 1 1 23 11 Z" fill="#facc15"/>
-                    <polygon points="26,16 27.3,19 30.5,19.3 28,21.4 28.8,24.5 26,22.8 23.2,24.5 24,21.4 21.5,19.3 24.7,19" fill="#facc15"/>
-                  </svg>
+                <div class="w-11 h-11 rounded-xl bg-[#164231] border border-[#d4a84f]/55 flex items-center justify-center shrink-0 overflow-hidden p-1">
+                  <img src="./assets/brasao-abassida.webp" alt="Brasão do Califado Abássida" class="era-emblem-img" decoding="async" onerror="window.EraAssets && window.EraAssets.handleImageError(this, 'emblem-abbasids')" />
+                  <span class="asset-svg-fallback hidden items-center justify-center w-full h-full">
+                    <svg viewBox="0 0 40 40" class="w-7 h-7">
+                      <circle cx="20" cy="20" r="15" fill="#15803d" stroke="#d4a84f" stroke-width="2"/>
+                      <path d="M23 11 A9 9 0 1 0 23 29 A7 7 0 1 1 23 11 Z" fill="#facc15"/>
+                      <polygon points="26,16 27.3,19 30.5,19.3 28,21.4 28.8,24.5 26,22.8 23.2,24.5 24,21.4 21.5,19.3 24.7,19" fill="#facc15"/>
+                    </svg>
+                  </span>
                 </div>
                 <div>
                   <span class="text-[11px] uppercase tracking-wider text-emerald-300 font-bold">Capital: Bagdá</span>
@@ -153,9 +173,12 @@
                 Centro de ciência, matemática, medicina e caravanas entre a Ásia e o Mediterrâneo.
               </p>
             </div>
-            <div class="space-y-1 pt-2 border-t border-slate-800 text-xs">
+            <div class="space-y-2 pt-2 border-t border-slate-800 text-xs">
               <div class="text-sky-300 font-semibold">📜 +25% Conhecimento e desconto em Invenções</div>
-              <div class="text-[#ecc470]">🏛️ Grande Casa da Sabedoria</div>
+              <div class="era-civ-wonder-row">
+                <img src="./assets/maravilha-casa-sabedoria.webp" alt="Grande Casa da Sabedoria" class="era-civ-wonder-thumb" loading="lazy" decoding="async" onerror="this.style.display='none'" />
+                <span class="text-[#ecc470] font-semibold">🏛️ Grande Casa da Sabedoria</span>
+              </div>
             </div>
           </button>
 
@@ -163,12 +186,15 @@
           <button onclick="Game.startNewGame('byzantines')" class="text-left group bg-[#0f1b24] hover:bg-[#13222e] border border-slate-700 hover:border-[#d4a84f] rounded-xl p-4 transition flex flex-col justify-between shadow-lg">
             <div>
               <div class="flex items-center gap-3 mb-2.5">
-                <div class="w-11 h-11 rounded-xl bg-[#4c1d45] border border-[#d4a84f]/55 flex items-center justify-center shrink-0">
-                  <svg viewBox="0 0 40 40" class="w-7 h-7">
-                    <path d="M20 4 L34 10 V21 C34 29 27 34 20 37 C13 34 6 29 6 21 V10 Z" fill="#7e22ce" stroke="#d4a84f" stroke-width="2"/>
-                    <rect x="18" y="10" width="4" height="20" rx="1" fill="#facc15"/>
-                    <rect x="11" y="17" width="18" height="4" rx="1" fill="#facc15"/>
-                  </svg>
+                <div class="w-11 h-11 rounded-xl bg-[#4c1d45] border border-[#d4a84f]/55 flex items-center justify-center shrink-0 overflow-hidden p-1">
+                  <img src="./assets/brasao-bizantino.webp" alt="Brasão do Império Bizantino" class="era-emblem-img" decoding="async" onerror="window.EraAssets && window.EraAssets.handleImageError(this, 'emblem-byzantines')" />
+                  <span class="asset-svg-fallback hidden items-center justify-center w-full h-full">
+                    <svg viewBox="0 0 40 40" class="w-7 h-7">
+                      <path d="M20 4 L34 10 V21 C34 29 27 34 20 37 C13 34 6 29 6 21 V10 Z" fill="#7e22ce" stroke="#d4a84f" stroke-width="2"/>
+                      <rect x="18" y="10" width="4" height="20" rx="1" fill="#facc15"/>
+                      <rect x="11" y="17" width="18" height="4" rx="1" fill="#facc15"/>
+                    </svg>
+                  </span>
                 </div>
                 <div>
                   <span class="text-[11px] uppercase tracking-wider text-purple-300 font-bold">Capital: Constantinopla</span>
@@ -179,9 +205,12 @@
                 Ponte entre Europa e Ásia, famoso por seus mercados ricos e muralhas lendárias.
               </p>
             </div>
-            <div class="space-y-1 pt-2 border-t border-slate-800 text-xs">
+            <div class="space-y-2 pt-2 border-t border-slate-800 text-xs">
               <div class="text-amber-300 font-semibold">🪙 +25% Ouro em Mercados/Caravanas e Muralhas fortes</div>
-              <div class="text-[#ecc470]">🏛️ Basílica de Santa Sofia</div>
+              <div class="era-civ-wonder-row">
+                <img src="./assets/maravilha-santa-sofia.webp" alt="Basílica de Santa Sofia" class="era-civ-wonder-thumb" loading="lazy" decoding="async" onerror="this.style.display='none'" />
+                <span class="text-[#ecc470] font-semibold">🏛️ Basílica de Santa Sofia</span>
+              </div>
             </div>
           </button>
         </div>
@@ -191,11 +220,11 @@
     <!-- ================= TELA PRINCIPAL DO JOGO ================= -->
     <section id="game-screen" class="hidden h-full w-full flex flex-col overflow-hidden">
       <!-- TOPO: Civilização, Recursos, Defesa e Botões -->
-      <header class="shrink-0 bg-[#162633] border-b border-[#d4a84f]/30 px-2.5 sm:px-4 py-2">
+      <header id="game-header" class="shrink-0 bg-[#162633] border-b border-[#d4a84f]/30 px-2.5 sm:px-4 py-2">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <!-- Identidade e Era -->
           <div class="flex items-center gap-2 min-w-0">
-            <div id="hud-emblem" class="w-8 h-8 rounded-lg bg-[#0f1b24] border border-[#d4a84f]/55 flex items-center justify-center shrink-0"></div>
+            <div id="hud-emblem" class="w-8 h-8 rounded-lg bg-[#0f1b24] border border-[#d4a84f]/55 flex items-center justify-center shrink-0 overflow-hidden p-0.5"></div>
             <div class="leading-tight truncate">
               <div class="flex items-center gap-1.5">
                 <span id="hud-civ-name" class="font-medieval font-bold text-sm sm:text-base text-[#ecc470] truncate"></span>
@@ -532,6 +561,9 @@
         </div>
 
         <div class="overflow-y-auto custom-scroll space-y-4 my-3 pr-1">
+          <!-- Ilustração da Grande Maravilha concluída -->
+          <div id="victory-wonder-art" class="era-victory-wonder"></div>
+
           <!-- Resumo histórico real da civilização -->
           <div class="bg-[#0f1b24] border-l-4 border-[#d4a84f] rounded-r-xl p-3.5 text-left">
             <div class="text-[11px] font-bold uppercase tracking-wider text-[#ecc470] mb-1">História Real da sua Civilização</div>

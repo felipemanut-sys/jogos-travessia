@@ -225,10 +225,208 @@ html, body {
   padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
 }
 
-/* Camada opcional de assets .webp com fallback para SVG inline */
+/* ================= ARTES .WEBP + FALLBACK SVG ================= */
 .asset-webp-wrap {
   position: relative;
 }
 .asset-webp-wrap img {
   display: block;
 }
+
+/* Banner de capa compacto na tela inicial */
+.era-cover-banner {
+  position: relative;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid rgba(212, 168, 79, 0.4);
+  background: linear-gradient(135deg, #132533 0%, #0f1b24 100%);
+  min-height: 108px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+.era-cover-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 35%;
+  opacity: 0.72;
+  pointer-events: none;
+}
+.era-cover-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(15, 27, 36, 0.22) 0%, rgba(15, 27, 36, 0.86) 82%, rgba(15, 27, 36, 0.96) 100%);
+  pointer-events: none;
+}
+.era-cover-caption {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  padding: 2.25rem 1rem 0.85rem;
+  width: 100%;
+}
+@media (min-width: 640px) {
+  .era-cover-banner {
+    min-height: 144px;
+  }
+  .era-cover-caption {
+    padding: 3.25rem 1.25rem 1rem;
+  }
+}
+
+/* Brasões das civilizações (object-contain + fallback SVG) */
+.era-emblem-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+/* Prévia compacta de Maravilha nos cards da tela inicial */
+.era-civ-wonder-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.era-civ-wonder-thumb {
+  width: 44px;
+  height: 28px;
+  border-radius: 6px;
+  object-fit: cover;
+  border: 1px solid rgba(212, 168, 79, 0.45);
+  flex-shrink: 0;
+}
+
+/* Maravilha no painel lateral e na Crônica Ilustrada (Vitória) */
+.era-wonder-wrap {
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 10px;
+  border: 1px solid rgba(212, 168, 79, 0.45);
+  background: #0f1b24;
+}
+.era-wonder-img {
+  width: 100%;
+  height: 104px;
+  object-fit: cover;
+  display: block;
+}
+.era-victory-wonder {
+  overflow: hidden;
+  border-radius: 12px;
+}
+.era-victory-wonder .era-wonder-img {
+  height: 150px;
+}
+@media (min-width: 640px) {
+  .era-victory-wonder .era-wonder-img {
+    height: 185px;
+  }
+}
+.era-wonder-preview-mini {
+  width: 100%;
+  margin-top: 0.45rem;
+}
+.era-wonder-preview-mini .era-wonder-img {
+  height: 76px;
+}
+
+/* Terrenos .webp no mapa 8x5 com vinheta sutil de contraste para construções */
+.tile-terrain-wrap {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+.tile-terrain-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.88;
+  pointer-events: none;
+}
+.tile.has-structure::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 52%, rgba(12, 22, 31, 0.48) 0%, rgba(12, 22, 31, 0.22) 72%, rgba(12, 22, 31, 0.32) 100%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* ================= MICRO-ANIMAÇÕES LEVES (SEM BLUR/CANVAS) ================= */
+@keyframes fogReveal {
+  0% {
+    opacity: 0.3;
+    transform: scale(0.92);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+.tile-just-revealed {
+  animation: fogReveal 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes buildPulse {
+  0% {
+    transform: scale(0.94);
+    box-shadow: 0 0 0 0 rgba(236, 196, 112, 0.7);
+  }
+  55% {
+    transform: scale(1.03);
+    box-shadow: 0 0 0 5px rgba(236, 196, 112, 0);
+  }
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(236, 196, 112, 0);
+  }
+}
+.tile-just-built {
+  animation: buildPulse 0.45s ease-out;
+}
+.tile-just-upgraded {
+  border-color: #ecc470;
+  animation: buildPulse 0.6s ease-out;
+}
+
+@keyframes eraHeaderGlow {
+  0% {
+    box-shadow: inset 0 0 0 0 rgba(236, 196, 112, 0), 0 0 0 0 rgba(236, 196, 112, 0);
+    border-bottom-color: rgba(212, 168, 79, 0.3);
+  }
+  35% {
+    box-shadow: inset 0 0 24px rgba(236, 196, 112, 0.32), 0 4px 16px rgba(212, 168, 79, 0.28);
+    border-bottom-color: #ecc470;
+  }
+  100% {
+    box-shadow: inset 0 0 0 0 rgba(236, 196, 112, 0), 0 0 0 0 rgba(236, 196, 112, 0);
+    border-bottom-color: rgba(212, 168, 79, 0.3);
+  }
+}
+.era-advance-glow {
+  animation: eraHeaderGlow 1.15s ease-out;
+}
+
+/* Respeita preferência de movimento reduzido */
+@media (prefers-reduced-motion: reduce) {
+  .tile-just-revealed,
+  .tile-just-built,
+  .tile-just-upgraded,
+  .era-advance-glow,
+  .era-ready-glow,
+  .floating-yield {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+

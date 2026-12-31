@@ -673,7 +673,7 @@ const SVG = {
       </svg>`;
     }
     return window.EraAssets
-      ? window.EraAssets.renderWithFallback(`terrain-${type}`, svg, 'w-full h-full object-cover opacity-55 absolute inset-0 pointer-events-none', type)
+      ? window.EraAssets.renderWithFallback(`terrain-${type}`, svg, 'tile-terrain-bg', type, { loading: 'eager', wrapClass: 'tile-terrain-wrap' })
       : svg;
   },
   cityCenter(era) {
@@ -735,6 +735,7 @@ let journalFilter = 'all';
 let panelTab = 'tile';
 let currentObjectiveAction = null;
 let state = null;
+let _anim = { revealedTile: null, builtTile: null, upgradedTile: null };
 
 const Medals = {
   getUnlocked() {
@@ -1269,8 +1270,10 @@ const Game = {
     tile.revealed = true;
     state.exploredCount += 1;
     state.tutorial.explored = true;
+    _anim.revealedTile = tile.index;
     Sound.play('explore');
 
+    let floatingReward = null;
     if (Math.random() < 0.45) {
       const found = DISCOVERIES[Math.floor(Math.random() * DISCOVERIES.length)];
       state.resources[found.res] += found.amount;
@@ -1281,7 +1284,7 @@ const Game = {
         text: `${found.text} (+${found.amount} ${found.icon})`
       });
       UI.toast(`🧭 ${found.title}: +${found.amount} ${found.icon}!`);
-      UI.spawnFloatingText(tile.index, `+${found.amount}${found.icon}`);
+      floatingReward = `+${found.amount}${found.icon}`;
     } else {
       UI.toast(`🧭 Nova terra descoberta: ${TERRAINS[tile.terrain].name}!`);
     }
@@ -1289,6 +1292,9 @@ const Game = {
     Medals.checkAll();
     this.save();
     UI.renderAll();
+    if (floatingReward) {
+      UI.spawnFloatingText(tile.index, floatingReward);
+    }
   },
 
   buildOnSelected(buildingId) {
@@ -1310,6 +1316,7 @@ const Game = {
     tile.building = buildingId;
     tile.level = 1;
     state.tutorial.built = true;
+    _anim.builtTile = tile.index;
 
     Sound.play(buildingId === 'wonder' ? 'victory' : 'build');
     UI.closeModal('mobile-tile-modal');
@@ -1352,6 +1359,7 @@ const Game = {
 
     this.spend(cost);
     tile.level = 2;
+    _anim.upgradedTile = tile.index;
     Sound.play('build');
     UI.closeModal('mobile-tile-modal');
     UI.toast(`✨ ${CIVILIZATIONS[state.civId].names[tile.building]} evoluiu para Nível 2!`);
@@ -1394,6 +1402,7 @@ const Game = {
     UI.toast(`🎉 Bem-vindo à Era ${state.era}: ${nextEra.name}!`);
     this.save();
     UI.renderAll();
+    UI.flashEraHeader();
   },
 
   researchTech(techId) {
@@ -1429,7 +1438,8 @@ const Game = {
     state.turnsSinceEvent += 1;
     state.tutorial.turnOrCaravan = true;
 
-    // 1. Colher recursos
+    // 1. Colher recursos (guarda textos flutuantes para exibir após renderMap)
+    const pendingFloats = [];
     state.tiles.forEach((tile) => {
       const y = this.getTileYield(tile);
       const parts = [];
@@ -1439,12 +1449,13 @@ const Game = {
       if (y.gold) { state.resources.gold += y.gold; parts.push(`+${y.gold}🪙`); }
       if (y.knowledge) { state.resources.knowledge += y.knowledge; parts.push(`+${y.knowledge}📜`); }
       if (parts.length > 0) {
-        UI.spawnFloatingText(tile.index, parts.slice(0, 2).join(' '));
+        pendingFloats.push({ index: tile.index, text: parts.slice(0, 2).join(' ') });
       }
     });
 
     // 2. Processar Caravanas
     const stillTraveling = [];
+    const capitalTile = state.tiles.find(t => t.isCityCenter);
     state.caravans.forEach((c) => {
       c.turnsLeft -= 1;
       if (c.turnsLeft <= 0) {
@@ -1460,6 +1471,9 @@ const Game = {
           text: `Nossa caravana com o ${targetName} voltou trazendo +${c.goldReward} 🪙 Ouro, +${c.knowledgeReward} 📜 Conhecimento e +8 Relação.`
         });
         UI.toast(`🐪 Caravana voltou de ${CIVILIZATIONS[c.targetId].capital}: +${c.goldReward}🪙 +${c.knowledgeReward}📜!`);
+        if (capitalTile) {
+          pendingFloats.push({ index: capitalTile.index, text: `+${c.goldReward}🪙 +${c.knowledgeReward}📜` });
+        }
       } else {
         stillTraveling.push(c);
       }
@@ -1476,6 +1490,7 @@ const Game = {
         state.turnsSinceEvent = 0;
         this.save();
         UI.renderAll();
+        pendingFloats.forEach(f => UI.spawnFloatingText(f.index, f.text));
         UI.openEventModal(ev);
         return;
       }
@@ -1483,6 +1498,7 @@ const Game = {
 
     this.save();
     UI.renderAll();
+    pendingFloats.forEach(f => UI.spawnFloatingText(f.index, f.text));
   },
 
   chooseEventOption(ev, choiceIndex) {
@@ -1701,7 +1717,9 @@ const UI = {
     const eraObj = ERAS[state.era];
     const diff = DIFFICULTIES[state.difficulty];
 
-    document.getElementById('hud-emblem').innerHTML = civ.emblemSvg;
+    document.getElementById('hud-emblem').innerHTML = window.EraAssets
+      ? window.EraAssets.renderEmblem(state.civId, civ.emblemSvg, 'era-emblem-img', civ.name, false)
+      : civ.emblemSvg;
     document.getElementById('hud-civ-name').textContent = civ.name;
     document.getElementById('hud-era-badge').textContent = `Era ${state.era}`;
     document.getElementById('hud-diff-badge').textContent = diff.name;
@@ -1780,7 +1798,14 @@ const UI = {
         return;
       }
 
-      div.className = `tile terrain-${tile.terrain} ${state.selectedTile === tile.index ? 'selected' : ''}`;
+      const hasStructure = tile.isCityCenter || Boolean(tile.building);
+      const animCls = [
+        _anim.revealedTile === tile.index ? 'tile-just-revealed' : '',
+        _anim.builtTile === tile.index ? 'tile-just-built' : '',
+        _anim.upgradedTile === tile.index ? 'tile-just-upgraded' : ''
+      ].filter(Boolean).join(' ');
+
+      div.className = `tile terrain-${tile.terrain} ${hasStructure ? 'has-structure' : ''} ${state.selectedTile === tile.index ? 'selected' : ''} ${animCls}`.trim();
       div.onclick = () => Game.selectTile(tile.index, true);
 
       let content = SVG.terrainBg(tile.terrain);
@@ -1799,6 +1824,19 @@ const UI = {
       div.innerHTML = content;
       grid.appendChild(div);
     });
+
+    _anim.revealedTile = null;
+    _anim.builtTile = null;
+    _anim.upgradedTile = null;
+  },
+
+  flashEraHeader() {
+    const header = document.getElementById('game-header');
+    if (!header) return;
+    header.classList.remove('era-advance-glow');
+    void header.offsetWidth;
+    header.classList.add('era-advance-glow');
+    setTimeout(() => header.classList.remove('era-advance-glow'), 1250);
   },
 
   spawnFloatingText(tileIndex, text) {
@@ -1918,6 +1956,10 @@ const UI = {
           <div class="mt-2 pt-2 border-t border-slate-800 text-[11px] text-[#ecc470]">
             <strong>${civ.name}:</strong> ${civ.bonusText}
           </div>
+          <div class="mt-2.5 pt-2.5 border-t border-slate-800 space-y-1.5">
+            <div class="text-[11px] font-bold text-[#ecc470]">🏛️ Grande Maravilha: ${civ.wonderName}</div>
+            ${window.EraAssets ? window.EraAssets.renderWonder(state.civId, SVG.building('wonder', 1), 'era-wonder-img', civ.wonderName) : ''}
+          </div>
         </div>
       </div>
     `;
@@ -2002,6 +2044,7 @@ const UI = {
             <div class="font-bold text-[#f3e7cf] text-sm">${b.icon} ${bName}</div>
             <span class="text-[11px] px-2 py-0.5 rounded-full bg-[#d4a853]/25 text-[#ecc470] font-bold">Nível ${tile.level}</span>
           </div>
+          ${tile.building === 'wonder' && window.EraAssets ? window.EraAssets.renderWonder(state.civId, SVG.building('wonder', 1), 'era-wonder-img', civ.wonderName) : ''}
           <p class="text-xs text-[#c8d4df]">${b.desc}</p>
           <div class="text-xs font-semibold text-emerald-300">Efeito: ${yieldStr}</div>
           ${tile.level < 2 && upCost ? `
@@ -2035,19 +2078,25 @@ const UI = {
         const highlightCls = recBonus && !locked
           ? (can ? 'bg-[#1d3832] hover:bg-[#23453d] border-[#2e8b6e] hover:border-[#ecc470]' : 'bg-[#132623] border-[#2e8b6e]/50 opacity-75')
           : (can ? 'bg-[#1d3142] hover:bg-[#274056] border-slate-600 hover:border-[#d4a853]' : 'bg-[#111e29] border-slate-800 opacity-60');
+        const wonderPreview = b.id === 'wonder' && window.EraAssets
+          ? `<div class="era-wonder-preview-mini">${window.EraAssets.renderWonder(state.civId, SVG.building('wonder', 1), 'era-wonder-img', civ.wonderName)}</div>`
+          : '';
 
         html += `
-          <button onclick="Game.buildOnSelected('${b.id}')" class="w-full text-left p-2.5 rounded-xl border transition flex items-center justify-between gap-2 ${highlightCls}">
-            <div class="min-w-0">
-              <div class="flex items-center gap-1.5 flex-wrap">
-                <span class="text-xs font-bold text-[#f3e7cf] truncate">${b.icon} ${bName}</span>
-                ${recBonus && !locked ? `<span class="text-[10px] px-1.5 py-0.5 rounded-full bg-emerald-900/80 border border-emerald-500/50 text-emerald-200 font-bold shrink-0">⭐ Ideal aqui (${recBonus})</span>` : ''}
+          <button onclick="Game.buildOnSelected('${b.id}')" class="w-full text-left p-2.5 rounded-xl border transition ${highlightCls}">
+            <div class="flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="text-xs font-bold text-[#f3e7cf] truncate">${b.icon} ${bName}</span>
+                  ${recBonus && !locked ? `<span class="text-[10px] px-1.5 py-0.5 rounded-full bg-emerald-900/80 border border-emerald-500/50 text-emerald-200 font-bold shrink-0">⭐ Ideal aqui (${recBonus})</span>` : ''}
+                </div>
+                <div class="text-[11px] text-[#9eb1c2] truncate mt-0.5">${locked ? `🔒 Libera na Era ${b.eraRequired}` : b.desc}</div>
               </div>
-              <div class="text-[11px] text-[#9eb1c2] truncate mt-0.5">${locked ? `🔒 Libera na Era ${b.eraRequired}` : b.desc}</div>
+              <div class="text-[11px] font-bold ${can ? 'text-[#ecc470]' : 'text-rose-300/80'} shrink-0 text-right">
+                ${this.formatCost(cost)}
+              </div>
             </div>
-            <div class="text-[11px] font-bold ${can ? 'text-[#ecc470]' : 'text-rose-300/80'} shrink-0 text-right">
-              ${this.formatCost(cost)}
-            </div>
+            ${wonderPreview}
           </button>
         `;
       });
@@ -2091,7 +2140,7 @@ const UI = {
           <div>
             <div class="flex items-center justify-between gap-2 mb-2">
               <div class="flex items-center gap-2">
-                <div class="w-9 h-9 rounded-lg bg-[#162633] border border-[#d4a853]/40 flex items-center justify-center shrink-0">${civ.emblemSvg}</div>
+                <div class="w-9 h-9 rounded-lg bg-[#162633] border border-[#d4a853]/40 flex items-center justify-center shrink-0 overflow-hidden p-0.5">${window.EraAssets ? window.EraAssets.renderEmblem(nId, civ.emblemSvg, 'era-emblem-img', civ.name, true) : civ.emblemSvg}</div>
                 <div>
                   <h4 class="font-medieval font-bold text-sm text-[#f3e7cf]">${civ.name}</h4>
                   <div class="text-[11px] text-[#9eb1c2]">Capital: ${civ.capital}</div>
@@ -2246,6 +2295,12 @@ const UI = {
 
     document.getElementById('victory-subtitle').textContent =
       `${civ.name} (${civ.capital}) • ${civ.wonderName} concluída em ${state.year} d.C.`;
+    const wonderArtEl = document.getElementById('victory-wonder-art');
+    if (wonderArtEl) {
+      wonderArtEl.innerHTML = window.EraAssets
+        ? window.EraAssets.renderWonder(state.civId, SVG.building('wonder', 1), 'era-wonder-img', civ.wonderName)
+        : '';
+    }
     document.getElementById('victory-history').textContent = civ.historySummary;
 
     document.getElementById('victory-stats').innerHTML = `
