@@ -305,8 +305,9 @@
     }
 
     .hud-inner {
-      max-width: 1600px;
-      margin: 0 auto;
+      width: 100%;
+      max-width: 100%;
+      margin: 0;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -439,16 +440,16 @@
     .btn-hud-label { font-size: 0.76rem; font-weight: 800; }
 
     /* =========================================================================
-       LAYOUT PRINCIPAL (100dvh SEM ROLAGEM DUPLA)
+       LAYOUT PRINCIPAL (100% PONTA A PONTA EM 100dvh SEM FAIXAS LATERAIS)
        ========================================================================= */
     #main-layout {
-      max-width: 1600px;
       width: 100%;
-      margin: 0 auto;
-      padding: 10px;
+      max-width: 100%;
+      margin: 0;
+      padding: 8px;
       display: grid;
       grid-template-columns: minmax(0, 1fr) 372px;
-      gap: 10px;
+      gap: 8px;
       flex: 1;
       min-height: 0;
       overflow: hidden;
@@ -466,6 +467,8 @@
       position: relative;
       display: flex;
       flex-direction: column;
+      flex: 1;
+      width: 100%;
       height: 100%;
       min-height: 0;
     }
@@ -475,13 +478,39 @@
       width: 100%;
       flex: 1;
       min-height: 0;
-      background: #7ad5ea;
+      background: #4ca9c7;
       user-select: none;
       overflow: hidden;
       cursor: grab;
       touch-action: none;
     }
     .map-wrap.dragging { cursor: grabbing; }
+
+    .region-overlay {
+      transition: fill 0.18s ease, stroke 0.18s ease, stroke-opacity 0.18s ease;
+    }
+    .region-overlay.unlocked {
+      fill: transparent;
+      stroke: rgba(255, 255, 255, 0.28);
+      stroke-width: 1.5;
+    }
+    .region-overlay.unlocked:hover {
+      fill: rgba(255, 255, 255, 0.08);
+      stroke: rgba(254, 240, 138, 0.85);
+      stroke-width: 2.6;
+    }
+    .region-overlay.locked {
+      fill: rgba(139, 115, 85, 0.35);
+      stroke: rgba(120, 92, 58, 0.72);
+      stroke-width: 1.8;
+      stroke-dasharray: 6 4;
+      filter: sepia(0.3);
+      cursor: pointer;
+    }
+    .region-overlay.locked:hover {
+      fill: rgba(139, 115, 85, 0.26);
+      stroke: rgba(254, 240, 138, 0.9);
+    }
 
     .map-float-controls {
       position: absolute;
@@ -1324,23 +1353,64 @@
       position: fixed; inset: 0; pointer-events: none; z-index: 200;
     }
 
-    /* MODO FOCO (FALLBACK DE TELA CHEIA PARA iOS / NAVEGADORES SEM FULLSCREEN API) */
-    body.focus-mode #main-layout {
-      padding: 4px;
-      gap: 6px;
+    /* TELA CHEIA 100% PONTA A PONTA (NATIVA + FALLBACK MODO FOCO iOS) */
+    :fullscreen,
+    :-webkit-full-screen,
+    body.is-fullscreen,
+    body.focus-mode {
+      width: 100vw !important;
+      max-width: 100% !important;
+      height: 100dvh !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      overflow: hidden !important;
     }
+    :fullscreen #main-layout,
+    :-webkit-full-screen #main-layout,
+    body.is-fullscreen #main-layout,
+    body.focus-mode #main-layout {
+      width: 100vw !important;
+      max-width: 100% !important;
+      height: 100% !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      gap: 0 !important;
+      border-radius: 0 !important;
+    }
+    :fullscreen .map-card,
+    :-webkit-full-screen .map-card,
+    body.is-fullscreen .map-card,
+    body.focus-mode .map-card {
+      border: none !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+    }
+    :fullscreen .side-panel,
+    :-webkit-full-screen .side-panel,
+    body.is-fullscreen .side-panel,
+    body.focus-mode .side-panel {
+      border-radius: 0 !important;
+      border-top: none !important;
+      border-right: none !important;
+      border-bottom: none !important;
+    }
+    body.is-fullscreen .map-legend,
     body.focus-mode .map-legend {
       display: none;
     }
+    body.is-fullscreen #hud,
     body.focus-mode #hud {
-      padding: 4px 8px;
+      padding: 4px 10px;
     }
     body.focus-mode .hud-logo {
       display: none;
     }
     @media (min-width: 900px) {
+      :fullscreen #main-layout,
+      :-webkit-full-screen #main-layout,
+      body.is-fullscreen #main-layout,
       body.focus-mode #main-layout {
-        grid-template-columns: minmax(0, 1fr) 340px;
+        grid-template-columns: minmax(0, 1fr) 360px !important;
       }
     }
 
@@ -1697,36 +1767,23 @@
           <button class="map-ctrl-btn" id="btn-zoom-brasil" type="button" title="Ver Brasil inteiro" aria-label="Ver Brasil inteiro">🇧🇷</button>
         </div>
 
-        <svg id="map-svg" viewBox="0 0 900 860" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Mapa interativo completo do Brasil com 5 regiões e 22 cidades">
+        <svg id="map-svg" viewBox="140 0 980 675" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Mapa atlas ilustrado do Brasil com 5 regiões e 22 cidades">
           <defs>
             <linearGradient id="oceanGrad" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#8cdbf0"/>
-              <stop offset="55%" stop-color="#5cc1db"/>
-              <stop offset="100%" stop-color="#3fa3c4"/>
+              <stop offset="0%" stop-color="#85d2e8"/>
+              <stop offset="55%" stop-color="#4ca9c7"/>
+              <stop offset="100%" stop-color="#358eb0"/>
             </linearGradient>
-            <filter id="brShadow" x="-8%" y="-8%" width="116%" height="116%">
-              <feDropShadow dx="0" dy="5" stdDeviation="5" flood-color="#0f4c5c" flood-opacity="0.22"/>
-            </filter>
           </defs>
 
-          <rect x="0" y="0" width="900" height="860" fill="url(#oceanGrad)"/>
+          <!-- Fundo oceânico de segurança caso o WebP demore ou falhe -->
+          <rect x="0" y="0" width="1200" height="675" fill="url(#oceanGrad)"/>
 
-          <!-- Ondas sutis do Oceano Atlântico e linhas de mar -->
-          <g stroke="#ffffff" stroke-width="2.2" fill="none" opacity="0.42" stroke-linecap="round">
-            <path d="M740 120 Q756 112 772 120 T804 120"/>
-            <path d="M815 190 Q830 183 845 190 T875 190"/>
-            <path d="M835 450 Q850 443 865 450 T892 450"/>
-            <path d="M785 555 Q801 547 817 555 T849 555"/>
-            <path d="M725 665 Q741 657 757 665 T789 665"/>
-            <path d="M625 775 Q641 767 657 775 T689 775"/>
-            <path d="M540 825 Q556 818 572 825 T604 825"/>
-            <path d="M60 700 Q76 692 92 700 T124 700"/>
-            <path d="M120 755 Q136 748 152 755 T184 755"/>
-          </g>
-          <text x="802" y="618" text-anchor="middle" font-size="11" font-weight="800" fill="#e0f7ff" opacity="0.72" letter-spacing="2" transform="rotate(-24 802 618)">ATLÂNTICO</text>
+          <!-- Mapa Atlas Ilustrado do Brasil (terreno real por baixo de todas as camadas) -->
+          <image id="atlas-bg-img" href="./assets/mapa-brasil.webp" x="0" y="0" width="1200" height="675" preserveAspectRatio="xMidYMid slice" />
 
-          <!-- Camadas do mapa -->
-          <g id="layer-regions" filter="url(#brShadow)"></g>
+          <!-- Camadas interativas do mapa -->
+          <g id="layer-regions"></g>
           <g id="layer-landmarks" style="pointer-events:none;"></g>
           <g id="layer-roads"></g>
           <g id="layer-road-shields" style="pointer-events:none;"></g>
@@ -1735,20 +1792,9 @@
           <g id="layer-particles" style="pointer-events:none;"></g>
           <g id="layer-cities"></g>
           <g id="layer-locks"></g>
-          <g id="layer-vehicle" transform="translate(550, 618)" style="pointer-events:none;"></g>
+          <g id="layer-vehicle" transform="translate(686, 480) scale(0.84)" style="pointer-events:none;"></g>
           <g id="layer-cargo-badge" style="pointer-events:none;"></g>
           <g id="layer-weather"></g>
-
-          <!-- Rosa dos ventos -->
-          <g transform="translate(825, 785)" opacity="0.9">
-            <circle cx="0" cy="0" r="26" fill="#ffffff" fill-opacity="0.9" stroke="#0b6b3a" stroke-width="2.2"/>
-            <polygon points="0,-19 5,0 -5,0" fill="#dc2626"/>
-            <polygon points="0,19 5,0 -5,0" fill="#64748b"/>
-            <polygon points="-19,0 0,4 0,-4" fill="#94a3b8"/>
-            <polygon points="19,0 0,4 0,-4" fill="#94a3b8"/>
-            <text x="0" y="-29" text-anchor="middle" font-size="11" font-weight="900" fill="#0f172a">N</text>
-            <circle cx="0" cy="0" r="2.8" fill="#0f172a"/>
-          </g>
         </svg>
 
         <div id="map-tooltip" class="hidden"></div>
@@ -2052,89 +2098,92 @@
     // -------------------------------------------------------------------------
     // 2. REGIÕES DO BRASIL, 22 CIDADES E ESTRADAS (ATLAS RODOVIÁRIO)
     // -------------------------------------------------------------------------
+    const MAP_W = 1200;
+    const MAP_H = 675;
+
     const REGIONS = {
       sudeste: {
         id: 'sudeste', name: 'Sudeste', color: '#a8d982', stroke: '#6aa34a',
         cost: 0, minRep: 1.0,
         products: 'Café, Eletrônicos, Livros e Remédios',
         fact: 'Reúne grandes metrópoles, serras e o maior porto da América Latina, em Santos.',
-        viewBox: [440, 470, 340, 255],
-        lockPos: { x: 605, y: 580 },
-        polygon: 'M 495 570 L 560 495 L 675 495 L 725 565 L 690 640 L 605 660 L 525 655 Z'
+        viewBox: [560, 345, 330, 210],
+        lockPos: { x: 742, y: 452 },
+        polygon: 'M 662 422 L 696 405 L 715 362 L 745 362 L 790 396 L 815 402 L 812 448 L 785 488 L 732 496 L 708 514 L 672 505 L 626 484 L 602 466 L 635 428 Z'
       },
       sul: {
         id: 'sul', name: 'Sul', color: '#78b882', stroke: '#3f7d4c',
         cost: 2400, minRep: 2.0,
         products: 'Grãos, Frutas, Livros e Eletrônicos',
         fact: 'Conhecida pelas araucárias, serras frias, pampas e as Cataratas do Iguaçu.',
-        viewBox: [350, 625, 290, 230],
-        lockPos: { x: 490, y: 745 },
-        polygon: 'M 420 670 L 525 655 L 580 680 L 555 770 L 470 835 L 415 785 L 395 715 Z'
+        viewBox: [470, 455, 300, 215],
+        lockPos: { x: 615, y: 568 },
+        polygon: 'M 602 466 L 626 484 L 672 505 L 684 535 L 676 578 L 650 618 L 600 654 L 556 618 L 530 594 L 562 565 L 588 550 L 576 516 L 585 498 Z'
       },
       centro_oeste: {
         id: 'centro_oeste', name: 'Centro-Oeste', color: '#edd482', stroke: '#c29c3a',
         cost: 5200, minRep: 2.8,
         products: 'Grãos (Soja e Milho), Livros e Remédios',
         fact: 'Abriga Brasília, o Cerrado com suas chapadas e a planície do Pantanal.',
-        viewBox: [265, 360, 345, 320],
-        lockPos: { x: 435, y: 515 },
-        polygon: 'M 305 405 L 495 395 L 560 495 L 495 570 L 420 670 L 355 615 L 300 505 Z'
+        viewBox: [425, 240, 365, 275],
+        lockPos: { x: 590, y: 398 },
+        polygon: 'M 485 262 L 580 268 L 652 330 L 698 332 L 715 362 L 696 405 L 662 422 L 635 428 L 602 466 L 585 498 L 550 492 L 526 470 L 522 412 L 495 365 L 482 315 Z'
       },
       nordeste: {
         id: 'nordeste', name: 'Nordeste', color: '#f4c77b', stroke: '#cc8a36',
         cost: 9000, minRep: 3.4,
         products: 'Frutas Tropicais, Eletrônicos, Livros e Remédios',
         fact: 'Combina praias de coqueiros no litoral com a cultura e a força do sertão.',
-        viewBox: [535, 185, 365, 345],
-        lockPos: { x: 735, y: 365 },
-        polygon: 'M 560 315 L 635 215 L 775 230 L 860 300 L 855 375 L 770 465 L 675 495 L 560 495 Z'
+        viewBox: [645, 105, 340, 310],
+        lockPos: { x: 795, y: 265 },
+        polygon: 'M 692 180 L 742 128 L 820 158 L 878 198 L 898 224 L 892 255 L 862 295 L 832 326 L 818 392 L 790 396 L 745 362 L 715 362 L 698 332 L 706 295 L 698 240 Z'
       },
       norte: {
         id: 'norte', name: 'Norte', color: '#58b371', stroke: '#2c7a47',
         cost: 14000, minRep: 4.0,
         products: 'Frutas Amazônicas, Eletrônicos (Manaus) e Remédios',
         fact: 'A maior região do país, lar da Floresta Amazônica e do gigante Rio Amazonas.',
-        viewBox: [40, 40, 620, 420],
-        lockPos: { x: 325, y: 235 },
-        polygon: 'M 80 265 L 155 125 L 335 75 L 515 110 L 620 205 L 560 315 L 560 420 L 495 395 L 305 405 L 185 395 L 95 335 Z'
+        viewBox: [240, 15, 520, 355],
+        lockPos: { x: 470, y: 205 },
+        polygon: 'M 485 25 L 625 45 L 675 118 L 692 180 L 698 240 L 706 295 L 698 332 L 652 330 L 580 268 L 485 262 L 482 315 L 445 330 L 405 315 L 392 278 L 325 295 L 262 242 L 325 175 L 325 102 L 365 85 L 418 95 L 415 50 Z'
       }
     };
 
-    const BRASIL_VIEWBOX = [0, 0, 900, 860];
+    const BRASIL_VIEWBOX = [140, 0, 980, 675];
 
-    // 22 cidades exatamente distribuídas nas 5 regiões
+    // 22 cidades alinhadas geograficamente sobre o Mapa Atlas do Brasil (1200x675)
     const CITIES = {
       // SUDESTE (6)
-      sp:       { id: 'sp',       name: 'São Paulo',      uf: 'SP', region: 'sudeste', x: 552, y: 622, fuelPrice: 5.90, fact: 'A maior cidade do Brasil e grande polo industrial e cultural.' },
-      santos:   { id: 'santos',   name: 'Santos',         uf: 'SP', region: 'sudeste', x: 586, y: 652, fuelPrice: 6.05, fact: 'Tem o maior porto da América Latina, porta de saída do café brasileiro.' },
-      ribeirao: { id: 'ribeirao', name: 'Ribeirão Preto', uf: 'SP', region: 'sudeste', x: 535, y: 562, fuelPrice: 5.70, fact: 'Grande polo do agronegócio, café e tecnologia no interior paulista.' },
-      rj:       { id: 'rj',       name: 'Rio de Janeiro', uf: 'RJ', region: 'sudeste', x: 652, y: 615, fuelPrice: 6.35, fact: 'Famosa pelo Cristo Redentor, Pão de Açúcar e praias icônicas.' },
-      bh:       { id: 'bh',       name: 'Belo Horizonte', uf: 'MG', region: 'sudeste', x: 612, y: 532, fuelPrice: 5.55, fact: 'Capital de Minas Gerais, cercada por serras e famosa pelo café.' },
-      vitoria:  { id: 'vitoria',  name: 'Vitória',        uf: 'ES', region: 'sudeste', x: 702, y: 555, fuelPrice: 6.00, fact: 'Capital capixaba localizada em uma ilha com portos movimentados.' },
+      sp:       { id: 'sp',       name: 'São Paulo',      uf: 'SP', region: 'sudeste', x: 686, y: 480, fuelPrice: 5.90, fact: 'A maior cidade do Brasil e grande polo industrial e cultural.' },
+      santos:   { id: 'santos',   name: 'Santos',         uf: 'SP', region: 'sudeste', x: 712, y: 496, fuelPrice: 6.05, fact: 'Tem o maior porto da América Latina, porta de saída do café brasileiro.' },
+      ribeirao: { id: 'ribeirao', name: 'Ribeirão Preto', uf: 'SP', region: 'sudeste', x: 668, y: 452, fuelPrice: 5.70, fact: 'Grande polo do agronegócio, café e tecnologia no interior paulista.' },
+      rj:       { id: 'rj',       name: 'Rio de Janeiro', uf: 'RJ', region: 'sudeste', x: 762, y: 482, fuelPrice: 6.35, fact: 'Famosa pelo Cristo Redentor, Pão de Açúcar e praias icônicas.' },
+      bh:       { id: 'bh',       name: 'Belo Horizonte', uf: 'MG', region: 'sudeste', x: 742, y: 422, fuelPrice: 5.55, fact: 'Capital de Minas Gerais, cercada por serras e famosa pelo café.' },
+      vitoria:  { id: 'vitoria',  name: 'Vitória',        uf: 'ES', region: 'sudeste', x: 806, y: 434, fuelPrice: 6.00, fact: 'Capital capixaba localizada em uma ilha com portos movimentados.' },
 
       // SUL (4)
-      curitiba: { id: 'curitiba', name: 'Curitiba',       uf: 'PR', region: 'sul', x: 515, y: 682, fuelPrice: 5.75, fact: 'Referência em parques urbanos e rodeada por belas araucárias.' },
-      floripa:  { id: 'floripa',  name: 'Florianópolis',  uf: 'SC', region: 'sul', x: 545, y: 735, fuelPrice: 5.95, fact: 'A Ilha da Magia, ligada ao continente por pontes sobre o mar.' },
-      poa:      { id: 'poa',      name: 'Porto Alegre',   uf: 'RS', region: 'sul', x: 482, y: 798, fuelPrice: 5.85, fact: 'Capital gaúcha às margens do Lago Guaíba, com pôr do sol famoso.' },
-      foz:      { id: 'foz',      name: 'Foz do Iguaçu',  uf: 'PR', region: 'sul', x: 418, y: 685, fuelPrice: 5.70, fact: 'Casa das Cataratas do Iguaçu e da gigante usina de Itaipu.' },
+      curitiba: { id: 'curitiba', name: 'Curitiba',       uf: 'PR', region: 'sul', x: 658, y: 524, fuelPrice: 5.75, fact: 'Referência em parques urbanos e rodeada por belas araucárias.' },
+      floripa:  { id: 'floripa',  name: 'Florianópolis',  uf: 'SC', region: 'sul', x: 670, y: 560, fuelPrice: 5.95, fact: 'A Ilha da Magia, ligada ao continente por pontes sobre o mar.' },
+      poa:      { id: 'poa',      name: 'Porto Alegre',   uf: 'RS', region: 'sul', x: 635, y: 608, fuelPrice: 5.85, fact: 'Capital gaúcha às margens do Lago Guaíba, com pôr do sol famoso.' },
+      foz:      { id: 'foz',      name: 'Foz do Iguaçu',  uf: 'PR', region: 'sul', x: 584, y: 524, fuelPrice: 5.70, fact: 'Casa das Cataratas do Iguaçu e da gigante usina de Itaipu.' },
 
       // CENTRO-OESTE (4)
-      brasilia: { id: 'brasilia', name: 'Brasília',       uf: 'DF', region: 'centro_oeste', x: 518, y: 452, fuelPrice: 5.80, fact: 'Capital do Brasil, planejada em formato de avião no coração do país.' },
-      goiania:  { id: 'goiania',  name: 'Goiânia',        uf: 'GO', region: 'centro_oeste', x: 472, y: 498, fuelPrice: 5.60, fact: 'Cidade arborizada do Cerrado e grande entroncamento rodoviário.' },
-      cgrande:  { id: 'cgrande',  name: 'Campo Grande',   uf: 'MS', region: 'centro_oeste', x: 405, y: 585, fuelPrice: 5.75, fact: 'A Cidade Morena, porta de entrada para as belezas do Pantanal.' },
-      cuiaba:   { id: 'cuiaba',   name: 'Cuiabá',         uf: 'MT', region: 'centro_oeste', x: 355, y: 465, fuelPrice: 5.95, fact: 'Centro geodésico da América do Sul e gigante na produção de grãos.' },
+      brasilia: { id: 'brasilia', name: 'Brasília',       uf: 'DF', region: 'centro_oeste', x: 686, y: 370, fuelPrice: 5.80, fact: 'Capital do Brasil, planejada em formato de avião no coração do país.' },
+      goiania:  { id: 'goiania',  name: 'Goiânia',        uf: 'GO', region: 'centro_oeste', x: 654, y: 392, fuelPrice: 5.60, fact: 'Cidade arborizada do Cerrado e grande entroncamento rodoviário.' },
+      cgrande:  { id: 'cgrande',  name: 'Campo Grande',   uf: 'MS', region: 'centro_oeste', x: 584, y: 444, fuelPrice: 5.75, fact: 'A Cidade Morena, porta de entrada para as belezas do Pantanal.' },
+      cuiaba:   { id: 'cuiaba',   name: 'Cuiabá',         uf: 'MT', region: 'centro_oeste', x: 548, y: 355, fuelPrice: 5.95, fact: 'Centro geodésico da América do Sul e gigante na produção de grãos.' },
 
       // NORDESTE (5)
-      salvador: { id: 'salvador', name: 'Salvador',       uf: 'BA', region: 'nordeste', x: 745, y: 432, fuelPrice: 6.15, fact: 'Primeira capital do Brasil, rica em história, música e cultura baiana.' },
-      recife:   { id: 'recife',   name: 'Recife',         uf: 'PE', region: 'nordeste', x: 822, y: 360, fuelPrice: 6.10, fact: 'Conhecida como a Veneza Brasileira por seus rios, pontes e frevo.' },
-      jp:       { id: 'jp',       name: 'João Pessoa',    uf: 'PB', region: 'nordeste', x: 836, y: 316, fuelPrice: 5.95, fact: 'Ponto mais oriental das Américas, onde o sol nasce primeiro no Brasil!' },
-      fortaleza:{ id: 'fortaleza',name: 'Fortaleza',      uf: 'CE', region: 'nordeste', x: 748, y: 255, fuelPrice: 6.20, fact: 'Capital cearense famosa pelas praias, ventos fortes e jangadas.' },
-      saoluis:  { id: 'saoluis',  name: 'São Luís',       uf: 'MA', region: 'nordeste', x: 652, y: 235, fuelPrice: 6.15, fact: 'Ilha histórica com casarões de azulejos e porta para os Lençóis Maranhenses.' },
+      salvador: { id: 'salvador', name: 'Salvador',       uf: 'BA', region: 'nordeste', x: 824, y: 326, fuelPrice: 6.15, fact: 'Primeira capital do Brasil, rica em história, música e cultura baiana.' },
+      recife:   { id: 'recife',   name: 'Recife',         uf: 'PE', region: 'nordeste', x: 885, y: 250, fuelPrice: 6.10, fact: 'Conhecida como a Veneza Brasileira por seus rios, pontes e frevo.' },
+      jp:       { id: 'jp',       name: 'João Pessoa',    uf: 'PB', region: 'nordeste', x: 892, y: 224, fuelPrice: 5.95, fact: 'Ponto mais oriental das Américas, onde o sol nasce primeiro no Brasil!' },
+      fortaleza:{ id: 'fortaleza',name: 'Fortaleza',      uf: 'CE', region: 'nordeste', x: 832, y: 174, fuelPrice: 6.20, fact: 'Capital cearense famosa pelas praias, ventos fortes e jangadas.' },
+      saoluis:  { id: 'saoluis',  name: 'São Luís',       uf: 'MA', region: 'nordeste', x: 742, y: 152, fuelPrice: 6.15, fact: 'Ilha histórica com casarões de azulejos e porta para os Lençóis Maranhenses.' },
 
       // NORTE (3)
-      palmas:   { id: 'palmas',   name: 'Palmas',         uf: 'TO', region: 'norte', x: 525, y: 345, fuelPrice: 6.10, fact: 'A capital mais jovem do Brasil, cercada pela natureza do Tocantins.' },
-      belem:    { id: 'belem',    name: 'Belém',          uf: 'PA', region: 'norte', x: 548, y: 198, fuelPrice: 6.30, fact: 'Famosa pelo Mercado Ver-o-Peso, açaí fresquinho e chuvas da tarde.' },
-      manaus:   { id: 'manaus',   name: 'Manaus',         uf: 'AM', region: 'norte', x: 315, y: 215, fuelPrice: 6.65, fact: 'No coração da Amazônia, abriga o Polo Industrial de eletrônicos e o Encontro das Águas.' }
+      palmas:   { id: 'palmas',   name: 'Palmas',         uf: 'TO', region: 'norte', x: 678, y: 286, fuelPrice: 6.10, fact: 'A capital mais jovem do Brasil, cercada pela natureza do Tocantins.' },
+      belem:    { id: 'belem',    name: 'Belém',          uf: 'PA', region: 'norte', x: 668, y: 134, fuelPrice: 6.30, fact: 'Famosa pelo Mercado Ver-o-Peso, açaí fresquinho e chuvas da tarde.' },
+      manaus:   { id: 'manaus',   name: 'Manaus',         uf: 'AM', region: 'norte', x: 492, y: 162, fuelPrice: 6.65, fact: 'No coração da Amazônia, abriga o Polo Industrial de eletrônicos e o Encontro das Águas.' }
     };
 
     const ROAD_SPECS = {
@@ -2522,7 +2571,7 @@
       stopAtEveryCity: true,
       speedMultiplier: 1,
       cameraFocus: 'sudeste',
-      currentViewBox: [440, 470, 340, 255],
+      currentViewBox: [560, 345, 330, 210],
       cameraAnimId: null,
       lastOriginCity: null,
       activeWeather: null, // null | { type: 'rain' | 'heat' | 'fog', x, y }
@@ -2876,18 +2925,18 @@
 
     function zoomCamera(factor) {
       const [x, y, w, h] = Game.currentViewBox;
-      const nw = Math.max(220, Math.min(900, w * factor));
-      const nh = Math.max(210, Math.min(860, h * factor));
-      let nx = Math.max(0, Math.min(900 - nw, x + (w - nw) / 2));
-      let ny = Math.max(0, Math.min(860 - nh, y + (h - nh) / 2));
+      const nw = Math.max(220, Math.min(MAP_W, w * factor));
+      const nh = Math.max(150, Math.min(MAP_H, h * factor));
+      let nx = Math.max(0, Math.min(MAP_W - nw, x + (w - nw) / 2));
+      let ny = Math.max(0, Math.min(MAP_H - nh, y + (h - nh) / 2));
       animateCameraTo([nx, ny, nw, nh]);
     }
 
     function centerOnVehicle() {
       const c = CITIES[Game.state.city];
-      const w = 340, h = 280;
-      const nx = Math.max(0, Math.min(900 - w, c.x - w / 2));
-      const ny = Math.max(0, Math.min(860 - h, c.y - h / 2));
+      const w = 340, h = 220;
+      const nx = Math.max(0, Math.min(MAP_W - w, c.x - w / 2));
+      const ny = Math.max(0, Math.min(MAP_H - h, c.y - h / 2));
       animateCameraTo([nx, ny, w, h]);
     }
 
@@ -2911,8 +2960,8 @@
         if (!rect.width || !rect.height) return;
         const dx = (clientX - sx) * (startVB[2] / rect.width);
         const dy = (clientY - sy) * (startVB[3] / rect.height);
-        const nx = Math.max(0, Math.min(900 - startVB[2], startVB[0] - dx));
-        const ny = Math.max(0, Math.min(860 - startVB[3], startVB[1] - dy));
+        const nx = Math.max(0, Math.min(MAP_W - startVB[2], startVB[0] - dx));
+        const ny = Math.max(0, Math.min(MAP_H - startVB[3], startVB[1] - dy));
         Game.currentViewBox = [nx, ny, startVB[2], startVB[3]];
         svg.setAttribute('viewBox', Game.currentViewBox.map(n => n.toFixed(1)).join(' '));
       }
@@ -2985,13 +3034,14 @@
       const btn = document.getElementById('btn-hud-fullscreen');
       const icon = document.getElementById('hud-fs-icon');
       const label = document.getElementById('hud-fs-label');
-      if (!btn) return;
       const active = isFullscreenActive();
+      document.body.classList.toggle('is-fullscreen', active);
+      if (!btn) return;
       btn.classList.toggle('fs-active', active);
       btn.setAttribute('aria-pressed', active ? 'true' : 'false');
       btn.title = active ? 'Sair da tela cheia' : 'Tela cheia';
       btn.setAttribute('aria-label', active ? 'Sair da tela cheia' : 'Tela cheia');
-      if (icon) icon.textContent = active ? '✕' : '⛶';
+      if (icon) icon.textContent = active ? '⮌' : '⛶';
       if (label) label.textContent = active ? 'Sair' : 'Tela cheia';
     }
 
@@ -4132,7 +4182,7 @@
         const flipX = goingLeft ? -1 : 1;
         vehLayer.setAttribute(
           'transform',
-          `translate(${pt.x.toFixed(1)}, ${pt.y.toFixed(1)}) rotate(${displayRot.toFixed(1)}) scale(${flipX}, 1)`
+          `translate(${pt.x.toFixed(1)}, ${pt.y.toFixed(1)}) rotate(${displayRot.toFixed(1)}) scale(${(flipX * 0.84).toFixed(2)}, 0.84)`
         );
         updateVehicleCargoBadge(pt.x, pt.y, true);
 
@@ -4423,68 +4473,14 @@
 
       for (const r of Object.values(REGIONS)) {
         const unlocked = isRegionUnlocked(r.id);
-        const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
-
         const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
         p.setAttribute('d', r.polygon);
-        p.setAttribute('fill', unlocked ? r.color : '#cfd8d3');
-        p.setAttribute('stroke', unlocked ? r.stroke : '#94a3b8');
-        p.setAttribute('stroke-width', '3.5');
         p.setAttribute('stroke-linejoin', 'round');
-        p.setAttribute('opacity', unlocked ? '1' : '0.80');
-        g.appendChild(p);
-
-        const dec = document.createElementNS('http://www.w3.org/2000/svg', 'g');
-        dec.setAttribute('opacity', unlocked ? '0.78' : '0.26');
-        if (r.id === 'norte') {
-          dec.innerHTML = `
-            <path d="M115 230 Q220 182 322 215 T548 198" fill="none" stroke="#38bdf8" stroke-width="11" stroke-linecap="round"/>
-            <path d="M235 280 Q275 245 315 215" fill="none" stroke="#0ea5e9" stroke-width="5.5" stroke-linecap="round"/>
-            <path d="M445 320 Q475 265 510 212" fill="none" stroke="#38bdf8" stroke-width="5" stroke-linecap="round"/>
-            <circle cx="190" cy="172" r="15" fill="#15803d"/><circle cx="208" cy="180" r="12" fill="#166534"/><circle cx="176" cy="182" r="10" fill="#22c55e" opacity="0.7"/>
-            <circle cx="388" cy="142" r="16" fill="#15803d"/><circle cx="408" cy="152" r="12" fill="#166534"/>
-            <circle cx="416" cy="274" r="14" fill="#15803d"/><circle cx="435" cy="282" r="10" fill="#166534"/>
-            <circle cx="245" cy="332" r="13" fill="#15803d"/><circle cx="262" cy="338" r="10" fill="#166534"/>
-          `;
-        } else if (r.id === 'nordeste') {
-          dec.innerHTML = `
-            <path d="M685 245 Q770 250 842 320 Q828 385 755 452" fill="none" stroke="#fef3c7" stroke-width="9" opacity="0.65" stroke-linecap="round"/>
-            <circle cx="645" cy="306" r="15" fill="#f59e0b" opacity="0.82"/>
-            <path d="M636 394 L636 372 M636 384 L629 384 L629 377 M636 381 L643 381 L643 375" stroke="#15803d" stroke-width="3.2" fill="none" stroke-linecap="round"/>
-            <path d="M695 362 L695 344 M695 354 L689 354 L689 348" stroke="#15803d" stroke-width="2.8" fill="none" stroke-linecap="round"/>
-            <path d="M792 292 Q798 278 805 270" stroke="#92400e" stroke-width="2.8" fill="none"/>
-            <path d="M805 270 Q796 265 792 271 M805 270 Q813 265 816 272 M805 270 Q806 260 801 260" stroke="#15803d" stroke-width="2.4" fill="none" stroke-linecap="round"/>
-            <path d="M782 414 Q788 400 794 393" stroke="#92400e" stroke-width="2.6" fill="none"/>
-            <circle cx="795" cy="391" r="6" fill="#16a34a"/>
-          `;
-        } else if (r.id === 'centro_oeste') {
-          dec.innerHTML = `
-            <path d="M402 432 L416 414 L458 414 L472 432 Z" fill="#b45309" opacity="0.82"/>
-            <path d="M424 420 L452 420" stroke="#fde68a" stroke-width="2" opacity="0.6"/>
-            <path d="M454 544 L464 532 L494 532 L504 544 Z" fill="#c27824" opacity="0.72"/>
-            <ellipse cx="352" cy="542" rx="26" ry="13" fill="#38bdf8" opacity="0.78"/>
-            <ellipse cx="378" cy="556" rx="16" ry="8" fill="#7dd3fc" opacity="0.78"/>
-            <circle cx="430" cy="482" r="7" fill="#65a30d" opacity="0.7"/>
-          `;
-        } else if (r.id === 'sudeste') {
-          dec.innerHTML = `
-            <path d="M558 588 L582 554 L606 588 Z" fill="#5e9440"/>
-            <path d="M588 594 L610 564 L632 594 Z" fill="#4c7d32"/>
-            <path d="M640 578 L660 552 L680 578 Z" fill="#5e9440" opacity="0.85"/>
-          `;
-        } else if (r.id === 'sul') {
-          dec.innerHTML = `
-            <path d="M420 755 Q460 742 505 758 T548 750" fill="none" stroke="#4d9158" stroke-width="6" opacity="0.5" stroke-linecap="round"/>
-            <line x1="468" y1="744" x2="468" y2="718" stroke="#78350f" stroke-width="3.2"/>
-            <ellipse cx="468" cy="716" rx="14" ry="4.6" fill="#14532d"/>
-            <line x1="518" y1="766" x2="518" y2="744" stroke="#78350f" stroke-width="3"/>
-            <ellipse cx="518" cy="742" rx="12" ry="4.2" fill="#14532d"/>
-            <line x1="442" y1="780" x2="442" y2="762" stroke="#78350f" stroke-width="2.6"/>
-            <ellipse cx="442" cy="760" rx="10" ry="3.8" fill="#166534"/>
-          `;
+        p.setAttribute('class', 'region-overlay ' + (unlocked ? 'unlocked' : 'locked'));
+        if (!unlocked) {
+          p.addEventListener('click', () => switchSideTab('brasil'));
         }
-        g.appendChild(dec);
-        layer.appendChild(g);
+        layer.appendChild(p);
 
         if (!unlocked) {
           const lg = document.createElementNS('http://www.w3.org/2000/svg', 'g');
@@ -4493,22 +4489,22 @@
 
           const rx = r.lockPos.x, ry = r.lockPos.y;
           const box = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
-          box.setAttribute('x', rx - 66); box.setAttribute('y', ry - 21);
-          box.setAttribute('width', '132'); box.setAttribute('height', '42'); box.setAttribute('rx', '12');
-          box.setAttribute('fill', '#fffdf8'); box.setAttribute('fill-opacity', '0.96');
-          box.setAttribute('stroke', '#111827'); box.setAttribute('stroke-width', '2.2');
+          box.setAttribute('x', rx - 56); box.setAttribute('y', ry - 17);
+          box.setAttribute('width', '112'); box.setAttribute('height', '34'); box.setAttribute('rx', '10');
+          box.setAttribute('fill', '#fffdf8'); box.setAttribute('fill-opacity', '0.94');
+          box.setAttribute('stroke', '#785c3a'); box.setAttribute('stroke-width', '1.8');
           lg.appendChild(box);
 
           const t1 = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-          t1.setAttribute('x', rx); t1.setAttribute('y', ry - 3);
-          t1.setAttribute('text-anchor', 'middle'); t1.setAttribute('font-size', '12');
-          t1.setAttribute('font-weight', '900'); t1.setAttribute('fill', '#111827');
+          t1.setAttribute('x', rx); t1.setAttribute('y', ry - 2);
+          t1.setAttribute('text-anchor', 'middle'); t1.setAttribute('font-size', '10.2');
+          t1.setAttribute('font-weight', '900'); t1.setAttribute('fill', '#1f2937');
           t1.textContent = `🔒 ${r.name}`;
           lg.appendChild(t1);
 
           const t2 = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-          t2.setAttribute('x', rx); t2.setAttribute('y', ry + 13);
-          t2.setAttribute('text-anchor', 'middle'); t2.setAttribute('font-size', '10');
+          t2.setAttribute('x', rx); t2.setAttribute('y', ry + 11);
+          t2.setAttribute('text-anchor', 'middle'); t2.setAttribute('font-size', '8.6');
           t2.setAttribute('font-weight', '800'); t2.setAttribute('fill', '#b45309');
           t2.textContent = `${fmtMoney(r.cost)} • ${fmtRep(r.minRep)}`;
           lg.appendChild(t2);
@@ -4520,67 +4516,7 @@
 
     function renderLandmarksLayer() {
       const layer = document.getElementById('layer-landmarks');
-      if (!layer) return;
-      let svg = '';
-      // Marcos pequenos e elegantes (pointer-events: none para não interferir nos cliques)
-      if (isRegionUnlocked('sudeste')) {
-        // Cristo Redentor perto do RJ
-        svg += `<g transform="translate(676, 598)" opacity="0.88">
-          <path d="M-8 10 Q0 -4 8 10 Z" fill="#4c7d32"/>
-          <line x1="0" y1="0" x2="0" y2="-11" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round"/>
-          <line x1="-6" y1="-8" x2="6" y2="-8" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/>
-        </g>`;
-        // Guindaste portuário perto de Santos
-        svg += `<g transform="translate(612, 654)" opacity="0.85">
-          <path d="M-8 6 L8 6 L5 10 L-5 10 Z" fill="#0369a1"/>
-          <path d="M-4 6 L-4 -6 L8 -6" stroke="#b45309" stroke-width="2" fill="none"/>
-          <rect x="2" y="-3" width="5" height="4" fill="#dc2626"/>
-        </g>`;
-        // Prédios sutis perto de SP
-        svg += `<g transform="translate(524, 608)" opacity="0.72">
-          <rect x="-7" y="-8" width="5" height="12" fill="#475569"/>
-          <rect x="-1" y="-12" width="5" height="16" fill="#334155"/>
-          <rect x="5" y="-5" width="4" height="9" fill="#64748b"/>
-        </g>`;
-      }
-      if (isRegionUnlocked('sul')) {
-        // Cataratas perto de Foz
-        svg += `<g transform="translate(396, 684)" opacity="0.88">
-          <path d="M-7 -6 L7 -6 L9 6 L-9 6 Z" fill="#38bdf8"/>
-          <line x1="-3" y1="-5" x2="-4" y2="5" stroke="#ffffff" stroke-width="1.6"/>
-          <line x1="2" y1="-5" x2="3" y2="5" stroke="#ffffff" stroke-width="1.6"/>
-        </g>`;
-      }
-      if (isRegionUnlocked('centro_oeste')) {
-        // Congresso Nacional perto de Brasília
-        svg += `<g transform="translate(544, 434)" opacity="0.9">
-          <rect x="-11" y="2" width="22" height="3" fill="#ffffff"/>
-          <rect x="-3" y="-10" width="2.4" height="12" fill="#f8fafc"/>
-          <rect x="1" y="-10" width="2.4" height="12" fill="#f8fafc"/>
-          <path d="M-10 2 A4 4 0 0 1 -2 2 Z" fill="#e2e8f0"/>
-          <path d="M3 -1 A4 4 0 0 0 11 -1 Z" fill="#e2e8f0"/>
-        </g>`;
-      }
-      if (isRegionUnlocked('nordeste')) {
-        // Jangada no mar perto de Fortaleza
-        svg += `<g transform="translate(778, 240)" opacity="0.9">
-          <line x1="-8" y1="6" x2="8" y2="6" stroke="#92400e" stroke-width="2.4" stroke-linecap="round"/>
-          <path d="M-3 5 Q4 -2 1 -10 Q-7 -2 -3 5 Z" fill="#ffffff" stroke="#e2e8f0" stroke-width="0.8"/>
-        </g>`;
-        // Elevador Lacerda perto de Salvador
-        svg += `<g transform="translate(770, 424)" opacity="0.85">
-          <rect x="-4" y="-10" width="6" height="16" fill="#fffdf8" stroke="#64748b" stroke-width="1"/>
-          <rect x="-4" y="-10" width="11" height="3.5" fill="#fde68a" stroke="#64748b" stroke-width="0.8"/>
-        </g>`;
-      }
-      if (isRegionUnlocked('norte')) {
-        // Cúpula do Teatro Amazonas perto de Manaus
-        svg += `<g transform="translate(288, 204)" opacity="0.9">
-          <rect x="-8" y="0" width="16" height="8" fill="#fef3c7" stroke="#92400e" stroke-width="1"/>
-          <path d="M-7 0 A7 7 0 0 1 7 0 Z" fill="#15803d" stroke="#facc15" stroke-width="1.3"/>
-        </g>`;
-      }
-      layer.innerHTML = svg;
+      if (layer) layer.innerHTML = '';
     }
 
     function renderMap() {
@@ -4632,91 +4568,98 @@
 
         const hit = document.createElementNS('http://www.w3.org/2000/svg', 'path');
         hit.setAttribute('d', d); hit.setAttribute('fill', 'none');
-        hit.setAttribute('stroke', 'transparent'); hit.setAttribute('stroke-width', '20');
+        hit.setAttribute('stroke', 'transparent'); hit.setAttribute('stroke-width', '16');
         g.appendChild(hit);
 
         if (isClickable) {
           const ring = document.createElementNS('http://www.w3.org/2000/svg', 'path');
           ring.setAttribute('d', d); ring.setAttribute('fill', 'none');
-          ring.setAttribute('stroke', '#38bdf8'); ring.setAttribute('stroke-width', '14');
-          ring.setAttribute('stroke-linecap', 'round'); ring.setAttribute('opacity', '0.24');
+          ring.setAttribute('stroke', '#38bdf8'); ring.setAttribute('stroke-width', '11');
+          ring.setAttribute('stroke-linecap', 'round'); ring.setAttribute('opacity', '0.32');
           ring.classList.add('road-hover-ring');
           g.appendChild(ring);
         }
 
         if (road.type === 'pedagio') {
-          // Rodovia pedagiada/duplicada: asfalto escuro com borda e faixa central amarela tracejada
+          // Rodovia pedagiada/duplicada: borda escura + pista grafite + faixa amarela tracejada
           const casing = document.createElementNS('http://www.w3.org/2000/svg', 'path');
           casing.setAttribute('d', d); casing.setAttribute('fill', 'none');
-          casing.setAttribute('stroke', '#111827'); casing.setAttribute('stroke-width', '8.2');
+          casing.setAttribute('stroke', '#111827'); casing.setAttribute('stroke-width', '6.6');
           casing.setAttribute('stroke-linecap', 'round');
           g.appendChild(casing);
 
           const base = document.createElementNS('http://www.w3.org/2000/svg', 'path');
           base.setAttribute('d', d); base.setAttribute('fill', 'none');
-          base.setAttribute('stroke', '#333a44'); base.setAttribute('stroke-width', '6.2');
+          base.setAttribute('stroke', '#374151'); base.setAttribute('stroke-width', '4.8');
           base.setAttribute('stroke-linecap', 'round');
           g.appendChild(base);
 
           const center = document.createElementNS('http://www.w3.org/2000/svg', 'path');
           center.setAttribute('d', d); center.setAttribute('fill', 'none');
-          center.setAttribute('stroke', '#f7c600'); center.setAttribute('stroke-width', '1.8');
-          center.setAttribute('stroke-dasharray', '7 6');
+          center.setAttribute('stroke', '#f7c600'); center.setAttribute('stroke-width', '1.4');
+          center.setAttribute('stroke-dasharray', '6 5');
           g.appendChild(center);
         } else if (road.type === 'gratuita') {
-          // Rodovia gratuita: asfalto cinza contínuo
+          // Rodovia gratuita: borda escura sutil + asfalto cinza claro
           const casing = document.createElementNS('http://www.w3.org/2000/svg', 'path');
           casing.setAttribute('d', d); casing.setAttribute('fill', 'none');
-          casing.setAttribute('stroke', '#e2e8f0'); casing.setAttribute('stroke-width', '6.8');
-          casing.setAttribute('stroke-linecap', 'round'); casing.setAttribute('opacity', '0.7');
+          casing.setAttribute('stroke', '#1f2937'); casing.setAttribute('stroke-width', '5.4');
+          casing.setAttribute('stroke-linecap', 'round'); casing.setAttribute('opacity', '0.78');
           g.appendChild(casing);
 
           const base = document.createElementNS('http://www.w3.org/2000/svg', 'path');
           base.setAttribute('d', d); base.setAttribute('fill', 'none');
-          base.setAttribute('stroke', '#5d6672'); base.setAttribute('stroke-width', '5');
+          base.setAttribute('stroke', '#cbd5e1'); base.setAttribute('stroke-width', '3.4');
           base.setAttribute('stroke-linecap', 'round');
           g.appendChild(base);
         } else if (road.type === 'balsa') {
-          // Travessia fluvial / balsa: azul pontilhado + ícone de balsa no ponto médio
+          // Travessia fluvial / balsa: linha azul pontilhada com contorno claro
+          const casing = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+          casing.setAttribute('d', d); casing.setAttribute('fill', 'none');
+          casing.setAttribute('stroke', '#ffffff'); casing.setAttribute('stroke-width', '5.8');
+          casing.setAttribute('stroke-dasharray', '4 6'); casing.setAttribute('stroke-linecap', 'round');
+          casing.setAttribute('opacity', '0.75');
+          g.appendChild(casing);
+
           const base = document.createElementNS('http://www.w3.org/2000/svg', 'path');
           base.setAttribute('d', d); base.setAttribute('fill', 'none');
-          base.setAttribute('stroke', '#0284c7'); base.setAttribute('stroke-width', '5.5');
+          base.setAttribute('stroke', '#0284c7'); base.setAttribute('stroke-width', '3.8');
           base.setAttribute('stroke-dasharray', '4 6'); base.setAttribute('stroke-linecap', 'round');
           g.appendChild(base);
 
           if (shieldsLayer) {
             const fg = document.createElementNS('http://www.w3.org/2000/svg', 'g');
-            fg.innerHTML = `<circle cx="${mid.x.toFixed(1)}" cy="${mid.y.toFixed(1)}" r="10" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.8"/>
-              <text x="${mid.x.toFixed(1)}" y="${(mid.y + 4).toFixed(1)}" text-anchor="middle" font-size="11">⛴️</text>`;
+            fg.innerHTML = `<circle cx="${mid.x.toFixed(1)}" cy="${mid.y.toFixed(1)}" r="8.5" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5"/>
+              <text x="${mid.x.toFixed(1)}" y="${(mid.y + 3.4).toFixed(1)}" text-anchor="middle" font-size="9.5">⛴️</text>`;
             shieldsLayer.appendChild(fg);
           }
         } else {
-          // Estrada de terra: marrom terroso com textura tracejada
+          // Estrada de terra: borda escura terrosa + centro ocre tracejado
           const under = document.createElementNS('http://www.w3.org/2000/svg', 'path');
           under.setAttribute('d', d); under.setAttribute('fill', 'none');
-          under.setAttribute('stroke', '#9a5528'); under.setAttribute('stroke-width', '5.4');
-          under.setAttribute('stroke-linecap', 'round'); under.setAttribute('opacity', '0.88');
+          under.setAttribute('stroke', '#6b3410'); under.setAttribute('stroke-width', '5.2');
+          under.setAttribute('stroke-linecap', 'round'); under.setAttribute('opacity', '0.9');
           g.appendChild(under);
 
           const tex = document.createElementNS('http://www.w3.org/2000/svg', 'path');
           tex.setAttribute('d', d); tex.setAttribute('fill', 'none');
-          tex.setAttribute('stroke', '#e0b07b'); tex.setAttribute('stroke-width', '2.6');
-          tex.setAttribute('stroke-dasharray', '5 6'); tex.setAttribute('stroke-linecap', 'round');
+          tex.setAttribute('stroke', '#e5b884'); tex.setAttribute('stroke-width', '2.5');
+          tex.setAttribute('stroke-dasharray', '5 5'); tex.setAttribute('stroke-linecap', 'round');
           g.appendChild(tex);
         }
 
         roadsLayer.appendChild(g);
 
-        // Escudos estilizados de BR nas rodovias emblemáticas (quando não há alerta GPS cobrindo o ponto médio)
+        // Escudos compactos de BR nas rodovias emblemáticas
         if (shieldsLayer && road.shield && road.br && road.br.startsWith('BR-') && !(Game.state.upgrades.gps && Game.roadAlerts[road.id])) {
           const num = road.br.replace('BR-', '');
           const sg = document.createElementNS('http://www.w3.org/2000/svg', 'g');
           sg.setAttribute('transform', `translate(${mid.x.toFixed(1)}, ${mid.y.toFixed(1)})`);
           sg.innerHTML = `
-            <rect x="-13" y="-9.5" width="26" height="18.5" rx="4" fill="#ffffff" stroke="#111827" stroke-width="1.5"/>
-            <line x1="-12" y1="-2.5" x2="12" y2="-2.5" stroke="#111827" stroke-width="1"/>
-            <text x="0" y="-4" text-anchor="middle" font-size="5.5" font-weight="900" fill="#111827">BR</text>
-            <text x="0" y="6.2" text-anchor="middle" font-size="8.2" font-weight="900" fill="#111827">${num}</text>
+            <rect x="-11" y="-8" width="22" height="15.5" rx="3.5" fill="#ffffff" stroke="#111827" stroke-width="1.3"/>
+            <line x1="-10" y1="-2.2" x2="10" y2="-2.2" stroke="#111827" stroke-width="0.9"/>
+            <text x="0" y="-3.3" text-anchor="middle" font-size="4.8" font-weight="900" fill="#111827">BR</text>
+            <text x="0" y="5.1" text-anchor="middle" font-size="7.1" font-weight="900" fill="#111827">${num}</text>
           `;
           shieldsLayer.appendChild(sg);
         }
@@ -4725,10 +4668,9 @@
           const meta = ROAD_ALERTS_META[Game.roadAlerts[road.id]];
           const ag = document.createElementNS('http://www.w3.org/2000/svg', 'g');
           ag.setAttribute('transform', `translate(${mid.x.toFixed(1)}, ${mid.y.toFixed(1)})`);
-          // Plaquinha amarela losangular de advertência no mapa
           ag.innerHTML = `
-            <rect x="-9" y="-9" width="18" height="18" rx="3" transform="rotate(45)" fill="#f7c600" stroke="#111827" stroke-width="1.6"/>
-            <text x="0" y="4" text-anchor="middle" font-size="10.5">${meta.icon}</text>
+            <rect x="-8" y="-8" width="16" height="16" rx="2.5" transform="rotate(45)" fill="#f7c600" stroke="#111827" stroke-width="1.4"/>
+            <text x="0" y="3.5" text-anchor="middle" font-size="9.5">${meta.icon}</text>
           `;
           alertsLayer.appendChild(ag);
         }
@@ -4739,13 +4681,13 @@
         const d = buildRoadPathD(road, road.b === leg.from);
         const glow = document.createElementNS('http://www.w3.org/2000/svg', 'path');
         glow.setAttribute('d', d); glow.setAttribute('fill', 'none');
-        glow.setAttribute('stroke', '#facc15'); glow.setAttribute('stroke-width', '10.5');
-        glow.setAttribute('stroke-linecap', 'round'); glow.setAttribute('opacity', '0.6');
+        glow.setAttribute('stroke', '#facc15'); glow.setAttribute('stroke-width', '8.5');
+        glow.setAttribute('stroke-linecap', 'round'); glow.setAttribute('opacity', '0.68');
         activeLayer.appendChild(glow);
 
         const anim = document.createElementNS('http://www.w3.org/2000/svg', 'path');
         anim.setAttribute('d', d); anim.setAttribute('fill', 'none');
-        anim.setAttribute('stroke', '#ea580c'); anim.setAttribute('stroke-width', '4.6');
+        anim.setAttribute('stroke', '#ea580c'); anim.setAttribute('stroke-width', '3.8');
         anim.setAttribute('stroke-linecap', 'round'); anim.classList.add('route-animated');
         activeLayer.appendChild(anim);
       }
@@ -4780,41 +4722,44 @@
         if (isDest || isReachable) {
           const pulse = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
           pulse.setAttribute('cx', city.x); pulse.setAttribute('cy', city.y);
-          pulse.setAttribute('r', isDest ? '15' : '13'); pulse.setAttribute('fill', 'none');
-          pulse.setAttribute('stroke', isDest ? '#dc2626' : '#0284c7'); pulse.setAttribute('stroke-width', '2.8');
+          pulse.setAttribute('r', isDest ? '12.5' : '10.5'); pulse.setAttribute('fill', 'none');
+          pulse.setAttribute('stroke', isDest ? '#dc2626' : '#0284c7'); pulse.setAttribute('stroke-width', '2.4');
           pulse.classList.add('city-pulse');
           g.appendChild(pulse);
         }
 
         const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
         c.setAttribute('cx', city.x); c.setAttribute('cy', city.y);
-        c.setAttribute('r', isCurrent || isDest ? '10.5' : '8.5');
+        c.setAttribute('r', isCurrent || isDest ? '7.5' : '6');
         c.setAttribute('fill', isDest ? '#dc2626' : (isCurrent ? '#0b6b3a' : (visited.includes(city.id) ? '#f59e0b' : '#ffffff')));
-        c.setAttribute('stroke', '#111827'); c.setAttribute('stroke-width', '2.2');
+        c.setAttribute('stroke', '#111827'); c.setAttribute('stroke-width', '1.9');
         g.appendChild(c);
 
         if (isDest) {
           const flag = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-          flag.setAttribute('x', city.x); flag.setAttribute('y', city.y - 14);
-          flag.setAttribute('text-anchor', 'middle'); flag.setAttribute('font-size', '14');
+          flag.setAttribute('x', city.x); flag.setAttribute('y', city.y - 11);
+          flag.setAttribute('text-anchor', 'middle'); flag.setAttribute('font-size', '12');
           flag.textContent = '🏁';
           g.appendChild(flag);
         }
 
-        const labelY = city.y + 21;
-        const boxW = city.name.length * 5.6 + 12;
+        // Etiqueta compacta e nítida (desloca Santos levemente para baixo/direita para nunca encostar em São Paulo)
+        const labelOffsetX = city.id === 'santos' ? 12 : (city.id === 'sp' ? -10 : 0);
+        const labelY = city.y + (city.id === 'sp' ? -11 : 15);
+        const lx = city.x + labelOffsetX;
+        const boxW = city.name.length * 4.7 + 10;
         const lRect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
-        lRect.setAttribute('x', (city.x - boxW / 2).toFixed(1)); lRect.setAttribute('y', (labelY - 10).toFixed(1));
-        lRect.setAttribute('width', boxW.toFixed(1)); lRect.setAttribute('height', '15'); lRect.setAttribute('rx', '5');
-        lRect.setAttribute('fill', isDest ? '#fee2e2' : (isCurrent ? '#dcfce7' : '#ffffff'));
-        lRect.setAttribute('fill-opacity', '0.94');
-        lRect.setAttribute('stroke', isDest ? '#dc2626' : (isCurrent ? '#0b6b3a' : '#94a3b8'));
-        lRect.setAttribute('stroke-width', '1.1');
+        lRect.setAttribute('x', (lx - boxW / 2).toFixed(1)); lRect.setAttribute('y', (labelY - 8.2).toFixed(1));
+        lRect.setAttribute('width', boxW.toFixed(1)); lRect.setAttribute('height', '12.5'); lRect.setAttribute('rx', '6');
+        lRect.setAttribute('fill', isDest ? '#fee2e2' : (isCurrent ? '#dcfce7' : '#fffdf8'));
+        lRect.setAttribute('fill-opacity', '0.93');
+        lRect.setAttribute('stroke', isDest ? '#dc2626' : (isCurrent ? '#0b6b3a' : '#64748b'));
+        lRect.setAttribute('stroke-width', '0.95');
         g.appendChild(lRect);
 
         const lTxt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-        lTxt.setAttribute('x', city.x); lTxt.setAttribute('y', labelY + 1);
-        lTxt.setAttribute('text-anchor', 'middle'); lTxt.setAttribute('font-size', '9.5');
+        lTxt.setAttribute('x', lx); lTxt.setAttribute('y', labelY + 0.8);
+        lTxt.setAttribute('text-anchor', 'middle'); lTxt.setAttribute('font-size', '7.8');
         lTxt.setAttribute('font-weight', '800'); lTxt.setAttribute('fill', isDest ? '#991b1b' : '#111827');
         lTxt.textContent = city.name;
         g.appendChild(lTxt);
@@ -4826,7 +4771,7 @@
       vehLayer.innerHTML = getVehicleSVG(Game.state.activeVehicle, Game.state.truckColor);
       if (!Game.trip.isAnimating) {
         const curr = CITIES[Game.state.city];
-        vehLayer.setAttribute('transform', `translate(${curr.x}, ${curr.y})`);
+        vehLayer.setAttribute('transform', `translate(${curr.x}, ${curr.y}) scale(0.84)`);
         updateVehicleCargoBadge(curr.x, curr.y, Game.phase === 'pitstop' || Game.phase === 'route');
       }
 
