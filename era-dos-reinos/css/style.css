@@ -503,6 +503,106 @@ html, body {
   text-align: left;
 }
 
+/* ================= MODO DESAFIO 15T & CONFORTO NO CELULAR ================= */
+.mode-pill-btn {
+  text-align: left;
+  padding: 0.55rem 0.7rem;
+  border-radius: 12px;
+  border: 2px solid #334155;
+  background: #162633;
+  color: #f4ebd9;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+  min-height: 44px;
+}
+.mode-pill-btn.active-classic {
+  border-color: #2e8b6e;
+  background: #142b26;
+}
+.mode-pill-btn.active-crusade {
+  border-color: #d4a84f;
+  background: #2a2318;
+}
+.challenge-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 10px;
+  font-weight: 800;
+  color: #fde68a;
+  background: rgba(184, 74, 84, 0.28);
+  border: 1px solid rgba(212, 168, 79, 0.65);
+  border-radius: 999px;
+  padding: 2px 8px;
+  white-space: nowrap;
+}
+.challenge-win-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  margin-top: 0.5rem;
+  font-size: 11px;
+  font-weight: 700;
+  color: #fde68a;
+  background: rgba(46, 139, 110, 0.28);
+  border: 1px solid rgba(212, 168, 79, 0.65);
+  border-radius: 999px;
+  padding: 4px 12px;
+}
+.challenge-pillar-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  background: #0f1b24;
+  border: 1px solid rgba(100, 116, 139, 0.35);
+  border-radius: 10px;
+  padding: 0.55rem 0.75rem;
+  font-size: 12px;
+}
+.challenge-pillar-row.met {
+  border-color: rgba(46, 139, 110, 0.65);
+}
+.challenge-pillar-row.missed {
+  border-color: rgba(184, 74, 84, 0.65);
+}
+
+/* Conforto de toque e prevenção de overflow em celulares (390px) */
+@media (max-width: 640px) {
+  html, body, #app-root {
+    max-width: 100%;
+    overflow-x: hidden;
+  }
+  .btn-gold,
+  .btn-soft,
+  .mobile-bottom-bar button,
+  #victory-modal button,
+  #challenge-end-modal button,
+  #neighbor-offer-modal button {
+    min-height: 40px;
+  }
+  .mobile-bottom-bar {
+    gap: 0.4rem;
+    padding-left: 0.65rem;
+    padding-right: 0.65rem;
+  }
+  #game-header .btn-soft {
+    min-height: 36px;
+    padding-left: 0.55rem;
+    padding-right: 0.55rem;
+  }
+}
+
+/* Garante rolagem confortável em todos os modais dentro de 100dvh */
+#event-modal > div,
+#neighbor-offer-modal > div,
+#challenge-end-modal > div,
+#newgame-modal > div {
+  max-height: 88vh;
+  max-height: 88dvh;
+  overflow-y: auto;
+}
+
 /* Respeita preferência de movimento reduzido */
 @media (prefers-reduced-motion: reduce) {
   .tile-just-revealed,

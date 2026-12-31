@@ -1054,6 +1054,8 @@ const SVG = {
 
 // ---------- LÓGICA PRINCIPAL DO JOGO ----------
 let selectedDifficulty = 'explorer';
+let selectedMode = 'classic';
+const CRUSADE_MAX_TURNS = 15;
 let journalFilter = 'all';
 let panelTab = 'tile';
 let currentObjectiveAction = null;
@@ -1164,11 +1166,28 @@ const Medals = {
 
 const Game = {
   init() {
+    this.setMode('classic');
     this.setDifficulty('explorer');
     this.checkSavedGame();
     UI.updateMedalCount();
     UI.updateCodexCount();
     this.initCloudSync();
+  },
+
+  setMode(modeId) {
+    selectedMode = modeId === 'crusade15' ? 'crusade15' : 'classic';
+    const classicBtn = document.getElementById('mode-classic');
+    const crusadeBtn = document.getElementById('mode-crusade15');
+    if (classicBtn) {
+      classicBtn.className = `mode-pill-btn${selectedMode === 'classic' ? ' active-classic' : ''}`;
+    }
+    if (crusadeBtn) {
+      crusadeBtn.className = `mode-pill-btn${selectedMode === 'crusade15' ? ' active-crusade' : ''}`;
+    }
+  },
+
+  isCrusadeMode() {
+    return Boolean(state && state.mode === 'crusade15');
   },
 
   initCloudSync() {
@@ -1223,8 +1242,10 @@ const Game = {
         if (saved && saved.civId && CIVILIZATIONS[saved.civId]) {
           const civ = CIVILIZATIONS[saved.civId];
           const diff = DIFFICULTIES[saved.difficulty || 'explorer'];
+          const isCrusade = saved.mode === 'crusade15';
+          const modeTag = isCrusade ? ' • Desafio 15t' : '';
           document.getElementById('continue-info').textContent =
-            `${civ.name} • Era ${saved.era} • Turno ${saved.turn} (${diff.name})`;
+            `${civ.name} • Era ${saved.era} • Turno ${saved.turn}${isCrusade ? '/15' : ''} (${diff.name})${modeTag}`;
           document.getElementById('continue-banner').classList.remove('hidden');
         }
       }
@@ -1256,6 +1277,7 @@ const Game = {
       const raw = SafeStorage.get(SAVE_KEY);
       if (!raw) return;
       state = JSON.parse(raw);
+      if (!state.mode) state.mode = 'classic';
       Sound.play('click');
       this.enterGameScreen();
     } catch (e) {
@@ -1263,7 +1285,7 @@ const Game = {
     }
   },
 
-  generateMap() {
+  generateMap(extraRevealedCount = 0) {
     const terrainsPool = [
       'plains','plains','plains','plains','plains','plains','plains','plains','plains','plains','plains','plains',
       'forest','forest','forest','forest','forest','forest','forest','forest','forest','forest',
@@ -1276,6 +1298,10 @@ const Game = {
     }
     const centerIdx = 19;
     const initialRevealed = new Set([10, 11, 12, 18, 19, 20, 26, 27, 28]);
+    const extraRing = [17, 21, 3, 35];
+    for (let k = 0; k < Math.min(extraRevealedCount, extraRing.length); k++) {
+      initialRevealed.add(extraRing[k]);
+    }
 
     const tiles = terrainsPool.map((terrain, index) => ({
       index,
@@ -1329,6 +1355,7 @@ const Game = {
     const civ = CIVILIZATIONS[civId];
     const diff = DIFFICULTIES[selectedDifficulty];
     const m = diff.startMult;
+    const isCrusade = selectedMode === 'crusade15';
     Sound.play('era');
 
     const diplomacy = {};
@@ -1343,45 +1370,137 @@ const Game = {
 
     state = {
       civId,
+      mode: isCrusade ? 'crusade15' : 'classic',
       difficulty: selectedDifficulty,
-      year: 780,
+      year: isCrusade ? 1095 : 780,
       turn: 1,
-      era: 1,
+      era: isCrusade ? 2 : 1,
       selectedTile: 19,
-      resources: {
-        food: Math.round(24 * m),
-        wood: Math.round(20 * m),
-        stone: Math.round(12 * m),
-        gold: Math.round(18 * m),
-        knowledge: Math.round(8 * m)
-      },
-      bonusDefense: civId === 'franks' ? 8 : 4,
+      resources: isCrusade
+        ? {
+            food: Math.round(38 * m),
+            wood: Math.round(34 * m),
+            stone: Math.round(26 * m),
+            gold: Math.round(36 * m),
+            knowledge: Math.round(14 * m)
+          }
+        : {
+            food: Math.round(24 * m),
+            wood: Math.round(20 * m),
+            stone: Math.round(12 * m),
+            gold: Math.round(18 * m),
+            knowledge: Math.round(8 * m)
+          },
+      bonusDefense: (civId === 'franks' ? 8 : 4) + (isCrusade ? 4 : 0),
       techs: [],
       usedEvents: [],
-      turnsSinceEvent: 0,
+      turnsSinceEvent: isCrusade ? 1 : 0,
+      turnsSinceOffer: isCrusade ? 1 : 0,
+      nextOfferInterval: isCrusade ? 3 : 4,
       exploredCount: 0,
+      caravansSent: 0,
       caravansCompleted: 0,
+      offersAccepted: 0,
+      completedMissions: [],
       diplomacy,
       caravans: [],
       won: false,
-      tutorial: {
-        dismissed: false,
-        explored: false,
-        built: false,
-        turnOrCaravan: false
-      },
-      tiles: this.generateMap(),
+      challengeEnded: false,
+      tutorial: isCrusade
+        ? { dismissed: true, explored: true, built: true, turnOrCaravan: true }
+        : { dismissed: false, explored: false, built: false, turnOrCaravan: false },
+      tiles: this.generateMap(isCrusade ? 2 : 0),
       journal: [
-        {
-          year: 780,
-          type: 'milestone',
-          title: `Fundação em ${civ.capital} (${diff.name})`,
-          text: `Iniciamos nossa jornada com o ${civ.name} na ${ERAS[1].name} (${ERAS[1].century}). ${ERAS[1].desc}`
-        }
+        isCrusade
+          ? {
+              year: 1095,
+              type: 'milestone',
+              title: `Desafio 15t: ${civ.name} nas Cruzadas`,
+              text: `Em 1095 d.C., ${civ.capital} entra em alerta! Em até 15 turnos, alcance Defesa 18, Relação 60 com um vizinho e 3 invenções (ou 35 Conhecimento).`
+            }
+          : {
+              year: 780,
+              type: 'milestone',
+              title: `Fundação em ${civ.capital} (${diff.name})`,
+              text: `Iniciamos nossa jornada com o ${civ.name} na ${ERAS[1].name} (${ERAS[1].century}). ${ERAS[1].desc}`
+            }
       ]
     };
     this.save();
     this.enterGameScreen();
+  },
+
+  getCrusadePillars() {
+    if (!state) return null;
+    const def = this.getTotalDefense();
+    const relValues = Object.values(state.diplomacy || {}).map(d => d.relation);
+    const maxRel = relValues.length ? Math.max(...relValues) : 0;
+    const techs = state.techs ? state.techs.length : 0;
+    const knowledge = state.resources ? (state.resources.knowledge || 0) : 0;
+    const defenseOk = def >= 18;
+    const relationOk = maxRel >= 60;
+    const saberOk = techs >= 3 || knowledge >= 35;
+    return {
+      allMet: defenseOk && relationOk && saberOk,
+      defenseOk,
+      relationOk,
+      saberOk,
+      def,
+      maxRel,
+      techs,
+      knowledge
+    };
+  },
+
+  checkCrusadeStatus(justAdvancedTurn = false) {
+    if (!this.isCrusadeMode() || !state || state.won || state.challengeEnded) return false;
+    const pillars = this.getCrusadePillars();
+    if (!pillars) return false;
+
+    if (pillars.allMet && state.turn <= CRUSADE_MAX_TURNS) {
+      state.won = true;
+      state.challengeEnded = true;
+      const civ = CIVILIZATIONS[state.civId];
+      state.journal.unshift({
+        year: state.year,
+        type: 'milestone',
+        title: `Desafio das Cruzadas concluído!`,
+        text: `${civ.name} superou a crise de 1095 d.C. em ${state.turn}/15 turnos cumprindo os 3 pilares (Defesa ${pillars.def}, Relação ${pillars.maxRel}, ${pillars.techs} invenções / ${pillars.knowledge} 📜)!`
+      });
+      Sound.play('victory');
+      Medals.checkAll();
+      this.save();
+      UI.renderAll();
+      UI.showVictoryModal();
+      return true;
+    }
+
+    if (justAdvancedTurn && state.turn > CRUSADE_MAX_TURNS) {
+      state.turn = CRUSADE_MAX_TURNS;
+      state.challengeEnded = true;
+      state.journal.unshift({
+        year: state.year,
+        type: 'milestone',
+        title: 'Fim dos 15 turnos do Desafio',
+        text: `Os 15 turnos terminaram com Defesa ${pillars.def}/18, Relação ${pillars.maxRel}/60 e ${pillars.techs}/3 invenções (${pillars.knowledge}/35 📜).`
+      });
+      this.save();
+      UI.renderAll();
+      UI.showChallengeEndModal(pillars);
+      return true;
+    }
+    return false;
+  },
+
+  retryChallenge() {
+    if (!state) return;
+    const civId = state.civId;
+    selectedMode = 'crusade15';
+    selectedDifficulty = state.difficulty || 'explorer';
+    this.setMode('crusade15');
+    this.setDifficulty(selectedDifficulty);
+    UI.closeModal('challenge-end-modal');
+    this.startNewGame(civId);
   },
 
   enterGameScreen() {
@@ -1399,6 +1518,7 @@ const Game = {
     Sound.play('click');
     UI.closeModal('newgame-modal');
     UI.closeModal('victory-modal');
+    UI.closeModal('challenge-end-modal');
     document.getElementById('game-screen').classList.add('hidden');
     document.getElementById('start-screen').classList.remove('hidden');
     this.checkSavedGame();
@@ -1515,6 +1635,7 @@ const Game = {
     Sound.play('era');
     UI.toast(`📜 Intercâmbio concluído com ${targetName}: +18 📜 e +12 Relação!`);
     Medals.checkAll();
+    if (this.checkCrusadeStatus(false)) return;
     this.save();
     UI.renderAll();
     UI.openDiplomacyModal();
@@ -1548,6 +1669,7 @@ const Game = {
     UI.toast(`🤝 Pacto de Paz firmado com o ${targetName}!`);
     this.checkEraMissions();
     Medals.checkAll();
+    if (this.checkCrusadeStatus(false)) return;
     this.save();
     UI.renderAll();
     UI.openDiplomacyModal();
@@ -1846,6 +1968,7 @@ const Game = {
 
     this.checkEraMissions();
     Medals.checkAll();
+    if (this.checkCrusadeStatus(false)) return;
     this.save();
     UI.renderAll();
   },
@@ -1873,6 +1996,7 @@ const Game = {
     UI.toast(`✨ ${CIVILIZATIONS[state.civId].names[tile.building]} evoluiu para Nível 2!`);
     this.checkEraMissions();
     Medals.checkAll();
+    if (this.checkCrusadeStatus(false)) return;
     this.save();
     UI.renderAll();
   },
@@ -1938,6 +2062,7 @@ const Game = {
     Codex.unlock(techId);
     this.checkEraMissions();
     Medals.checkAll();
+    if (this.checkCrusadeStatus(false)) return;
     this.save();
     UI.renderAll();
     UI.openTechModal();
@@ -2029,6 +2154,7 @@ const Game = {
       UI.closeModal('neighbor-offer-modal');
       this.checkEraMissions();
       Medals.checkAll();
+      if (this.checkCrusadeStatus(false)) return;
       this.save();
       UI.renderAll();
       const capitalTile = state.tiles.find(t => t.isCityCenter);
@@ -2056,7 +2182,7 @@ const Game = {
   nextTurn() {
     Sound.play('turn');
     state.turn += 1;
-    state.year += 20;
+    state.year += this.isCrusadeMode() ? 5 : 20;
     state.turnsSinceEvent += 1;
     state.turnsSinceOffer = (state.turnsSinceOffer || 0) + 1;
     state.tutorial.turnOrCaravan = true;
@@ -2105,13 +2231,23 @@ const Game = {
     this.checkEraMissions();
     Medals.checkAll();
 
+    // 2.5 Verificar vitória ou encerramento do Desafio de 15 Turnos
+    if (this.checkCrusadeStatus(true)) {
+      pendingFloats.forEach(f => UI.spawnFloatingText(f.index, f.text));
+      return;
+    }
+
     // 3. Disparar Evento Histórico Real (incluindo eventos exclusivos da civilização)
+    const isCrusade = this.isCrusadeMode();
     if (state.turnsSinceEvent >= 2) {
       const available = EVENTS.filter(
         e => e.minEra <= state.era && (!e.civId || e.civId === state.civId) && !state.usedEvents.includes(e.id)
       );
-      if (available.length > 0 && (state.turnsSinceEvent >= 3 || Math.random() < 0.65)) {
-        const ev = available[Math.floor(Math.random() * available.length)];
+      const triggerChance = isCrusade ? 0.8 : 0.65;
+      if (available.length > 0 && (state.turnsSinceEvent >= 3 || Math.random() < triggerChance)) {
+        const crusadePool = isCrusade ? available.filter(e => e.minEra >= 2) : [];
+        const pool = crusadePool.length > 0 ? crusadePool : available;
+        const ev = pool[Math.floor(Math.random() * pool.length)];
         state.usedEvents.push(ev.id);
         state.turnsSinceEvent = 0;
         this.save();
@@ -2122,13 +2258,16 @@ const Game = {
       }
     }
 
-    // 4. Proposta diplomática de vizinho (a partir do turno 4, a cada 4 ou 5 turnos, nunca no mesmo turno de evento)
-    const offerInterval = state.nextOfferInterval || 4;
-    if (state.turn >= 4 && state.turnsSinceOffer >= offerInterval) {
+    // 4. Proposta diplomática de vizinho (nunca no mesmo turno de evento)
+    const minOfferTurn = isCrusade ? 3 : 4;
+    const offerInterval = state.nextOfferInterval || (isCrusade ? 3 : 4);
+    if (state.turn >= minOfferTurn && state.turnsSinceOffer >= offerInterval) {
       const offer = this.createNeighborOffer();
       if (offer) {
         state.turnsSinceOffer = 0;
-        state.nextOfferInterval = 4 + Math.floor(Math.random() * 2);
+        state.nextOfferInterval = isCrusade
+          ? (3 + Math.floor(Math.random() * 2))
+          : (4 + Math.floor(Math.random() * 2));
         activeNeighborOffer = offer;
         this.save();
         UI.renderAll();
@@ -2155,7 +2294,9 @@ const Game = {
     UI.closeModal('event-modal');
     UI.toast(feedback);
     Codex.unlockForEvent(ev);
+    this.checkEraMissions();
     Medals.checkAll();
+    if (this.checkCrusadeStatus(false)) return;
     this.save();
     UI.renderAll();
   }
@@ -2261,9 +2402,26 @@ const UI = {
   getNextObjective() {
     if (state.won) {
       return {
-        text: `🏆 Maravilha concluída! Explore o mapa no Modo Livre ou complete todas as medalhas.`,
+        text: Game.isCrusadeMode()
+          ? `🏆 Desafio das Cruzadas vencido em ${state.turn}/15 turnos! Continue explorando ou veja suas medalhas.`
+          : `🏆 Maravilha concluída! Explore o mapa no Modo Livre ou complete todas as medalhas.`,
         btnLabel: '🏅 Medalhas',
         action: () => UI.openMedalsModal()
+      };
+    }
+
+    if (Game.isCrusadeMode()) {
+      const p = Game.getCrusadePillars();
+      const left = Math.max(0, CRUSADE_MAX_TURNS - state.turn + 1);
+      const parts = [
+        `${p.defenseOk ? '✅' : '🛡️'} Def ${p.def}/18`,
+        `${p.relationOk ? '✅' : '🤝'} Rel ${p.maxRel}/60`,
+        `${p.saberOk ? '✅' : '💡'} ${p.techs}/3 inv. (ou ${p.knowledge}/35📜)`
+      ];
+      return {
+        text: `Desafio (${left}t): ${parts.join(' • ')}`,
+        btnLabel: !p.relationOk ? '🐪 Diplomacia' : (!p.saberOk ? '💡 Invenções' : null),
+        action: !p.relationOk ? (() => UI.openDiplomacyModal()) : (!p.saberOk ? (() => UI.openTechModal()) : null)
       };
     }
 
@@ -2374,7 +2532,18 @@ const UI = {
     document.getElementById('hud-civ-name').textContent = civ.name;
     document.getElementById('hud-era-badge').textContent = `Era ${state.era}`;
     document.getElementById('hud-diff-badge').textContent = diff.name;
-    document.getElementById('hud-turn-label').textContent = `Turno ${state.turn}`;
+    const challengeBadge = document.getElementById('hud-challenge-badge');
+    if (challengeBadge) {
+      if (Game.isCrusadeMode()) {
+        challengeBadge.textContent = `Turno ${Math.min(state.turn, CRUSADE_MAX_TURNS)}/${CRUSADE_MAX_TURNS} • Desafio Cruzadas`;
+        challengeBadge.classList.remove('hidden');
+      } else {
+        challengeBadge.classList.add('hidden');
+      }
+    }
+    document.getElementById('hud-turn-label').textContent = Game.isCrusadeMode()
+      ? `Turno ${Math.min(state.turn, CRUSADE_MAX_TURNS)}/${CRUSADE_MAX_TURNS}`
+      : `Turno ${state.turn}`;
     document.getElementById('hud-year').textContent = `${state.year} d.C.`;
     document.getElementById('hud-era-name').textContent = `${eraObj.name}`;
     const inc = Game.getTotalTurnIncome();
@@ -3042,8 +3211,19 @@ const UI = {
     const revealedCount = state.tiles.filter(t => t.revealed).length;
     const profile = Game.computeRulerProfile();
 
-    document.getElementById('victory-subtitle').textContent =
-      `${civ.name} (${civ.capital}) • ${civ.wonderName} concluída em ${state.year} d.C.`;
+    const isCrusade = Game.isCrusadeMode();
+    document.getElementById('victory-subtitle').textContent = isCrusade
+      ? `${civ.name} (${civ.capital}) • Desafio Tensão das Cruzadas concluído em ${state.turn}/${CRUSADE_MAX_TURNS} turnos (${state.year} d.C.)`
+      : `${civ.name} (${civ.capital}) • ${civ.wonderName} concluída em ${state.year} d.C.`;
+    const challengeWinBadge = document.getElementById('victory-challenge-badge');
+    if (challengeWinBadge) {
+      if (isCrusade) {
+        challengeWinBadge.textContent = `⚔️ Desafio Cruzadas 15t concluído em ${state.turn}/${CRUSADE_MAX_TURNS} turnos!`;
+        challengeWinBadge.classList.remove('hidden');
+      } else {
+        challengeWinBadge.classList.add('hidden');
+      }
+    }
     const wonderArtEl = document.getElementById('victory-wonder-art');
     if (wonderArtEl) {
       wonderArtEl.innerHTML = window.EraAssets
@@ -3092,8 +3272,13 @@ const UI = {
     const codexCount = Codex.getUnlocked().length;
     const missionsCount = Array.isArray(state.completedMissions) ? state.completedMissions.length : 0;
 
+    const modeLabel = Game.isCrusadeMode()
+      ? `Desafio: Cruzadas 15t (${state.turn}/${CRUSADE_MAX_TURNS} turnos)`
+      : 'Campanha Clássica (3 Eras)';
+
     const summary = [
       'Era dos Reinos — Resumo da Partida',
+      `Modo: ${modeLabel}`,
       `Civilização: ${civ.name} (${civ.capital})`,
       `Dificuldade: ${diff.name}`,
       `Turnos: ${state.turn} (Ano ${state.year} d.C.)`,
@@ -3145,6 +3330,43 @@ const UI = {
     } catch (e) {
       fallbackCopy();
     }
+  },
+
+  showChallengeEndModal(pillars) {
+    if (!state || !pillars) return;
+    const civ = CIVILIZATIONS[state.civId];
+    const sub = document.getElementById('challenge-end-subtitle');
+    if (sub) sub.textContent = `${civ.name} (${civ.capital}) • Ano ${state.year} d.C.`;
+
+    const list = document.getElementById('challenge-end-pillars');
+    if (list) {
+      const rows = [
+        {
+          ok: pillars.defenseOk,
+          label: '🛡️ Defesa do Reino (meta: 18)',
+          status: pillars.defenseOk ? `Cumprido (${pillars.def})` : `Faltaram ${18 - pillars.def} pts (${pillars.def}/18)`
+        },
+        {
+          ok: pillars.relationOk,
+          label: '🤝 Relação com 1 vizinho (meta: 60)',
+          status: pillars.relationOk ? `Cumprido (${pillars.maxRel})` : `Melhor relação: ${pillars.maxRel}/60`
+        },
+        {
+          ok: pillars.saberOk,
+          label: '💡 3 Invenções ou 35 Conhecimento',
+          status: pillars.saberOk
+            ? `Cumprido (${pillars.techs} inv. / ${pillars.knowledge} 📜)`
+            : `${pillars.techs}/3 inv. • ${pillars.knowledge}/35 📜`
+        }
+      ];
+      list.innerHTML = rows.map(r => `
+        <div class="challenge-pillar-row ${r.ok ? 'met' : 'missed'}">
+          <span class="font-semibold text-[#f4ebd9]">${r.ok ? '✅' : '❌'} ${r.label}</span>
+          <span class="text-[11px] font-bold ${r.ok ? 'text-emerald-300' : 'text-rose-300'}">${r.status}</span>
+        </div>
+      `).join('');
+    }
+    this.openModal('challenge-end-modal');
   }
 };
 

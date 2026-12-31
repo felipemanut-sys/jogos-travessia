@@ -92,10 +92,33 @@
           </div>
         </div>
 
-        <!-- Seletor de Dificuldade -->
-        <div class="mb-5 bg-[#0f1b24] border border-slate-700/80 rounded-xl p-3">
+        <!-- Seletor Compacto de Modo de Jogo -->
+        <div class="mb-3.5 bg-[#0f1b24] border border-slate-700/80 rounded-xl p-2.5 sm:p-3">
           <div class="text-xs font-bold uppercase tracking-wider text-[#d4a84f] mb-2 text-center sm:text-left">
-            1. Escolha o ritmo da partida (Dificuldade)
+            1. Modo de Jogo
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <button id="mode-classic" onclick="Game.setMode('classic')" class="mode-pill-btn active-classic">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-bold text-xs sm:text-sm text-emerald-300">🏰 Campanha Clássica</span>
+                <span class="text-[10px] px-1.5 py-0.5 rounded-full bg-emerald-900/70 text-emerald-200 font-bold">3 Eras</span>
+              </div>
+              <p class="text-[11px] text-[#c8d4df] mt-0.5">Da Alta Idade Média às Cruzadas até erguer sua Grande Maravilha.</p>
+            </button>
+            <button id="mode-crusade15" onclick="Game.setMode('crusade15')" class="mode-pill-btn">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-bold text-xs sm:text-sm text-[#ecc470]">⚔️ Desafio: Cruzadas 15t</span>
+                <span class="text-[10px] px-1.5 py-0.5 rounded-full bg-rose-900/60 text-rose-200 font-bold">1095 d.C.</span>
+              </div>
+              <p class="text-[11px] text-[#c8d4df] mt-0.5">Comece na Era 2 e cumpra 3 pilares (Defesa, Relação e Saber) em 15 turnos.</p>
+            </button>
+          </div>
+        </div>
+
+        <!-- Seletor de Dificuldade -->
+        <div class="mb-4 bg-[#0f1b24] border border-slate-700/80 rounded-xl p-2.5 sm:p-3">
+          <div class="text-xs font-bold uppercase tracking-wider text-[#d4a84f] mb-2 text-center sm:text-left">
+            2. Ritmo da Partida (Dificuldade)
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <button id="diff-explorer" onclick="Game.setDifficulty('explorer')" class="text-left p-2.5 rounded-xl border-2 border-[#2e8b6e] bg-[#142b26] transition">
@@ -117,7 +140,7 @@
 
         <!-- Cards das 3 Civilizações -->
         <div class="text-xs font-bold uppercase tracking-wider text-[#d4a84f] mb-2 text-center sm:text-left">
-          2. Escolha sua Civilização
+          3. Escolha sua Civilização
         </div>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
           <!-- Reino Franco -->
@@ -231,6 +254,7 @@
                 <span id="hud-civ-name" class="font-medieval font-bold text-sm sm:text-base text-[#ecc470] truncate"></span>
                 <span id="hud-era-badge" class="text-[10px] px-1.5 py-0.5 rounded bg-[#0f1b24] border border-slate-600 text-[#f4ebd9] font-semibold">Era 1</span>
                 <span id="hud-diff-badge" class="hidden sm:inline text-[10px] px-1.5 py-0.5 rounded bg-emerald-950/80 border border-emerald-700/60 text-emerald-300 font-semibold">Explorador</span>
+                <span id="hud-challenge-badge" class="hidden challenge-badge"></span>
               </div>
               <div class="text-[11px] text-[#c8d4df] flex items-center gap-1.5">
                 <span id="hud-turn-label" class="font-semibold text-[#f4ebd9]">Turno 1</span>
@@ -604,6 +628,7 @@
           <div class="text-3xl mb-1">🏆</div>
           <h2 class="font-medieval text-2xl sm:text-3xl font-extrabold text-[#ecc470]">Crônica Ilustrada do seu Reino</h2>
           <p id="victory-subtitle" class="text-xs text-[#c8d4df] mt-1"></p>
+          <div id="victory-challenge-badge" class="hidden challenge-win-badge"></div>
         </div>
 
         <div class="overflow-y-auto custom-scroll space-y-4 my-3 pr-1">
@@ -649,6 +674,35 @@
           </button>
           <button onclick="Game.returnToMenu()" class="btn-gold flex-1 py-2.5 rounded-xl text-sm">
             🔄 Nova Partida
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= MODAL: ENCERRAMENTO DO DESAFIO (15 TURNOS) ================= -->
+    <div id="challenge-end-modal" class="hidden fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-3">
+      <div class="w-full max-w-lg bg-[#162633] border-2 border-[#b84a54] rounded-2xl p-5 flex flex-col shadow-2xl">
+        <div class="flex items-start justify-between gap-2 pb-3 mb-3 border-b border-slate-700">
+          <div>
+            <div class="text-[10px] font-bold uppercase tracking-wider text-rose-300">Fim dos 15 Turnos • Tensão das Cruzadas</div>
+            <h3 class="font-medieval text-xl font-bold text-[#ecc470] mt-0.5">Desafio Encerrado</h3>
+            <p id="challenge-end-subtitle" class="text-xs text-[#c8d4df] mt-0.5"></p>
+          </div>
+          <button onclick="UI.closeModal('challenge-end-modal')" class="px-2.5 py-1 rounded-lg bg-[#0f1b24] text-[#f4ebd9] text-xs shrink-0">✕</button>
+        </div>
+
+        <p class="text-xs sm:text-sm text-[#d6e0e9] leading-relaxed mb-3">
+          Os 15 turnos da crise de 1095 d.C. chegaram ao fim antes de completar os 3 pilares. Veja o balanço do seu reino e ajuste sua estratégia na próxima tentativa:
+        </p>
+
+        <div id="challenge-end-pillars" class="space-y-2 mb-4"></div>
+
+        <div class="flex flex-col sm:flex-row gap-2 pt-2 border-t border-slate-700 shrink-0">
+          <button id="btn-challenge-retry" onclick="Game.retryChallenge()" class="btn-gold flex-1 py-2.5 px-3 rounded-xl text-xs sm:text-sm">
+            🔄 Tentar novamente
+          </button>
+          <button id="btn-challenge-menu" onclick="Game.returnToMenu()" class="btn-soft flex-1 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold">
+            🏠 Voltar ao menu
           </button>
         </div>
       </div>
