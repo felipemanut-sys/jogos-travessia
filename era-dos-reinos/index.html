@@ -243,58 +243,64 @@
 
     <!-- ================= TELA PRINCIPAL DO JOGO ================= -->
     <section id="game-screen" class="hidden h-full w-full flex flex-col overflow-hidden">
-      <!-- TOPO: Civilização, Recursos, Defesa e Botões -->
-      <header id="game-header" class="shrink-0 bg-[#162633] border-b border-[#d4a84f]/30 px-2.5 sm:px-4 py-2">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <!-- Identidade e Era -->
-          <div class="flex items-center gap-2 min-w-0">
-            <div id="hud-emblem" class="w-8 h-8 rounded-lg bg-[#0f1b24] border border-[#d4a84f]/55 flex items-center justify-center shrink-0 overflow-hidden p-0.5"></div>
-            <div class="leading-tight truncate">
-              <div class="flex items-center gap-1.5">
+      <!-- TOPO UNIFICADO EM 1 LINHA LIMPA -->
+      <header id="game-header" class="hud-bar-medieval shrink-0 px-2.5 sm:px-4 py-1.5">
+        <div class="hud-bar-inner">
+          <!-- Esquerda: Brasão + Identidade, Era e Ano -->
+          <div class="flex items-center gap-2.5 min-w-0 shrink-0">
+            <div id="hud-emblem" class="hud-emblem-crest rounded-xl bg-[#0f1b24] border border-[#d4a84f]/65 flex items-center justify-center shrink-0 overflow-hidden p-0.5"></div>
+            <div class="leading-tight min-w-0">
+              <div class="flex items-center gap-1.5 flex-wrap">
                 <span id="hud-civ-name" class="font-medieval font-bold text-sm sm:text-base text-[#ecc470] truncate"></span>
-                <span id="hud-era-badge" class="text-[10px] px-1.5 py-0.5 rounded bg-[#0f1b24] border border-slate-600 text-[#f4ebd9] font-semibold">Era 1</span>
-                <span id="hud-diff-badge" class="hidden sm:inline text-[10px] px-1.5 py-0.5 rounded bg-emerald-950/80 border border-emerald-700/60 text-emerald-300 font-semibold">Explorador</span>
+                <span id="hud-era-badge" class="text-[10px] px-1.5 py-0.5 rounded bg-[#0f1b24] border border-[#d4a84f]/40 text-[#f4ebd9] font-semibold">Era 1</span>
+                <span id="hud-diff-badge" class="hidden xl:inline text-[10px] px-1.5 py-0.5 rounded bg-emerald-950/80 border border-emerald-700/60 text-emerald-300 font-semibold">Explorador</span>
                 <span id="hud-challenge-badge" class="hidden challenge-badge"></span>
               </div>
               <div class="text-[11px] text-[#c8d4df] flex items-center gap-1.5">
                 <span id="hud-turn-label" class="font-semibold text-[#f4ebd9]">Turno 1</span>
                 <span class="text-slate-500">•</span>
                 <span id="hud-year" class="font-semibold text-[#ecc470]">780 d.C.</span>
-                <span class="text-slate-500 hidden sm:inline">•</span>
-                <span id="hud-era-name" class="truncate hidden sm:inline">Aldeias e Reinos</span>
+                <span class="text-slate-500 hidden md:inline">•</span>
+                <span id="hud-era-name" class="truncate hidden md:inline">Aldeias e Reinos</span>
               </div>
             </div>
           </div>
 
-          <!-- Recursos + Defesa do Reino -->
-          <div class="flex items-center gap-1.5 overflow-x-auto py-0.5">
-            <div class="flex items-center gap-1 bg-[#0f1b24] border border-slate-700/80 rounded-lg px-2 py-1 text-xs" title="Comida (explorar terras e caravanas)">
-              <span>🌾</span><span id="res-food" class="font-bold text-emerald-300">0</span>
-              <span id="inc-food" class="text-[10px] text-emerald-400/85 hidden md:inline">+0/t</span>
+          <!-- Centro: 6 Recursos em Medalhões Legíveis -->
+          <div class="hud-resources-row">
+            <div class="hud-res-pill" title="Comida (explorar terras e caravanas)">
+              <span class="hud-res-icon">🌾</span>
+              <span id="res-food" class="hud-res-val text-emerald-300">0</span>
+              <span id="inc-food" class="hud-res-inc text-emerald-400/90">+0/t</span>
             </div>
-            <div class="flex items-center gap-1 bg-[#0f1b24] border border-slate-700/80 rounded-lg px-2 py-1 text-xs" title="Madeira (construções e evoluções)">
-              <span>🪵</span><span id="res-wood" class="font-bold text-amber-200">0</span>
-              <span id="inc-wood" class="text-[10px] text-amber-300/85 hidden md:inline">+0/t</span>
+            <div class="hud-res-pill" title="Madeira (construções e evoluções)">
+              <span class="hud-res-icon">🪵</span>
+              <span id="res-wood" class="hud-res-val text-amber-200">0</span>
+              <span id="inc-wood" class="hud-res-inc text-amber-300/90">+0/t</span>
             </div>
-            <div class="flex items-center gap-1 bg-[#0f1b24] border border-slate-700/80 rounded-lg px-2 py-1 text-xs" title="Pedra (muralhas, Nível 2 e Maravilha)">
-              <span>🪨</span><span id="res-stone" class="font-bold text-slate-200">0</span>
-              <span id="inc-stone" class="text-[10px] text-slate-400 hidden md:inline">+0/t</span>
+            <div class="hud-res-pill" title="Pedra (muralhas, Nível 2 e Maravilha)">
+              <span class="hud-res-icon">🪨</span>
+              <span id="res-stone" class="hud-res-val text-slate-200">0</span>
+              <span id="inc-stone" class="hud-res-inc text-slate-300/85">+0/t</span>
             </div>
-            <div class="flex items-center gap-1 bg-[#0f1b24] border border-slate-700/80 rounded-lg px-2 py-1 text-xs" title="Ouro (caravanas, pactos e grandes obras)">
-              <span>🪙</span><span id="res-gold" class="font-bold text-[#ecc470]">0</span>
-              <span id="inc-gold" class="text-[10px] text-[#d4a84f]/85 hidden md:inline">+0/t</span>
+            <div class="hud-res-pill" title="Ouro (caravanas, pactos e grandes obras)">
+              <span class="hud-res-icon">🪙</span>
+              <span id="res-gold" class="hud-res-val text-[#ecc470]">0</span>
+              <span id="inc-gold" class="hud-res-inc text-[#ecc470]/90">+0/t</span>
             </div>
-            <div class="flex items-center gap-1 bg-[#0f1b24] border border-slate-700/80 rounded-lg px-2 py-1 text-xs" title="Conhecimento (pesquisar invenções reais)">
-              <span>📜</span><span id="res-knowledge" class="font-bold text-sky-300">0</span>
-              <span id="inc-knowledge" class="text-[10px] text-sky-400/85 hidden md:inline">+0/t</span>
+            <div class="hud-res-pill" title="Conhecimento (pesquisar invenções reais)">
+              <span class="hud-res-icon">📜</span>
+              <span id="res-knowledge" class="hud-res-val text-sky-300">0</span>
+              <span id="inc-knowledge" class="hud-res-inc text-sky-300/90">+0/t</span>
             </div>
-            <div class="flex items-center gap-1 bg-[#1b1620] border border-[#b84a54]/60 rounded-lg px-2 py-1 text-xs" title="Defesa do Reino (protege nas Cruzadas)">
-              <span>🛡️</span><span id="res-defense" class="font-bold text-rose-300">0</span>
+            <div class="hud-res-pill hud-res-defense" title="Defesa do Reino (protege nas Cruzadas)">
+              <span class="hud-res-icon">🛡️</span>
+              <span id="res-defense" class="hud-res-val text-rose-300">0</span>
             </div>
           </div>
 
-          <!-- Botões de Navegação (3 centrais + Menu compacto) -->
-          <div class="flex items-center gap-1.5 relative">
+          <!-- Direita: Comandos Principais (Diplomacia, Invenções, Diário e Menu) -->
+          <div class="flex items-center gap-1.5 relative shrink-0">
             <button onclick="UI.openDiplomacyModal()" class="btn-soft px-2.5 py-1.5 rounded-lg text-xs font-semibold text-emerald-300 border-[#2e8b6e]/60 flex items-center gap-1">
               <span>🐪</span><span class="hidden sm:inline">Diplomacia</span>
               <span id="caravan-badge" class="hidden ml-0.5 px-1.5 rounded-full bg-[#d4a84f] text-[#0f1b24] text-[10px] font-extrabold">0</span>
@@ -307,7 +313,7 @@
               <span>📖</span><span class="hidden sm:inline">Diário</span>
             </button>
 
-            <!-- Menu secundário compacto -->
+            <!-- Menu secundário compacto (inclui Medalhas e Códice) -->
             <div class="relative">
               <button id="btn-header-menu" onclick="UI.toggleHeaderMenu(event)" class="btn-soft px-2.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1" title="Mais opções">
                 <span>⚙️</span><span class="hidden md:inline">Menu</span>
@@ -340,33 +346,50 @@
         </div>
       </header>
 
-      <!-- FAIXA DO TUTORIAL RÁPIDO (1º TURNO) -->
-      <div id="tutorial-bar" class="hidden shrink-0 bg-[#1c2e3d] border-b border-[#d4a853]/35 px-3 py-1.5 flex flex-wrap items-center justify-between gap-2 text-xs">
-        <div class="flex flex-wrap items-center gap-2 sm:gap-3">
-          <span class="px-2 py-0.5 rounded bg-[#d4a853]/20 text-[#ecc470] font-bold uppercase text-[10px]">Guia Rápido</span>
-          <span id="tut-step-1" class="text-[#f3e7cf]">⬜ 1. Explore um território na neblina</span>
-          <span id="tut-step-2" class="text-[#c8d4df]">⬜ 2. Construa uma estrutura</span>
-          <span id="tut-step-3" class="text-[#c8d4df]">⬜ 3. Passe o turno ou envie uma caravana</span>
-        </div>
-        <button onclick="Game.skipTutorial()" class="text-[11px] text-[#9eb1c2] hover:text-[#ecc470] underline underline-offset-2 shrink-0">
-          Pular guia
-        </button>
-      </div>
-
-      <!-- BARRA DINÂMICA DE PRÓXIMO OBJETIVO (APÓS O TUTORIAL) -->
-      <div id="objective-bar" class="hidden shrink-0 bg-[#13212c] border-b border-slate-700/70 px-3 py-1.5 flex items-center justify-between gap-2 text-xs">
-        <div class="flex items-center gap-2 min-w-0">
-          <span class="px-2 py-0.5 rounded bg-[#2e8b6e]/25 text-emerald-300 border border-[#2e8b6e]/40 font-bold uppercase text-[10px] shrink-0">Próximo Passo</span>
-          <span id="objective-text" class="text-[#f4ebd9] truncate"></span>
-        </div>
-        <button id="objective-action-btn" onclick="UI.runObjectiveAction()" class="hidden btn-soft px-2.5 py-1 rounded-lg text-[11px] font-bold text-[#ecc470] border-[#d4a84f]/50 shrink-0"></button>
-      </div>
-
-      <!-- CORPO PRINCIPAL: Mapa + Painel Lateral (Desktop) -->
+      <!-- CORPO PRINCIPAL: Mapa + Mesa do Conselheiro (Desktop) -->
       <main class="flex-1 min-h-0 flex flex-col lg:flex-row overflow-hidden">
-        <!-- Área do Mapa -->
-        <div class="flex-1 min-h-0 p-1.5 sm:p-3 flex items-center justify-center overflow-hidden relative">
-          <div class="map-cartographic-frame">
+        <!-- Área do Mapa + Tira Recolhível de Próximo Passo / Guia Rápido -->
+        <div class="flex-1 min-h-0 p-1.5 sm:p-2.5 flex flex-col items-center justify-center overflow-hidden relative gap-1.5">
+          <!-- Tira fina e recolhível dentro da área do mapa -->
+          <div id="map-guidance-wrap" class="map-guidance-wrap shrink-0">
+            <!-- Estado recolhido -->
+            <div id="guidance-collapsed-bar" class="hidden map-guidance-pill">
+              <button id="btn-expand-guidance" onclick="UI.toggleGuidanceBar()" class="guidance-toggle-btn" title="Mostrar dica de próximo passo">
+                <span>🧭 Próximo Passo</span>
+                <span>▾</span>
+              </button>
+            </div>
+
+            <!-- Guia Rápido (1º Turno) -->
+            <div id="tutorial-bar" class="hidden map-guidance-strip">
+              <div class="flex flex-wrap items-center gap-2 text-[11px] min-w-0">
+                <span class="px-1.5 py-0.5 rounded bg-[#d4a853]/20 text-[#ecc470] font-bold uppercase text-[10px] shrink-0">Guia Rápido</span>
+                <span id="tut-step-1" class="text-[#f3e7cf]">⬜ 1. Explore um território na neblina</span>
+                <span id="tut-step-2" class="text-[#c8d4df]">⬜ 2. Construa uma estrutura</span>
+                <span id="tut-step-3" class="text-[#c8d4df]">⬜ 3. Passe o turno ou envie uma caravana</span>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <button onclick="Game.skipTutorial()" class="text-[11px] text-[#9eb1c2] hover:text-[#ecc470] underline underline-offset-2">
+                  Pular
+                </button>
+                <button onclick="UI.toggleGuidanceBar()" class="guidance-collapse-btn" title="Recolher barra" aria-label="Recolher barra">▴</button>
+              </div>
+            </div>
+
+            <!-- Próximo Passo (após o tutorial) -->
+            <div id="objective-bar" class="hidden map-guidance-strip">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="px-1.5 py-0.5 rounded bg-[#2e8b6e]/25 text-emerald-300 border border-[#2e8b6e]/40 font-bold uppercase text-[10px] shrink-0">Próximo Passo</span>
+                <span id="objective-text" class="text-[#f4ebd9] text-xs truncate"></span>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button id="objective-action-btn" onclick="UI.runObjectiveAction()" class="hidden btn-soft px-2 py-0.5 rounded-lg text-[11px] font-bold text-[#ecc470] border-[#d4a84f]/50 shrink-0"></button>
+                <button id="btn-toggle-guidance" onclick="UI.toggleGuidanceBar()" class="guidance-collapse-btn" title="Recolher barra" aria-label="Recolher barra">▴</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="map-cartographic-frame flex-1 min-h-0">
             <div id="map-grid" class="map-grid"></div>
             <div class="map-compass-rose" aria-hidden="true">
               <svg viewBox="0 0 48 48" class="w-full h-full">
@@ -382,10 +405,15 @@
           </div>
         </div>
 
-        <!-- Painel Lateral (Desktop) -->
-        <aside class="hidden lg:flex w-80 xl:w-96 shrink-0 bg-[#162633] border-l border-[#d4a853]/25 flex-col p-4 overflow-hidden">
+        <!-- Painel Lateral: Mesa do Conselheiro (Desktop) -->
+        <aside class="counselor-panel hidden lg:flex w-80 xl:w-96 shrink-0 flex-col p-3.5 overflow-hidden">
+          <div class="counselor-title-row mb-2.5 shrink-0">
+            <span class="font-medieval text-xs font-bold uppercase tracking-wider text-[#ecc470]">📜 Mesa do Conselheiro</span>
+            <span class="counselor-ornament" aria-hidden="true">✦</span>
+          </div>
+
           <!-- Abas do Painel Lateral -->
-          <div class="grid grid-cols-2 gap-1.5 p-1 bg-[#0f1b24] border border-slate-700/80 rounded-xl mb-3 shrink-0">
+          <div class="grid grid-cols-2 gap-1.5 p-1 bg-[#0f1b24] border border-[#d4a84f]/30 rounded-xl mb-2.5 shrink-0">
             <button id="tab-desktop-tile" onclick="UI.setPanelTab('tile')" class="py-1.5 rounded-lg text-xs font-bold bg-[#d4a84f] text-[#0f1b24] transition">
               🗺️ Terreno
             </button>
@@ -397,43 +425,46 @@
           <div id="era-mission-section-desktop" class="hidden shrink-0"></div>
           <div id="desktop-panel-content" class="flex-1 min-h-0 overflow-y-auto custom-scroll pr-1"></div>
 
-          <!-- Rodapé do Painel Desktop -->
-          <div class="pt-3 mt-3 border-t border-slate-700/80 space-y-2 shrink-0">
+          <!-- Rodapé da Mesa do Conselheiro: Prévia Próximo Turno + Avançar Era + Selo Real -->
+          <div class="counselor-footer pt-2.5 mt-2.5 space-y-2 shrink-0">
+            <div id="next-turn-preview-desktop" class="next-turn-preview"></div>
             <button id="btn-advance-era-desktop" onclick="Game.advanceEra()" class="btn-soft w-full py-2 px-3 rounded-xl border-[#d4a853]/50 text-xs font-semibold text-[#ecc470] flex items-center justify-between gap-2">
               <span id="era-btn-label-desktop" class="truncate">Avançar para Era 2</span>
               <span id="era-btn-cost-desktop" class="text-[11px] text-[#f3e7cf] shrink-0"></span>
             </button>
-            <button onclick="Game.nextTurn()" class="btn-gold w-full py-3 rounded-xl text-sm flex items-center justify-center gap-2">
+            <button id="btn-next-turn-desktop" onclick="Game.nextTurn()" class="btn-gold btn-royal-seal w-full py-3 rounded-xl text-sm flex items-center justify-center gap-2 relative">
               <span>⏳ Próximo Turno</span>
-              <span class="text-xs opacity-80">(+20 anos)</span>
+              <span id="next-turn-years-desktop" class="text-xs opacity-85">(+20 anos)</span>
+              <span id="next-turn-alert-desktop" class="hidden royal-seal-dot" title="Invenção ou nova Era disponível!"></span>
             </button>
           </div>
         </aside>
       </main>
 
       <!-- BARRA INFERIOR FIXA (CELULAR / TABLET) -->
-      <footer class="lg:hidden shrink-0 bg-[#162633] border-t border-[#d4a853]/30 px-3 py-2 flex items-center justify-between gap-2 mobile-bottom-bar">
-        <button id="btn-mobile-tile" onclick="UI.openMobileTileSheet()" class="flex-1 py-2 px-2.5 rounded-xl bg-[#0f1b24] border border-slate-600 text-left text-xs text-[#f3e7cf] truncate">
+      <footer class="lg:hidden shrink-0 bg-[#162633] border-t border-[#d4a853]/40 px-3 py-2 flex items-center justify-between gap-2 mobile-bottom-bar">
+        <button id="btn-mobile-tile" onclick="UI.openMobileTileSheet()" class="flex-1 py-2 px-2.5 rounded-xl bg-[#0f1b24] border border-[#d4a84f]/35 text-left text-xs text-[#f3e7cf] truncate">
           🗺️ Toque num terreno
         </button>
         <button id="btn-advance-era-mobile" onclick="Game.advanceEra()" class="btn-soft py-2 px-2.5 rounded-xl border-[#d4a853]/50 text-xs font-bold text-[#ecc470] shrink-0">
           ⬆️ Era
         </button>
-        <button onclick="Game.nextTurn()" class="btn-gold py-2 px-3.5 rounded-xl text-xs shrink-0">
-          ⏳ +20 anos
+        <button id="btn-next-turn-mobile" onclick="Game.nextTurn()" class="btn-gold btn-royal-seal py-2 px-3.5 rounded-xl text-xs shrink-0 relative">
+          <span id="next-turn-years-mobile">⏳ +20 anos</span>
+          <span id="next-turn-alert-mobile" class="hidden royal-seal-dot" title="Invenção ou nova Era disponível!"></span>
         </button>
       </footer>
     </section>
 
-    <!-- ================= MODAL: AÇÕES DO TERRENO (CELULAR) ================= -->
+    <!-- ================= MODAL: AÇÕES DO TERRENO / MESA DO CONSELHEIRO (CELULAR) ================= -->
     <div id="mobile-tile-modal" class="hidden fixed inset-0 z-40 bg-black/75 flex items-end justify-center p-2">
-      <div class="w-full max-w-lg max-h-[82dvh] bg-[#162633] border border-[#d4a853]/45 rounded-2xl p-4 flex flex-col shadow-2xl">
-        <div class="flex items-center justify-between pb-2 mb-2 border-b border-slate-700">
-          <h3 id="mobile-sheet-title" class="font-medieval text-base font-bold text-[#d4a853]">Ações do Terreno</h3>
+      <div class="counselor-panel counselor-drawer w-full max-w-lg max-h-[82dvh] rounded-2xl p-4 flex flex-col shadow-2xl">
+        <div class="flex items-center justify-between pb-2 mb-2 border-b border-[#d4a84f]/30">
+          <h3 id="mobile-sheet-title" class="font-medieval text-base font-bold text-[#ecc470]">Ações do Terreno</h3>
           <button onclick="UI.closeModal('mobile-tile-modal')" class="px-2.5 py-1 rounded-lg bg-[#0f1b24] text-[#f3e7cf] text-xs">Fechar ✕</button>
         </div>
         <!-- Abas no Celular -->
-        <div class="grid grid-cols-2 gap-1.5 p-1 bg-[#0f1b24] border border-slate-700/80 rounded-xl mb-3 shrink-0">
+        <div class="grid grid-cols-2 gap-1.5 p-1 bg-[#0f1b24] border border-[#d4a84f]/30 rounded-xl mb-2.5 shrink-0">
           <button id="tab-mobile-tile" onclick="UI.setPanelTab('tile')" class="py-1.5 rounded-lg text-xs font-bold bg-[#d4a84f] text-[#0f1b24] transition">
             🗺️ Terreno
           </button>
@@ -443,6 +474,7 @@
         </div>
         <div id="era-mission-section-mobile" class="hidden shrink-0"></div>
         <div id="mobile-panel-content" class="overflow-y-auto custom-scroll flex-1"></div>
+        <div id="next-turn-preview-mobile" class="next-turn-preview mt-2.5 shrink-0"></div>
       </div>
     </div>
 

@@ -1061,6 +1061,7 @@ let selectedMode = 'classic';
 const CRUSADE_MAX_TURNS = 15;
 let journalFilter = 'all';
 let panelTab = 'tile';
+let guidanceCollapsed = false;
 let currentObjectiveAction = null;
 let state = null;
 let _anim = { revealedTile: null, builtTile: null, upgradedTile: null };
@@ -2384,18 +2385,29 @@ const UI = {
     this.renderHud();
     this.renderTutorial();
     this.renderObjectiveBar();
+    this.renderNextTurnPreview();
     this.renderMap();
     this.renderSidePanel();
   },
 
+  toggleGuidanceBar() {
+    guidanceCollapsed = !guidanceCollapsed;
+    Sound.play('click');
+    this.renderTutorial();
+    this.renderObjectiveBar();
+  },
+
   renderTutorial() {
     const bar = document.getElementById('tutorial-bar');
+    const collapsedBar = document.getElementById('guidance-collapsed-bar');
     const t = state.tutorial;
     const allDone = t.explored && t.built && t.turnOrCaravan;
-    if (t.dismissed || allDone) {
+    if (t.dismissed || allDone || guidanceCollapsed) {
       bar.classList.add('hidden');
+      if (collapsedBar) collapsedBar.classList.toggle('hidden', !guidanceCollapsed);
       return;
     }
+    if (collapsedBar) collapsedBar.classList.add('hidden');
     bar.classList.remove('hidden');
     document.getElementById('tut-step-1').innerHTML = `${t.explored ? '✅' : '⬜'} 1. Explore um território na neblina`;
     document.getElementById('tut-step-2').innerHTML = `${t.built ? '✅' : '⬜'} 2. Construa uma estrutura`;
@@ -2500,10 +2512,18 @@ const UI = {
   renderObjectiveBar() {
     const bar = document.getElementById('objective-bar');
     const tutBar = document.getElementById('tutorial-bar');
-    if (!tutBar.classList.contains('hidden')) {
+    const collapsedBar = document.getElementById('guidance-collapsed-bar');
+    if (guidanceCollapsed) {
       bar.classList.add('hidden');
+      if (collapsedBar) collapsedBar.classList.remove('hidden');
       return;
     }
+    if (!tutBar.classList.contains('hidden')) {
+      bar.classList.add('hidden');
+      if (collapsedBar) collapsedBar.classList.add('hidden');
+      return;
+    }
+    if (collapsedBar) collapsedBar.classList.add('hidden');
     const obj = this.getNextObjective();
     bar.classList.remove('hidden');
     document.getElementById('objective-text').textContent = obj.text;
@@ -2522,6 +2542,51 @@ const UI = {
       Sound.play('click');
       currentObjectiveAction();
     }
+  },
+
+  renderNextTurnPreview() {
+    const inc = Game.getTotalTurnIncome();
+    const yearsStep = Game.isCrusadeMode() ? 5 : 20;
+    const hasTechReady = TECHS.some(t => !state.techs.includes(t.id) && state.resources.knowledge >= Game.getTechCost(t));
+    const canEra = state.era < 3 && Game.canAdvanceEra().ok;
+    const showAlert = hasTechReady || canEra;
+
+    const alertD = document.getElementById('next-turn-alert-desktop');
+    const alertM = document.getElementById('next-turn-alert-mobile');
+    if (alertD) alertD.classList.toggle('hidden', !showAlert);
+    if (alertM) alertM.classList.toggle('hidden', !showAlert);
+
+    const yearsD = document.getElementById('next-turn-years-desktop');
+    const yearsM = document.getElementById('next-turn-years-mobile');
+    if (yearsD) yearsD.textContent = `(+${yearsStep} anos)`;
+    if (yearsM) yearsM.textContent = `⏳ +${yearsStep} anos`;
+
+    let caravanHtml = '';
+    if (state.caravans && state.caravans.length > 0) {
+      const soonest = [...state.caravans].sort((a, b) => a.turnsLeft - b.turnsLeft)[0];
+      const dest = CIVILIZATIONS[soonest.targetId] ? CIVILIZATIONS[soonest.targetId].capital : 'vizinho';
+      const plural = soonest.turnsLeft === 1 ? 'turno' : 'turnos';
+      caravanHtml = `<div class="next-turn-caravan">🐪 Caravana (${dest}) chega em ${soonest.turnsLeft} ${plural}</div>`;
+    }
+
+    const html = `
+      <div class="next-turn-preview-header">
+        <span class="text-[10px] font-bold uppercase tracking-wider text-[#ecc470]">Próximo turno</span>
+        <span class="text-[10px] text-[#9eb1c2]">+${yearsStep} anos</span>
+      </div>
+      <div class="next-turn-yields">
+        <span class="text-emerald-300">+${inc.food} 🌾</span>
+        <span class="text-amber-200">+${inc.wood} 🪵</span>
+        <span class="text-slate-200">+${inc.stone} 🪨</span>
+        <span class="text-[#ecc470]">+${inc.gold} 🪙</span>
+        <span class="text-sky-300">+${inc.knowledge} 📜</span>
+      </div>
+      ${caravanHtml}
+    `;
+    const boxD = document.getElementById('next-turn-preview-desktop');
+    const boxM = document.getElementById('next-turn-preview-mobile');
+    if (boxD) boxD.innerHTML = html;
+    if (boxM) boxM.innerHTML = html;
   },
 
   renderHud() {
