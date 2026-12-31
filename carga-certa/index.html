@@ -356,19 +356,30 @@
     }
 
     .hud-logo {
-      background: #124a2f;
-      border-radius: 9px;
-      box-shadow: inset 0 0 0 2px #124a2f, inset 0 0 0 3.2px rgba(255, 255, 255, 0.9);
-      padding: 4px 9px 4px 6px;
+      background: transparent;
+      border: none;
+      box-shadow: none;
+      padding: 0 4px 0 0;
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 7px;
       flex-shrink: 0;
     }
-    .hud-logo-text { display: flex; flex-direction: column; line-height: 1.05; min-width: 0; }
-    .hud-logo-title { font-family: var(--font-sign); font-weight: 900; font-size: 0.94rem; letter-spacing: 0.5px; color: #ffffff; white-space: nowrap; }
-    .hud-logo-title span { color: #fde047; }
-    .hud-company { font-size: 0.65rem; font-weight: 800; color: #d1fae5; max-width: 135px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .hud-logo-img {
+      height: 32px;
+      width: auto;
+      max-width: 148px;
+      object-fit: contain;
+      display: block;
+    }
+    .hud-logo-fallback {
+      font-family: var(--font-sign);
+      font-weight: 900;
+      font-size: 0.96rem;
+      letter-spacing: 0.4px;
+      color: #ffffff;
+      white-space: nowrap;
+    }
 
     .medal-badge {
       background: linear-gradient(135deg, #fef08a 0%, #f59e0b 100%);
@@ -387,21 +398,48 @@
       background: rgba(13, 56, 35, 0.72);
       border: 1.5px solid rgba(167, 243, 208, 0.28);
       border-radius: 10px;
-      padding: 3px 8px;
+      padding: 4px 9px;
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 7px;
       font-size: 0.74rem;
       font-weight: 800;
       color: #f0fdf4;
-      min-height: 38px;
+      min-height: 36px;
       flex-shrink: 0;
     }
-    .dash-label { font-size: 0.57rem; text-transform: uppercase; letter-spacing: 0.5px; color: #bbf7d0; font-weight: 900; display: block; line-height: 1.1; }
+    .dash-label { font-size: 0.56rem; text-transform: uppercase; letter-spacing: 0.5px; color: #bbf7d0; font-weight: 900; display: block; line-height: 1.1; }
     .dash-value { font-size: 0.8rem; font-weight: 900; color: #ffffff; line-height: 1.15; white-space: nowrap; }
-    .gauge { width: 34px; height: 20px; flex-shrink: 0; display: block; }
-    .gauge-track { fill: none; stroke: rgba(255, 255, 255, 0.22); stroke-width: 6; stroke-linecap: round; }
-    .gauge-fill { fill: none; stroke-width: 6; stroke-linecap: round; transition: stroke-dasharray 0.25s ease, stroke 0.25s ease; }
+
+    .hud-fuel-wrap, .hud-health-wrap { display: flex; flex-direction: column; gap: 3px; min-width: 74px; }
+    .hud-meter-top { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; }
+    .hud-mini-track {
+      width: 100%;
+      height: 5px;
+      background: rgba(255, 255, 255, 0.22);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .hud-mini-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: #f59e0b;
+      transition: width 0.22s ease, background-color 0.22s ease;
+    }
+    .hud-mini-fill.low { background: #ef4444; }
+    .hud-mini-fill.ok { background: #22c55e; }
+    .hud-mini-fill.warn { background: #f59e0b; }
+
+    .dash-health-warn {
+      background: rgba(146, 64, 14, 0.55);
+      border-color: #fbbf24;
+    }
+    .dash-health-warn .dash-label { color: #fde68a; }
+    .dash-health-crit {
+      background: rgba(153, 27, 27, 0.65);
+      border-color: #fca5a5;
+    }
+    .dash-health-crit .dash-label { color: #fecaca; }
 
     .dash-money .dash-value {
       font-family: 'Courier New', ui-monospace, monospace;
@@ -412,24 +450,16 @@
     .dash-clock.late .dash-value { color: #fecaca; }
     .dash-clock.ok .dash-value { color: #bbf7d0; }
 
-    .rep-stars { position: relative; display: inline-block; font-size: 0.84rem; letter-spacing: 0.8px; line-height: 1; white-space: nowrap; }
-    .rep-stars-bg { color: rgba(255, 255, 255, 0.28); }
-    .rep-stars-fg { position: absolute; left: 0; top: 0; overflow: hidden; color: #fde047; white-space: nowrap; }
-
-    .streak-badge {
-      background: linear-gradient(135deg, #fde68a, #f59e0b);
-      color: #78350f;
-      border: 1.5px solid #fbbf24;
-      border-radius: 10px;
-      padding: 3px 8px;
-      font-size: 0.72rem;
-      font-weight: 900;
-      display: flex;
+    .hud-rep-compact {
+      display: inline-flex;
       align-items: center;
       gap: 4px;
+      font-size: 0.84rem;
+      font-weight: 900;
+      color: #ffffff;
       white-space: nowrap;
-      flex-shrink: 0;
     }
+    .hud-rep-star { color: #fde047; font-size: 0.92rem; line-height: 1; }
 
     .bar-track { width: 100%; height: 6px; background: #dfd5c0; border-radius: 999px; overflow: hidden; }
     .bar-fill { height: 100%; border-radius: 999px; transition: width 0.2s ease, background-color 0.25s ease; }
@@ -576,16 +606,36 @@
     .map-ctrl-btn:hover { background: var(--bg-soft); border-color: var(--sign-green); }
     .map-ctrl-btn.active { background: var(--sign-green); border-color: var(--sign-green-dark); color: #ffffff; }
 
+    .map-legend-corner-btn {
+      position: absolute;
+      right: 10px;
+      bottom: 10px;
+      z-index: 22;
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      background: rgba(255, 253, 248, 0.94);
+      border: 1.5px solid var(--border-strong);
+      color: var(--sign-green-dark);
+      box-shadow: 0 3px 10px rgba(27, 45, 34, 0.16);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .map-legend-corner-btn svg { width: 17px; height: 17px; display: block; }
+    .map-legend-corner-btn:hover { background: var(--bg-soft); border-color: var(--sign-green); }
+    .map-legend-corner-btn.active { background: var(--sign-green); border-color: var(--sign-green-dark); color: #ffffff; }
+
     .map-legend-popover {
       position: absolute;
-      top: 10px;
-      right: 64px;
+      bottom: 52px;
+      right: 10px;
       z-index: 24;
       background: var(--bg-card);
       border: 1.5px solid var(--border-strong);
       border-radius: 13px;
       padding: 9px 11px;
-      box-shadow: 0 6px 18px rgba(27, 45, 34, 0.16);
+      box-shadow: 0 6px 18px rgba(27, 45, 34, 0.18);
       display: flex;
       flex-direction: column;
       gap: 6px;
@@ -616,6 +666,16 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
+    }
+
+    .city-label-atlas {
+      paint-order: stroke;
+      stroke: #fdfbf5;
+      stroke-width: 3.5px;
+      stroke-linejoin: round;
+      fill: #1c2e24;
+      font-weight: 800;
+      pointer-events: none;
     }
 
     .map-gps-float {
@@ -802,38 +862,86 @@
     .road-hover-left { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .road-hover-meta { color: var(--sign-green-dark); font-size: 0.71rem; font-weight: 800; }
 
-    /* PÍLULA DISCRETA DE MISSÃO DE JORNADA NO CANTO SUPERIOR ESQUERDO DO MAPA */
-    .map-mission-pill {
+    /* SELO COMPACTO DE MISSÃO NO CANTO SUPERIOR ESQUERDO DO MAPA */
+    .map-mission-wrap {
       position: absolute;
       top: 10px;
       left: 10px;
-      z-index: 20;
+      z-index: 22;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 6px;
+    }
+    .map-mission-pill {
       background: rgba(255, 253, 248, 0.95);
-      border: 1.5px solid var(--sign-yellow);
-      border-left: 4px solid var(--sign-yellow);
+      border: 1.5px solid var(--border-strong);
       border-radius: 999px;
-      padding: 5px 11px;
+      padding: 5px 10px;
+      min-height: 32px;
       display: inline-flex;
       align-items: center;
-      gap: 7px;
+      gap: 5px;
+      font-size: 0.74rem;
+      font-weight: 900;
+      color: var(--text-main);
+      box-shadow: 0 3px 10px rgba(27, 45, 34, 0.14);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .map-mission-pill:hover { background: #fffbeb; border-color: var(--sign-yellow); }
+    .map-mission-pill.done {
+      background: linear-gradient(135deg, #fef08a 0%, #f59e0b 100%);
+      border-color: #b45309;
+      color: #713f12;
+      box-shadow: 0 4px 12px rgba(217, 119, 6, 0.28);
+    }
+    .map-mission-popover {
+      background: var(--bg-card);
+      border: 1.5px solid var(--sign-yellow);
+      border-left: 4px solid var(--sign-yellow);
+      border-radius: 13px;
+      padding: 9px 11px;
+      width: min(260px, calc(100vw - 32px));
+      box-shadow: 0 8px 20px rgba(27, 45, 34, 0.2);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .map-mission-pop-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
       font-size: 0.72rem;
+      font-weight: 900;
+      color: #713f12;
+    }
+    .map-mission-pop-title {
+      font-size: 0.78rem;
       font-weight: 800;
       color: var(--text-main);
-      box-shadow: 0 4px 12px rgba(27, 45, 34, 0.14);
-      cursor: pointer;
-      max-width: min(360px, calc(100% - 76px));
+      line-height: 1.28;
     }
-    .map-mission-pill:hover { background: #fffbeb; border-color: #d97706; }
-    .map-mission-pill-txt { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .map-mission-pill-prog {
-      background: #fef3c7;
-      color: #92400e;
-      border-radius: 999px;
-      padding: 1px 6px;
-      font-size: 0.67rem;
-      font-weight: 900;
-      flex-shrink: 0;
+    .map-mission-pop-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.7rem;
+      font-weight: 800;
+      color: var(--sign-green-dark);
     }
+    .map-mission-pop-link {
+      background: var(--bg-soft);
+      color: var(--sign-green-dark);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 3px 8px;
+      font-size: 0.68rem;
+      font-weight: 800;
+    }
+    .map-mission-pop-link:hover { background: var(--border); }
 
     /* PAINEL AMPLO CENTRALIZADO (GARAGEM & BRASIL EM 2 COLUNAS NO DESKTOP) */
     .wide-panel-overlay {
@@ -1274,6 +1382,66 @@
     }
     .side-footer > button { flex: 1; }
     .side-footer > .btn-footer-sm { flex: 0 0 auto; }
+    .btn-footer-service {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn-footer-service.active {
+      background: var(--sign-green);
+      border-color: var(--sign-green-dark);
+      color: #ffffff;
+    }
+    .btn-footer-service.needs-care {
+      border-color: #d97706;
+      background: #fffbeb;
+      color: #92400e;
+    }
+    .btn-footer-service.active.needs-care {
+      background: var(--sign-green);
+      color: #ffffff;
+      border-color: var(--sign-yellow);
+    }
+    .service-alert-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      background: #f59e0b;
+      border: 1.5px solid #ffffff;
+      box-shadow: 0 0 0 1px rgba(180, 83, 9, 0.35);
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .estrada-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 2px 2px 4px;
+      border-bottom: 1.5px solid var(--border);
+    }
+    .estrada-city-title {
+      font-family: var(--font-sign);
+      font-size: 1.05rem;
+      font-weight: 900;
+      color: var(--sign-green-dark);
+      margin: 0;
+      line-height: 1.15;
+    }
+    .estrada-veh-pill {
+      font-size: 0.7rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      background: var(--bg-soft);
+      border: 1px solid var(--border-strong);
+      border-radius: 999px;
+      padding: 3px 9px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
 
     .menu-action-list { display: flex; flex-direction: column; gap: 8px; }
     .menu-action-btn {
@@ -1351,62 +1519,87 @@
     .btn-rest { background: #eff6ff; color: #1d4ed8; border-color: #93c5fd; }
     .btn-rest:hover:not(:disabled) { background: #dbeafe; }
 
-    /* FRETES (CARDS ENXUTOS DE 2 LINHAS — CABEM TODOS NA TELA SEM APERTO) */
+    /* FRETES (CARDS LIMPOS, CLICÁVEIS POR INTEIRO, MÁXIMO 3 INFORMAÇÕES) */
     .freight-list { display: flex; flex-direction: column; gap: 7px; padding-bottom: 10px; }
     .freight-card {
       background: #fffdf8;
       border: 1.5px solid var(--border);
-      border-radius: 12px;
-      padding: 8px 10px;
-      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+      border-radius: 13px;
+      padding: 10px 12px;
+      min-height: 58px;
+      cursor: pointer;
+      transition: border-color 0.14s ease, box-shadow 0.14s ease, transform 0.14s ease, background-color 0.14s ease;
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 5px;
     }
-    .freight-card:hover:not(.locked) { border-color: var(--sign-green); box-shadow: 0 4px 12px rgba(22, 90, 58, 0.12); }
-    .freight-card.inter { border-color: #0284c7; background: linear-gradient(180deg, #f0f9ff 0%, #fffdf8 100%); }
-    .freight-card.vip { border-color: #d97706; background: linear-gradient(180deg, #fffbeb 0%, #fffdf8 100%); }
+    .freight-card:hover,
+    .freight-card:focus-visible {
+      border-color: var(--sign-green);
+      background: #f5fbf7;
+      box-shadow: 0 4px 12px rgba(22, 90, 58, 0.13);
+      transform: translateY(-1px);
+      outline: none;
+    }
     .freight-card.special {
       border-color: #d4a017;
-      background: linear-gradient(180deg, #fef9c3 0%, #fffdf5 60%, #fffdf8 100%);
-      box-shadow: 0 2px 8px rgba(212, 160, 23, 0.14);
+      background: linear-gradient(180deg, #fefce8 0%, #fffdf8 75%);
     }
-    .freight-card.locked {
-      background: #f3eee2;
-      border: 1px dashed #c8ba9e;
-      padding: 6px 9px;
-      gap: 4px;
-      opacity: 0.78;
+    .freight-card.special:hover,
+    .freight-card.special:focus-visible {
+      border-color: #b45309;
     }
-    .freight-card.locked .freight-name { font-size: 0.79rem; color: var(--text-muted); }
-    .freight-card.locked .freight-pay { font-size: 0.77rem; background: var(--bg-soft); color: var(--text-muted); }
 
     .freight-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .freight-name { font-weight: 900; font-size: 0.84rem; color: var(--text-main); line-height: 1.2; }
-    .freight-arrow { color: var(--sign-green-dark); font-weight: 900; margin: 0 2px; }
+    .freight-dest { font-weight: 900; font-size: 0.92rem; color: var(--text-main); line-height: 1.2; min-width: 0; }
     .freight-pay {
-      font-weight: 900; font-size: 0.84rem; color: #14532d;
-      background: var(--green-soft); padding: 2px 8px; border-radius: 8px; white-space: nowrap; flex-shrink: 0;
+      font-weight: 900; font-size: 0.92rem; color: #14532d;
+      background: var(--green-soft); padding: 3px 9px; border-radius: 8px; white-space: nowrap; flex-shrink: 0;
     }
-    .freight-foot {
+    .freight-sub {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 6px;
+      gap: 8px;
     }
-    .freight-foot .tags-row { margin-bottom: 0; flex: 1; min-width: 0; }
-    .btn-choose-compact {
-      background: var(--sign-green);
-      color: #ffffff;
-      font-weight: 800;
+    .freight-meta {
+      font-size: 0.77rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      line-height: 1.25;
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .locked-freights-summary {
+      width: 100%;
+      min-height: 44px;
+      background: #f3eee2;
+      border: 1.5px dashed #c8ba9e;
+      border-radius: 11px;
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
       font-size: 0.76rem;
-      padding: 6px 12px;
-      min-height: 32px;
-      border-radius: 9px;
+      font-weight: 800;
+      color: #6b5331;
+      text-align: left;
+    }
+    .locked-freights-summary:hover {
+      background: #ece4d2;
+      border-color: var(--sign-green);
+      color: var(--sign-green-dark);
+    }
+    .locked-freights-cta {
+      color: var(--sign-green-dark);
+      font-weight: 900;
       white-space: nowrap;
       flex-shrink: 0;
     }
-    .btn-choose-compact:hover { background: var(--sign-green-dark); }
 
     .tags-row { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 6px; }
     .tag {
@@ -1983,19 +2176,17 @@
 
     @media (max-width: 1220px) {
       .btn-hud-label { display: none; }
-      .hud-company { max-width: 90px; }
-      .dash-module .gauge { display: none; }
       .hud-nav-btn { padding: 6px 9px; font-size: 0.74rem; }
+      .hud-fuel-wrap, .hud-health-wrap { min-width: 64px; }
     }
 
     /* CELULAR / TABLET COMPACTO (< 900px): MAPA FULL + GAVETA RECOLHÍVEL */
     @media (max-width: 899px) {
       .hud-nav { display: none; }
       .wide-panel-overlay { display: none !important; }
-      .map-mission-pill { display: none !important; }
       #road-hover-bar {
         top: 6px;
-        max-width: calc(100% - 76px);
+        max-width: calc(100% - 116px);
         padding: 4px 9px;
         font-size: 0.69rem;
       }
@@ -2012,16 +2203,13 @@
       }
       .hud-logo {
         order: 1;
-        padding: 3px 8px 3px 5px;
+        padding: 0;
       }
-      .hud-logo .br-shield { display: none; }
-      .hud-company { display: none; }
-      .hud-logo-title { font-size: 0.88rem; }
+      .hud-logo-img { height: 26px; max-width: 120px; }
       .hud-actions {
         order: 2;
         gap: 5px;
       }
-      #btn-hud-horn { display: none; }
       .btn-hud-icon {
         min-width: 44px;
         min-height: 44px;
@@ -2031,25 +2219,35 @@
       .hud-stats {
         order: 3;
         width: 100%;
-        display: grid;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
+        display: flex;
+        flex-wrap: nowrap;
         gap: 4px;
       }
-      .hud-rep-module,
-      #hud-streak-badge {
-        display: none !important;
-      }
       .dash-module {
-        padding: 3px 5px;
+        flex: 1 1 0;
+        min-width: 0;
+        padding: 3px 6px;
         min-height: 36px;
         justify-content: center;
         text-align: center;
         gap: 3px;
       }
-      .dash-module .gauge { display: none; }
-      .dash-label { font-size: 0.54rem; }
-      .dash-value { font-size: 0.74rem; }
+      .hud-fuel-wrap, .hud-health-wrap { width: 100%; min-width: 0; }
+      .dash-label { font-size: 0.52rem; }
+      .dash-value { font-size: 0.72rem; }
       .dash-money .dash-value { font-size: 0.78rem; }
+      .hud-rep-compact { font-size: 0.78rem; justify-content: center; }
+
+      .map-legend-corner-btn {
+        width: 40px;
+        height: 40px;
+        bottom: 12px;
+        right: 8px;
+      }
+      .map-legend-popover {
+        bottom: 58px;
+        right: 8px;
+      }
 
       #main-layout {
         display: flex;
@@ -2244,11 +2442,8 @@
     <div class="hud-inner">
       <div class="hud-left">
         <div class="hud-logo">
-          <span class="br-shield sm" aria-hidden="true"><span class="br-shield-top">BR</span><span class="br-shield-num">040</span></span>
-          <div class="hud-logo-text">
-            <span class="hud-logo-title">CARGA <span>CERTA</span></span>
-            <span id="hud-company" class="hud-company">TransBrasil Express</span>
-          </div>
+          <img src="./assets/logo-carga-certa.webp" alt="Carga Certa" class="hud-logo-img" onerror="this.style.display='none';if(this.nextElementSibling)this.nextElementSibling.style.display='inline';">
+          <span class="hud-logo-fallback" style="display:none;">Carga Certa</span>
           <span id="hud-brasil-medal" class="medal-badge hidden">🏆 Brasil!</span>
         </div>
 
@@ -2261,24 +2456,26 @@
           </div>
 
           <div class="dash-module" title="Combustível no tanque">
-            <svg class="gauge" viewBox="0 0 44 26" aria-hidden="true">
-              <path class="gauge-track" d="M 6 22 A 16 16 0 0 1 38 22"/>
-              <path id="hud-fuel-arc" class="gauge-fill" stroke="#f59e0b" stroke-dasharray="50.3 50.3" d="M 6 22 A 16 16 0 0 1 38 22"/>
-            </svg>
-            <div>
-              <span class="dash-label">Diesel</span>
-              <span id="hud-fuel-text" class="dash-value">80/80L</span>
+            <div class="hud-fuel-wrap">
+              <div class="hud-meter-top">
+                <span class="dash-label">Diesel</span>
+                <span id="hud-fuel-text" class="dash-value">80/80L</span>
+              </div>
+              <div class="hud-mini-track" aria-hidden="true">
+                <div id="hud-fuel-bar-fill" class="hud-mini-fill" style="width:100%;"></div>
+              </div>
             </div>
           </div>
 
-          <div class="dash-module" title="Saúde mecânica do veículo">
-            <svg class="gauge" viewBox="0 0 44 26" aria-hidden="true">
-              <path class="gauge-track" d="M 6 22 A 16 16 0 0 1 38 22"/>
-              <path id="hud-cond-arc" class="gauge-fill" stroke="#22c55e" stroke-dasharray="50.3 50.3" d="M 6 22 A 16 16 0 0 1 38 22"/>
-            </svg>
-            <div>
-              <span class="dash-label">Saúde</span>
-              <span id="hud-cond-text" class="dash-value">100%</span>
+          <div id="hud-health-box" class="dash-module hidden" title="Saúde mecânica do veículo">
+            <div class="hud-health-wrap">
+              <div class="hud-meter-top">
+                <span class="dash-label">Saúde</span>
+                <span id="hud-cond-text" class="dash-value">100%</span>
+              </div>
+              <div class="hud-mini-track" aria-hidden="true">
+                <div id="hud-cond-bar-fill" class="hud-mini-fill ok" style="width:100%;"></div>
+              </div>
             </div>
           </div>
 
@@ -2292,17 +2489,9 @@
           <div class="dash-module hud-rep-module" title="Reputação da transportadora">
             <div>
               <span class="dash-label">Reputação</span>
-              <div style="display:flex; align-items:center; gap:5px;">
-                <span class="rep-stars" aria-hidden="true">
-                  <span class="rep-stars-bg">★★★★★</span>
-                  <span id="hud-rep-stars" class="rep-stars-fg" style="width:60%">★★★★★</span>
-                </span>
-                <span id="hud-rep" class="dash-value" style="font-size:0.74rem;">3,0 ★</span>
-              </div>
+              <span class="hud-rep-compact"><span class="hud-rep-star" aria-hidden="true">★</span><span id="hud-rep">3,0</span></span>
             </div>
           </div>
-
-          <div id="hud-streak-badge" class="streak-badge hidden" title="Entregas perfeitas seguidas (no prazo e sem avaria)">🔥 0x</div>
         </div>
       </div>
 
@@ -2322,9 +2511,9 @@
         </button>
       </nav>
 
-      <!-- ZONA DIREITA: CONTROLES UTILITÁRIOS COM ÍCONES SVG NÍTIDOS E DISTINTOS -->
+      <!-- ZONA DIREITA: CONTROLES UTILITÁRIOS (BUZINA APENAS EM VIAGEM) -->
       <div class="hud-actions">
-        <button id="btn-hud-horn" class="btn-hud-icon" title="Buzina do caminhão" aria-label="Tocar buzina do caminhão">
+        <button id="btn-hud-horn" class="btn-hud-icon hidden" title="Buzina do caminhão" aria-label="Tocar buzina do caminhão">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0"/><path d="M8 13h5l7-4.5v9L13 13"/><path d="M20 8.5v9"/><path d="M11 13v4"/></svg>
         </button>
         <button id="btn-hud-sound" class="btn-hud-icon" title="Ativar ou silenciar som" aria-label="Ativar ou silenciar som">
@@ -2353,7 +2542,10 @@
       <div class="map-wrap" id="map-wrap">
         <div id="road-hover-bar" class="idle"></div>
 
-        <button type="button" id="map-mission-pill" class="map-mission-pill hidden" onclick="Game.brasilSubTab='diary'; switchSideTab('brasil');" title="Ver detalhes da missão e diário da frota"></button>
+        <div id="map-mission-wrap" class="map-mission-wrap hidden">
+          <button type="button" id="map-mission-pill" class="map-mission-pill" onclick="toggleMissionPopover()" aria-expanded="false" title="Ver detalhes da missão atual"></button>
+          <div id="map-mission-popover" class="map-mission-popover hidden" role="dialog" aria-label="Missão da jornada"></div>
+        </div>
 
         <span id="hud-gps-badge" class="map-gps-float hidden">📡 GPS Ativo</span>
 
@@ -2367,17 +2559,14 @@
             </button>
           </div>
           <div class="map-ctrl-divider"></div>
-          <button class="map-ctrl-btn" id="btn-zoom-center" type="button" title="Centralizar no caminhão" aria-label="Centralizar no caminhão">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2" fill="currentColor"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/></svg>
-          </button>
-          <button class="map-ctrl-btn" id="btn-zoom-brasil" type="button" title="Ver Brasil inteiro" aria-label="Ver Brasil inteiro">
+          <button class="map-ctrl-btn" id="btn-zoom-brasil" type="button" title="Alternar entre Brasil inteiro e foco no caminhão" aria-label="Ver Brasil inteiro ou centralizar no caminhão">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
           </button>
-          <div class="map-ctrl-divider"></div>
-          <button class="map-ctrl-btn" id="btn-map-legend" type="button" title="Legenda das estradas" aria-label="Legenda das estradas" aria-expanded="false">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="12" y1="11" x2="12" y2="16"/><circle cx="12" cy="8" r="1" fill="currentColor" stroke="none"/></svg>
-          </button>
         </div>
+
+        <button class="map-legend-corner-btn" id="btn-map-legend" type="button" title="Legenda das estradas" aria-label="Legenda das estradas" aria-expanded="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="12" y1="11" x2="12" y2="16"/><circle cx="12" cy="8" r="1" fill="currentColor" stroke="none"/></svg>
+        </button>
 
         <div id="map-legend-popover" class="map-legend-popover hidden" role="dialog" aria-label="Legenda das estradas">
           <div class="map-legend-pop-head">
@@ -2416,6 +2605,7 @@
           <g id="layer-roads"></g>
           <g id="layer-road-shields" style="pointer-events:none;"></g>
           <g id="layer-active-route"></g>
+          <g id="layer-hover-shield" style="pointer-events:none;"></g>
           <g id="layer-gps-alerts"></g>
           <g id="layer-particles" style="pointer-events:none;"></g>
           <g id="layer-dest-preview" style="pointer-events:none;"></g>
@@ -2436,7 +2626,7 @@
     <aside class="side-panel" id="side-panel">
       <div class="drawer-toggle-bar" id="drawer-toggle-bar" onclick="toggleMobileDrawer()">
         <span class="drawer-pill-handle" aria-hidden="true"></span>
-        <div class="drawer-summary" id="drawer-summary">📦 Passo 1: Escolha um frete</div>
+        <div class="drawer-summary" id="drawer-summary">📦 Escolha um frete</div>
         <button type="button" class="btn-drawer-toggle" id="btn-drawer-toggle" onclick="event.stopPropagation(); toggleMobileDrawer();">Ver mapa ▼</button>
       </div>
 
@@ -2446,7 +2636,7 @@
           <button class="side-tab" data-tab="garage" onclick="switchSideTab('garage')"><span>🔧</span><span>Garagem</span></button>
           <button class="side-tab" data-tab="brasil" onclick="switchSideTab('brasil')"><span>🇧🇷</span><span>Brasil</span></button>
         </nav>
-        <div id="next-step-bar" class="next-step-bar">🧭 Passo 1: Escolha um frete para começar</div>
+        <div id="next-step-bar" class="next-step-bar hidden"></div>
       </div>
 
       <div class="side-scroll" id="side-scroll">
@@ -3291,6 +3481,7 @@
       mobileDrawerOpen: true,
       focusMode: false,
       legendOpen: false,
+      missionPopOpen: false,
       serviceExpanded: false,
       previewDestCity: null,
       trip: {
@@ -3500,8 +3691,6 @@
       Game.state.companyName = sanitizeCompanyName(name);
       const lbl = document.getElementById('start-company-label');
       if (lbl) lbl.textContent = Game.state.companyName;
-      const hudComp = document.getElementById('hud-company');
-      if (hudComp) hudComp.textContent = Game.state.companyName;
       if (saveNowFlag) saveLocal();
     }
 
@@ -3696,11 +3885,22 @@
     }
 
     function centerOnVehicle() {
+      Game.cameraFocus = 'vehicle';
       const c = CITIES[Game.state.city];
       const w = 340, h = 220;
       const nx = Math.max(0, Math.min(MAP_W - w, c.x - w / 2));
       const ny = Math.max(0, Math.min(MAP_H - h, c.y - h / 2));
       animateCameraTo([nx, ny, w, h]);
+    }
+
+    function toggleBrasilView() {
+      const vw = Game.currentViewBox[2] || 980;
+      if (Game.cameraFocus === 'brasil' || vw >= 820) {
+        centerOnVehicle();
+      } else {
+        focusCamera('brasil');
+      }
+      SoundEngine.playClick();
     }
 
     function setupMapPan() {
@@ -3710,7 +3910,7 @@
       let dragging = false, sx = 0, sy = 0, startVB = null;
 
       function isOverlayTarget(target) {
-        return Boolean(target && target.closest && target.closest('.map-float-controls, #map-legend-popover, #radio-px-floating, .map-gps-float, #map-mission-pill'));
+        return Boolean(target && target.closest && target.closest('.map-float-controls, #btn-map-legend, #map-legend-popover, #radio-px-floating, .map-gps-float, #map-mission-wrap'));
       }
       function onDown(clientX, clientY) {
         dragging = true; sx = clientX; sy = clientY;
@@ -5352,21 +5552,52 @@
     // -------------------------------------------------------------------------
     // 12. RENDERIZAÇÃO DO MAPA — ATLAS RODOVIÁRIO DO BRASIL
     // -------------------------------------------------------------------------
+    function renderRoadShieldSvg(road) {
+      if (!road || !road.br || !road.br.startsWith('BR-')) return '';
+      const mid = getRoadMidpoint(road);
+      const num = road.br.replace('BR-', '');
+      return `
+        <g transform="translate(${mid.x.toFixed(1)}, ${mid.y.toFixed(1)})">
+          <rect x="-6.4" y="-4.6" width="12.8" height="9.2" rx="2.1" fill="#fffdf8" stroke="#165a3a" stroke-width="0.8"/>
+          <line x1="-5.8" y1="-1.1" x2="5.8" y2="-1.1" stroke="#165a3a" stroke-width="0.55"/>
+          <text x="0" y="-1.9" text-anchor="middle" font-size="2.9" font-weight="900" fill="#165a3a">BR</text>
+          <text x="0" y="3.2" text-anchor="middle" font-size="4.4" font-weight="900" fill="#1f2f26">${num}</text>
+        </g>
+      `;
+    }
+
+    function renderCityPillSvg(city, fillColor, strokeColor) {
+      const pos = CITY_LABEL_POS[city.id] || { dx: 0, dy: 10, anchor: 'middle' };
+      const boxW = city.name.length * 3.25 + 8;
+      const boxH = 9.2;
+      const anchorX = city.x + pos.dx;
+      const centerY = city.y + pos.dy;
+      const rectX = pos.anchor === 'start' ? anchorX : (pos.anchor === 'end' ? anchorX - boxW : anchorX - boxW / 2);
+      const textX = rectX + boxW / 2;
+      return `
+        <rect x="${rectX.toFixed(1)}" y="${(centerY - boxH / 2).toFixed(1)}" width="${boxW.toFixed(1)}" height="${boxH.toFixed(1)}" rx="4.4" fill="${fillColor}" fill-opacity="0.96" stroke="${strokeColor}" stroke-width="0.8"/>
+        <text x="${textX.toFixed(1)}" y="${(centerY + 1.9).toFixed(1)}" text-anchor="middle" font-size="5.4" font-weight="800" fill="#ffffff">${escapeHtml(city.name)}</text>
+      `;
+    }
+
     function showRoadHoverInfo(road) {
       const bar = document.getElementById('road-hover-bar');
-      if (!bar || !road) return;
-      const spec = ROAD_SPECS[road.type] || ROAD_SPECS.gratuita;
-      const tollStr = road.toll > 0 ? `${road.type === 'balsa' ? 'Balsa' : 'Pedágio'} ${fmtMoney(road.toll)}` : 'Sem pedágio';
-      const serraStr = road.serra ? ' • ⛰️ Serra' : '';
-      const alertMeta = (Game.state.upgrades.gps && Game.roadAlerts[road.id]) ? ROAD_ALERTS_META[Game.roadAlerts[road.id]] : null;
-      bar.innerHTML = `
-        <div class="road-hover-left">
-          ${renderBrShield(road.br || 'BR', true)}
-          <span>${escapeHtml(road.name)}</span>
-        </div>
-        <span class="road-hover-meta">${road.km} km • ${escapeHtml(spec.short)}${serraStr} • ${tollStr}${alertMeta ? ` • ${alertMeta.icon} ${escapeHtml(alertMeta.label)}` : ''}</span>
-      `;
-      bar.classList.remove('idle');
+      if (bar && road) {
+        const spec = ROAD_SPECS[road.type] || ROAD_SPECS.gratuita;
+        const tollStr = road.toll > 0 ? `${road.type === 'balsa' ? 'Balsa' : 'Pedágio'} ${fmtMoney(road.toll)}` : 'Sem pedágio';
+        const serraStr = road.serra ? ' • ⛰️ Serra' : '';
+        const alertMeta = (Game.state.upgrades.gps && Game.roadAlerts[road.id]) ? ROAD_ALERTS_META[Game.roadAlerts[road.id]] : null;
+        bar.innerHTML = `
+          <div class="road-hover-left">
+            ${renderBrShield(road.br || 'BR', true)}
+            <span>${escapeHtml(road.name)}</span>
+          </div>
+          <span class="road-hover-meta">${road.km} km • ${escapeHtml(spec.short)}${serraStr} • ${tollStr}${alertMeta ? ` • ${alertMeta.icon} ${escapeHtml(alertMeta.label)}` : ''}</span>
+        `;
+        bar.classList.remove('idle');
+      }
+      const hoverShield = document.getElementById('layer-hover-shield');
+      if (hoverShield) hoverShield.innerHTML = renderRoadShieldSvg(road);
     }
 
     function showCityHoverInfo(city) {
@@ -5385,6 +5616,8 @@
     function hideRoadHoverInfo() {
       const bar = document.getElementById('road-hover-bar');
       if (bar) bar.classList.add('idle');
+      const hoverShield = document.getElementById('layer-hover-shield');
+      if (hoverShield) hoverShield.innerHTML = '';
     }
 
     // Deslocamento inteligente das 22 etiquetas para impedir qualquer sobreposição (especialmente no Sudeste)
@@ -5435,6 +5668,7 @@
       if (!city || !isCityUnlocked(city.id)) return;
 
       let previewPathsHtml = '';
+      let previewShieldsHtml = '';
       if (Game.state.city && Game.state.city !== city.id) {
         const sp = findShortestPath(Game.state.city, city.id);
         if (sp && sp.legs && sp.legs.length) {
@@ -5447,13 +5681,20 @@
               <path d="${d}" fill="none" stroke="#165a3a" stroke-width="2.3" stroke-linecap="round" class="route-preview-line" opacity="0.92"/>
             `;
           }).join('');
+          previewShieldsHtml = sp.legs.map(leg => renderRoadShieldSvg(getRoadById(leg.roadId))).join('');
         }
       }
 
+      const destPillHtml = city.id !== Game.state.city
+        ? renderCityPillSvg(city, '#d97706', '#92400e')
+        : '';
+
       layer.innerHTML = `
         ${previewPathsHtml}
+        ${previewShieldsHtml}
         <circle cx="${city.x}" cy="${city.y}" r="11.5" fill="none" stroke="#e0a82e" stroke-width="2.2" class="city-pulse"/>
         <circle cx="${city.x}" cy="${city.y}" r="7.2" fill="rgba(224, 168, 46, 0.28)" stroke="#165a3a" stroke-width="1.5"/>
+        ${destPillHtml}
       `;
     }
 
@@ -5657,20 +5898,6 @@
 
         roadsLayer.appendChild(g);
 
-        // Escudos miniaturizados de BR nas rodovias emblemáticas
-        if (shieldsLayer && road.shield && road.br && road.br.startsWith('BR-') && !(Game.state.upgrades.gps && Game.roadAlerts[road.id])) {
-          const num = road.br.replace('BR-', '');
-          const sg = document.createElementNS('http://www.w3.org/2000/svg', 'g');
-          sg.setAttribute('transform', `translate(${mid.x.toFixed(1)}, ${mid.y.toFixed(1)})`);
-          sg.innerHTML = `
-            <rect x="-6.4" y="-4.6" width="12.8" height="9.2" rx="2.1" fill="#fffdf8" stroke="#165a3a" stroke-width="0.8"/>
-            <line x1="-5.8" y1="-1.1" x2="5.8" y2="-1.1" stroke="#165a3a" stroke-width="0.55"/>
-            <text x="0" y="-1.9" text-anchor="middle" font-size="2.9" font-weight="900" fill="#165a3a">BR</text>
-            <text x="0" y="3.2" text-anchor="middle" font-size="4.4" font-weight="900" fill="#1f2f26">${num}</text>
-          `;
-          shieldsLayer.appendChild(sg);
-        }
-
         if (Game.state.upgrades.gps && Game.roadAlerts[road.id]) {
           const meta = ROAD_ALERTS_META[Game.roadAlerts[road.id]];
           const ag = document.createElementNS('http://www.w3.org/2000/svg', 'g');
@@ -5703,6 +5930,13 @@
         anim.setAttribute('stroke', '#fef08a'); anim.setAttribute('stroke-width', '1.7');
         anim.setAttribute('stroke-linecap', 'round'); anim.classList.add('route-animated');
         activeLayer.appendChild(anim);
+
+        // Escudo da BR exibido sob demanda apenas na rota planejada/ativa
+        if (shieldsLayer && road && road.br && road.br.startsWith('BR-')) {
+          const sg = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+          sg.innerHTML = renderRoadShieldSvg(road);
+          shieldsLayer.appendChild(sg);
+        }
       }
 
       for (const city of Object.values(CITIES)) {
@@ -5756,30 +5990,40 @@
           g.appendChild(flag);
         }
 
-        // Mini-placa elegante de atlas com deslocamento inteligente sem sobreposição
+        // Nomes das cidades estilo Atlas: pílula destacada só para cidade atual/destino; demais direto no mapa
         const pos = CITY_LABEL_POS[city.id] || { dx: 0, dy: 10, anchor: 'middle' };
-        const boxW = city.name.length * 3.15 + 7;
-        const boxH = 8.8;
         const anchorX = city.x + pos.dx;
         const centerY = city.y + pos.dy;
-        const rectX = pos.anchor === 'start' ? anchorX : (pos.anchor === 'end' ? anchorX - boxW : anchorX - boxW / 2);
-        const textX = rectX + boxW / 2;
 
-        const lRect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
-        lRect.setAttribute('x', rectX.toFixed(1)); lRect.setAttribute('y', (centerY - boxH / 2).toFixed(1));
-        lRect.setAttribute('width', boxW.toFixed(1)); lRect.setAttribute('height', boxH.toFixed(1)); lRect.setAttribute('rx', '4.2');
-        lRect.setAttribute('fill', isCurrent ? '#1b6b45' : (isDest ? '#dc2626' : '#fffdf8'));
-        lRect.setAttribute('fill-opacity', '0.94');
-        lRect.setAttribute('stroke', isCurrent ? '#145436' : (isDest ? '#991b1b' : '#2d6a4f'));
-        lRect.setAttribute('stroke-width', '0.7');
-        g.appendChild(lRect);
+        if (isCurrent || isDest) {
+          const boxW = city.name.length * 3.25 + 8;
+          const boxH = 9.2;
+          const rectX = pos.anchor === 'start' ? anchorX : (pos.anchor === 'end' ? anchorX - boxW : anchorX - boxW / 2);
+          const textX = rectX + boxW / 2;
 
-        const lTxt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-        lTxt.setAttribute('x', textX.toFixed(1)); lTxt.setAttribute('y', (centerY + 1.8).toFixed(1));
-        lTxt.setAttribute('text-anchor', 'middle'); lTxt.setAttribute('font-size', '5.3');
-        lTxt.setAttribute('font-weight', '800'); lTxt.setAttribute('fill', isCurrent || isDest ? '#ffffff' : '#1f2f26');
-        lTxt.textContent = city.name;
-        g.appendChild(lTxt);
+          const lRect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+          lRect.setAttribute('x', rectX.toFixed(1)); lRect.setAttribute('y', (centerY - boxH / 2).toFixed(1));
+          lRect.setAttribute('width', boxW.toFixed(1)); lRect.setAttribute('height', boxH.toFixed(1)); lRect.setAttribute('rx', '4.4');
+          lRect.setAttribute('fill', isCurrent ? '#1b6b45' : '#dc2626');
+          lRect.setAttribute('fill-opacity', '0.96');
+          lRect.setAttribute('stroke', isCurrent ? '#145436' : '#991b1b');
+          lRect.setAttribute('stroke-width', '0.8');
+          g.appendChild(lRect);
+
+          const lTxt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+          lTxt.setAttribute('x', textX.toFixed(1)); lTxt.setAttribute('y', (centerY + 1.9).toFixed(1));
+          lTxt.setAttribute('text-anchor', 'middle'); lTxt.setAttribute('font-size', '5.4');
+          lTxt.setAttribute('font-weight', '800'); lTxt.setAttribute('fill', '#ffffff');
+          lTxt.textContent = city.name;
+          g.appendChild(lTxt);
+        } else {
+          const lTxt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+          lTxt.setAttribute('x', anchorX.toFixed(1)); lTxt.setAttribute('y', (centerY + 1.8).toFixed(1));
+          lTxt.setAttribute('text-anchor', pos.anchor); lTxt.setAttribute('font-size', '5.7');
+          lTxt.setAttribute('class', 'city-label-atlas');
+          lTxt.textContent = city.name;
+          g.appendChild(lTxt);
+        }
 
         citiesLayer.appendChild(g);
       }
@@ -5804,42 +6048,44 @@
     // -------------------------------------------------------------------------
     // 13. HUD (PAINEL DE CABINE) E PAINEL LATERAL (3 ABAS: ESTRADA, GARAGEM, BRASIL)
     // -------------------------------------------------------------------------
-    function setArcGauge(elId, pct, color) {
-      const el = document.getElementById(elId);
-      if (!el) return;
-      const total = 50.27;
-      const clamped = Math.max(0, Math.min(100, pct));
-      const filled = (clamped / 100) * total;
-      el.setAttribute('stroke-dasharray', `${filled.toFixed(1)} ${total.toFixed(1)}`);
-      el.setAttribute('stroke', color);
-    }
-
     function updateHud() {
       const s = Game.state;
       const maxL = getMaxFuelLiters();
-      const fuelPct = Math.round((s.fuelLiters / maxL) * 100);
-      const condPct = Math.round(s.conditionPct);
-
-      const compEl = document.getElementById('hud-company');
-      if (compEl) compEl.textContent = s.companyName;
+      const fuelPct = Math.max(0, Math.min(100, Math.round((s.fuelLiters / maxL) * 100)));
+      const condPct = Math.max(0, Math.min(100, Math.round(s.conditionPct)));
 
       const moneyEl = document.getElementById('hud-money');
       if (moneyEl) moneyEl.textContent = fmtMoney(s.money);
+
       const repEl = document.getElementById('hud-rep');
-      if (repEl) repEl.textContent = fmtRep(s.reputation);
-      const starsEl = document.getElementById('hud-rep-stars');
-      if (starsEl) starsEl.style.width = `${Math.max(0, Math.min(100, (s.reputation / 5) * 100))}%`;
+      if (repEl) repEl.textContent = s.reputation.toFixed(1).replace('.', ',');
 
       const brasilMedal = document.getElementById('hud-brasil-medal');
       if (brasilMedal) brasilMedal.classList.toggle('hidden', s.unlockedRegions.length < 5);
 
       const fuelTxt = document.getElementById('hud-fuel-text');
       if (fuelTxt) fuelTxt.textContent = `${Math.round(s.fuelLiters)}/${maxL}L`;
-      setArcGauge('hud-fuel-arc', fuelPct, fuelPct < 25 ? '#ef4444' : '#f59e0b');
+      const fuelBar = document.getElementById('hud-fuel-bar-fill');
+      if (fuelBar) {
+        fuelBar.style.width = `${fuelPct}%`;
+        fuelBar.className = 'hud-mini-fill' + (fuelPct < 25 ? ' low' : '');
+      }
 
+      const healthBox = document.getElementById('hud-health-box');
       const condTxt = document.getElementById('hud-cond-text');
+      const condBar = document.getElementById('hud-cond-bar-fill');
       if (condTxt) condTxt.textContent = `${condPct}%`;
-      setArcGauge('hud-cond-arc', condPct, condPct < 35 ? '#ef4444' : (condPct < 65 ? '#eab308' : '#22c55e'));
+      if (condBar) {
+        condBar.style.width = `${condPct}%`;
+        condBar.className = 'hud-mini-fill ' + (condPct < 50 ? 'low' : (condPct < 90 ? 'warn' : 'ok'));
+      }
+      if (healthBox) {
+        if (condPct >= 90) {
+          healthBox.className = 'dash-module hidden';
+        } else {
+          healthBox.className = 'dash-module ' + (condPct < 50 ? 'dash-health-crit' : 'dash-health-warn');
+        }
+      }
 
       const clockBox = document.getElementById('hud-clock-box');
       const clockText = document.getElementById('hud-clock-text');
@@ -5861,15 +6107,8 @@
         }
       }
 
-      const streakEl = document.getElementById('hud-streak-badge');
-      if (streakEl) {
-        const st = s.perfectStreak || 0;
-        streakEl.classList.toggle('hidden', st < 1);
-        if (st >= 1) {
-          const pct = Math.min(30, st * 10);
-          streakEl.textContent = `🔥 ${st}x (+${pct}%)`;
-        }
-      }
+      const hornBtn = document.getElementById('btn-hud-horn');
+      if (hornBtn) hornBtn.classList.toggle('hidden', Game.phase !== 'travel');
 
       const soundBtn = document.getElementById('btn-hud-sound');
       if (soundBtn) soundBtn.innerHTML = s.muted ? SVG_SOUND_OFF : SVG_SOUND_ON;
@@ -5888,44 +6127,69 @@
       });
     }
 
-    function renderMapMissionPill() {
+    function toggleMissionPopover(force) {
+      Game.missionPopOpen = typeof force === 'boolean' ? force : !Game.missionPopOpen;
+      const pop = document.getElementById('map-mission-popover');
       const pill = document.getElementById('map-mission-pill');
-      if (!pill) return;
+      if (pop) pop.classList.toggle('hidden', !Game.missionPopOpen);
+      if (pill) pill.setAttribute('aria-expanded', Game.missionPopOpen ? 'true' : 'false');
+      if (typeof force !== 'boolean') SoundEngine.playClick();
+    }
+
+    function renderMapMissionPill() {
+      const wrap = document.getElementById('map-mission-wrap');
+      const pill = document.getElementById('map-mission-pill');
+      const pop = document.getElementById('map-mission-popover');
+      if (!wrap || !pill || !pop) return;
       const m = getActiveMission();
       if (!m) {
-        pill.classList.add('hidden');
+        wrap.classList.add('hidden');
+        Game.missionPopOpen = false;
         return;
       }
       const cur = Math.min(m.target, m.getProgress(Game.state));
+      const pct = Math.min(100, Math.round((cur / m.target) * 100));
+      const isDone = cur >= m.target;
       const progLabel = m.target >= 1000
         ? `${cur.toLocaleString('pt-BR')}/${m.target.toLocaleString('pt-BR')}`
         : `${cur}/${m.target}`;
-      pill.innerHTML = `
-        <span>🎯</span>
-        <span class="map-mission-pill-txt">${escapeHtml(m.title)}</span>
-        <span class="map-mission-pill-prog">${progLabel} • +${fmtMoney(m.reward)}</span>
+      pill.className = 'map-mission-pill' + (isDone ? ' done' : '');
+      pill.innerHTML = isDone ? `🏆 ${progLabel} • Pronta!` : `🏆 ${progLabel}`;
+      pill.setAttribute('aria-expanded', Game.missionPopOpen ? 'true' : 'false');
+      pop.innerHTML = `
+        <div class="map-mission-pop-head">
+          <span>🏆 MISSÃO DE JORNADA</span>
+          <span class="mission-reward">+${fmtMoney(m.reward)}</span>
+        </div>
+        <div class="map-mission-pop-title">${escapeHtml(m.title)}</div>
+        <div class="bar-track" style="height:6px;"><div class="bar-fill bar-cond" style="width:${pct}%"></div></div>
+        <div class="map-mission-pop-foot">
+          <span>Progresso: ${progLabel}</span>
+          <button type="button" class="map-mission-pop-link" onclick="toggleMissionPopover(false); Game.brasilSubTab='diary'; switchSideTab('brasil');">Diário →</button>
+        </div>
       `;
-      pill.classList.remove('hidden');
+      pop.classList.toggle('hidden', !Game.missionPopOpen);
+      wrap.classList.remove('hidden');
     }
 
     function renderNextStepBar() {
       const bar = document.getElementById('next-step-bar');
       if (!bar) return;
-      if (Game.sideTab !== 'estrada' && !isDesktopWideMode()) {
+      if ((Game.sideTab !== 'estrada' && !isDesktopWideMode()) || Game.phase === 'freight') {
         bar.classList.add('hidden');
         return;
       }
       bar.classList.remove('hidden');
       let cls = 'next-step-bar';
-      let txt = '🧭 Passo 1: Escolha um frete para começar';
+      let txt = '';
 
       if (Game.phase === 'route' && Game.activeFreight) {
         const ev = evaluateRoute();
         if (ev.reachesDest) {
           cls += ' ready';
-          txt = '✅ Passo 3: Confira o diesel, o ritmo e pé na estrada!';
+          txt = '✅ Rota pronta! Confira o diesel, o ritmo e pé na estrada.';
         } else {
-          txt = '🗺️ Passo 2: Clique nas cidades no mapa (ou use Rota Sugerida)';
+          txt = '🗺️ Clique nas cidades no mapa (ou use Rota Sugerida)';
         }
       } else if (Game.phase === 'travel' && Game.activeFreight) {
         cls += ' travel';
@@ -5949,7 +6213,16 @@
 
       if (Game.sideTab === 'estrada' || isDesktopWideMode()) {
         if (Game.phase === 'freight') {
-          html = `<button class="btn-secondary" onclick="rollRoadAlerts(); generateOffers(); SoundEngine.playClick(); renderAll();">↻ Atualizar fretes</button>`;
+          const maxL = getMaxFuelLiters();
+          const fuelPct = maxL > 0 ? Math.round((Game.state.fuelLiters / maxL) * 100) : 100;
+          const needsCare = fuelPct < 50 || Game.state.conditionPct < 85;
+          html = `
+            <button type="button" id="btn-footer-service" class="btn-secondary btn-footer-service ${Game.serviceExpanded ? 'active' : ''} ${needsCare ? 'needs-care' : ''}" onclick="toggleServiceBox()" title="Abrir Posto e Oficina em ${escapeHtml(CITIES[Game.state.city].name)}">
+              <span>⛽ Posto</span>
+              ${needsCare ? '<span class="service-alert-dot" aria-label="Diesel ou saúde baixos"></span>' : ''}
+            </button>
+            <button type="button" class="btn-secondary" onclick="rollRoadAlerts(); generateOffers(); SoundEngine.playClick(); renderAll();">↻ Atualizar</button>
+          `;
         } else if (Game.phase === 'route' && Game.activeFreight) {
           const ev = evaluateRoute();
           const destName = CITIES[Game.activeFreight.dest].name;
@@ -6017,14 +6290,16 @@
       const missCond = Math.max(0, 100 - Game.state.conditionPct);
       const costRep = Math.ceil(missCond * REPAIR_COST_PER_PCT);
       const missEnergy = Math.max(0, 100 - Game.state.energyPct);
-      const allReady = missL <= 0 && missCond <= 0 && missEnergy <= 0;
       const isHealthy = fuelPct >= 35 && Game.state.conditionPct >= 60 && Game.state.energyPct >= 40;
 
-      if (!isPitstop && isHealthy && !Game.serviceExpanded) {
+      if (!isPitstop && Game.phase === 'freight' && !Game.serviceExpanded) {
+        return '';
+      }
+      if (!isPitstop && Game.phase !== 'freight' && isHealthy && !Game.serviceExpanded) {
         return `
           <div class="service-compact">
             <span>⛽ Diesel em ${escapeHtml(city.name)}: <strong>${fmtPrice(city.fuelPrice)}/L</strong></span>
-            <button type="button" onclick="toggleServiceBox()">Posto / Oficina ▾</button>
+            <button type="button" class="service-compact-btn" onclick="toggleServiceBox()">Posto / Oficina ▾</button>
           </div>
         `;
       }
@@ -6032,10 +6307,10 @@
       return `
         <div class="service-box">
           <div class="service-header">
-            <span>⛽ ${escapeHtml(city.name)} (${city.uf}) • 🔧 ${Game.state.conditionPct}% • ⚡ ${Game.state.energyPct}%</span>
+            <span>⛽ Posto em ${escapeHtml(city.name)} (${city.uf})</span>
             <span style="display:inline-flex; align-items:center; gap:6px;">
               <span class="price-badge">${fmtPrice(city.fuelPrice)}/L</span>
-              ${(!isPitstop && isHealthy) ? '<button type="button" class="btn-secondary" style="padding:2px 7px; font-size:0.68rem; min-height:24px;" onclick="toggleServiceBox()">Recolher ▴</button>' : ''}
+              ${!isPitstop ? '<button type="button" class="btn-secondary" style="padding:2px 7px; font-size:0.68rem; min-height:24px;" onclick="toggleServiceBox()">Fechar ✕</button>' : ''}
             </span>
           </div>
           <div class="btn-grid-2">
@@ -6100,7 +6375,12 @@
       if (Game.phase === 'freight') {
         const city = CITIES[Game.state.city];
         const opp = (Game.radioOpportunity && isCityUnlocked(Game.radioOpportunity.cityId)) ? Game.radioOpportunity : null;
-        if (!isDesktopWideMode()) html += renderMissionCard();
+        html += `
+          <div class="estrada-heading">
+            <h2 class="estrada-city-title">Saindo de ${escapeHtml(city.name)}</h2>
+            <span class="estrada-veh-pill">${escapeHtml(activeVeh.short)} • ${fmtTon(activeVeh.capacity)}</span>
+          </div>
+        `;
         if (opp) {
           const oppCity = CITIES[opp.cityId];
           const oppChar = RADIO_CHARACTERS[opp.speaker] || RADIO_CHARACTERS.bia;
@@ -6118,44 +6398,48 @@
             </div>
           `;
         }
-        html += renderServiceBox(false);
-        const orderedOffers = [...Game.offers].sort((a, b) => (getOfferLockReason(a) ? 1 : 0) - (getOfferLockReason(b) ? 1 : 0));
+        if (Game.serviceExpanded) {
+          html += renderServiceBox(false);
+        }
+
+        const playableOffers = Game.offers.filter(f => !getOfferLockReason(f));
+        const lockedOffers = Game.offers.filter(f => Boolean(getOfferLockReason(f)));
+
         html += `
-          <div class="sign-header">
-            <span>📦 FRETES EM ${escapeHtml(city.name.toUpperCase())}</span>
-            <span class="tag tag-comum">${activeVeh.short} • ${fmtTon(activeVeh.capacity)}</span>
-          </div>
           <div class="freight-list">
-            ${orderedOffers.map(f => {
-              const lock = getOfferLockReason(f);
+            ${playableOffers.map(f => {
               const dest = CITIES[f.dest];
               const isOppMatch = Boolean(opp && (f.isRadioOpp || f.dest === opp.cityId || f.origin === opp.cityId));
-              const cardCls = lock ? 'locked' : ((f.isSpecial || f.isRadioOpp) ? 'special' : (f.isVip ? 'vip' : (f.regionsCount >= 2 ? 'inter' : ''))) + (isOppMatch && !lock ? ' opp-highlight' : '');
+              let singleBadge = '';
+              if (isOppMatch) {
+                singleBadge = `<span class="tag tag-px">+${opp.bonusPct}% PX</span>`;
+              } else if (f.kind === 'fragil') {
+                singleBadge = `<span class="tag tag-fragil">Frágil</span>`;
+              } else if (f.kind === 'perecivel') {
+                singleBadge = `<span class="tag tag-perecivel">Perecível</span>`;
+              } else if (f.kind === 'pesada') {
+                singleBadge = `<span class="tag tag-pesada">Pesada</span>`;
+              }
+              const cardCls = ((f.isSpecial || f.isRadioOpp) ? 'special' : '') + (isOppMatch ? ' opp-highlight' : '');
               return `
-                <div class="freight-card ${cardCls}" tabindex="0" onmouseenter="setPreviewDestination('${f.dest}')" onmouseleave="setPreviewDestination(null)" onfocus="setPreviewDestination('${f.dest}')" onblur="setPreviewDestination(null)" ontouchstart="setPreviewDestination('${f.dest}')">
+                <div class="freight-card ${cardCls}" role="button" tabindex="0" onclick="chooseFreight('${f.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();chooseFreight('${f.id}');}" onmouseenter="setPreviewDestination('${f.dest}')" onmouseleave="setPreviewDestination(null)" onfocus="setPreviewDestination('${f.dest}')" onblur="setPreviewDestination(null)" ontouchstart="setPreviewDestination('${f.dest}')" title="Escolher frete para ${escapeHtml(dest.name)} (${dest.uf})">
                   <div class="freight-head">
-                    <div class="freight-name">${f.icon} ${escapeHtml(f.product)} <span class="freight-arrow">→</span> ${escapeHtml(dest.name)} (${dest.uf})</div>
+                    <div class="freight-dest">${escapeHtml(dest.name)} (${dest.uf})</div>
                     <div class="freight-pay">${fmtMoney(f.payment)}</div>
                   </div>
-                  <div class="freight-foot">
-                    <div class="tags-row">
-                      ${isOppMatch ? `<span class="tag tag-px">+${opp.bonusPct}% PX</span>` : ''}
-                      ${f.isSpecial ? '<span class="tag tag-special">🌟 Especial</span>' : ''}
-                      <span class="tag ${f.tagCls}">${f.tag}</span>
-                      <span class="tag tag-time">⚖️ ${fmtTon(f.weight)}</span>
-                      <span class="tag tag-time">⏱️ ${fmtHours(f.deadlineHours)}</span>
-                      ${f.isVip ? '<span class="tag tag-vip">⭐ VIP</span>' : ''}
-                      ${f.regionsCount >= 2 ? '<span class="tag tag-inter">🌎 Inter</span>' : ''}
-                    </div>
-                    ${lock
-                      ? `<button class="btn-accent" style="padding:4px 8px; font-size:0.7rem; min-height:28px; flex-shrink:0;" onclick="switchSideTab('garage')" title="${escapeHtml(lock)}">🔒 Garagem</button>`
-                      : `<button class="btn-choose-compact" onclick="chooseFreight('${f.id}')">Aceitar</button>`
-                    }
+                  <div class="freight-sub">
+                    <div class="freight-meta">${f.icon} ${escapeHtml(f.product)} • ${fmtHours(f.deadlineHours)}</div>
+                    ${singleBadge}
                   </div>
-                  ${lock ? `<div style="font-size:0.67rem; font-weight:800; color:#92400e;">🔒 ${escapeHtml(lock)}</div>` : ''}
                 </div>
               `;
             }).join('')}
+            ${lockedOffers.length > 0 ? `
+              <button type="button" class="locked-freights-summary" onclick="switchSideTab('garage')">
+                <span>🔒 +${lockedOffers.length} ${lockedOffers.length === 1 ? 'frete especial bloqueado' : 'fretes especiais bloqueados'}</span>
+                <span class="locked-freights-cta">ver na Garagem →</span>
+              </button>
+            ` : ''}
           </div>
         `;
       } else if (Game.phase === 'route') {
@@ -6849,15 +7133,19 @@
 
     document.getElementById('btn-zoom-in').addEventListener('click', () => zoomCamera(0.8));
     document.getElementById('btn-zoom-out').addEventListener('click', () => zoomCamera(1.25));
-    document.getElementById('btn-zoom-center').addEventListener('click', centerOnVehicle);
-    document.getElementById('btn-zoom-brasil').addEventListener('click', () => focusCamera('brasil'));
+    document.getElementById('btn-zoom-brasil').addEventListener('click', toggleBrasilView);
     document.getElementById('btn-map-legend').addEventListener('click', () => toggleMapLegend());
+    document.getElementById('map-svg').addEventListener('dblclick', e => {
+      if (e.target && e.target.closest && e.target.closest('.city-group, .road-clickable, .lock-marker')) return;
+      centerOnVehicle();
+    });
 
     document.addEventListener('fullscreenchange', updateFullscreenButton);
     document.addEventListener('webkitfullscreenchange', updateFullscreenButton);
     document.addEventListener('keydown', e => {
       if (e.key === 'Escape') {
         if (Game.legendOpen) toggleMapLegend(false);
+        if (Game.missionPopOpen) toggleMissionPopover(false);
         if (isDesktopWideMode() && Game.sideTab !== 'estrada') {
           switchSideTab('estrada');
           return;
