@@ -348,48 +348,9 @@
 
       <!-- CORPO PRINCIPAL: Mapa + Mesa do Conselheiro (Desktop) -->
       <main class="flex-1 min-h-0 flex flex-col lg:flex-row overflow-hidden">
-        <!-- Área do Mapa + Tira Recolhível de Próximo Passo / Guia Rápido -->
-        <div class="flex-1 min-h-0 p-1.5 sm:p-2.5 flex flex-col items-center justify-center overflow-hidden relative gap-1.5">
-          <!-- Tira fina e recolhível dentro da área do mapa -->
-          <div id="map-guidance-wrap" class="map-guidance-wrap shrink-0">
-            <!-- Estado recolhido -->
-            <div id="guidance-collapsed-bar" class="hidden map-guidance-pill">
-              <button id="btn-expand-guidance" onclick="UI.toggleGuidanceBar()" class="guidance-toggle-btn" title="Mostrar dica de próximo passo">
-                <span>🧭 Próximo Passo</span>
-                <span>▾</span>
-              </button>
-            </div>
-
-            <!-- Guia Rápido (1º Turno) -->
-            <div id="tutorial-bar" class="hidden map-guidance-strip">
-              <div class="flex flex-wrap items-center gap-2 text-[11px] min-w-0">
-                <span class="px-1.5 py-0.5 rounded bg-[#d4a853]/20 text-[#ecc470] font-bold uppercase text-[10px] shrink-0">Guia Rápido</span>
-                <span id="tut-step-1" class="text-[#f3e7cf]">⬜ 1. Explore um território na neblina</span>
-                <span id="tut-step-2" class="text-[#c8d4df]">⬜ 2. Construa uma estrutura</span>
-                <span id="tut-step-3" class="text-[#c8d4df]">⬜ 3. Passe o turno ou envie uma caravana</span>
-              </div>
-              <div class="flex items-center gap-2 shrink-0">
-                <button onclick="Game.skipTutorial()" class="text-[11px] text-[#9eb1c2] hover:text-[#ecc470] underline underline-offset-2">
-                  Pular
-                </button>
-                <button onclick="UI.toggleGuidanceBar()" class="guidance-collapse-btn" title="Recolher barra" aria-label="Recolher barra">▴</button>
-              </div>
-            </div>
-
-            <!-- Próximo Passo (após o tutorial) -->
-            <div id="objective-bar" class="hidden map-guidance-strip">
-              <div class="flex items-center gap-2 min-w-0">
-                <span class="px-1.5 py-0.5 rounded bg-[#2e8b6e]/25 text-emerald-300 border border-[#2e8b6e]/40 font-bold uppercase text-[10px] shrink-0">Próximo Passo</span>
-                <span id="objective-text" class="text-[#f4ebd9] text-xs truncate"></span>
-              </div>
-              <div class="flex items-center gap-1.5 shrink-0">
-                <button id="objective-action-btn" onclick="UI.runObjectiveAction()" class="hidden btn-soft px-2 py-0.5 rounded-lg text-[11px] font-bold text-[#ecc470] border-[#d4a84f]/50 shrink-0"></button>
-                <button id="btn-toggle-guidance" onclick="UI.toggleGuidanceBar()" class="guidance-collapse-btn" title="Recolher barra" aria-label="Recolher barra">▴</button>
-              </div>
-            </div>
-          </div>
-
-          <div class="map-cartographic-frame flex-1 min-h-0">
+        <!-- Área do Mapa Cartográfico -->
+        <div class="flex-1 min-h-0 p-1.5 sm:p-2.5 flex items-center justify-center overflow-hidden relative">
+          <div class="map-cartographic-frame">
             <div id="map-grid" class="map-grid"></div>
             <div class="map-compass-rose" aria-hidden="true">
               <svg viewBox="0 0 48 48" class="w-full h-full">
@@ -413,11 +374,11 @@
           </div>
 
           <!-- Abas do Painel Lateral -->
-          <div class="grid grid-cols-2 gap-1.5 p-1 bg-[#0f1b24] border border-[#d4a84f]/30 rounded-xl mb-2.5 shrink-0">
-            <button id="tab-desktop-tile" onclick="UI.setPanelTab('tile')" class="py-1.5 rounded-lg text-xs font-bold bg-[#d4a84f] text-[#0f1b24] transition">
+          <div class="counselor-tabs grid grid-cols-2 gap-1.5 p-1 rounded-xl mb-2.5 shrink-0">
+            <button id="tab-desktop-tile" onclick="UI.setPanelTab('tile')" class="counselor-tab-btn is-active">
               🗺️ Terreno
             </button>
-            <button id="tab-desktop-kingdom" onclick="UI.setPanelTab('kingdom')" class="py-1.5 rounded-lg text-xs font-semibold text-[#c8d4df] hover:text-[#f4ebd9] transition">
+            <button id="tab-desktop-kingdom" onclick="UI.setPanelTab('kingdom')" class="counselor-tab-btn">
               🏰 Meu Reino
             </button>
           </div>
@@ -464,11 +425,11 @@
           <button onclick="UI.closeModal('mobile-tile-modal')" class="px-2.5 py-1 rounded-lg bg-[#0f1b24] text-[#f3e7cf] text-xs">Fechar ✕</button>
         </div>
         <!-- Abas no Celular -->
-        <div class="grid grid-cols-2 gap-1.5 p-1 bg-[#0f1b24] border border-[#d4a84f]/30 rounded-xl mb-2.5 shrink-0">
-          <button id="tab-mobile-tile" onclick="UI.setPanelTab('tile')" class="py-1.5 rounded-lg text-xs font-bold bg-[#d4a84f] text-[#0f1b24] transition">
+        <div class="counselor-tabs grid grid-cols-2 gap-1.5 p-1 rounded-xl mb-2.5 shrink-0">
+          <button id="tab-mobile-tile" onclick="UI.setPanelTab('tile')" class="counselor-tab-btn is-active">
             🗺️ Terreno
           </button>
-          <button id="tab-mobile-kingdom" onclick="UI.setPanelTab('kingdom')" class="py-1.5 rounded-lg text-xs font-semibold text-[#c8d4df] transition">
+          <button id="tab-mobile-kingdom" onclick="UI.setPanelTab('kingdom')" class="counselor-tab-btn">
             🏰 Meu Reino
           </button>
         </div>

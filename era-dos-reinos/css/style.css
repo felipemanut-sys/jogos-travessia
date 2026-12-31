@@ -49,14 +49,14 @@ html, body {
   position: relative;
   width: 100%;
   height: 100%;
-  max-width: 1180px;
-  max-height: 700px;
+  max-width: 1260px;
+  max-height: 760px;
   margin: auto;
-  padding: 6px;
+  padding: 5px;
   border-radius: 14px;
-  border: 2px solid rgba(212, 168, 79, 0.45);
+  border: 2px solid rgba(212, 168, 79, 0.48);
   outline: 1px solid rgba(212, 168, 79, 0.22);
-  outline-offset: -5px;
+  outline-offset: -4px;
   background:
     radial-gradient(circle at 18% 18%, rgba(212, 168, 79, 0.08), transparent 48%),
     radial-gradient(circle at 82% 84%, rgba(46, 139, 110, 0.08), transparent 50%),
@@ -82,11 +82,11 @@ html, body {
   display: grid;
   grid-template-columns: repeat(8, minmax(0, 1fr));
   grid-template-rows: repeat(5, minmax(0, 1fr));
-  gap: 2px;
+  gap: 1px;
   width: 100%;
   height: 100%;
-  background-color: rgba(9, 17, 24, 0.72);
-  border-radius: 8px;
+  background-color: rgba(12, 22, 31, 0.55);
+  border-radius: 9px;
   overflow: hidden;
 }
 
@@ -102,8 +102,8 @@ html, body {
 
 .tile {
   position: relative;
-  border-radius: 3px;
-  border: 1px solid rgba(243, 231, 207, 0.07);
+  border-radius: 1px;
+  border: 1px solid rgba(243, 231, 207, 0.05);
   cursor: pointer;
   transition: border-color 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
   overflow: hidden;
@@ -176,16 +176,16 @@ html, body {
   bottom: 4px;
   left: 50%;
   transform: translateX(-50%);
-  width: 74%;
-  height: 10px;
+  width: 72%;
+  height: 9px;
   border-radius: 999px;
   background: radial-gradient(ellipse at center, rgba(6, 12, 18, 0.72) 0%, rgba(6, 12, 18, 0) 75%);
   pointer-events: none;
   z-index: 0;
 }
 .tile-structure.tile-lv2::before {
-  width: 82%;
-  height: 12px;
+  width: 80%;
+  height: 11px;
   background: radial-gradient(ellipse at center, rgba(236, 196, 112, 0.58) 0%, rgba(212, 168, 79, 0) 76%);
 }
 .tile-sprite-wrap {
@@ -193,21 +193,30 @@ html, body {
   z-index: 1;
   width: 100%;
   height: 100%;
+  padding: 3px 3px 5px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
 }
 .tile-sprite-img {
-  width: 86%;
-  height: 86%;
+  max-width: 86%;
+  max-height: 84%;
+  width: auto;
+  height: auto;
   object-fit: contain;
+  object-position: center bottom;
   filter: drop-shadow(0 3px 3px rgba(6, 12, 18, 0.72));
   pointer-events: none;
 }
-.tile-sprite-capital,
+.tile-sprite-capital {
+  max-width: 90%;
+  max-height: 78%;
+  transform: translateY(-4px);
+  filter: drop-shadow(0 4px 4px rgba(6, 12, 18, 0.78));
+}
 .tile-sprite-wonder {
-  width: 94%;
-  height: 94%;
+  max-width: 92%;
+  max-height: 88%;
   filter: drop-shadow(0 4px 4px rgba(6, 12, 18, 0.78));
 }
 .tile-capital-label {
@@ -512,7 +521,9 @@ html, body {
 }
 .era-wonder-img {
   width: 100%;
-  height: 104px;
+  aspect-ratio: 16 / 9;
+  height: auto;
+  max-height: 150px;
   object-fit: cover;
   display: block;
 }
@@ -521,19 +532,14 @@ html, body {
   border-radius: 12px;
 }
 .era-victory-wonder .era-wonder-img {
-  height: 150px;
-}
-@media (min-width: 640px) {
-  .era-victory-wonder .era-wonder-img {
-    height: 185px;
-  }
+  max-height: 185px;
 }
 .era-wonder-preview-mini {
   width: 100%;
   margin-top: 0.45rem;
 }
 .era-wonder-preview-mini .era-wonder-img {
-  height: 76px;
+  max-height: 112px;
 }
 
 /* Terrenos .webp no mapa 8x5 com vinheta sutil de contraste para construções */
@@ -804,11 +810,11 @@ html, body {
   overflow-y: auto;
 }
 
-/* ================= SPRINT 3: HUD 1 LINHA + MESA DO CONSELHEIRO ================= */
+/* ================= REFINO HUD 1 LINHA + MESA DO CONSELHEIRO ================= */
 .hud-bar-medieval {
-  background: linear-gradient(180deg, #1a2d3d 0%, #13222e 100%);
-  border-bottom: 1.5px solid rgba(212, 168, 79, 0.45);
-  box-shadow: 0 3px 14px rgba(0, 0, 0, 0.32);
+  background: linear-gradient(180deg, #1b2f40 0%, #13212e 100%);
+  border-bottom: 1.5px solid rgba(212, 168, 79, 0.52);
+  box-shadow: 0 3px 14px rgba(0, 0, 0, 0.34);
 }
 .hud-bar-inner {
   display: flex;
@@ -839,8 +845,8 @@ html, body {
   display: inline-flex;
   align-items: center;
   gap: 0.25rem;
-  background: #0d1822;
-  border: 1px solid rgba(212, 168, 79, 0.3);
+  background: linear-gradient(180deg, #101e2a 0%, #0b151e 100%);
+  border: 1px solid rgba(212, 168, 79, 0.36);
   border-radius: 999px;
   padding: 3px 9px;
   font-size: 12px;
@@ -848,8 +854,8 @@ html, body {
   box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.45);
 }
 .hud-res-defense {
-  background: #1d1520;
-  border-color: rgba(184, 74, 84, 0.65);
+  background: linear-gradient(180deg, #241825 0%, #19101a 100%);
+  border-color: rgba(184, 74, 84, 0.68);
 }
 .hud-res-val {
   font-weight: 800;
@@ -866,86 +872,71 @@ html, body {
   }
 }
 
-/* Tira compacta e recolhível de Próximo Passo / Guia Rápido dentro da área do mapa */
-.map-guidance-wrap {
-  width: 100%;
-  max-width: 1180px;
-}
-.map-guidance-strip {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-  padding: 0.32rem 0.65rem;
-  border-radius: 10px;
-  background: rgba(19, 34, 46, 0.92);
-  border: 1px solid rgba(212, 168, 79, 0.35);
-}
-.map-guidance-pill {
-  display: flex;
-  justify-content: flex-start;
-}
-.guidance-toggle-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  padding: 0.2rem 0.65rem;
-  border-radius: 999px;
-  background: rgba(19, 34, 46, 0.9);
-  border: 1px solid rgba(212, 168, 79, 0.42);
-  color: #ecc470;
-  font-size: 11px;
-  font-weight: 700;
-  cursor: pointer;
-}
-.guidance-collapse-btn {
-  width: 24px;
-  height: 24px;
-  border-radius: 6px;
-  background: #0f1b24;
-  border: 1px solid rgba(158, 177, 194, 0.3);
-  color: #c8d4df;
-  font-size: 11px;
-  line-height: 1;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-}
-.guidance-collapse-btn:hover {
-  border-color: rgba(212, 168, 79, 0.7);
-  color: #ecc470;
-}
-
 /* Mesa do Conselheiro (Painel Lateral e Gaveta Celular) */
 .counselor-panel {
   background:
-    radial-gradient(circle at 85% 10%, rgba(212, 168, 79, 0.08), transparent 45%),
-    linear-gradient(180deg, #192b3a 0%, #13212d 100%);
-  border-left: 1.5px solid rgba(212, 168, 79, 0.38);
+    radial-gradient(circle at 85% 8%, rgba(212, 168, 79, 0.12), transparent 46%),
+    radial-gradient(circle at 12% 92%, rgba(46, 139, 110, 0.07), transparent 45%),
+    linear-gradient(180deg, #1c2d3b 0%, #14212c 55%, #111c26 100%);
+  border-left: 1.5px solid rgba(212, 168, 79, 0.44);
+  box-shadow: inset 1px 0 0 rgba(250, 227, 167, 0.08);
 }
 .counselor-drawer {
-  border: 1.5px solid rgba(212, 168, 79, 0.5);
+  border: 1.5px solid rgba(212, 168, 79, 0.55);
 }
 .counselor-title-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding-bottom: 0.45rem;
-  border-bottom: 1px solid rgba(212, 168, 79, 0.25);
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid rgba(212, 168, 79, 0.32);
 }
 .counselor-ornament {
-  color: rgba(212, 168, 79, 0.7);
+  color: rgba(236, 196, 112, 0.78);
   font-size: 11px;
 }
+.counselor-tabs {
+  background: #0d1822;
+  border: 1px solid rgba(212, 168, 79, 0.36);
+  box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.42);
+}
+.counselor-tab-btn {
+  padding: 0.42rem 0.5rem;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #c8d4df;
+  background: transparent;
+  border: 1px solid transparent;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+.counselor-tab-btn:hover {
+  color: #f4ebd9;
+}
+.counselor-tab-btn.is-active {
+  background: linear-gradient(180deg, #e7be6a 0%, #c8973f 100%);
+  color: #0f1b24;
+  font-weight: 800;
+  border-color: rgba(250, 227, 167, 0.75);
+  box-shadow: 0 2px 8px rgba(212, 168, 79, 0.25);
+}
+.counselor-card {
+  background: linear-gradient(165deg, #12212e 0%, #0d1720 100%);
+  border: 1px solid rgba(212, 168, 79, 0.28);
+  box-shadow: inset 0 1px 0 rgba(244, 235, 217, 0.04);
+}
+.counselor-card-soft {
+  background: linear-gradient(165deg, #1c2f40 0%, #152533 100%);
+  border: 1px solid rgba(212, 168, 79, 0.34);
+}
 .counselor-footer {
-  border-top: 1px solid rgba(212, 168, 79, 0.28);
+  border-top: 1px solid rgba(212, 168, 79, 0.34);
 }
 
 /* Bloco compacto "Próximo turno" */
 .next-turn-preview {
-  background: #0e1a24;
-  border: 1px solid rgba(212, 168, 79, 0.32);
+  background: linear-gradient(165deg, #111f2b 0%, #0c1620 100%);
+  border: 1px solid rgba(212, 168, 79, 0.36);
   border-radius: 10px;
   padding: 0.5rem 0.65rem;
   font-size: 11px;

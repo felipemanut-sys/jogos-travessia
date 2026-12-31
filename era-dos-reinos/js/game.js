@@ -46,12 +46,10 @@ const Sound = {
   toggle() {
     this.enabled = !this.enabled;
     const icon = this.enabled ? '🔊' : '🔇';
-    const b1 = document.getElementById('btn-sound');
-    const b2 = document.getElementById('btn-sound-start');
-    const b3 = document.getElementById('btn-sound-menu');
-    if (b1) b1.textContent = icon;
-    if (b2) b2.textContent = icon;
-    if (b3) b3.textContent = this.enabled ? '🔊 Som: Ligado' : '🔇 Som: Desligado';
+    const bStart = document.getElementById('btn-sound-start');
+    const bMenu = document.getElementById('btn-sound-menu');
+    if (bStart) bStart.textContent = icon;
+    if (bMenu) bMenu.textContent = this.enabled ? '🔊 Som: Ligado' : '🔇 Som: Desligado';
     if (this.enabled) this.play('click');
   },
   play(type) {
@@ -1064,8 +1062,6 @@ let selectedMode = 'classic';
 const CRUSADE_MAX_TURNS = 15;
 let journalFilter = 'all';
 let panelTab = 'tile';
-let guidanceCollapsed = false;
-let currentObjectiveAction = null;
 let state = null;
 let _anim = { revealedTile: null, builtTile: null, upgradedTile: null };
 let activeNeighborOffer = null;
@@ -1529,13 +1525,6 @@ const Game = {
     document.getElementById('game-screen').classList.add('hidden');
     document.getElementById('start-screen').classList.remove('hidden');
     this.checkSavedGame();
-  },
-
-  skipTutorial() {
-    state.tutorial.dismissed = true;
-    Sound.play('click');
-    this.save();
-    UI.renderTutorial();
   },
 
   canAfford(cost) {
@@ -2386,165 +2375,9 @@ const UI = {
 
   renderAll() {
     this.renderHud();
-    this.renderTutorial();
-    this.renderObjectiveBar();
     this.renderNextTurnPreview();
     this.renderMap();
     this.renderSidePanel();
-  },
-
-  toggleGuidanceBar() {
-    guidanceCollapsed = !guidanceCollapsed;
-    Sound.play('click');
-    this.renderTutorial();
-    this.renderObjectiveBar();
-  },
-
-  renderTutorial() {
-    const bar = document.getElementById('tutorial-bar');
-    const collapsedBar = document.getElementById('guidance-collapsed-bar');
-    const t = state.tutorial;
-    const allDone = t.explored && t.built && t.turnOrCaravan;
-    if (t.dismissed || allDone || guidanceCollapsed) {
-      bar.classList.add('hidden');
-      if (collapsedBar) collapsedBar.classList.toggle('hidden', !guidanceCollapsed);
-      return;
-    }
-    if (collapsedBar) collapsedBar.classList.add('hidden');
-    bar.classList.remove('hidden');
-    document.getElementById('tut-step-1').innerHTML = `${t.explored ? '✅' : '⬜'} 1. Explore um território na neblina`;
-    document.getElementById('tut-step-2').innerHTML = `${t.built ? '✅' : '⬜'} 2. Construa uma estrutura`;
-    document.getElementById('tut-step-3').innerHTML = `${t.turnOrCaravan ? '✅' : '⬜'} 3. Passe o turno ou envie uma caravana`;
-  },
-
-  getNextObjective() {
-    if (state.won) {
-      return {
-        text: Game.isCrusadeMode()
-          ? `🏆 Desafio das Cruzadas vencido em ${state.turn}/15 turnos! Continue explorando ou veja suas medalhas.`
-          : `🏆 Maravilha concluída! Explore o mapa no Modo Livre ou complete todas as medalhas.`,
-        btnLabel: '🏅 Medalhas',
-        action: () => UI.openMedalsModal()
-      };
-    }
-
-    if (Game.isCrusadeMode()) {
-      const p = Game.getCrusadePillars();
-      const left = Math.max(0, CRUSADE_MAX_TURNS - state.turn + 1);
-      const parts = [
-        `${p.defenseOk ? '✅' : '🛡️'} Def ${p.def}/18`,
-        `${p.relationOk ? '✅' : '🤝'} Rel ${p.maxRel}/60`,
-        `${p.saberOk ? '✅' : '💡'} ${p.techs}/3 inv. (ou ${p.knowledge}/35📜)`
-      ];
-      return {
-        text: `Desafio (${left}t): ${parts.join(' • ')}`,
-        btnLabel: !p.relationOk ? '🐪 Diplomacia' : (!p.saberOk ? '💡 Invenções' : null),
-        action: !p.relationOk ? (() => UI.openDiplomacyModal()) : (!p.saberOk ? (() => UI.openTechModal()) : null)
-      };
-    }
-
-    const eraObj = ERAS[state.era];
-    const canEra = Game.canAdvanceEra();
-    if (state.era < 3 && canEra.ok) {
-      return {
-        text: `Tudo pronto! Você já pode avançar para a Era ${state.era + 1} (${ERAS[state.era + 1].name}).`,
-        btnLabel: `⬆️ Avançar Era ${state.era + 1}`,
-        action: () => Game.advanceEra()
-      };
-    }
-
-    const availableTech = TECHS.find(t => !state.techs.includes(t.id) && state.resources.knowledge >= Game.getTechCost(t));
-    if (availableTech) {
-      return {
-        text: `Você já tem Conhecimento (📜) para pesquisar "${availableTech.name}"!`,
-        btnLabel: '💡 Abrir Invenções',
-        action: () => UI.openTechModal()
-      };
-    }
-
-    if (state.era < 3 && state.techs.length < eraObj.requiredTechs) {
-      const faltam = eraObj.requiredTechs - state.techs.length;
-      const hasScholar = state.tiles.some(t => t.building === 'scholar');
-      if (!hasScholar) {
-        return {
-          text: `Construa ${CIVILIZATIONS[state.civId].names.scholar} (📜) para gerar Conhecimento e pesquisar invenções.`,
-          btnLabel: null,
-          action: null
-        };
-      }
-      return {
-        text: `Pesquise mais ${faltam} invenção(ões) para liberar a Era ${state.era + 1}.`,
-        btnLabel: '💡 Ver Invenções',
-        action: () => UI.openTechModal()
-      };
-    }
-
-    if (state.caravans.length === 0 && (state.caravansCompleted || 0) === 0 && state.resources.food >= 20 && state.resources.gold >= 15) {
-      return {
-        text: 'Envie sua 1ª caravana comercial em Diplomacia para lucrar Ouro e Conhecimento.',
-        btnLabel: '🐪 Diplomacia',
-        action: () => UI.openDiplomacyModal()
-      };
-    }
-
-    if (state.era === 2 && Game.getTotalDefense() < 16) {
-      return {
-        text: 'As Cruzadas se aproximam! Construa uma Muralha (🛡️) ou firme um Pacto de Paz.',
-        btnLabel: '🐪 Diplomacia',
-        action: () => UI.openDiplomacyModal()
-      };
-    }
-
-    if (state.era < 3) {
-      const scaled = Game.scaleCost(eraObj.nextCost);
-      return {
-        text: `Junte ${this.formatCost(scaled)} para avançar para a Era ${state.era + 1}.`,
-        btnLabel: null,
-        action: null
-      };
-    }
-
-    const wonderCost = Game.scaleCost(BUILDINGS.wonder.cost);
-    return {
-      text: `Era 3! Junte ${this.formatCost(wonderCost)} e construa a ${CIVILIZATIONS[state.civId].wonderName} em um terreno vazio.`,
-      btnLabel: null,
-      action: null
-    };
-  },
-
-  renderObjectiveBar() {
-    const bar = document.getElementById('objective-bar');
-    const tutBar = document.getElementById('tutorial-bar');
-    const collapsedBar = document.getElementById('guidance-collapsed-bar');
-    if (guidanceCollapsed) {
-      bar.classList.add('hidden');
-      if (collapsedBar) collapsedBar.classList.remove('hidden');
-      return;
-    }
-    if (!tutBar.classList.contains('hidden')) {
-      bar.classList.add('hidden');
-      if (collapsedBar) collapsedBar.classList.add('hidden');
-      return;
-    }
-    if (collapsedBar) collapsedBar.classList.add('hidden');
-    const obj = this.getNextObjective();
-    bar.classList.remove('hidden');
-    document.getElementById('objective-text').textContent = obj.text;
-    const btn = document.getElementById('objective-action-btn');
-    currentObjectiveAction = obj.action;
-    if (obj.btnLabel && obj.action) {
-      btn.textContent = obj.btnLabel;
-      btn.classList.remove('hidden');
-    } else {
-      btn.classList.add('hidden');
-    }
-  },
-
-  runObjectiveAction() {
-    if (typeof currentObjectiveAction === 'function') {
-      Sound.play('click');
-      currentObjectiveAction();
-    }
   },
 
   renderNextTurnPreview() {
@@ -2795,8 +2628,8 @@ const UI = {
   },
 
   updatePanelTabButtons() {
-    const activeCls = 'py-1.5 rounded-lg text-xs font-bold bg-[#d4a84f] text-[#0f1b24] transition';
-    const idleCls = 'py-1.5 rounded-lg text-xs font-semibold text-[#c8d4df] hover:text-[#f4ebd9] transition';
+    const activeCls = 'counselor-tab-btn is-active';
+    const idleCls = 'counselor-tab-btn';
     ['desktop', 'mobile'].forEach((prefix) => {
       const tBtn = document.getElementById(`tab-${prefix}-tile`);
       const kBtn = document.getElementById(`tab-${prefix}-kingdom`);
@@ -2878,7 +2711,7 @@ const UI = {
     return `
       <div class="space-y-3">
         <!-- Produção por Turno -->
-        <div class="bg-[#0f1b24] border border-slate-700 rounded-xl p-3">
+        <div class="counselor-card rounded-xl p-3">
           <div class="flex items-center justify-between mb-2">
             <span class="text-xs font-bold uppercase tracking-wider text-[#ecc470]">Produção por Turno</span>
             <span class="text-[11px] text-[#9eb1c2]">🗺️ ${revealed}/40 terras</span>
@@ -2894,13 +2727,13 @@ const UI = {
         </div>
 
         <!-- Progresso das 3 Eras -->
-        <div class="bg-[#0f1b24] border border-slate-700 rounded-xl p-3 space-y-1.5">
+        <div class="counselor-card rounded-xl p-3 space-y-1.5">
           <div class="text-xs font-bold uppercase tracking-wider text-[#ecc470] mb-1">Progresso das Eras</div>
           ${erasHtml}
         </div>
 
         <!-- Resumo de Caravanas -->
-        <div class="bg-[#0f1b24] border border-slate-700 rounded-xl p-3">
+        <div class="counselor-card rounded-xl p-3">
           <div class="flex items-center justify-between mb-1.5">
             <span class="text-xs font-bold uppercase tracking-wider text-emerald-300">Rotas & Caravanas</span>
             <button onclick="UI.openDiplomacyModal()" class="text-[11px] text-[#ecc470] underline underline-offset-2">Abrir</button>
@@ -2909,7 +2742,7 @@ const UI = {
         </div>
 
         <!-- Legenda Rápida dos Ícones -->
-        <div class="bg-[#0f1b24] border border-slate-700 rounded-xl p-3">
+        <div class="counselor-card rounded-xl p-3">
           <div class="text-xs font-bold uppercase tracking-wider text-[#9eb1c2] mb-2">Legenda Rápida</div>
           <div class="grid grid-cols-2 gap-1.5 text-[11px] text-[#c8d4df]">
             <div>🌾 <strong>Comida:</strong> explorar e caravanas</div>
@@ -2942,7 +2775,7 @@ const UI = {
       const can = state.resources.food >= cost;
       mobileBtn.textContent = `🧭 Terra Desconhecida • Explorar (${cost}🌾)`;
       html = `
-        <div class="bg-[#0f1b24] border border-[#d4a853]/50 rounded-xl p-4 space-y-3">
+        <div class="counselor-card rounded-xl p-4 space-y-3">
           <div class="flex items-center gap-2">
             <span class="text-2xl">🧭</span>
             <div>
@@ -2977,7 +2810,7 @@ const UI = {
       : (tile.building ? `<div class="panel-sprite-thumb">${SVG.building(tile.building, tile.level, state.civId, true)}</div>` : '');
 
     html += `
-      <div class="bg-[#0f1b24] border border-slate-700 rounded-xl p-3 mb-3">
+      <div class="counselor-card rounded-xl p-3 mb-3">
         <div class="flex items-center gap-2.5">
           ${headerThumb}
           <div class="min-w-0 flex-1">
@@ -2994,7 +2827,7 @@ const UI = {
     if (tile.isCityCenter) {
       const y = Game.getTileYield(tile);
       html += `
-        <div class="text-xs text-[#f3e7cf] bg-[#1d3142] p-3 rounded-xl border border-slate-700 space-y-2">
+        <div class="text-xs text-[#f3e7cf] counselor-card-soft p-3 rounded-xl space-y-2">
           <div class="font-bold text-[#ecc470]">Produção da Capital por turno:</div>
           <div>+${y.food} 🌾 • +${y.wood} 🪵 • +${y.gold} 🪙 • +${y.knowledge} 📜</div>
           <div class="pt-2 border-t border-slate-600/60 text-[#c8d4df]">
@@ -3014,7 +2847,7 @@ const UI = {
       const canUpgrade = tile.level < 2 && upCost && state.era >= b.upgradeEra && Game.canAfford(upCost);
 
       html += `
-        <div class="bg-[#1d3142] border border-slate-600 rounded-xl p-3 space-y-2.5">
+        <div class="counselor-card-soft rounded-xl p-3 space-y-2.5">
           <div class="flex items-center justify-between">
             <div class="font-bold text-[#f3e7cf] text-sm">${b.icon} ${bName}</div>
             <span class="text-[11px] px-2 py-0.5 rounded-full bg-[#d4a853]/25 text-[#ecc470] font-bold">Nível ${tile.level}</span>
