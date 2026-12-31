@@ -1126,10 +1126,7 @@ const SVG = {
   fog(explorable, exploreCost) {
     if (!explorable) return '';
     const cost = Number.isFinite(exploreCost) ? exploreCost : 10;
-    const dashedHex = `<svg viewBox="0 0 100 115" preserveAspectRatio="none" class="hex-fog-outline" aria-hidden="true">
-      <polygon points="50,3 97,29 97,86 50,112 3,86 3,29" fill="none" stroke="#8c6232" stroke-width="2.6" stroke-dasharray="7 5" stroke-opacity="0.72"/>
-    </svg>`;
-    return `${dashedHex}<span class="fog-explore-pill">Explorar ${cost} 🌾</span>`;
+    return `<span class="fog-explore-pill">Explorar ${cost} 🌾</span>`;
   },
   terrainBg(type, flipX, civId) {
     let svg;
@@ -2763,21 +2760,58 @@ const Game = {
 
 // ---------- INTERFACE (UI) ----------
 const UI = {
+  _expandedFallback: false,
+
+  isFullscreenActive() {
+    return Boolean(document.fullscreenElement || this._expandedFallback);
+  },
+
+  updateFullscreenButton() {
+    const active = this.isFullscreenActive();
+    if (document.documentElement) {
+      document.documentElement.classList.toggle('expanded-mode', active);
+    }
+    if (document.body) {
+      document.body.classList.toggle('expanded-mode', active);
+    }
+    const btn = document.getElementById('btn-fullscreen-hud');
+    if (btn) {
+      btn.textContent = active ? '⤡' : '⛶';
+      btn.setAttribute('aria-label', active ? 'Sair da tela cheia' : 'Ativar tela cheia');
+      btn.setAttribute('title', active ? 'Sair da tela cheia' : 'Tela Cheia');
+    }
+  },
+
   toggleFullscreen() {
     try {
-      if (!document.fullscreenElement) {
-        if (document.documentElement.requestFullscreen) {
-          document.documentElement.requestFullscreen().catch(() => {
-            this.toast('Tela cheia não suportada neste navegador.');
+      if (document.fullscreenElement) {
+        if (document.exitFullscreen) {
+          document.exitFullscreen().catch(() => {
+            this._expandedFallback = false;
+            this.updateFullscreenButton();
           });
-        } else {
-          this.toast('Tela cheia não suportada neste navegador.');
         }
-      } else if (document.exitFullscreen) {
-        document.exitFullscreen();
+        return;
+      }
+      if (this._expandedFallback) {
+        this._expandedFallback = false;
+        this.updateFullscreenButton();
+        return;
+      }
+      if (document.documentElement && document.documentElement.requestFullscreen) {
+        document.documentElement.requestFullscreen().then(() => {
+          this.updateFullscreenButton();
+        }).catch(() => {
+          this._expandedFallback = true;
+          this.updateFullscreenButton();
+        });
+      } else {
+        this._expandedFallback = true;
+        this.updateFullscreenButton();
       }
     } catch (e) {
-      this.toast('Tela cheia não suportada neste navegador.');
+      this._expandedFallback = !this._expandedFallback;
+      this.updateFullscreenButton();
     }
   },
 
@@ -2865,6 +2899,11 @@ const UI = {
     const yearsM = document.getElementById('next-turn-years-mobile');
     if (yearsD) yearsD.textContent = `(+${yearsStep} anos)`;
     if (yearsM) yearsM.textContent = `(+${yearsStep} anos)`;
+
+    const medSummary = document.getElementById('next-turn-medallion-summary');
+    if (medSummary) {
+      medSummary.textContent = `${this.formatSigned(inc.food)}🌾 ${this.formatSigned(inc.gold)}🪙 ${this.formatSigned(inc.knowledge)}📜`;
+    }
 
     let caravanHtml = '';
     if (state.caravans && state.caravans.length > 0) {
@@ -3987,7 +4026,12 @@ document.addEventListener('click', (e) => {
   }
 });
 
+document.addEventListener('fullscreenchange', () => {
+  UI.updateFullscreenButton();
+});
+
 window.onload = () => {
   Game.init();
+  UI.updateFullscreenButton();
 };
   

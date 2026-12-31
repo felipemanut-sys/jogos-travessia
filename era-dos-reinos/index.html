@@ -307,7 +307,7 @@
 
           <span class="hud-divider" aria-hidden="true"></span>
 
-          <!-- Direita: Placas Chanfradas de Bronze/Latão Envelhecido -->
+          <!-- Direita: Placas Chanfradas de Bronze/Latão Envelhecido + Tela Cheia -->
           <div class="hud-actions flex items-center gap-1.5 relative shrink-0">
             <button onclick="UI.openDiplomacyModal()" class="hud-bronze-btn hud-bronze-plaque px-2.5 py-1.5 text-xs font-semibold flex items-center gap-1">
               <span>🐪</span><span class="hidden sm:inline">Diplomacia</span>
@@ -319,6 +319,9 @@
             </button>
             <button onclick="UI.openJournalModal()" class="hud-bronze-btn hud-bronze-plaque px-2.5 py-1.5 text-xs font-semibold flex items-center gap-1" title="Diário Histórico">
               <span>📖</span><span class="hidden sm:inline">Diário</span>
+            </button>
+            <button id="btn-fullscreen-hud" onclick="UI.toggleFullscreen()" class="hud-bronze-btn hud-bronze-plaque hud-fullscreen-btn px-2 py-1.5 text-xs font-bold flex items-center justify-center" title="Tela Cheia" aria-label="Ativar tela cheia">
+              ⛶
             </button>
 
             <!-- Menu secundário compacto (inclui Medalhas e Códice) -->
@@ -380,12 +383,12 @@
           <span>Conselheiro</span>
         </button>
 
-        <!-- Mesa do Conselheiro em Pergaminho Flutuante (Aberta por padrão no Desktop/Tablet) -->
-        <aside id="counselor-panel-desktop" class="counselor-panel counselor-parchment flex-col overflow-hidden">
+        <!-- Mesa do Conselheiro em Pergaminho Enrolado Real (Aberta por padrão no Desktop/Tablet) -->
+        <aside id="counselor-panel-desktop" class="counselor-panel counselor-parchment counselor-scroll-panel flex-col overflow-hidden">
           <img src="./assets/selo-cera-vermelho.webp" alt="" aria-hidden="true" class="counselor-wax-seal" decoding="async" onerror="this.style.display='none'" />
           <div class="counselor-title-row mb-2 shrink-0">
             <span class="font-medieval text-xs font-bold uppercase tracking-wider counselor-heading">📜 Mesa do Conselheiro</span>
-            <button onclick="UI.toggleCounselorPanel()" class="counselor-collapse-btn" title="Recolher Mesa do Conselheiro" aria-label="Recolher Mesa do Conselheiro">✕</button>
+            <button onclick="UI.toggleCounselorPanel()" class="counselor-collapse-btn" title="Recolher pergaminho" aria-label="Recolher pergaminho">▸</button>
           </div>
 
           <!-- Abas do Painel -->
@@ -411,11 +414,12 @@
           </div>
         </aside>
 
-        <!-- Medalhão Circular "Próximo Turno" (Desktop / Tablet — protagonista no canto inferior direito) -->
+        <!-- Medalhão Circular "Próximo Turno" (Desktop / Tablet — completo no canto inferior direito) -->
         <button id="btn-next-turn-desktop" onclick="Game.nextTurn()" class="turn-medallion-btn turn-medallion-desktop" title="Avançar para o Próximo Turno">
           <span class="turn-medallion-icon" aria-hidden="true">⏳</span>
           <span class="turn-medallion-label">PRÓXIMO<br/>TURNO</span>
           <span id="next-turn-years-desktop" class="turn-medallion-years">(+20 anos)</span>
+          <span id="next-turn-medallion-summary" class="turn-medallion-summary"></span>
           <span id="next-turn-alert-desktop" class="hidden royal-seal-dot" title="Invenção ou nova Era disponível!"></span>
         </button>
 
