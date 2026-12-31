@@ -417,6 +417,45 @@ html, body {
   animation: eraHeaderGlow 1.15s ease-out;
 }
 
+/* ================= CÓDICE MEDIEVAL & PROPOSTA DIPLOMÁTICA ================= */
+.codex-card {
+  background: #0f1b24;
+  border: 1px solid rgba(100, 116, 139, 0.35);
+  border-radius: 12px;
+  padding: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+.codex-card.unlocked {
+  border-color: rgba(212, 168, 79, 0.72);
+  background: linear-gradient(160deg, #13222e 0%, #0f1b24 100%);
+}
+.codex-card.locked {
+  opacity: 0.72;
+}
+.codex-fact-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #6ee7b7;
+  background: rgba(6, 78, 59, 0.45);
+  border: 1px solid rgba(46, 139, 110, 0.5);
+  border-radius: 999px;
+  padding: 2px 8px;
+  width: fit-content;
+}
+.offer-summary-box {
+  background: #0f1b24;
+  border: 1px solid rgba(212, 168, 79, 0.35);
+  border-radius: 12px;
+  padding: 0.75rem;
+}
+
 /* Respeita preferência de movimento reduzido */
 @media (prefers-reduced-motion: reduce) {
   .tile-just-revealed,

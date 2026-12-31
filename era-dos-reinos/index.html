@@ -50,6 +50,7 @@
             <a href="/" class="btn-soft px-2.5 py-1.5 rounded-lg text-xs font-semibold text-[#c8d4df] hover:text-[#ecc470] inline-flex items-center gap-1" title="Voltar para a Ludoteca Travessia">← <span class="hidden sm:inline">Ludoteca</span></a>
             <button onclick="UI.openModal('help-modal')" class="btn-soft px-2.5 py-1.5 rounded-lg text-xs font-semibold">❓ Como Jogar</button>
             <button onclick="UI.openMedalsModal()" class="btn-soft px-2.5 py-1.5 rounded-lg text-xs font-semibold text-[#ecc470] border-[#d4a84f]/50">🏅 Medalhas <span id="start-medals-count" class="ml-0.5 text-[10px] bg-[#0f1b24] px-1.5 py-0.5 rounded-full">0/8</span></button>
+            <button onclick="UI.openCodexModal()" class="btn-soft px-2.5 py-1.5 rounded-lg text-xs font-semibold text-emerald-300 border-[#2e8b6e]/50">📖 Códice <span id="start-codex-count" class="ml-0.5 text-[10px] bg-[#0f1b24] px-1.5 py-0.5 rounded-full text-[#f4ebd9]">0/12</span></button>
             <button id="btn-sound-start" onclick="Sound.toggle()" class="btn-soft px-2 py-1.5 rounded-lg text-xs font-semibold" title="Som Liga/Desliga">🔊</button>
             <button onclick="UI.toggleFullscreen()" class="btn-soft px-2 py-1.5 rounded-lg text-xs font-semibold" title="Tela Cheia">⛶</button>
           </div>
@@ -292,6 +293,10 @@
                   <span>🏅 Medalhas</span>
                   <span id="menu-medals-count" class="text-[10px] bg-[#0f1b24] px-1.5 py-0.5 rounded-full text-[#f4ebd9]">0/8</span>
                 </button>
+                <button onclick="UI.closeHeaderMenu(); UI.openCodexModal();" class="w-full text-left px-2.5 py-2 rounded-lg hover:bg-[#1d3142] text-xs font-semibold text-emerald-300 flex items-center justify-between">
+                  <span>📖 Códice</span>
+                  <span id="menu-codex-count" class="text-[10px] bg-[#0f1b24] px-1.5 py-0.5 rounded-full text-[#f4ebd9]">0/12</span>
+                </button>
                 <button onclick="UI.closeHeaderMenu(); UI.openModal('help-modal');" class="w-full text-left px-2.5 py-2 rounded-lg hover:bg-[#1d3142] text-xs font-semibold text-[#f4ebd9]">
                   ❓ Como Jogar
                 </button>
@@ -490,6 +495,45 @@
           <p id="event-fact" class="text-xs text-[#c8d4df] leading-relaxed"></p>
         </div>
         <div id="event-choices" class="space-y-2.5"></div>
+      </div>
+    </div>
+
+    <!-- ================= MODAL: CÓDICE MEDIEVAL (12 FICHAS HISTÓRICAS) ================= -->
+    <div id="codex-modal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-3">
+      <div class="w-full max-w-3xl max-h-[86dvh] bg-[#162633] border border-[#d4a84f]/55 rounded-2xl p-4 sm:p-6 flex flex-col shadow-2xl">
+        <div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-700 gap-2">
+          <div>
+            <h3 class="font-medieval text-xl font-bold text-[#ecc470]">📖 Códice Medieval</h3>
+            <p id="codex-progress-label" class="text-xs text-[#c8d4df]">0 de 12 fichas históricas desbloqueadas • Colecione fatos reais dos séculos VIII a XII.</p>
+          </div>
+          <button onclick="UI.closeModal('codex-modal')" class="px-3 py-1.5 rounded-lg bg-[#0f1b24] hover:bg-slate-800 text-[#f4ebd9] text-xs font-semibold shrink-0">Fechar ✕</button>
+        </div>
+        <div id="codex-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3 overflow-y-auto custom-scroll pr-1"></div>
+      </div>
+    </div>
+
+    <!-- ================= MODAL: PROPOSTA DIPLOMÁTICA DE VIZINHO ================= -->
+    <div id="neighbor-offer-modal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-3">
+      <div class="w-full max-w-md bg-[#162633] border-2 border-[#2e8b6e] rounded-2xl p-5 shadow-2xl">
+        <div class="flex items-center gap-3 pb-3 mb-3 border-b border-slate-700">
+          <div id="offer-emblem" class="w-11 h-11 rounded-xl bg-[#0f1b24] border border-[#d4a84f]/55 flex items-center justify-center shrink-0 overflow-hidden p-1"></div>
+          <div class="min-w-0">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-emerald-300">Mensageiro Diplomático</div>
+            <h3 id="offer-sender" class="font-medieval text-base font-bold text-[#ecc470] truncate"></h3>
+            <div id="offer-relation" class="text-[11px] text-[#9eb1c2]"></div>
+          </div>
+        </div>
+        <h4 id="offer-title" class="font-bold text-sm text-[#f4ebd9] mb-1.5"></h4>
+        <p id="offer-desc" class="text-xs sm:text-sm text-[#d6e0e9] leading-relaxed mb-3"></p>
+        <div id="offer-summary" class="offer-summary-box text-xs text-[#f4ebd9] space-y-1 mb-4"></div>
+        <div class="flex flex-col sm:flex-row gap-2">
+          <button id="btn-offer-accept" onclick="Game.respondNeighborOffer(true)" class="btn-gold flex-1 py-2.5 px-3 rounded-xl text-xs font-bold">
+            Aceitar proposta
+          </button>
+          <button id="btn-offer-decline" onclick="Game.respondNeighborOffer(false)" class="btn-soft flex-1 py-2.5 px-3 rounded-xl text-xs font-semibold">
+            Recusar educadamente
+          </button>
+        </div>
       </div>
     </div>
 

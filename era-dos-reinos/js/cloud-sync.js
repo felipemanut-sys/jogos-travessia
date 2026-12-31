@@ -1,11 +1,12 @@
 /* =========================================================================
    ERA DOS REINOS — CLOUDSYNC (PORTAL JOGOS TRAVESSIA /api/auth + /api/saves)
    =========================================================================
-   Mantém SafeStorage local (`era_dos_reinos_save_v4` e
-   `era_dos_reinos_medalhas_v1`) como salvamento imediato e fallback offline.
+   Mantém SafeStorage local (`era_dos_reinos_save_v4`,
+   `era_dos_reinos_medalhas_v1` e `era_dos_reinos_codice_v1`) como salvamento
+   imediato e fallback offline.
    Quando o estudante está autenticado no portal jogos.travessiaeducacao.com.br,
-   sincroniza `{ game_state, medals, updatedAt }` com debounce de ~1.5s via
-   `/api/saves?game=era-dos-reinos` (Cloudflare D1 `game_saves`, sem expor
+   sincroniza `{ game_state, medals, codex, updatedAt }` com debounce de ~1.5s
+   via `/api/saves?game=era-dos-reinos` (Cloudflare D1 `game_saves`, sem expor
    credenciais no frontend).
    ========================================================================= */
 
@@ -62,6 +63,7 @@
         return {
           game_state: data.game_state !== undefined ? data.game_state : (data.civId ? data : null),
           medals: Array.isArray(data.medals) ? data.medals : [],
+          codex: Array.isArray(data.codex) ? data.codex : [],
           updatedAt
         };
       } catch (e) {
@@ -69,12 +71,13 @@
       }
     },
 
-    scheduleSave(gameState, medals) {
+    scheduleSave(gameState, medals, codex) {
       if (!this.connected) return;
       const now = Date.now();
       this._pendingPayload = {
         game_state: gameState || null,
         medals: Array.isArray(medals) ? medals : [],
+        codex: Array.isArray(codex) ? codex : [],
         updatedAt: now
       };
       if (this._timer) clearTimeout(this._timer);

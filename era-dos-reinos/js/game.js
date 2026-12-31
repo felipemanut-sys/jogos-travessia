@@ -113,6 +113,7 @@ const Sound = {
 // ---------- CONSTANTES E DADOS HISTÓRICOS ----------
 const SAVE_KEY = 'era_dos_reinos_save_v4';
 const MEDALS_KEY = 'era_dos_reinos_medalhas_v1';
+const CODEX_KEY = 'era_dos_reinos_codice_v1';
 
 const MEDALS = [
   { id: 'cartographer', icon: '🗺️', name: 'Cartógrafo Real', desc: 'Explorar 15 ou mais territórios no mapa.' },
@@ -123,6 +124,105 @@ const MEDALS = [
   { id: 'master_architect', icon: '🏗️', name: 'Arquiteto Mestre', desc: 'Evoluir 4 construções para o Nível 2.' },
   { id: 'wonder_builder', icon: '🏛️', name: 'Construtor de Maravilha', desc: 'Concluir a Maravilha na Era 3.' },
   { id: 'sovereign_strategist', icon: '⚔️', name: 'Soberano Estrategista', desc: 'Vencer uma partida no modo Estrategista.' }
+];
+
+const CODEX_ENTRIES = [
+  {
+    id: 'heavy_plow',
+    category: 'Invenção',
+    period: 'Séculos IX–X',
+    title: 'Arado Pesado de Ferro',
+    text: 'Com relha de ferro e rodas, o arado pesado revolvia solos úmidos e fundos do norte europeu. Isso ampliou as colheitas de trigo e ajudou a sustentar vilas maiores.',
+    hint: 'Pesquise a invenção Arado Pesado de Ferro.'
+  },
+  {
+    id: 'watermill',
+    category: 'Invenção',
+    period: 'Séculos IX–XI',
+    title: 'Moinho d’Água',
+    text: 'Movido pela força dos rios, o moinho hidráulico moía grãos muito mais depressa que o trabalho manual e passou a ser usado também em serrarias e oficinas.',
+    hint: 'Pesquise a invenção Moinho d’Água.'
+  },
+  {
+    id: 'paper',
+    category: 'Invenção',
+    period: 'Séculos VIII–X',
+    title: 'Papel de Samarcanda',
+    text: 'A técnica chinesa de fabricar papel chegou a Samarcanda e Bagdá no século VIII. Mais leve e barato que o pergaminho, multiplicou bibliotecas e registros administrativos.',
+    hint: 'Pesquise a invenção Papel de Samarcanda.'
+  },
+  {
+    id: 'astrolabe',
+    category: 'Invenção',
+    period: 'Séculos IX–XI',
+    title: 'Álgebra e Astrolábio',
+    text: 'Em Bagdá, Al-Khwarizmi organizou a álgebra como disciplina própria, enquanto astrônomos aperfeiçoaram o astrolábio para orientar viajantes, navios e cálculos de hora.',
+    hint: 'Pesquise a invenção Álgebra e Astrolábio.'
+  },
+  {
+    id: 'guilds',
+    category: 'Invenção',
+    period: 'Séculos XI–XII',
+    title: 'Guildas de Artesãos',
+    text: 'Com o crescimento das cidades, mestres e aprendizes formaram corporações de ofício. Elas definiam padrões de qualidade, preços justos e ensino técnico nas oficinas.',
+    hint: 'Pesquise a invenção Guildas de Artesãos.'
+  },
+  {
+    id: 'wall_eng',
+    category: 'Invenção',
+    period: 'Séculos IX–XII',
+    title: 'Engenharia de Muralhas',
+    text: 'Muralhas duplas, fossos e torres redondas reduziam o impacto de aríetes e catapultas. Constantinopla e fortalezas medievais resistiram a cercos graças a essa técnica.',
+    hint: 'Pesquise a invenção Engenharia de Muralhas.'
+  },
+  {
+    id: 'wonder_franks',
+    category: 'Maravilha',
+    period: 'Século IX',
+    title: 'Catedral de Aquisgrão',
+    text: 'Erguida a pedido de Carlos Magno como capela palatina em Aquisgrão, uniu engenharia romana e inspiração bizantina, tornando-se o grande símbolo do Império Carolíngio.',
+    hint: 'Construa a Catedral de Aquisgrão ou conclua eventos francos.'
+  },
+  {
+    id: 'wonder_abbasids',
+    category: 'Maravilha',
+    period: 'Século IX',
+    title: 'Grande Casa da Sabedoria',
+    text: 'Em Bagdá, a Bayt al-Hikma reuniu sábios de diversas línguas e religiões para traduzir, debater e ampliar textos de matemática, medicina, óptica e astronomia.',
+    hint: 'Construa a Grande Casa da Sabedoria ou conclua eventos abássidas.'
+  },
+  {
+    id: 'wonder_byzantines',
+    category: 'Maravilha',
+    period: 'Séculos IX–XII',
+    title: 'Basílica de Santa Sofia',
+    text: 'Com sua cúpula monumental iluminada por dezenas de janelas em Constantinopla, Santa Sofia foi durante séculos a maior igreja do mundo cristão e referência arquitetônica.',
+    hint: 'Construa a Basílica de Santa Sofia ou conclua eventos bizantinos.'
+  },
+  {
+    id: 'carolingian_renaissance',
+    category: 'Reino Franco',
+    period: 'Séculos IX–XI',
+    title: 'Renascimento Carolíngio e Feiras',
+    text: 'Carlos Magno incentivou escolas em mosteiros com Alcuíno de Iorque e difundiu a escrita minúscula carolíngia. Ao mesmo tempo, feiras como a de Saint-Denis ligaram mercadores de toda a Europa.',
+    hint: 'Conclua um evento exclusivo do Reino Franco ou a Embaixada de Abul-Abbas.'
+  },
+  {
+    id: 'abbasid_golden_age',
+    category: 'Califado Abássida',
+    period: 'Séculos IX–X',
+    title: 'Traduções e Observatórios de Bagdá',
+    text: 'Sob o califa Al-Mamun, astrônomos em Bagdá construíram observatórios e calcularam com notável precisão o comprimento de um grau do meridiano terrestre.',
+    hint: 'Conclua um evento exclusivo do Califado Abássida.'
+  },
+  {
+    id: 'byzantine_silk_law',
+    category: 'Império Bizantino',
+    period: 'Séculos IX–XI',
+    title: 'Seda Imperial e Basílicas',
+    text: 'Constantinopla controlava oficinas de seda púrpura cobiçadas em todo o Mediterrâneo. No mesmo período, o imperador Leão VI reuniu as leis do império em grego nas Basílicas.',
+    hint: 'Conclua um evento exclusivo do Império Bizantino.'
+  }
 ];
 
 const DIFFICULTIES = {
@@ -634,6 +734,180 @@ const EVENTS = [
         apply: (s) => { Game.changeAllRelations(10); s.bonusDefense += 6; return 'A trégua trouxe calma sem descuidar da proteção da cidade.'; }
       }
     ]
+  },
+  // ---------- 6 EVENTOS EXCLUSIVOS POR CIVILIZAÇÃO (2 POR POVO) ----------
+  {
+    id: 'frank_carolingian_schools',
+    civId: 'franks',
+    minEra: 1,
+    codexId: 'carolingian_renaissance',
+    title: 'Escolas do Renascimento Carolíngio',
+    desc: 'O sábio Alcuíno de Iorque propõe abrir novas escolas em Aquisgrão e nos mosteiros para ensinar leitura, escrita clara e cálculo.',
+    fact: 'No século IX, Carlos Magno convidou Alcuíno de Iorque para organizar escolas palatinas e difundir a escrita minúscula carolíngia.',
+    choices: [
+      {
+        label: 'Financiar escolas e copistas (-10 🪙, +20 📜, +6 Relação)',
+        apply: (s) => {
+          const cost = Math.max(6, Math.round(10 * DIFFICULTIES[s.difficulty].costMult));
+          s.resources.gold = Math.max(0, s.resources.gold - cost);
+          s.resources.knowledge += 20;
+          Game.changeAllRelations(6);
+          return `As escolas de Aquisgrão floresceram (-${cost} 🪙, +20 📜)!`;
+        }
+      },
+      {
+        label: 'Apoiar os mosteiros com mantimentos (-8 🌾, +14 📜)',
+        apply: (s) => {
+          const cost = Math.max(5, Math.round(8 * DIFFICULTIES[s.difficulty].costMult));
+          s.resources.food = Math.max(0, s.resources.food - cost);
+          s.resources.knowledge += 14;
+          return `Os monges copiaram novos livros para o reino (-${cost} 🌾, +14 📜).`;
+        }
+      }
+    ]
+  },
+  {
+    id: 'frank_saint_denis',
+    civId: 'franks',
+    minEra: 2,
+    codexId: 'wonder_franks',
+    title: 'Rotas da Feira de Saint-Denis',
+    desc: 'Mercadores da Europa e do Mediterrâneo pedem proteção real nas estradas para chegar à grande feira anual de Saint-Denis.',
+    fact: 'A Feira de Saint-Denis, próxima a Paris, foi uma das mais importantes feiras medievais dos séculos IX a XI, atraindo comerciantes de vinho, lã e especiarias.',
+    choices: [
+      {
+        label: 'Garantir escolta e pousadas (-10 🪵, +24 🪙, +8 Relação)',
+        apply: (s) => {
+          const cost = Math.max(6, Math.round(10 * DIFFICULTIES[s.difficulty].costMult));
+          s.resources.wood = Math.max(0, s.resources.wood - cost);
+          s.resources.gold += 24;
+          Game.changeAllRelations(8);
+          return `A Feira de Saint-Denis lotou de mercadores (+24 🪙 e +8 Relação)!`;
+        }
+      },
+      {
+        label: 'Cobrar pedágio justo e reforçar pontes (+16 🪙, +4 🛡️)',
+        apply: (s) => {
+          s.resources.gold += 16;
+          s.bonusDefense += 4;
+          return 'As estradas francas ficaram mais seguras e lucrativas (+16 🪙, +4 🛡️).';
+        }
+      }
+    ]
+  },
+  {
+    id: 'abbasid_translations',
+    civId: 'abbasids',
+    minEra: 1,
+    codexId: 'abbasid_golden_age',
+    title: 'Traduções da Casa da Sabedoria',
+    desc: 'Caravanas trouxeram manuscritos gregos, persas e indianos de medicina e matemática para os tradutores de Bagdá.',
+    fact: 'No século IX, tradutores como Hunayn ibn Ishaq verteram centenas de obras científicas para o árabe na Casa da Sabedoria em Bagdá.',
+    choices: [
+      {
+        label: 'Patrocinar toda a equipe de tradução (-10 🪙, +24 📜)',
+        apply: (s) => {
+          const cost = Math.max(6, Math.round(10 * DIFFICULTIES[s.difficulty].costMult));
+          s.resources.gold = Math.max(0, s.resources.gold - cost);
+          s.resources.knowledge += 24;
+          return `Novos tratados de medicina e matemática foram concluídos (+24 📜)!`;
+        }
+      },
+      {
+        label: 'Compartilhar cópias com reinos vizinhos (+14 📜, +12 Relação)',
+        apply: (s) => {
+          s.resources.knowledge += 14;
+          Game.changeAllRelations(12);
+          return 'A generosidade científica de Bagdá foi admirada em todo o Mediterrâneo!';
+        }
+      }
+    ]
+  },
+  {
+    id: 'abbasid_observatory',
+    civId: 'abbasids',
+    minEra: 2,
+    codexId: 'wonder_abbasids',
+    title: 'Observatório Astronômico de Al-Mamun',
+    desc: 'Astrônomos de Bagdá propõem erguer instrumentos de bronze para mapear as estrelas e medir o tamanho da Terra.',
+    fact: 'No século IX, o califa Al-Mamun financiou o Observatório de Al-Shammasiyya em Bagdá, produzindo tabelas astronômicas usadas por séculos.',
+    choices: [
+      {
+        label: 'Construir os instrumentos de precisão (-12 🪨, +22 📜, +12 🪙)',
+        apply: (s) => {
+          const cost = Math.max(7, Math.round(12 * DIFFICULTIES[s.difficulty].costMult));
+          s.resources.stone = Math.max(0, s.resources.stone - cost);
+          s.resources.knowledge += 22;
+          s.resources.gold += 12;
+          return `Os mapas estelares tornaram nossas rotas mais seguras (+22 📜, +12 🪙)!`;
+        }
+      },
+      {
+        label: 'Publicar tábuas de navegação para mercadores (+16 📜, +10 🌾)',
+        apply: (s) => {
+          s.resources.knowledge += 16;
+          s.resources.food += 10;
+          return 'Os calendários agrícolas e de caravanas ficaram mais exatos!';
+        }
+      }
+    ]
+  },
+  {
+    id: 'byzantine_silk_workshops',
+    civId: 'byzantines',
+    minEra: 1,
+    codexId: 'byzantine_silk_law',
+    title: 'Oficinas Imperiais de Seda no Bósforo',
+    desc: 'Os tecelões de Constantinopla apresentam rolos de seda púrpura prontos para comércio ou presentes diplomáticos.',
+    fact: 'Entre os séculos IX e XI, as oficinas imperiais de seda de Constantinopla eram famosas pela qualidade e usadas como símbolo de prestígio em acordos diplomáticos.',
+    choices: [
+      {
+        label: 'Vender o lote nos portos do Bósforo (+26 🪙, -6 🪵)',
+        apply: (s) => {
+          const cost = Math.max(4, Math.round(6 * DIFFICULTIES[s.difficulty].costMult));
+          s.resources.wood = Math.max(0, s.resources.wood - cost);
+          s.resources.gold += 26;
+          return `A seda púrpura rendeu alto lucro nos mercados (+26 🪙)!`;
+        }
+      },
+      {
+        label: 'Enviar sedas como presente aos reinos vizinhos (+14 🪙, +12 Relação)',
+        apply: (s) => {
+          s.resources.gold += 14;
+          Game.changeAllRelations(12);
+          return 'Os presentes de seda reforçaram a amizade com os vizinhos!';
+        }
+      }
+    ]
+  },
+  {
+    id: 'byzantine_basilika_law',
+    civId: 'byzantines',
+    minEra: 2,
+    codexId: 'wonder_byzantines',
+    title: 'Reforma do Direito Bizantino (Basílicas)',
+    desc: 'Juristas de Constantinopla propõem organizar todas as leis do império em livros claros em grego para facilitar a justiça e o comércio.',
+    fact: 'No fim do século IX, o imperador Leão VI publicou as Basílicas, uma grande compilação das leis romanas em grego que organizou a administração bizantina.',
+    choices: [
+      {
+        label: 'Publicar os novos códigos em todo o império (-10 🪙, +18 📜, +6 🛡️)',
+        apply: (s) => {
+          const cost = Math.max(6, Math.round(10 * DIFFICULTIES[s.difficulty].costMult));
+          s.resources.gold = Math.max(0, s.resources.gold - cost);
+          s.resources.knowledge += 18;
+          s.bonusDefense += 6;
+          return `Leis claras trouxeram ordem e estabilidade (+18 📜, +6 🛡️)!`;
+        }
+      },
+      {
+        label: 'Garantir regras justas aos mercadores estrangeiros (+16 🪙, +10 Relação)',
+        apply: (s) => {
+          s.resources.gold += 16;
+          Game.changeAllRelations(10);
+          return 'Mercadores confiaram ainda mais nos tribunais de Constantinopla!';
+        }
+      }
+    ]
   }
 ];
 
@@ -736,6 +1010,54 @@ let panelTab = 'tile';
 let currentObjectiveAction = null;
 let state = null;
 let _anim = { revealedTile: null, builtTile: null, upgradedTile: null };
+let activeNeighborOffer = null;
+
+const Codex = {
+  getUnlocked() {
+    try {
+      const raw = SafeStorage.get(CODEX_KEY);
+      return raw ? JSON.parse(raw) : [];
+    } catch (e) {
+      return [];
+    }
+  },
+  mergeUnlocked(remoteList) {
+    if (!Array.isArray(remoteList) || remoteList.length === 0) return false;
+    const localList = this.getUnlocked();
+    const merged = Array.from(new Set([...localList, ...remoteList]));
+    if (merged.length !== localList.length) {
+      SafeStorage.set(CODEX_KEY, JSON.stringify(merged));
+      UI.updateCodexCount();
+      return true;
+    }
+    return false;
+  },
+  unlock(id, silent = false) {
+    if (!id || !CODEX_ENTRIES.some(c => c.id === id)) return false;
+    const list = this.getUnlocked();
+    if (list.includes(id)) return false;
+    list.push(id);
+    SafeStorage.set(CODEX_KEY, JSON.stringify(list));
+    UI.updateCodexCount();
+    const entry = CODEX_ENTRIES.find(c => c.id === id);
+    if (entry && !silent) {
+      UI.toast(`📖 Nova ficha no Códice: ${entry.title}!`);
+    }
+    if (window.EraDosReinosCloudSync) {
+      window.EraDosReinosCloudSync.scheduleSave(state, Medals.getUnlocked(), list);
+    }
+    return true;
+  },
+  unlockForEvent(ev) {
+    if (!ev) return;
+    if (ev.codexId) {
+      this.unlock(ev.codexId);
+      return;
+    }
+    if (ev.id === 'abul_abbas') this.unlock('carolingian_renaissance');
+    if (ev.id === 'baghdad_classics') this.unlock('wonder_abbasids');
+  }
+};
 
 const Medals = {
   getUnlocked() {
@@ -769,7 +1091,7 @@ const Medals = {
     }
     UI.updateMedalCount();
     if (window.EraDosReinosCloudSync) {
-      window.EraDosReinosCloudSync.scheduleSave(state, list);
+      window.EraDosReinosCloudSync.scheduleSave(state, list, Codex.getUnlocked());
     }
     return true;
   },
@@ -796,6 +1118,7 @@ const Game = {
     this.setDifficulty('explorer');
     this.checkSavedGame();
     UI.updateMedalCount();
+    UI.updateCodexCount();
     this.initCloudSync();
   },
 
@@ -806,6 +1129,9 @@ const Game = {
         if (!remote) return;
         if (Array.isArray(remote.medals)) {
           Medals.mergeUnlocked(remote.medals);
+        }
+        if (Array.isArray(remote.codex)) {
+          Codex.mergeUnlocked(remote.codex);
         }
         if (remote.game_state && remote.game_state.civId && CIVILIZATIONS[remote.game_state.civId]) {
           let localUpdatedAt = 0;
@@ -860,7 +1186,7 @@ const Game = {
     SafeStorage.remove(SAVE_KEY);
     document.getElementById('continue-banner').classList.add('hidden');
     if (window.EraDosReinosCloudSync) {
-      window.EraDosReinosCloudSync.scheduleSave(null, Medals.getUnlocked());
+      window.EraDosReinosCloudSync.scheduleSave(null, Medals.getUnlocked(), Codex.getUnlocked());
     }
     UI.toast('Partida salva apagada.');
   },
@@ -871,7 +1197,7 @@ const Game = {
       state.updatedAt = Date.now();
       SafeStorage.set(SAVE_KEY, JSON.stringify(state));
       if (window.EraDosReinosCloudSync) {
-        window.EraDosReinosCloudSync.scheduleSave(state, Medals.getUnlocked());
+        window.EraDosReinosCloudSync.scheduleSave(state, Medals.getUnlocked(), Codex.getUnlocked());
       }
     } catch (e) {}
   },
@@ -1330,6 +1656,7 @@ const Game = {
         title: `Maravilha: ${civ.wonderName}`,
         text: `Concluímos a ${civ.wonderName} em ${civ.capital}, eternizando o legado do ${civ.name}!`
       });
+      Codex.unlock(`wonder_${state.civId}`, true);
       Medals.checkAll();
       this.save();
       UI.renderAll();
@@ -1425,10 +1752,119 @@ const Game = {
     });
 
     Sound.play('era');
+    Codex.unlock(techId);
     Medals.checkAll();
     this.save();
     UI.renderAll();
     UI.openTechModal();
+  },
+
+  createNeighborOffer() {
+    const neighborIds = Object.keys(state.diplomacy || {});
+    if (neighborIds.length === 0) return null;
+    const neighborId = neighborIds[Math.floor(Math.random() * neighborIds.length)];
+    const civ = CIVILIZATIONS[neighborId];
+    if (!civ) return null;
+
+    const mult = DIFFICULTIES[state.difficulty || 'explorer'].costMult;
+    const scaleAmt = (n) => Math.max(4, Math.round(n * mult));
+    const templates = [
+      () => {
+        const giveAmt = scaleAmt(12);
+        return {
+          neighborId,
+          title: 'Troca Justa de Recursos',
+          desc: `Mercadores de ${civ.capital} oferecem uma troca direta para equilibrar os estoques dos dois reinos.`,
+          cost: { wood: giveAmt },
+          reward: { gold: 18, food: 8 },
+          relationAccept: 6,
+          relationDecline: -3,
+          summaryHtml: `<div><strong>Você envia:</strong> ${giveAmt} 🪵 Madeira</div><div class="text-emerald-300"><strong>Você recebe:</strong> +18 🪙 Ouro, +8 🌾 Comida e +6 Relação</div><div class="text-[11px] text-[#9eb1c2]">Recusar educadamente: -3 Relação</div>`
+        };
+      },
+      () => {
+        const giveAmt = scaleAmt(14);
+        return {
+          neighborId,
+          title: 'Pedido de Auxílio nas Fronteiras',
+          desc: `${civ.name} pede apoio de mantimentos para abastecer viajantes e promete retribuir em moedas e amizade.`,
+          cost: { food: giveAmt },
+          reward: { gold: 22 },
+          relationAccept: 12,
+          relationDecline: -3,
+          summaryHtml: `<div><strong>Você envia:</strong> ${giveAmt} 🌾 Comida</div><div class="text-emerald-300"><strong>Você recebe:</strong> +22 🪙 Ouro e +12 Relação</div><div class="text-[11px] text-[#9eb1c2]">Recusar educadamente: -3 Relação</div>`
+        };
+      },
+      () => {
+        const giveAmt = scaleAmt(12);
+        return {
+          neighborId,
+          title: 'Parceria Temporária de Sábios',
+          desc: `Estudiosos de ${civ.capital} desejam visitar suas bibliotecas e compartilhar manuscritos e técnicas de cálculo.`,
+          cost: { gold: giveAmt },
+          reward: { knowledge: 18 },
+          relationAccept: 10,
+          relationDecline: -3,
+          summaryHtml: `<div><strong>Você envia:</strong> ${giveAmt} 🪙 Ouro</div><div class="text-sky-300"><strong>Você recebe:</strong> +18 📜 Conhecimento e +10 Relação</div><div class="text-[11px] text-[#9eb1c2]">Recusar educadamente: -3 Relação</div>`
+        };
+      }
+    ];
+    return templates[Math.floor(Math.random() * templates.length)]();
+  },
+
+  respondNeighborOffer(accepted) {
+    const offer = activeNeighborOffer;
+    if (!offer || !state) {
+      UI.closeModal('neighbor-offer-modal');
+      return;
+    }
+    const civ = CIVILIZATIONS[offer.neighborId];
+    if (accepted) {
+      if (!this.canAfford(offer.cost)) {
+        UI.toast('Recursos insuficientes para aceitar esta proposta.');
+        return;
+      }
+      this.spend(offer.cost);
+      const rewardParts = [];
+      const icons = { food: '🌾', wood: '🪵', stone: '🪨', gold: '🪙', knowledge: '📜' };
+      Object.entries(offer.reward).forEach(([k, v]) => {
+        state.resources[k] = (state.resources[k] || 0) + v;
+        rewardParts.push(`+${v}${icons[k] || ''}`);
+      });
+      this.changeRelation(offer.neighborId, offer.relationAccept);
+      state.journal.unshift({
+        year: state.year,
+        type: 'milestone',
+        title: `Acordo com ${civ.name}`,
+        text: `Aceitamos "${offer.title}" (${rewardParts.join(' ')}, +${offer.relationAccept} Relação).`
+      });
+      Sound.play('pact');
+      UI.toast(`🤝 Proposta de ${civ.name} aceita (${rewardParts.join(' ')})!`);
+      activeNeighborOffer = null;
+      UI.closeModal('neighbor-offer-modal');
+      Medals.checkAll();
+      this.save();
+      UI.renderAll();
+      const capitalTile = state.tiles.find(t => t.isCityCenter);
+      if (capitalTile && rewardParts.length > 0) {
+        UI.spawnFloatingText(capitalTile.index, rewardParts.slice(0, 2).join(' '));
+      }
+      return;
+    }
+
+    this.changeRelation(offer.neighborId, offer.relationDecline);
+    state.journal.unshift({
+      year: state.year,
+      type: 'milestone',
+      title: `Proposta de ${civ.name} recusada`,
+      text: `Recusamos educadamente "${offer.title}" (${offer.relationDecline} Relação).`
+    });
+    Sound.play('click');
+    UI.toast(`Proposta de ${civ.name} recusada educadamente (${offer.relationDecline} Relação).`);
+    activeNeighborOffer = null;
+    UI.closeModal('neighbor-offer-modal');
+    this.save();
+    UI.renderAll();
   },
 
   nextTurn() {
@@ -1436,6 +1872,7 @@ const Game = {
     state.turn += 1;
     state.year += 20;
     state.turnsSinceEvent += 1;
+    state.turnsSinceOffer = (state.turnsSinceOffer || 0) + 1;
     state.tutorial.turnOrCaravan = true;
 
     // 1. Colher recursos (guarda textos flutuantes para exibir após renderMap)
@@ -1481,9 +1918,11 @@ const Game = {
     state.caravans = stillTraveling;
     Medals.checkAll();
 
-    // 3. Disparar Evento Histórico Real
+    // 3. Disparar Evento Histórico Real (incluindo eventos exclusivos da civilização)
     if (state.turnsSinceEvent >= 2) {
-      const available = EVENTS.filter(e => e.minEra <= state.era && !state.usedEvents.includes(e.id));
+      const available = EVENTS.filter(
+        e => e.minEra <= state.era && (!e.civId || e.civId === state.civId) && !state.usedEvents.includes(e.id)
+      );
       if (available.length > 0 && (state.turnsSinceEvent >= 3 || Math.random() < 0.65)) {
         const ev = available[Math.floor(Math.random() * available.length)];
         state.usedEvents.push(ev.id);
@@ -1492,6 +1931,22 @@ const Game = {
         UI.renderAll();
         pendingFloats.forEach(f => UI.spawnFloatingText(f.index, f.text));
         UI.openEventModal(ev);
+        return;
+      }
+    }
+
+    // 4. Proposta diplomática de vizinho (a partir do turno 4, a cada 4 ou 5 turnos, nunca no mesmo turno de evento)
+    const offerInterval = state.nextOfferInterval || 4;
+    if (state.turn >= 4 && state.turnsSinceOffer >= offerInterval) {
+      const offer = this.createNeighborOffer();
+      if (offer) {
+        state.turnsSinceOffer = 0;
+        state.nextOfferInterval = 4 + Math.floor(Math.random() * 2);
+        activeNeighborOffer = offer;
+        this.save();
+        UI.renderAll();
+        pendingFloats.forEach(f => UI.spawnFloatingText(f.index, f.text));
+        UI.openNeighborOfferModal(offer);
         return;
       }
     }
@@ -1512,6 +1967,7 @@ const Game = {
     Sound.play('click');
     UI.closeModal('event-modal');
     UI.toast(feedback);
+    Codex.unlockForEvent(ev);
     Medals.checkAll();
     this.save();
     UI.renderAll();
@@ -1544,6 +2000,14 @@ const UI = {
     const elMenu = document.getElementById('menu-medals-count');
     if (el) el.textContent = `${count}/${MEDALS.length}`;
     if (elMenu) elMenu.textContent = `${count}/${MEDALS.length}`;
+  },
+
+  updateCodexCount() {
+    const count = Codex.getUnlocked().length;
+    const el = document.getElementById('start-codex-count');
+    const elMenu = document.getElementById('menu-codex-count');
+    if (el) el.textContent = `${count}/${CODEX_ENTRIES.length}`;
+    if (elMenu) elMenu.textContent = `${count}/${CODEX_ENTRIES.length}`;
   },
 
   toggleHeaderMenu(event) {
@@ -2286,6 +2750,70 @@ const UI = {
       container.appendChild(btn);
     });
     this.openModal('event-modal');
+  },
+
+  openCodexModal() {
+    const unlocked = Codex.getUnlocked();
+    const label = document.getElementById('codex-progress-label');
+    if (label) {
+      label.textContent = `${unlocked.length} de ${CODEX_ENTRIES.length} fichas históricas desbloqueadas • Colecione fatos reais dos séculos VIII a XII.`;
+    }
+    const list = document.getElementById('codex-list');
+    if (list) {
+      list.innerHTML = CODEX_ENTRIES.map((entry) => {
+        const ok = unlocked.includes(entry.id);
+        if (ok) {
+          return `
+            <article class="codex-card unlocked">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-[#ecc470]">${entry.category} • ${entry.period}</span>
+                <span class="codex-fact-badge">✓ Fato histórico real</span>
+              </div>
+              <h4 class="font-medieval text-sm font-bold text-[#f4ebd9]">${entry.title}</h4>
+              <p class="text-xs text-[#d6e0e9] leading-relaxed">${entry.text}</p>
+            </article>
+          `;
+        }
+        return `
+          <article class="codex-card locked">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">${entry.category} • ${entry.period}</span>
+              <span class="text-[10px] text-slate-400 font-semibold">🔒 Bloqueada</span>
+            </div>
+            <h4 class="font-medieval text-sm font-bold text-slate-300">${entry.title}</h4>
+            <p class="text-xs text-[#9eb1c2] leading-relaxed">Como desbloquear: ${entry.hint}</p>
+          </article>
+        `;
+      }).join('');
+    }
+    this.openModal('codex-modal');
+  },
+
+  openNeighborOfferModal(offer) {
+    if (!offer || !state) return;
+    const civ = CIVILIZATIONS[offer.neighborId];
+    const dip = state.diplomacy && state.diplomacy[offer.neighborId];
+    if (!civ) return;
+
+    const emblemEl = document.getElementById('offer-emblem');
+    if (emblemEl) {
+      emblemEl.innerHTML = window.EraAssets
+        ? window.EraAssets.renderEmblem(offer.neighborId, civ.emblemSvg, 'era-emblem-img', civ.name, true)
+        : civ.emblemSvg;
+    }
+    document.getElementById('offer-sender').textContent = `${civ.name} (${civ.capital})`;
+    document.getElementById('offer-relation').textContent = dip ? `Relação atual: ${dip.relation}/100` : '';
+    document.getElementById('offer-title').textContent = offer.title;
+    document.getElementById('offer-desc').textContent = offer.desc;
+    document.getElementById('offer-summary').innerHTML = offer.summaryHtml;
+
+    const acceptBtn = document.getElementById('btn-offer-accept');
+    if (acceptBtn) {
+      const can = Game.canAfford(offer.cost);
+      acceptBtn.disabled = !can;
+      acceptBtn.textContent = can ? 'Aceitar proposta' : 'Recursos insuficientes';
+    }
+    this.openModal('neighbor-offer-modal');
   },
 
   showVictoryModal() {
