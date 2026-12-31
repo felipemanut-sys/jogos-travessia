@@ -12,18 +12,19 @@
        Leve, legível e totalmente responsivo.
        ========================================================================= */
     :root {
-      --bg-page: #f4f1e6;
+      --bg-page: #f3eee2;
+      --bg-panel: #f8f4ea;
       --bg-card: #fffdf8;
-      --bg-soft: #efeae0;
-      --border: #ddd3be;
-      --border-strong: #c2b59b;
-      --text-main: #1f2937;
-      --text-muted: #525d69;
-      --green: #1b7f53;
-      --green-dark: #125d3c;
+      --bg-soft: #f0e9da;
+      --border: #dfd5c0;
+      --border-strong: #c8ba9e;
+      --text-main: #1f2f26;
+      --text-muted: #536459;
+      --green: #1b6b45;
+      --green-dark: #145436;
       --green-soft: #dcfce7;
-      --yellow: #eab308;
-      --yellow-dark: #b45309;
+      --yellow: #e0a82e;
+      --yellow-dark: #a16207;
       --yellow-soft: #fef3c7;
       --blue: #0284c7;
       --blue-dark: #0369a1;
@@ -33,16 +34,16 @@
       --purple: #7c3aed;
       --purple-soft: #f3e8ff;
       --terra: #9a4a1c;
-      --sign-green: #0b6b3a;
-      --sign-green-dark: #07502b;
-      --sign-yellow: #f7c600;
-      --sign-black: #111827;
+      --sign-green: #1b6b45;
+      --sign-green-dark: #145436;
+      --sign-yellow: #e0a82e;
+      --sign-black: #1b2821;
       --asphalt: #2f343c;
       --asphalt-soft: #4b5260;
       --gold: #d4a017;
-      --shadow-sm: 0 2px 6px rgba(31, 41, 55, 0.08);
-      --shadow-md: 0 10px 26px rgba(31, 41, 55, 0.12);
-      --radius-lg: 18px;
+      --shadow-sm: 0 2px 6px rgba(27, 45, 34, 0.08);
+      --shadow-md: 0 8px 22px rgba(27, 45, 34, 0.12);
+      --radius-lg: 16px;
       --radius-md: 12px;
       --font: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
       --font-sign: 'Arial Narrow', 'Roboto Condensed', 'Segoe UI', Arial, sans-serif;
@@ -292,15 +293,15 @@
     .start-note { font-size: 0.71rem; color: var(--text-muted); font-weight: 600; }
 
     /* =========================================================================
-       PAINEL DE CABINE (HUD) — 1 LINHA ENXUTA
+       PAINEL DE CABINE (HUD) — VERDE-RODOVIA + DOURADO-ESTRADA
        ========================================================================= */
     #hud {
-      background: linear-gradient(180deg, #2b3038 0%, #1f2329 100%);
+      background: linear-gradient(180deg, #1b6b45 0%, #145436 100%);
       border-bottom: 3px solid var(--sign-yellow);
       padding: 6px 10px;
       flex-shrink: 0;
       z-index: 40;
-      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+      box-shadow: 0 3px 10px rgba(20, 60, 38, 0.18);
       color: #f8fafc;
     }
 
@@ -317,9 +318,9 @@
     .hud-left { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; }
 
     .hud-logo {
-      background: var(--sign-green);
-      border-radius: 8px;
-      box-shadow: inset 0 0 0 2px var(--sign-green), inset 0 0 0 3.5px #ffffff;
+      background: #124a2f;
+      border-radius: 9px;
+      box-shadow: inset 0 0 0 2px #124a2f, inset 0 0 0 3.2px rgba(255, 255, 255, 0.9);
       padding: 4px 9px 4px 6px;
       display: flex;
       align-items: center;
@@ -328,7 +329,7 @@
     }
     .hud-logo-text { display: flex; flex-direction: column; line-height: 1.05; min-width: 0; }
     .hud-logo-title { font-family: var(--font-sign); font-weight: 900; font-size: 0.94rem; letter-spacing: 0.5px; color: #ffffff; white-space: nowrap; }
-    .hud-logo-title span { color: var(--sign-yellow); }
+    .hud-logo-title span { color: #fde047; }
     .hud-company { font-size: 0.65rem; font-weight: 800; color: #d1fae5; max-width: 135px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
     .medal-badge {
@@ -345,8 +346,8 @@
     .hud-stats { display: flex; align-items: stretch; gap: 6px; min-width: 0; flex-wrap: nowrap; overflow: hidden; }
 
     .dash-module {
-      background: #14171c;
-      border: 1.5px solid #3a404b;
+      background: rgba(13, 56, 35, 0.72);
+      border: 1.5px solid rgba(167, 243, 208, 0.28);
       border-radius: 10px;
       padding: 3px 8px;
       display: flex;
@@ -354,28 +355,28 @@
       gap: 6px;
       font-size: 0.74rem;
       font-weight: 800;
-      color: #e5e7eb;
+      color: #f0fdf4;
       min-height: 38px;
       flex-shrink: 0;
     }
-    .dash-label { font-size: 0.57rem; text-transform: uppercase; letter-spacing: 0.5px; color: #9ca3af; font-weight: 900; display: block; line-height: 1.1; }
+    .dash-label { font-size: 0.57rem; text-transform: uppercase; letter-spacing: 0.5px; color: #bbf7d0; font-weight: 900; display: block; line-height: 1.1; }
     .dash-value { font-size: 0.8rem; font-weight: 900; color: #ffffff; line-height: 1.15; white-space: nowrap; }
     .gauge { width: 38px; height: 22px; flex-shrink: 0; display: block; }
-    .gauge-track { fill: none; stroke: #3a404b; stroke-width: 6; stroke-linecap: round; }
+    .gauge-track { fill: none; stroke: rgba(255, 255, 255, 0.22); stroke-width: 6; stroke-linecap: round; }
     .gauge-fill { fill: none; stroke-width: 6; stroke-linecap: round; transition: stroke-dasharray 0.25s ease, stroke 0.25s ease; }
 
     .dash-money .dash-value {
       font-family: 'Courier New', ui-monospace, monospace;
-      color: #86efac;
+      color: #fde68a;
       font-size: 0.92rem;
       letter-spacing: 0.4px;
     }
-    .dash-clock.late .dash-value { color: #fca5a5; }
-    .dash-clock.ok .dash-value { color: #86efac; }
+    .dash-clock.late .dash-value { color: #fecaca; }
+    .dash-clock.ok .dash-value { color: #bbf7d0; }
 
     .rep-stars { position: relative; display: inline-block; font-size: 0.88rem; letter-spacing: 1px; line-height: 1; white-space: nowrap; }
-    .rep-stars-bg { color: #4b5563; }
-    .rep-stars-fg { position: absolute; left: 0; top: 0; overflow: hidden; color: #facc15; white-space: nowrap; }
+    .rep-stars-bg { color: rgba(255, 255, 255, 0.28); }
+    .rep-stars-fg { position: absolute; left: 0; top: 0; overflow: hidden; color: #fde047; white-space: nowrap; }
 
     .streak-badge {
       background: linear-gradient(135deg, #fde68a, #f59e0b);
@@ -392,7 +393,7 @@
       flex-shrink: 0;
     }
 
-    .bar-track { width: 100%; height: 6px; background: #ddd6c5; border-radius: 999px; overflow: hidden; }
+    .bar-track { width: 100%; height: 6px; background: #dfd5c0; border-radius: 999px; overflow: hidden; }
     .bar-fill { height: 100%; border-radius: 999px; transition: width 0.2s ease, background-color 0.25s ease; }
     .bar-fuel { background: #f59e0b; }
     .bar-fuel.low { background: #dc2626; }
@@ -420,8 +421,8 @@
     .sync-status.cloud { background: #e0f2fe; color: #0369a1; border-color: #7dd3fc; }
 
     .btn-hud-icon {
-      background: #3a404b;
-      border: 1.5px solid #555d6b;
+      background: rgba(255, 253, 248, 0.16);
+      border: 1.5px solid rgba(255, 253, 248, 0.34);
       color: #ffffff;
       font-size: 0.86rem;
       font-weight: 800;
@@ -435,8 +436,8 @@
       gap: 5px;
       white-space: nowrap;
     }
-    .btn-hud-icon:hover { background: #4b5260; }
-    .btn-hud-icon.fs-active { background: var(--sign-green); border-color: #4ade80; color: #ffffff; }
+    .btn-hud-icon:hover { background: rgba(255, 253, 248, 0.28); }
+    .btn-hud-icon.fs-active { background: var(--sign-yellow); border-color: #fef08a; color: #1b2821; }
     .btn-hud-label { font-size: 0.76rem; font-weight: 800; }
 
     /* =========================================================================
@@ -456,10 +457,10 @@
     }
 
     /* =========================================================================
-       MAPA DO BRASIL + CONTROLES FLUTUANTES LIMPOS
+       MAPA DO BRASIL + CONTROLES FLUTUANTES LIMPOS (TEMA PERGAMINHO)
        ========================================================================= */
     .map-card {
-      background: var(--bg-card);
+      background: var(--bg-panel);
       border: 2px solid var(--border);
       border-radius: var(--radius-lg);
       box-shadow: var(--shadow-sm);
@@ -486,30 +487,21 @@
     }
     .map-wrap.dragging { cursor: grabbing; }
 
+    /* Camadas de região totalmente limpas (sem polígonos tracejados cortando o mapa) */
     .region-overlay {
-      transition: fill 0.18s ease, stroke 0.18s ease, stroke-opacity 0.18s ease;
+      transition: fill 0.18s ease;
+      stroke: none;
     }
     .region-overlay.unlocked {
       fill: transparent;
-      stroke: rgba(255, 255, 255, 0.28);
-      stroke-width: 1.5;
-    }
-    .region-overlay.unlocked:hover {
-      fill: rgba(255, 255, 255, 0.08);
-      stroke: rgba(254, 240, 138, 0.85);
-      stroke-width: 2.6;
+      pointer-events: none;
     }
     .region-overlay.locked {
-      fill: rgba(139, 115, 85, 0.35);
-      stroke: rgba(120, 92, 58, 0.72);
-      stroke-width: 1.8;
-      stroke-dasharray: 6 4;
-      filter: sepia(0.3);
+      fill: rgba(139, 115, 85, 0.24);
       cursor: pointer;
     }
     .region-overlay.locked:hover {
-      fill: rgba(139, 115, 85, 0.26);
-      stroke: rgba(254, 240, 138, 0.9);
+      fill: rgba(139, 115, 85, 0.16);
     }
 
     .map-float-controls {
@@ -519,12 +511,12 @@
       z-index: 20;
       display: flex;
       flex-direction: column;
-      gap: 6px;
-      background: rgba(255, 253, 248, 0.94);
+      gap: 5px;
+      background: var(--bg-card);
       border: 1.5px solid var(--border-strong);
       border-radius: 13px;
       padding: 5px;
-      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.16);
+      box-shadow: 0 4px 12px rgba(27, 45, 34, 0.14);
     }
     .map-ctrl-group {
       display: flex;
@@ -536,17 +528,60 @@
       width: 38px;
       height: 36px;
       border-radius: 9px;
-      background: #ffffff;
+      background: var(--bg-panel);
       border: 1.5px solid var(--border);
       font-weight: 900;
       font-size: 0.96rem;
-      color: var(--text-main);
+      color: var(--sign-green-dark);
       display: inline-flex;
       align-items: center;
       justify-content: center;
       line-height: 1;
     }
     .map-ctrl-btn:hover { background: var(--bg-soft); border-color: var(--sign-green); }
+    .map-ctrl-btn.active { background: var(--sign-green); border-color: var(--sign-green-dark); color: #ffffff; }
+
+    .map-legend-popover {
+      position: absolute;
+      top: 10px;
+      right: 64px;
+      z-index: 24;
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-strong);
+      border-radius: 13px;
+      padding: 9px 11px;
+      box-shadow: 0 6px 18px rgba(27, 45, 34, 0.16);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 196px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+    .map-legend-pop-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      color: var(--sign-green-dark);
+      font-size: 0.74rem;
+      font-weight: 900;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 4px;
+    }
+    .map-legend-pop-close {
+      background: var(--bg-soft);
+      color: var(--text-main);
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
 
     .map-gps-float {
       position: absolute;
@@ -704,23 +739,23 @@
     }
     .sign-header .btn-secondary { background: rgba(255,255,255,0.94); border-color: #ffffff; color: var(--sign-green-dark); }
 
-    /* FAIXA DE INSPEÇÃO DE RODOVIA / CIDADE NO MAPA */
+    /* FAIXA DE INSPEÇÃO DE RODOVIA / CIDADE NO MAPA (PERGAMINHO CLARO) */
     #road-hover-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
       flex-wrap: wrap;
       gap: 6px;
-      padding: 6px 10px;
-      background: #143d27;
-      color: #ffffff;
-      border-bottom: 2px solid #0b6b3a;
-      font-size: 0.75rem;
+      padding: 5px 10px;
+      background: #f2ecdc;
+      color: var(--text-main);
+      border-bottom: 1.5px solid var(--border);
+      font-size: 0.74rem;
       font-weight: 800;
-      min-height: 34px;
+      min-height: 32px;
     }
     .road-hover-left { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
-    .road-hover-meta { color: #fde68a; font-size: 0.72rem; font-weight: 800; }
+    .road-hover-meta { color: var(--sign-green-dark); font-size: 0.72rem; font-weight: 800; }
 
     /* CLIMA LEVE SOBRE O MAPA (ZERO IMPACTO / NÃO BLOQUEIA CLIQUES) */
     #layer-weather { pointer-events: none; }
@@ -757,7 +792,7 @@
       50% { transform: translateX(10px); opacity: 0.44; }
     }
 
-    /* RÁDIO PX FLUTUANTE NO CANTO INFERIOR DO MAPA (AUTO-RECOLHE) */
+    /* RÁDIO PX FLUTUANTE NO CANTO INFERIOR DO MAPA (TEMA PERGAMINHO) */
     #radio-px-floating {
       position: absolute;
       left: 10px;
@@ -771,24 +806,24 @@
     }
     .radio-px-card {
       pointer-events: auto;
-      background: rgba(30, 36, 43, 0.95);
-      color: #f8fafc;
-      border: 2px solid #475569;
-      border-left: 5px solid var(--sign-yellow);
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1.5px solid var(--border-strong);
+      border-left: 5px solid var(--sign-green);
       border-radius: 14px;
       padding: 8px 10px;
       display: flex;
       align-items: center;
       gap: 9px;
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+      box-shadow: 0 6px 18px rgba(27, 45, 34, 0.18);
       max-width: 100%;
     }
     .radio-avatar {
       width: 44px;
       height: 44px;
       border-radius: 50%;
-      background: #0f172a;
-      border: 2px solid var(--sign-yellow);
+      background: var(--bg-soft);
+      border: 2px solid var(--sign-green);
       flex-shrink: 0;
       display: flex;
       align-items: center;
@@ -810,13 +845,13 @@
       gap: 6px;
       margin-bottom: 2px;
     }
-    .radio-speaker { font-size: 0.74rem; font-weight: 900; color: #fde68a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .radio-speaker { font-size: 0.74rem; font-weight: 900; color: var(--sign-green-dark); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .radio-badge {
       font-size: 0.58rem;
       font-weight: 900;
-      background: #0b6b3a;
-      color: #dcfce7;
-      border: 1px solid #4ade80;
+      background: var(--yellow-soft);
+      color: var(--yellow-dark);
+      border: 1px solid var(--sign-yellow);
       border-radius: 999px;
       padding: 1px 6px;
       letter-spacing: 0.4px;
@@ -824,8 +859,8 @@
       flex-shrink: 0;
     }
     .radio-close {
-      background: rgba(255, 255, 255, 0.14);
-      color: #f8fafc;
+      background: var(--bg-soft);
+      color: var(--text-main);
       width: 26px;
       height: 26px;
       border-radius: 999px;
@@ -837,24 +872,24 @@
       justify-content: center;
       margin-left: 2px;
     }
-    .radio-close:hover { background: rgba(255, 255, 255, 0.28); }
-    .radio-msg { font-size: 0.76rem; font-weight: 700; color: #f1f5f9; line-height: 1.3; }
+    .radio-close:hover { background: var(--border); }
+    .radio-msg { font-size: 0.76rem; font-weight: 700; color: var(--text-main); line-height: 1.3; }
     .radio-reopen-btn {
       pointer-events: auto;
       width: 44px;
       height: 44px;
       border-radius: 999px;
-      background: #1e242b;
-      color: #fde68a;
-      border: 2px solid var(--sign-yellow);
+      background: var(--bg-card);
+      color: var(--sign-green-dark);
+      border: 2px solid var(--border-strong);
       font-size: 1.15rem;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.26);
+      box-shadow: 0 4px 12px rgba(27, 45, 34, 0.16);
       display: inline-flex;
       align-items: center;
       justify-content: center;
       position: relative;
     }
-    .radio-reopen-btn:hover { background: #2d3748; }
+    .radio-reopen-btn:hover { background: var(--bg-soft); border-color: var(--sign-green); }
     .radio-reopen-dot {
       position: absolute;
       top: 4px;
@@ -862,8 +897,8 @@
       width: 9px;
       height: 9px;
       border-radius: 999px;
-      background: #22c55e;
-      border: 1.5px solid #1e242b;
+      background: var(--sign-green);
+      border: 1.5px solid var(--bg-card);
     }
 
     /* SELETOR DE RITMO DE DIREÇÃO */
@@ -943,7 +978,7 @@
        PAINEL LATERAL (3 ABAS + FAIXA PRÓXIMO PASSO + RODAPÉ FIXO)
        ========================================================================= */
     .side-panel {
-      background: var(--bg-card);
+      background: var(--bg-panel);
       border: 2px solid var(--border);
       border-radius: var(--radius-lg);
       box-shadow: var(--shadow-sm);
@@ -989,12 +1024,12 @@
       gap: 6px;
     }
     .side-tab:hover { background: rgba(255,255,255,0.65); }
-    .side-tab.active { background: var(--sign-green); color: #ffffff; box-shadow: 0 2px 6px rgba(11,107,58,0.28); }
+    .side-tab.active { background: var(--sign-green); color: #ffffff; box-shadow: 0 2px 6px rgba(27,107,69,0.24); }
 
     .next-step-bar {
-      background: #e0f2fe;
-      color: #075985;
-      border: 1.5px solid #7dd3fc;
+      background: #e8f4ee;
+      color: var(--sign-green-dark);
+      border: 1.5px solid #a7d7be;
       border-radius: 11px;
       padding: 7px 10px;
       font-size: 0.78rem;
@@ -1012,8 +1047,34 @@
     .next-step-bar.travel {
       background: #fef3c7;
       color: #78350f;
-      border-color: #f59e0b;
+      border-color: #e0a82e;
     }
+
+    .service-compact {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border);
+      border-radius: 11px;
+      padding: 7px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+    .service-compact-btn {
+      background: var(--bg-soft);
+      color: var(--sign-green-dark);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 3px 8px;
+      font-size: 0.71rem;
+      font-weight: 800;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .service-compact-btn:hover { background: var(--border); }
 
     .side-scroll {
       flex: 1;
@@ -1031,7 +1092,7 @@
     .side-footer {
       flex-shrink: 0;
       padding: 8px 10px;
-      background: #faf7ef;
+      background: #f2ecdc;
       border-top: 1.5px solid var(--border);
       display: flex;
       gap: 7px;
@@ -1544,7 +1605,7 @@
       }
       body.drawer-collapsed .drawer-toggle-bar {
         border-bottom: none;
-        background: #1f2329;
+        background: var(--sign-green);
         color: #ffffff;
       }
       .drawer-pill-handle {
@@ -1765,6 +1826,19 @@
           <div class="map-ctrl-divider"></div>
           <button class="map-ctrl-btn" id="btn-zoom-center" type="button" title="Centralizar no caminhão" aria-label="Centralizar no caminhão">◎</button>
           <button class="map-ctrl-btn" id="btn-zoom-brasil" type="button" title="Ver Brasil inteiro" aria-label="Ver Brasil inteiro">🇧🇷</button>
+          <div class="map-ctrl-divider"></div>
+          <button class="map-ctrl-btn" id="btn-map-legend" type="button" title="Legenda das estradas" aria-label="Legenda das estradas" aria-expanded="false">ⓘ</button>
+        </div>
+
+        <div id="map-legend-popover" class="map-legend-popover hidden" role="dialog" aria-label="Legenda das estradas">
+          <div class="map-legend-pop-head">
+            <span>🛣️ Tipos de Estrada</span>
+            <button type="button" class="map-legend-pop-close" onclick="toggleMapLegend(false)" aria-label="Fechar legenda">✕</button>
+          </div>
+          <div class="legend-item"><span class="legend-swatch sw-pedagio"></span><span>Pedagiada / Duplicada</span></div>
+          <div class="legend-item"><span class="legend-swatch sw-gratuita"></span><span>Rodovia Gratuita</span></div>
+          <div class="legend-item"><span class="legend-swatch sw-terra"></span><span>Estrada de Terra</span></div>
+          <div class="legend-item"><span class="legend-swatch sw-balsa"></span><span>Balsa Fluvial (Norte)</span></div>
         </div>
 
         <svg id="map-svg" viewBox="140 0 980 675" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Mapa atlas ilustrado do Brasil com 5 regiões e 22 cidades">
@@ -1790,9 +1864,10 @@
           <g id="layer-active-route"></g>
           <g id="layer-gps-alerts"></g>
           <g id="layer-particles" style="pointer-events:none;"></g>
+          <g id="layer-dest-preview" style="pointer-events:none;"></g>
           <g id="layer-cities"></g>
           <g id="layer-locks"></g>
-          <g id="layer-vehicle" transform="translate(686, 480) scale(0.84)" style="pointer-events:none;"></g>
+          <g id="layer-vehicle" transform="translate(697, 471) scale(0.52)" style="pointer-events:none;"></g>
           <g id="layer-cargo-badge" style="pointer-events:none;"></g>
           <g id="layer-weather"></g>
         </svg>
@@ -1800,13 +1875,6 @@
         <div id="map-tooltip" class="hidden"></div>
         <div id="map-toast-layer"></div>
         <div id="radio-px-floating"></div>
-      </div>
-
-      <div class="map-legend">
-        <div class="legend-item"><span class="legend-swatch sw-pedagio"></span><span>Pedagiada / Duplicada</span></div>
-        <div class="legend-item"><span class="legend-swatch sw-gratuita"></span><span>Rodovia Gratuita</span></div>
-        <div class="legend-item"><span class="legend-swatch sw-terra"></span><span>Estrada de Terra</span></div>
-        <div class="legend-item"><span class="legend-swatch sw-balsa"></span><span>Balsa Fluvial (Norte)</span></div>
       </div>
     </section>
 
@@ -2583,6 +2651,9 @@
       radioTimer: null,
       mobileDrawerOpen: true,
       focusMode: false,
+      legendOpen: false,
+      serviceExpanded: false,
+      previewDestCity: null,
       trip: {
         legIndex: 0, elapsedHours: 0, cargoIntegrity: 100,
         spentFuel: 0, spentTolls: 0, spentOther: 0, debt: 0, isAnimating: false,
@@ -2947,7 +3018,7 @@
       let dragging = false, sx = 0, sy = 0, startVB = null;
 
       function isOverlayTarget(target) {
-        return Boolean(target && target.closest && target.closest('.map-float-controls, #radio-px-floating, .map-gps-float'));
+        return Boolean(target && target.closest && target.closest('.map-float-controls, #map-legend-popover, #radio-px-floating, .map-gps-float'));
       }
       function onDown(clientX, clientY) {
         dragging = true; sx = clientX; sy = clientY;
@@ -3559,6 +3630,7 @@
     function chooseFreight(id) {
       const f = Game.offers.find(o => o.id === id);
       if (!f || getOfferLockReason(f)) return;
+      Game.previewDestCity = null;
       Game.activeFreight = f;
       Game.plannedLegs = [];
       Game.trip = {
@@ -4182,7 +4254,7 @@
         const flipX = goingLeft ? -1 : 1;
         vehLayer.setAttribute(
           'transform',
-          `translate(${pt.x.toFixed(1)}, ${pt.y.toFixed(1)}) rotate(${displayRot.toFixed(1)}) scale(${(flipX * 0.84).toFixed(2)}, 0.84)`
+          `translate(${pt.x.toFixed(1)}, ${pt.y.toFixed(1)}) rotate(${displayRot.toFixed(1)}) scale(${(flipX * 0.52).toFixed(2)}, 0.52)`
         );
         updateVehicleCargoBadge(pt.x, pt.y, true);
 
@@ -4427,6 +4499,8 @@
       Game.plannedLegs = [];
       Game.lastReceipt = null;
       Game.activeWeather = null;
+      Game.previewDestCity = null;
+      Game.serviceExpanded = false;
       Game.phase = 'freight';
       Game.sideTab = 'estrada';
       rollRoadAlerts();
@@ -4465,6 +4539,58 @@
       `;
     }
 
+    // Deslocamento inteligente das 22 etiquetas para impedir qualquer sobreposição (especialmente no Sudeste)
+    const CITY_LABEL_POS = {
+      sp:       { dx: -6, dy: -7, anchor: 'end' },
+      santos:   { dx: 6,  dy: 8,  anchor: 'start' },
+      ribeirao: { dx: -6, dy: 0,  anchor: 'end' },
+      rj:       { dx: 6,  dy: 7,  anchor: 'start' },
+      bh:       { dx: 0,  dy: -8, anchor: 'middle' },
+      vitoria:  { dx: 6,  dy: 1,  anchor: 'start' },
+      curitiba: { dx: -6, dy: 1,  anchor: 'end' },
+      floripa:  { dx: 6,  dy: 1,  anchor: 'start' },
+      poa:      { dx: 6,  dy: 2,  anchor: 'start' },
+      foz:      { dx: -6, dy: 1,  anchor: 'end' },
+      brasilia: { dx: 6,  dy: -4, anchor: 'start' },
+      goiania:  { dx: -6, dy: 2,  anchor: 'end' },
+      cgrande:  { dx: -6, dy: 1,  anchor: 'end' },
+      cuiaba:   { dx: -6, dy: 1,  anchor: 'end' },
+      salvador: { dx: 6,  dy: 1,  anchor: 'start' },
+      recife:   { dx: 6,  dy: 3,  anchor: 'start' },
+      jp:       { dx: 6,  dy: -3, anchor: 'start' },
+      fortaleza:{ dx: 6,  dy: -4, anchor: 'start' },
+      saoluis:  { dx: 0,  dy: -8, anchor: 'middle' },
+      palmas:   { dx: -6, dy: 1,  anchor: 'end' },
+      belem:    { dx: -6, dy: -4, anchor: 'end' },
+      manaus:   { dx: 0,  dy: -8, anchor: 'middle' }
+    };
+
+    function toggleMapLegend(force) {
+      Game.legendOpen = typeof force === 'boolean' ? force : !Game.legendOpen;
+      const pop = document.getElementById('map-legend-popover');
+      const btn = document.getElementById('btn-map-legend');
+      if (pop) pop.classList.toggle('hidden', !Game.legendOpen);
+      if (btn) {
+        btn.classList.toggle('active', Game.legendOpen);
+        btn.setAttribute('aria-expanded', Game.legendOpen ? 'true' : 'false');
+      }
+      if (typeof force !== 'boolean') SoundEngine.playClick();
+    }
+
+    function setPreviewDestination(cityId) {
+      Game.previewDestCity = cityId && CITIES[cityId] ? cityId : null;
+      const layer = document.getElementById('layer-dest-preview');
+      if (!layer) return;
+      layer.innerHTML = '';
+      if (!Game.previewDestCity) return;
+      const city = CITIES[Game.previewDestCity];
+      if (!city || !isCityUnlocked(city.id)) return;
+      layer.innerHTML = `
+        <circle cx="${city.x}" cy="${city.y}" r="11" fill="none" stroke="#e0a82e" stroke-width="2.2" class="city-pulse"/>
+        <circle cx="${city.x}" cy="${city.y}" r="7.5" fill="rgba(224, 168, 46, 0.24)" stroke="#1b6b45" stroke-width="1.4"/>
+      `;
+    }
+
     function renderRegionsLayer() {
       const layer = document.getElementById('layer-regions');
       const locksLayer = document.getElementById('layer-locks');
@@ -4473,41 +4599,34 @@
 
       for (const r of Object.values(REGIONS)) {
         const unlocked = isRegionUnlocked(r.id);
-        const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-        p.setAttribute('d', r.polygon);
-        p.setAttribute('stroke-linejoin', 'round');
-        p.setAttribute('class', 'region-overlay ' + (unlocked ? 'unlocked' : 'locked'));
         if (!unlocked) {
+          const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+          p.setAttribute('d', r.polygon);
+          p.setAttribute('class', 'region-overlay locked');
           p.addEventListener('click', () => switchSideTab('brasil'));
-        }
-        layer.appendChild(p);
+          layer.appendChild(p);
 
-        if (!unlocked) {
           const lg = document.createElementNS('http://www.w3.org/2000/svg', 'g');
           lg.classList.add('lock-marker');
           lg.addEventListener('click', () => switchSideTab('brasil'));
 
           const rx = r.lockPos.x, ry = r.lockPos.y;
+          const label = `🔒 ${r.name} • ${fmtMoney(r.cost)} • ${r.minRep.toFixed(1).replace('.', ',')}★`;
+          const pillW = Math.max(82, label.length * 3.55 + 10);
+
           const box = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
-          box.setAttribute('x', rx - 56); box.setAttribute('y', ry - 17);
-          box.setAttribute('width', '112'); box.setAttribute('height', '34'); box.setAttribute('rx', '10');
-          box.setAttribute('fill', '#fffdf8'); box.setAttribute('fill-opacity', '0.94');
-          box.setAttribute('stroke', '#785c3a'); box.setAttribute('stroke-width', '1.8');
+          box.setAttribute('x', (rx - pillW / 2).toFixed(1)); box.setAttribute('y', (ry - 7).toFixed(1));
+          box.setAttribute('width', pillW.toFixed(1)); box.setAttribute('height', '14'); box.setAttribute('rx', '7');
+          box.setAttribute('fill', '#fffdf8'); box.setAttribute('fill-opacity', '0.92');
+          box.setAttribute('stroke', '#c8ba9e'); box.setAttribute('stroke-width', '0.9');
           lg.appendChild(box);
 
           const t1 = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-          t1.setAttribute('x', rx); t1.setAttribute('y', ry - 2);
-          t1.setAttribute('text-anchor', 'middle'); t1.setAttribute('font-size', '10.2');
-          t1.setAttribute('font-weight', '900'); t1.setAttribute('fill', '#1f2937');
-          t1.textContent = `🔒 ${r.name}`;
+          t1.setAttribute('x', rx); t1.setAttribute('y', (ry + 2.2).toFixed(1));
+          t1.setAttribute('text-anchor', 'middle'); t1.setAttribute('font-size', '5.8');
+          t1.setAttribute('font-weight', '800'); t1.setAttribute('fill', '#5c462c');
+          t1.textContent = label;
           lg.appendChild(t1);
-
-          const t2 = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-          t2.setAttribute('x', rx); t2.setAttribute('y', ry + 11);
-          t2.setAttribute('text-anchor', 'middle'); t2.setAttribute('font-size', '8.6');
-          t2.setAttribute('font-weight', '800'); t2.setAttribute('fill', '#b45309');
-          t2.textContent = `${fmtMoney(r.cost)} • ${fmtRep(r.minRep)}`;
-          lg.appendChild(t2);
 
           locksLayer.appendChild(lg);
         }
@@ -4568,98 +4687,94 @@
 
         const hit = document.createElementNS('http://www.w3.org/2000/svg', 'path');
         hit.setAttribute('d', d); hit.setAttribute('fill', 'none');
-        hit.setAttribute('stroke', 'transparent'); hit.setAttribute('stroke-width', '16');
+        hit.setAttribute('stroke', 'transparent'); hit.setAttribute('stroke-width', '13');
         g.appendChild(hit);
 
         if (isClickable) {
           const ring = document.createElementNS('http://www.w3.org/2000/svg', 'path');
           ring.setAttribute('d', d); ring.setAttribute('fill', 'none');
-          ring.setAttribute('stroke', '#38bdf8'); ring.setAttribute('stroke-width', '11');
+          ring.setAttribute('stroke', '#38bdf8'); ring.setAttribute('stroke-width', '7');
           ring.setAttribute('stroke-linecap', 'round'); ring.setAttribute('opacity', '0.32');
           ring.classList.add('road-hover-ring');
           g.appendChild(ring);
         }
 
         if (road.type === 'pedagio') {
-          // Rodovia pedagiada/duplicada: borda escura + pista grafite + faixa amarela tracejada
           const casing = document.createElementNS('http://www.w3.org/2000/svg', 'path');
           casing.setAttribute('d', d); casing.setAttribute('fill', 'none');
-          casing.setAttribute('stroke', '#111827'); casing.setAttribute('stroke-width', '6.6');
+          casing.setAttribute('stroke', '#111827'); casing.setAttribute('stroke-width', '3.8');
           casing.setAttribute('stroke-linecap', 'round');
           g.appendChild(casing);
 
           const base = document.createElementNS('http://www.w3.org/2000/svg', 'path');
           base.setAttribute('d', d); base.setAttribute('fill', 'none');
-          base.setAttribute('stroke', '#374151'); base.setAttribute('stroke-width', '4.8');
+          base.setAttribute('stroke', '#374151'); base.setAttribute('stroke-width', '2.7');
           base.setAttribute('stroke-linecap', 'round');
           g.appendChild(base);
 
           const center = document.createElementNS('http://www.w3.org/2000/svg', 'path');
           center.setAttribute('d', d); center.setAttribute('fill', 'none');
-          center.setAttribute('stroke', '#f7c600'); center.setAttribute('stroke-width', '1.4');
-          center.setAttribute('stroke-dasharray', '6 5');
+          center.setAttribute('stroke', '#f7c600'); center.setAttribute('stroke-width', '0.85');
+          center.setAttribute('stroke-dasharray', '4 3.5');
           g.appendChild(center);
         } else if (road.type === 'gratuita') {
-          // Rodovia gratuita: borda escura sutil + asfalto cinza claro
           const casing = document.createElementNS('http://www.w3.org/2000/svg', 'path');
           casing.setAttribute('d', d); casing.setAttribute('fill', 'none');
-          casing.setAttribute('stroke', '#1f2937'); casing.setAttribute('stroke-width', '5.4');
+          casing.setAttribute('stroke', '#1f2937'); casing.setAttribute('stroke-width', '3.0');
           casing.setAttribute('stroke-linecap', 'round'); casing.setAttribute('opacity', '0.78');
           g.appendChild(casing);
 
           const base = document.createElementNS('http://www.w3.org/2000/svg', 'path');
           base.setAttribute('d', d); base.setAttribute('fill', 'none');
-          base.setAttribute('stroke', '#cbd5e1'); base.setAttribute('stroke-width', '3.4');
+          base.setAttribute('stroke', '#cbd5e1'); base.setAttribute('stroke-width', '1.9');
           base.setAttribute('stroke-linecap', 'round');
           g.appendChild(base);
         } else if (road.type === 'balsa') {
-          // Travessia fluvial / balsa: linha azul pontilhada com contorno claro
           const casing = document.createElementNS('http://www.w3.org/2000/svg', 'path');
           casing.setAttribute('d', d); casing.setAttribute('fill', 'none');
-          casing.setAttribute('stroke', '#ffffff'); casing.setAttribute('stroke-width', '5.8');
-          casing.setAttribute('stroke-dasharray', '4 6'); casing.setAttribute('stroke-linecap', 'round');
-          casing.setAttribute('opacity', '0.75');
+          casing.setAttribute('stroke', '#ffffff'); casing.setAttribute('stroke-width', '3.2');
+          casing.setAttribute('stroke-dasharray', '3 4'); casing.setAttribute('stroke-linecap', 'round');
+          casing.setAttribute('opacity', '0.78');
           g.appendChild(casing);
 
           const base = document.createElementNS('http://www.w3.org/2000/svg', 'path');
           base.setAttribute('d', d); base.setAttribute('fill', 'none');
-          base.setAttribute('stroke', '#0284c7'); base.setAttribute('stroke-width', '3.8');
-          base.setAttribute('stroke-dasharray', '4 6'); base.setAttribute('stroke-linecap', 'round');
+          base.setAttribute('stroke', '#0284c7'); base.setAttribute('stroke-width', '2.1');
+          base.setAttribute('stroke-dasharray', '3 4'); base.setAttribute('stroke-linecap', 'round');
           g.appendChild(base);
 
           if (shieldsLayer) {
             const fg = document.createElementNS('http://www.w3.org/2000/svg', 'g');
-            fg.innerHTML = `<circle cx="${mid.x.toFixed(1)}" cy="${mid.y.toFixed(1)}" r="8.5" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5"/>
-              <text x="${mid.x.toFixed(1)}" y="${(mid.y + 3.4).toFixed(1)}" text-anchor="middle" font-size="9.5">⛴️</text>`;
+            fg.innerHTML = `<circle cx="${mid.x.toFixed(1)}" cy="${mid.y.toFixed(1)}" r="5.5" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+              <text x="${mid.x.toFixed(1)}" y="${(mid.y + 2.3).toFixed(1)}" text-anchor="middle" font-size="6.2">⛴️</text>`;
             shieldsLayer.appendChild(fg);
           }
         } else {
-          // Estrada de terra: borda escura terrosa + centro ocre tracejado
           const under = document.createElementNS('http://www.w3.org/2000/svg', 'path');
           under.setAttribute('d', d); under.setAttribute('fill', 'none');
-          under.setAttribute('stroke', '#6b3410'); under.setAttribute('stroke-width', '5.2');
+          under.setAttribute('stroke', '#6b3410'); under.setAttribute('stroke-width', '3.0');
           under.setAttribute('stroke-linecap', 'round'); under.setAttribute('opacity', '0.9');
           g.appendChild(under);
 
           const tex = document.createElementNS('http://www.w3.org/2000/svg', 'path');
           tex.setAttribute('d', d); tex.setAttribute('fill', 'none');
-          tex.setAttribute('stroke', '#e5b884'); tex.setAttribute('stroke-width', '2.5');
-          tex.setAttribute('stroke-dasharray', '5 5'); tex.setAttribute('stroke-linecap', 'round');
+          tex.setAttribute('stroke', '#e5b884'); tex.setAttribute('stroke-width', '1.4');
+          tex.setAttribute('stroke-dasharray', '3.5 3.5'); tex.setAttribute('stroke-linecap', 'round');
           g.appendChild(tex);
         }
 
         roadsLayer.appendChild(g);
 
-        // Escudos compactos de BR nas rodovias emblemáticas
+        // Escudos miniaturizados de BR nas rodovias emblemáticas
         if (shieldsLayer && road.shield && road.br && road.br.startsWith('BR-') && !(Game.state.upgrades.gps && Game.roadAlerts[road.id])) {
           const num = road.br.replace('BR-', '');
           const sg = document.createElementNS('http://www.w3.org/2000/svg', 'g');
           sg.setAttribute('transform', `translate(${mid.x.toFixed(1)}, ${mid.y.toFixed(1)})`);
           sg.innerHTML = `
-            <rect x="-11" y="-8" width="22" height="15.5" rx="3.5" fill="#ffffff" stroke="#111827" stroke-width="1.3"/>
-            <line x1="-10" y1="-2.2" x2="10" y2="-2.2" stroke="#111827" stroke-width="0.9"/>
-            <text x="0" y="-3.3" text-anchor="middle" font-size="4.8" font-weight="900" fill="#111827">BR</text>
-            <text x="0" y="5.1" text-anchor="middle" font-size="7.1" font-weight="900" fill="#111827">${num}</text>
+            <rect x="-7" y="-5.2" width="14" height="10.4" rx="2.3" fill="#fffdf8" stroke="#1b2821" stroke-width="0.9"/>
+            <line x1="-6.4" y1="-1.3" x2="6.4" y2="-1.3" stroke="#1b2821" stroke-width="0.6"/>
+            <text x="0" y="-2.1" text-anchor="middle" font-size="3.2" font-weight="900" fill="#1b2821">BR</text>
+            <text x="0" y="3.5" text-anchor="middle" font-size="4.8" font-weight="900" fill="#1b2821">${num}</text>
           `;
           shieldsLayer.appendChild(sg);
         }
@@ -4669,8 +4784,8 @@
           const ag = document.createElementNS('http://www.w3.org/2000/svg', 'g');
           ag.setAttribute('transform', `translate(${mid.x.toFixed(1)}, ${mid.y.toFixed(1)})`);
           ag.innerHTML = `
-            <rect x="-8" y="-8" width="16" height="16" rx="2.5" transform="rotate(45)" fill="#f7c600" stroke="#111827" stroke-width="1.4"/>
-            <text x="0" y="3.5" text-anchor="middle" font-size="9.5">${meta.icon}</text>
+            <rect x="-5.2" y="-5.2" width="10.4" height="10.4" rx="1.8" transform="rotate(45)" fill="#f7c600" stroke="#1b2821" stroke-width="1"/>
+            <text x="0" y="2.3" text-anchor="middle" font-size="6.4">${meta.icon}</text>
           `;
           alertsLayer.appendChild(ag);
         }
@@ -4681,13 +4796,13 @@
         const d = buildRoadPathD(road, road.b === leg.from);
         const glow = document.createElementNS('http://www.w3.org/2000/svg', 'path');
         glow.setAttribute('d', d); glow.setAttribute('fill', 'none');
-        glow.setAttribute('stroke', '#facc15'); glow.setAttribute('stroke-width', '8.5');
-        glow.setAttribute('stroke-linecap', 'round'); glow.setAttribute('opacity', '0.68');
+        glow.setAttribute('stroke', '#facc15'); glow.setAttribute('stroke-width', '5.4');
+        glow.setAttribute('stroke-linecap', 'round'); glow.setAttribute('opacity', '0.72');
         activeLayer.appendChild(glow);
 
         const anim = document.createElementNS('http://www.w3.org/2000/svg', 'path');
         anim.setAttribute('d', d); anim.setAttribute('fill', 'none');
-        anim.setAttribute('stroke', '#ea580c'); anim.setAttribute('stroke-width', '3.8');
+        anim.setAttribute('stroke', '#ea580c'); anim.setAttribute('stroke-width', '2.4');
         anim.setAttribute('stroke-linecap', 'round'); anim.classList.add('route-animated');
         activeLayer.appendChild(anim);
       }
@@ -4722,45 +4837,49 @@
         if (isDest || isReachable) {
           const pulse = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
           pulse.setAttribute('cx', city.x); pulse.setAttribute('cy', city.y);
-          pulse.setAttribute('r', isDest ? '12.5' : '10.5'); pulse.setAttribute('fill', 'none');
-          pulse.setAttribute('stroke', isDest ? '#dc2626' : '#0284c7'); pulse.setAttribute('stroke-width', '2.4');
+          pulse.setAttribute('r', isDest ? '8' : '6.8'); pulse.setAttribute('fill', 'none');
+          pulse.setAttribute('stroke', isDest ? '#dc2626' : '#0284c7'); pulse.setAttribute('stroke-width', '1.6');
           pulse.classList.add('city-pulse');
           g.appendChild(pulse);
         }
 
         const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
         c.setAttribute('cx', city.x); c.setAttribute('cy', city.y);
-        c.setAttribute('r', isCurrent || isDest ? '7.5' : '6');
-        c.setAttribute('fill', isDest ? '#dc2626' : (isCurrent ? '#0b6b3a' : (visited.includes(city.id) ? '#f59e0b' : '#ffffff')));
-        c.setAttribute('stroke', '#111827'); c.setAttribute('stroke-width', '1.9');
+        c.setAttribute('r', isCurrent || isDest ? '4.4' : '3.4');
+        c.setAttribute('fill', isDest ? '#dc2626' : (isCurrent ? '#1b6b45' : (visited.includes(city.id) ? '#e0a82e' : '#fffdf8')));
+        c.setAttribute('stroke', '#1b2821'); c.setAttribute('stroke-width', '1.2');
         g.appendChild(c);
 
         if (isDest) {
           const flag = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-          flag.setAttribute('x', city.x); flag.setAttribute('y', city.y - 11);
-          flag.setAttribute('text-anchor', 'middle'); flag.setAttribute('font-size', '12');
+          flag.setAttribute('x', city.x); flag.setAttribute('y', city.y - 7);
+          flag.setAttribute('text-anchor', 'middle'); flag.setAttribute('font-size', '8.2');
           flag.textContent = '🏁';
           g.appendChild(flag);
         }
 
-        // Etiqueta compacta e nítida (desloca Santos levemente para baixo/direita para nunca encostar em São Paulo)
-        const labelOffsetX = city.id === 'santos' ? 12 : (city.id === 'sp' ? -10 : 0);
-        const labelY = city.y + (city.id === 'sp' ? -11 : 15);
-        const lx = city.x + labelOffsetX;
-        const boxW = city.name.length * 4.7 + 10;
+        // Mini-placa elegante de atlas com deslocamento inteligente sem sobreposição
+        const pos = CITY_LABEL_POS[city.id] || { dx: 0, dy: 10, anchor: 'middle' };
+        const boxW = city.name.length * 3.15 + 7;
+        const boxH = 8.8;
+        const anchorX = city.x + pos.dx;
+        const centerY = city.y + pos.dy;
+        const rectX = pos.anchor === 'start' ? anchorX : (pos.anchor === 'end' ? anchorX - boxW : anchorX - boxW / 2);
+        const textX = rectX + boxW / 2;
+
         const lRect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
-        lRect.setAttribute('x', (lx - boxW / 2).toFixed(1)); lRect.setAttribute('y', (labelY - 8.2).toFixed(1));
-        lRect.setAttribute('width', boxW.toFixed(1)); lRect.setAttribute('height', '12.5'); lRect.setAttribute('rx', '6');
-        lRect.setAttribute('fill', isDest ? '#fee2e2' : (isCurrent ? '#dcfce7' : '#fffdf8'));
-        lRect.setAttribute('fill-opacity', '0.93');
-        lRect.setAttribute('stroke', isDest ? '#dc2626' : (isCurrent ? '#0b6b3a' : '#64748b'));
-        lRect.setAttribute('stroke-width', '0.95');
+        lRect.setAttribute('x', rectX.toFixed(1)); lRect.setAttribute('y', (centerY - boxH / 2).toFixed(1));
+        lRect.setAttribute('width', boxW.toFixed(1)); lRect.setAttribute('height', boxH.toFixed(1)); lRect.setAttribute('rx', '4.2');
+        lRect.setAttribute('fill', isCurrent ? '#1b6b45' : (isDest ? '#dc2626' : '#fffdf8'));
+        lRect.setAttribute('fill-opacity', '0.94');
+        lRect.setAttribute('stroke', isCurrent ? '#145436' : (isDest ? '#991b1b' : '#2d6a4f'));
+        lRect.setAttribute('stroke-width', '0.7');
         g.appendChild(lRect);
 
         const lTxt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-        lTxt.setAttribute('x', lx); lTxt.setAttribute('y', labelY + 0.8);
-        lTxt.setAttribute('text-anchor', 'middle'); lTxt.setAttribute('font-size', '7.8');
-        lTxt.setAttribute('font-weight', '800'); lTxt.setAttribute('fill', isDest ? '#991b1b' : '#111827');
+        lTxt.setAttribute('x', textX.toFixed(1)); lTxt.setAttribute('y', (centerY + 1.8).toFixed(1));
+        lTxt.setAttribute('text-anchor', 'middle'); lTxt.setAttribute('font-size', '5.3');
+        lTxt.setAttribute('font-weight', '800'); lTxt.setAttribute('fill', isCurrent || isDest ? '#ffffff' : '#1f2f26');
         lTxt.textContent = city.name;
         g.appendChild(lTxt);
 
@@ -4771,9 +4890,12 @@
       vehLayer.innerHTML = getVehicleSVG(Game.state.activeVehicle, Game.state.truckColor);
       if (!Game.trip.isAnimating) {
         const curr = CITIES[Game.state.city];
-        vehLayer.setAttribute('transform', `translate(${curr.x}, ${curr.y}) scale(0.84)`);
-        updateVehicleCargoBadge(curr.x, curr.y, Game.phase === 'pitstop' || Game.phase === 'route');
+        // Desloca o caminhão estacionado levemente para cima/direita para nunca cobrir o pino nem o nome da cidade
+        vehLayer.setAttribute('transform', `translate(${curr.x + 11}, ${curr.y - 9}) scale(0.52)`);
+        updateVehicleCargoBadge(curr.x + 11, curr.y - 9, Game.phase === 'pitstop' || Game.phase === 'route');
       }
+
+      setPreviewDestination(Game.previewDestCity);
 
       const gpsBadge = document.getElementById('hud-gps-badge');
       if (gpsBadge) gpsBadge.classList.toggle('hidden', !Game.state.upgrades.gps);
@@ -4955,6 +5077,12 @@
       `;
     }
 
+    function toggleServiceBox() {
+      Game.serviceExpanded = !Game.serviceExpanded;
+      SoundEngine.playClick();
+      renderSidePanel();
+    }
+
     function renderServiceBox(isPitstop = false) {
       const city = CITIES[Game.state.city];
       const maxL = getMaxFuelLiters();
@@ -4964,12 +5092,25 @@
       const missCond = Math.max(0, 100 - Game.state.conditionPct);
       const costRep = Math.ceil(missCond * REPAIR_COST_PER_PCT);
       const missEnergy = Math.max(0, 100 - Game.state.energyPct);
+      const allReady = missL <= 0 && missCond <= 0 && missEnergy <= 0;
+
+      if (!isPitstop && allReady && !Game.serviceExpanded) {
+        return `
+          <div class="service-compact">
+            <span>⛽ Diesel em ${escapeHtml(city.name)}: <strong>${fmtPrice(city.fuelPrice)}/L</strong> • Caminhão pronto</span>
+            <button type="button" onclick="toggleServiceBox()">Serviços ▾</button>
+          </div>
+        `;
+      }
 
       return `
         <div class="service-box">
           <div class="service-header">
-            <span>⛽ ${city.name} (${city.uf}) • 🔧 ${Game.state.conditionPct}% • ⚡ ${Game.state.energyPct}%</span>
-            <span class="price-badge">${fmtPrice(city.fuelPrice)}/L</span>
+            <span>⛽ ${escapeHtml(city.name)} (${city.uf}) • 🔧 ${Game.state.conditionPct}% • ⚡ ${Game.state.energyPct}%</span>
+            <span style="display:inline-flex; align-items:center; gap:6px;">
+              <span class="price-badge">${fmtPrice(city.fuelPrice)}/L</span>
+              ${(!isPitstop && allReady) ? '<button type="button" class="btn-secondary" style="padding:2px 7px; font-size:0.68rem; min-height:24px;" onclick="toggleServiceBox()">Recolher ▴</button>' : ''}
+            </span>
           </div>
           <div class="btn-grid-2">
             <button class="btn-service btn-fuel" onclick="doRefuel(20)" ${missL <= 0 ? 'disabled' : ''}>
@@ -5010,7 +5151,7 @@
                 const dest = CITIES[f.dest];
                 const cardCls = lock ? 'locked' : (f.isSpecial ? 'special' : (f.isVip ? 'vip' : (f.regionsCount >= 2 ? 'inter' : '')));
                 return `
-                  <div class="freight-card ${cardCls}">
+                  <div class="freight-card ${cardCls}" tabindex="0" onmouseenter="setPreviewDestination('${f.dest}')" onmouseleave="setPreviewDestination(null)" onfocus="setPreviewDestination('${f.dest}')" onblur="setPreviewDestination(null)" ontouchstart="setPreviewDestination('${f.dest}')">
                     <div class="freight-head">
                       <div class="freight-name">${f.icon} ${escapeHtml(f.product)}</div>
                       <div class="freight-pay">${fmtMoney(f.payment)}</div>
@@ -5594,12 +5735,16 @@
     document.getElementById('btn-zoom-out').addEventListener('click', () => zoomCamera(1.25));
     document.getElementById('btn-zoom-center').addEventListener('click', centerOnVehicle);
     document.getElementById('btn-zoom-brasil').addEventListener('click', () => focusCamera('brasil'));
+    document.getElementById('btn-map-legend').addEventListener('click', () => toggleMapLegend());
 
     document.addEventListener('fullscreenchange', updateFullscreenButton);
     document.addEventListener('webkitfullscreenchange', updateFullscreenButton);
     document.addEventListener('keydown', e => {
-      if (e.key === 'Escape' && Game.focusMode && !isNativeFullscreen()) {
-        setFocusMode(false);
+      if (e.key === 'Escape') {
+        if (Game.legendOpen) toggleMapLegend(false);
+        if (Game.focusMode && !isNativeFullscreen()) {
+          setFocusMode(false);
+        }
       }
     });
 
