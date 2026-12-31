@@ -200,6 +200,7 @@
        ============================================================ */
     #app {
       min-height: 100vh;
+      min-height: 100dvh;
       display: flex;
       flex-direction: column;
       position: relative;
@@ -209,16 +210,16 @@
       position: sticky;
       top: 0;
       z-index: 40;
-      background: rgba(255, 253, 248, 0.96);
-      backdrop-filter: blur(8px);
-      border-bottom: 3px solid #fed7aa;
-      padding: 10px 14px;
+      background: #fffdf8;
+      border-bottom: 2px solid #fed7aa;
+      padding: 6px 12px;
       display: none;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+      gap: 6px;
+      flex-wrap: nowrap;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+      min-height: 48px;
     }
 
     .hud.visible { display: flex; }
@@ -226,21 +227,28 @@
     .hud-group {
       display: flex;
       align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
+      gap: 6px;
+      flex-wrap: nowrap;
+      min-width: 0;
     }
+    .hud-group.hud-stats {
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .hud-group.hud-stats::-webkit-scrollbar { display: none; }
 
     .hud-pill {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      gap: 4px;
       background: #fff;
       border: 2px solid #e7e5e4;
       border-radius: 999px;
-      padding: 5px 12px;
+      padding: 4px 10px;
       font-weight: 800;
-      font-size: 0.9rem;
-      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.05);
+      font-size: 0.84rem;
+      white-space: nowrap;
+      box-shadow: 0 1px 0 rgba(0, 0, 0, 0.04);
     }
 
     .hud-pill.day   { background: #fef3c7; border-color: #fcd34d; color: #92400e; }
@@ -248,6 +256,140 @@
     .hud-pill.space { background: #e0f2fe; border-color: #7dd3fc; color: #075985; }
     .hud-pill.rep   { background: #fef9c3; border-color: #facc15; color: #854d0e; }
     .hud-pill.weather { background: #f1f5f9; border-color: #cbd5e1; color: #334155; }
+
+    .btn-hud-fs {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 11px;
+      font-size: 0.82rem;
+      border-radius: 999px;
+      background: #ffffff;
+      color: var(--text-main);
+      border: 2px solid #e7e5e4;
+      box-shadow: 0 2px 0 #d6d3d1;
+      white-space: nowrap;
+    }
+    .btn-hud-fs.active {
+      background: #e0f2fe;
+      border-color: #38bdf8;
+      color: #075985;
+    }
+
+    /* Trilha compacta das 5 fases + selo discreto de Missão/Novidade */
+    .phase-tracker {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 12px;
+      background: #fffaf0;
+      border-bottom: 2px solid #fde68a;
+      font-size: 0.78rem;
+      font-weight: 800;
+      flex-wrap: wrap;
+    }
+    .phase-tracker.visible { display: flex; }
+    .phase-steps {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      max-width: 100%;
+    }
+    .phase-steps::-webkit-scrollbar { display: none; }
+    .phase-step {
+      padding: 3px 9px;
+      border-radius: 999px;
+      color: #78716c;
+      background: transparent;
+      white-space: nowrap;
+      border: 1.5px solid transparent;
+    }
+    .phase-step.done {
+      color: #166534;
+      background: #dcfce7;
+    }
+    .phase-step.active {
+      color: #ffffff;
+      background: #ea580c;
+      border-color: #c2410c;
+    }
+    .phase-arrow {
+      color: #d6d3d1;
+      font-weight: 900;
+      user-select: none;
+    }
+    .day-info-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: #ffffff;
+      color: #92400e;
+      border: 1.5px solid #fcd34d;
+      font-size: 0.78rem;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .day-info-btn.done {
+      background: #dcfce7;
+      border-color: #86efac;
+      color: #166534;
+    }
+
+    /* Faixa de 1 frase curta no topo do painel de ações */
+    .phase-hint-line {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #57534e;
+      margin: 2px 0 0;
+    }
+
+    /* Modo foco (plano B quando navegador não suporta Fullscreen API) */
+    body.focus-mode .phase-container {
+      max-width: 100%;
+      padding: 8px 10px 16px;
+    }
+    body.focus-mode .phase-header {
+      padding: 10px 14px;
+    }
+    body.focus-mode .phase-tracker {
+      padding: 4px 10px;
+    }
+    body.focus-mode #screen-market {
+      max-width: 100%;
+      padding: 8px 10px 12px;
+    }
+    body.focus-mode .plaza-stage {
+      height: clamp(320px, 60dvh, 540px);
+    }
+
+    /* Gaveta de Menu com ações secundárias organizadas */
+    .menu-actions-list {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .menu-actions-list .btn {
+      padding: 9px 12px;
+      font-size: 0.86rem;
+      min-height: 40px;
+      width: 100%;
+    }
+    .menu-actions-list .menu-span-2 {
+      grid-column: 1 / -1;
+    }
+    @media (max-width: 640px) {
+      .btn-hud-fs .fs-label { display: none; }
+      .btn-hud-fs { padding: 5px 8px; }
+      .hud-pill.weather { display: inline-flex; font-size: 0.76rem; padding: 3px 7px; }
+      .phase-step { padding: 2px 7px; font-size: 0.72rem; }
+      .menu-actions-list { grid-template-columns: 1fr; }
+    }
 
     .hud-pill.money.pulse-cash {
       animation: cashPop 0.45s ease;
@@ -1763,8 +1905,7 @@
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(28, 25, 23, 0.58);
-      backdrop-filter: blur(4px);
+      background: rgba(28, 25, 23, 0.62);
       z-index: 100;
       display: none;
       align-items: center;
@@ -2026,24 +2167,24 @@
     .btn-shout {
       position: relative;
       overflow: hidden;
-      background: linear-gradient(180deg, #fbbf24 0%, #f59e0b 100%);
-      color: #451a03;
-      border: 2.5px solid #b45309;
-      box-shadow: 0 4px 0 #92400e;
-      padding: 10px 18px;
+      background: #ffffff;
+      color: #78350f;
+      border: 2px solid #d6d3d1;
+      box-shadow: 0 2px 0 #d6d3d1;
+      padding: 8px 15px;
       border-radius: 999px;
-      font-size: 0.94rem;
+      font-size: 0.88rem;
       font-weight: 800;
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      min-height: 44px;
+      gap: 6px;
+      min-height: 40px;
     }
     .btn-shout.xepa-shout {
-      background: linear-gradient(180deg, #fb923c 0%, #ea580c 100%);
-      color: #ffffff;
-      border-color: #9a3412;
-      box-shadow: 0 4px 0 #7c2d12;
+      background: #fff7ed;
+      color: #9a3412;
+      border-color: #fdba74;
+      box-shadow: 0 2px 0 #fdba74;
     }
     .btn-shout .shout-cd-fill {
       position: absolute;
@@ -2222,20 +2363,39 @@
          BARRA SUPERIOR (HUD)
          ============================================================ -->
     <header id="hud" class="hud" aria-label="Informações da feira">
-      <div class="hud-group">
-        <div class="hud-pill day" id="hud-day">☀️ Dia 1 • Quarta</div>
-        <div class="hud-pill weather" id="hud-weather">🌤️ Agradável</div>
+      <div class="hud-group hud-stats">
+        <div class="hud-pill day" id="hud-day">Dia 1 • Compras</div>
         <div class="hud-pill money" id="hud-money">💰 R$ 60,00</div>
         <div class="hud-pill rep" id="hud-rep">⭐ 3,0</div>
-        <div class="hud-pill space" id="hud-space">📦 0 / 20</div>
+        <div class="hud-pill weather" id="hud-weather">🌤️ Agradável</div>
       </div>
       <div class="hud-group">
         <button class="btn-icon" id="btn-hud-sound" title="Ligar ou silenciar sons" aria-label="Ligar ou silenciar sons">🔊</button>
-        <button class="btn-icon" id="btn-hud-help" title="Como jogar" aria-label="Como jogar">?</button>
-        <button class="btn btn-ghost" id="btn-hud-menu">Menu</button>
-        <a href="/" class="btn-icon" title="Voltar ao Portal de Jogos" aria-label="Voltar ao Portal de Jogos" style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none;">🏠</a>
+        <button class="btn-hud-fs" id="btn-hud-fullscreen" type="button" title="Tela cheia" aria-label="Tela cheia">
+          <span class="fs-icon" id="hud-fs-icon">⛶</span>
+          <span class="fs-label" id="hud-fs-label">Tela cheia</span>
+        </button>
+        <button class="btn btn-ghost" id="btn-hud-menu" type="button">Menu</button>
       </div>
     </header>
+
+    <!-- Trilha compacta das 5 fases + selo discreto de Missão/Novidade -->
+    <nav id="phase-tracker" class="phase-tracker" aria-label="Etapas do dia">
+      <div class="phase-steps" id="phase-steps">
+        <span class="phase-step" data-phase="1">1. Compras</span>
+        <span class="phase-arrow">→</span>
+        <span class="phase-step" data-phase="2">2. Preços</span>
+        <span class="phase-arrow">→</span>
+        <span class="phase-step" data-phase="3">3. Feira</span>
+        <span class="phase-arrow">→</span>
+        <span class="phase-step" data-phase="4">4. Xepa</span>
+        <span class="phase-arrow">→</span>
+        <span class="phase-step" data-phase="5">5. Caixa</span>
+      </div>
+      <button type="button" class="day-info-btn" id="btn-day-info" title="Ver Missão do Dia e Novidade do Bairro">
+        🎯 <span id="day-info-label">Missão &amp; Dica</span>
+      </button>
+    </nav>
 
     <!-- ============================================================
          TELA INICIAL
@@ -2269,16 +2429,9 @@
         <div class="phase-header">
           <div>
             <h2>🌅 Compras da Manhã</h2>
-            <p>Escolha o que vai levar do produtor local observando o clima e as novidades de hoje.</p>
+            <p class="phase-hint-line">Escolha os produtos para encher a barraca respeitando o espaço e o caixa.</p>
           </div>
-          <div class="hud-pill money" id="buy-available-cash">Sobra no caixa: R$ 60,00</div>
         </div>
-
-        <!-- Resumo de Clima e Novidade do Bairro -->
-        <div class="weather-event-bar" id="buy-weather-bar"></div>
-
-        <!-- Missão do Dia -->
-        <div class="mission-strip" id="buy-mission-strip" style="display:none;"></div>
 
         <!-- Aviso de itens conservados do dia anterior -->
         <div class="info-banner kept" id="buy-kept-banner" style="display:none;"></div>
@@ -2325,13 +2478,9 @@
         <div class="phase-header">
           <div>
             <h2>🪧 Preços na Placa</h2>
-            <p>Defina o preço de cada item em estoque. Itens em alta hoje vendem bem mais rápido!</p>
+            <p class="phase-hint-line">Defina o preço de venda de cada item antes de abrir a barraca.</p>
           </div>
         </div>
-
-        <div class="weather-event-bar" id="prices-weather-bar"></div>
-        <div class="mission-strip" id="prices-mission-strip" style="display:none;"></div>
-        <div class="rep-forecast-bar" id="prices-rep-forecast"></div>
 
         <div class="chalkboard">
           <div class="chalkboard-title font-display" id="prices-chalkboard-title">✨ OFERTAS DE HOJE NA BARRACA ✨</div>
@@ -2358,14 +2507,11 @@
           </div>
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button class="btn btn-outline" id="btn-quick-prices" style="padding: 8px 13px; font-size: 0.86rem;">🪧 Mudar Preços</button>
-          <button class="btn btn-outline" id="btn-pause-toggle" style="padding: 8px 13px; font-size: 0.86rem;">⏸ Pausar</button>
-          <button class="btn btn-outline" id="btn-speed-toggle" style="padding: 8px 13px; font-size: 0.86rem;">Velocidade: 1x</button>
+          <button class="btn btn-outline" id="btn-quick-prices" style="padding: 6px 12px; font-size: 0.84rem;">🪧 Mudar Preços</button>
+          <button class="btn btn-outline" id="btn-pause-toggle" style="padding: 6px 12px; font-size: 0.84rem;">⏸ Pausar</button>
+          <button class="btn btn-outline" id="btn-speed-toggle" style="padding: 6px 12px; font-size: 0.84rem;">Velocidade: 1x</button>
         </div>
       </div>
-
-      <!-- Tirinha da Missão do Dia durante o expediente -->
-      <div class="mission-strip" id="market-mission-strip" style="display:none;"></div>
 
       <div class="plaza-stage" id="plaza-stage">
         <div class="plaza-svg-bg" id="market-bg-svg"></div>
@@ -2540,7 +2686,7 @@
           </div>
 
           <div style="display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap;">
-            <button class="btn btn-purple" id="btn-open-shop">
+            <button class="btn btn-outline" id="btn-open-shop">
               🛠️ Melhorias e Produtos
               <span class="notify-badge" id="shop-afford-badge" style="display:none;">Novo!</span>
             </button>
@@ -2558,9 +2704,8 @@
         <div class="phase-header shop-header">
           <div>
             <h2>🛠️ Melhorias da Barraca</h2>
-            <p>Invista seu lucro para deixar a barraca mais bonita, aumentar o espaço e liberar novos produtos!</p>
+            <p class="phase-hint-line">Invista o lucro para deixar a barraca mais forte e liberar novos produtos.</p>
           </div>
-          <div class="hud-pill money" id="shop-cash-pill">💰 R$ 60,00</div>
         </div>
 
         <!-- Prévia da barraca atualizada ao vivo -->
@@ -2745,7 +2890,24 @@
     </div>
 
     <!-- ============================================================
-         MODAL: MENU RÁPIDO
+         MODAL: MISSÃO DO DIA E NOVIDADE DO BAIRRO
+         ============================================================ -->
+    <div class="modal-backdrop" id="modal-day-info" role="dialog" aria-modal="true">
+      <div class="modal-box" style="max-width: 480px;">
+        <div class="modal-header">
+          <h2>🎯 Missão &amp; Novidade</h2>
+          <button class="btn-icon" id="btn-close-day-info" aria-label="Fechar">✕</button>
+        </div>
+        <div id="day-info-mission-box" style="margin-bottom:12px;"></div>
+        <div class="weather-event-bar" id="day-info-weather-bar" style="margin-bottom:14px;"></div>
+        <div style="text-align:center;">
+          <button class="btn btn-primary" id="btn-ok-day-info" type="button">Entendi</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================================================
+         MODAL: MENU RÁPIDO (GAVETA)
          ============================================================ -->
     <div class="modal-backdrop" id="modal-menu" role="dialog" aria-modal="true">
       <div class="modal-box" style="max-width: 460px; text-align:center;">
@@ -2754,6 +2916,13 @@
           <button class="btn-icon" id="btn-close-menu" aria-label="Fechar">✕</button>
         </div>
         <div class="save-status-pill" id="save-status-pill">💾 Salvo neste aparelho</div>
+        <div class="menu-actions-list">
+          <button class="btn btn-outline" id="btn-menu-guide" type="button">📖 Como Jogar</button>
+          <button class="btn btn-outline" id="btn-menu-customize" type="button">🎨 Personalizar Barraca</button>
+          <button class="btn btn-outline" id="btn-menu-restart" type="button">🔄 Reiniciar Jogo</button>
+          <a href="/" class="btn btn-outline" id="btn-menu-portal" style="text-decoration:none;">🏠 Voltar ao Portal</a>
+          <button class="btn btn-outline menu-span-2" id="btn-menu-title" type="button">← Voltar para a Tela Inicial</button>
+        </div>
         <div class="career-stats-box" id="menu-career-stats">
           <div class="career-stat"><small>Dias</small><strong id="stat-days">0</strong></div>
           <div class="career-stat"><small>Lucro total</small><strong id="stat-profit">R$ 0</strong></div>
@@ -2764,14 +2933,7 @@
           <h3 id="menu-badges-title">🏅 Selos da Feira (0/6)</h3>
           <div class="badges-grid" id="menu-badges-grid"></div>
         </div>
-        <p style="color:#57534e; font-weight:600; font-size:0.9rem; margin-bottom:14px;">
-          Seu progresso é guardado automaticamente para continuar quando quiser.
-        </p>
-        <div style="display:flex; flex-direction:column; gap:10px;">
-          <button class="btn btn-secondary" id="btn-menu-customize">🎨 Personalizar Barraca e Avental</button>
-          <button class="btn btn-primary" id="btn-menu-resume">Continuar jogando</button>
-          <button class="btn btn-outline" id="btn-menu-title">Voltar para a Tela Inicial</button>
-        </div>
+        <button class="btn btn-primary" id="btn-menu-resume" type="button" style="width:100%;">Continuar jogando</button>
       </div>
     </div>
 
@@ -4286,26 +4448,38 @@
 
     function renderMissionStrips() {
       const m = gameState.dailyMission;
-      const ids = ['buy-mission-strip', 'prices-mission-strip', 'market-mission-strip'];
-      ids.forEach(elId => {
-        const el = document.getElementById(elId);
-        if (!el) return;
-        if (!m) {
-          el.style.display = 'none';
-          return;
+      const btn = document.getElementById('btn-day-info');
+      const label = document.getElementById('day-info-label');
+      const e = NEIGHBORHOOD_EVENTS[gameState.todayEvent] || NEIGHBORHOOD_EVENTS.tranquilo;
+      if (btn && label) {
+        btn.classList.toggle('done', !!(m && m.completed));
+        if (m && m.completed) {
+          label.textContent = `Missão ✓ • ${e.icon}`;
+        } else if (m && m.id !== 'zero_waste') {
+          label.textContent = `Missão ${Math.min(m.progress, m.target)}/${m.target} • ${e.icon}`;
+        } else {
+          label.textContent = e.id !== 'tranquilo' ? `Missão • ${e.name.split(' ')[0]}` : 'Missão & Dica';
         }
-        el.style.display = 'flex';
-        el.classList.toggle('completed', !!m.completed);
-        const progLabel = m.completed
-          ? `✓ Concluída! +${formatBRL(m.reward)}`
-          : (m.id === 'zero_waste'
-            ? `Prêmio: +${formatBRL(m.reward)}`
-            : `${Math.min(m.progress, m.target)} / ${m.target} • +${formatBRL(m.reward)}`);
-        el.innerHTML = `
-          <span>🎯 <strong>Missão do Dia:</strong> ${escapeHtml(m.title)}</span>
-          <span class="mission-progress-pill">${progLabel}</span>
-        `;
-      });
+      }
+      const box = document.getElementById('day-info-mission-box');
+      if (box) {
+        if (!m) {
+          box.innerHTML = '';
+        } else {
+          const progLabel = m.completed
+            ? `✓ Concluída! +${formatBRL(m.reward)}`
+            : (m.id === 'zero_waste'
+              ? `Prêmio: +${formatBRL(m.reward)}`
+              : `${Math.min(m.progress, m.target)} / ${m.target} • +${formatBRL(m.reward)}`);
+          box.innerHTML = `
+            <div class="mission-strip ${m.completed ? 'completed' : ''}">
+              <span>🎯 <strong>Missão do Dia:</strong> ${escapeHtml(m.title)}</span>
+              <span class="mission-progress-pill">${progLabel}</span>
+            </div>
+          `;
+        }
+      }
+      renderWeatherEventBar('day-info-weather-bar');
     }
 
     function advanceDailyMission(type, amount = 1) {
@@ -4455,6 +4629,33 @@
       toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
     }
 
+    function getCurrentPhaseInfo(screenId) {
+      if (screenId === 'screen-buy') return { num: 1, name: 'Compras' };
+      if (screenId === 'screen-prices') return { num: 2, name: 'Preços' };
+      if (screenId === 'screen-market') {
+        return marketPhase === 'xepa' ? { num: 4, name: 'Xepa' } : { num: 3, name: 'Feira' };
+      }
+      if (screenId === 'screen-xepa') return { num: 4, name: 'Xepa' };
+      if (screenId === 'screen-summary') return { num: 5, name: 'Caixa' };
+      if (screenId === 'screen-shop') return { num: 5, name: 'Loja' };
+      return { num: 0, name: '' };
+    }
+
+    function updatePhaseTracker(screenId) {
+      const tracker = document.getElementById('phase-tracker');
+      if (!tracker) return;
+      const activeScreen = screenId || (document.querySelector('.screen.active') && document.querySelector('.screen.active').id) || 'screen-title';
+      const isGame = activeScreen !== 'screen-title';
+      tracker.classList.toggle('visible', isGame);
+      if (!isGame) return;
+      const info = getCurrentPhaseInfo(activeScreen);
+      tracker.querySelectorAll('.phase-step').forEach(step => {
+        const p = Number(step.dataset.phase || 0);
+        step.classList.toggle('active', p === info.num);
+        step.classList.toggle('done', p < info.num);
+      });
+    }
+
     function showScreen(screenId) {
       document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
       const target = document.getElementById(screenId);
@@ -4462,6 +4663,7 @@
 
       const hud = document.getElementById('hud');
       if (hud) hud.classList.toggle('visible', screenId !== 'screen-title');
+      updatePhaseTracker(screenId);
 
       document.body.classList.remove('weather-calorao', 'weather-chuva');
       if (screenId !== 'screen-title' && screenId !== 'screen-xepa') {
@@ -4480,10 +4682,18 @@
       const moneyEl = document.getElementById('hud-money');
       const repEl = document.getElementById('hud-rep');
       const spaceEl = document.getElementById('hud-space');
+      const activeScreenEl = document.querySelector('.screen.active');
+      const activeScreenId = activeScreenEl ? activeScreenEl.id : 'screen-title';
+      const phaseInfo = getCurrentPhaseInfo(activeScreenId);
 
-      if (dayEl) dayEl.textContent = `☀️ Dia ${gameState.day} • ${getWeekdayName(gameState.day)}`;
+      if (dayEl) {
+        dayEl.textContent = phaseInfo.name
+          ? `Dia ${gameState.day} • ${phaseInfo.name}`
+          : `Dia ${gameState.day} • ${getWeekdayName(gameState.day)}`;
+      }
       if (weatherEl) weatherEl.textContent = `${w.icon} ${w.short}`;
       if (repEl) repEl.textContent = `⭐ ${formatStar(gameState.reputation)}`;
+      updatePhaseTracker(activeScreenId);
 
       if (moneyEl) {
         const isBuyScreen = document.getElementById('screen-buy').classList.contains('active');
@@ -4568,6 +4778,12 @@
       ensureDailyMission();
       renderBuyPhase();
       showScreen('screen-buy');
+      const ev = NEIGHBORHOOD_EVENTS[gameState.todayEvent] || NEIGHBORHOOD_EVENTS.tranquilo;
+      const ms = gameState.dailyMission;
+      const parts = [];
+      if (ev.id !== 'tranquilo') parts.push(`${ev.icon} ${ev.name}`);
+      if (ms && !ms.completed) parts.push(`🎯 ${ms.title}`);
+      if (parts.length > 0) showToast(parts.join(' • '));
     }
 
     function changeCartQty(productId, delta) {
@@ -4606,7 +4822,7 @@
       const remainingCash = roundCents(gameState.money - totalCost);
       const hotSet = getHotProductIdsForToday();
 
-      document.getElementById('buy-available-cash').textContent = `Sobra no caixa: ${formatBRL(remainingCash)}`;
+      const buyCashEl = document.getElementById('buy-available-cash'); if (buyCashEl) buyCashEl.textContent = `Sobra no caixa: ${formatBRL(remainingCash)}`;
 
       // Banner de itens conservados do dia anterior
       const keptBanner = document.getElementById('buy-kept-banner');
@@ -4746,10 +4962,13 @@
         chalkTitle.textContent = `✨ OFERTAS DE HOJE — ${getStallDisplayName().toUpperCase()} ✨`;
       }
 
-      document.getElementById('prices-rep-forecast').innerHTML = `
-        <span>⭐ Reputação: <strong>${formatStar(gameState.reputation)}</strong> (${getReputationLevel(gameState.reputation)})</span>
-        <span>🚶 Movimento previsto: cerca de <strong>${expected} fregueses</strong> hoje</span>
-      `;
+      const repForecastEl = document.getElementById('prices-rep-forecast');
+      if (repForecastEl) {
+        repForecastEl.innerHTML = `
+          <span>⭐ Reputação: <strong>${formatStar(gameState.reputation)}</strong> (${getReputationLevel(gameState.reputation)})</span>
+          <span>🚶 Movimento previsto: cerca de <strong>${expected} fregueses</strong> hoje</span>
+        `;
+      }
 
       const list = document.getElementById('prices-list');
       const activeProducts = PRODUCTS.filter(p => (gameState.stock[p.id] || 0) > 0);
@@ -6088,7 +6307,7 @@
     }
 
     function renderShopScreen() {
-      document.getElementById('shop-cash-pill').textContent = `💰 ${formatBRL(gameState.money)}`;
+      const shopCashEl = document.getElementById('shop-cash-pill'); if (shopCashEl) shopCashEl.textContent = `💰 ${formatBRL(gameState.money)}`;
       document.getElementById('shop-stall-preview').innerHTML = getDynamicStallSVG(
         gameState,
         gameState.carriedStock,
@@ -6273,7 +6492,7 @@
         }
       });
 
-      const PAUSE_MODALS = ['modal-guide', 'modal-menu', 'modal-quick-prices', 'modal-customize'];
+      const PAUSE_MODALS = ['modal-guide', 'modal-menu', 'modal-quick-prices', 'modal-customize', 'modal-day-info', 'modal-confirm-new'];
       const toggleModal = (id, open) => {
         document.getElementById(id).classList.toggle('open', open);
         if (PAUSE_MODALS.includes(id)) {
@@ -6365,7 +6584,118 @@
 
       // Guia "Como jogar"
       document.getElementById('btn-open-guide').addEventListener('click', () => toggleModal('modal-guide', true));
-      document.getElementById('btn-hud-help').addEventListener('click', () => toggleModal('modal-guide', true));
+      const hudHelpBtn = document.getElementById('btn-hud-help');
+      if (hudHelpBtn) hudHelpBtn.addEventListener('click', () => toggleModal('modal-guide', true));
+
+      // Tela cheia com fallback automático (modo foco CSS)
+      const fsBtn = document.getElementById('btn-hud-fullscreen');
+      const fsIcon = document.getElementById('hud-fs-icon');
+      const fsLabel = document.getElementById('hud-fs-label');
+      const isNativeFs = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+      const updateFsUI = () => {
+        const active = isNativeFs() || document.body.classList.contains('focus-mode');
+        if (fsBtn) {
+          fsBtn.classList.toggle('active', active);
+          fsBtn.title = active ? 'Sair da tela cheia' : 'Tela cheia';
+          fsBtn.setAttribute('aria-label', active ? 'Sair da tela cheia' : 'Tela cheia');
+        }
+        if (fsIcon) fsIcon.textContent = active ? '⤢' : '⛶';
+        if (fsLabel) fsLabel.textContent = active ? 'Sair da tela cheia' : 'Tela cheia';
+      };
+      const toggleFullscreen = async () => {
+        const root = document.documentElement;
+        if (isNativeFs()) {
+          try {
+            if (document.exitFullscreen) await document.exitFullscreen();
+            else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+          } catch (e) {}
+          document.body.classList.remove('focus-mode');
+          updateFsUI();
+          return;
+        }
+        if (document.body.classList.contains('focus-mode')) {
+          document.body.classList.remove('focus-mode');
+          updateFsUI();
+          return;
+        }
+        if (root.requestFullscreen || root.webkitRequestFullscreen) {
+          try {
+            if (root.requestFullscreen) await root.requestFullscreen();
+            else await root.webkitRequestFullscreen();
+            updateFsUI();
+            return;
+          } catch (e) {}
+        }
+        // Plano B: modo foco via CSS (ex.: Safari no iPhone)
+        document.body.classList.add('focus-mode');
+        updateFsUI();
+        showToast('Modo foco ativado (toque novamente ou Esc para sair).');
+      };
+      if (fsBtn) fsBtn.addEventListener('click', () => { SoundEngine.playClick(); toggleFullscreen(); });
+      document.addEventListener('fullscreenchange', updateFsUI);
+      document.addEventListener('webkitfullscreenchange', updateFsUI);
+      updateFsUI();
+
+      // Selo discreto de Missão do Dia & Novidade do Bairro
+      const dayInfoBtn = document.getElementById('btn-day-info');
+      if (dayInfoBtn) {
+        dayInfoBtn.addEventListener('click', () => {
+          SoundEngine.playClick();
+          renderMissionStrips();
+          toggleModal('modal-day-info', true);
+        });
+      }
+      const closeDayInfo = () => toggleModal('modal-day-info', false);
+      const closeDayInfoBtn = document.getElementById('btn-close-day-info');
+      const okDayInfoBtn = document.getElementById('btn-ok-day-info');
+      if (closeDayInfoBtn) closeDayInfoBtn.addEventListener('click', closeDayInfo);
+      if (okDayInfoBtn) okDayInfoBtn.addEventListener('click', closeDayInfo);
+
+      // Ações extras dentro do Menu (Como Jogar e Reiniciar)
+      const menuGuideBtn = document.getElementById('btn-menu-guide');
+      if (menuGuideBtn) {
+        menuGuideBtn.addEventListener('click', () => {
+          toggleModal('modal-menu', false);
+          toggleModal('modal-guide', true);
+        });
+      }
+      const menuRestartBtn = document.getElementById('btn-menu-restart');
+      if (menuRestartBtn) {
+        menuRestartBtn.addEventListener('click', () => {
+          toggleModal('modal-menu', false);
+          toggleModal('modal-confirm-new', true);
+        });
+      }
+
+      // Fechar modais/gavetas ao clicar fora ou apertar Esc
+      ['modal-menu', 'modal-guide', 'modal-day-info', 'modal-confirm-new', 'modal-quick-prices'].forEach(mId => {
+        const el = document.getElementById(mId);
+        if (!el) return;
+        el.addEventListener('click', (ev) => {
+          if (ev.target === el) toggleModal(mId, false);
+        });
+      });
+      document.addEventListener('keydown', (ev) => {
+        if (ev.key !== 'Escape') return;
+        const openPause = ['modal-menu', 'modal-guide', 'modal-day-info', 'modal-confirm-new', 'modal-quick-prices']
+          .find(mId => {
+            const m = document.getElementById(mId);
+            return m && m.classList.contains('open');
+          });
+        if (openPause) {
+          toggleModal(openPause, false);
+          return;
+        }
+        const cust = document.getElementById('modal-customize');
+        if (cust && cust.classList.contains('open')) {
+          finishCustomize(false);
+          return;
+        }
+        if (document.body.classList.contains('focus-mode')) {
+          document.body.classList.remove('focus-mode');
+          updateFsUI();
+        }
+      });
       document.getElementById('btn-close-guide').addEventListener('click', () => toggleModal('modal-guide', false));
       document.getElementById('btn-ok-guide').addEventListener('click', () => toggleModal('modal-guide', false));
 
