@@ -751,10 +751,35 @@
     .map-toast.good { background: #15803d; }
 
     @keyframes toastUp {
-      0% { opacity: 0; margin-top: 8px; }
-      15% { opacity: 1; margin-top: 0; }
-      80% { opacity: 1; margin-top: -16px; }
-      100% { opacity: 0; margin-top: -30px; }
+      0% { opacity: 0; transform: translate(-50%, -85%); }
+      15% { opacity: 1; transform: translate(-50%, -100%); }
+      80% { opacity: 1; transform: translate(-50%, -130%); }
+      100% { opacity: 0; transform: translate(-50%, -155%); }
+    }
+
+    .map-float-text {
+      position: absolute;
+      transform: translate(-50%, -100%);
+      font-size: 0.75rem;
+      font-weight: 900;
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+      pointer-events: none;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.2);
+      animation: mapFloatRise 1.2s ease-out forwards;
+      z-index: 26;
+    }
+    .map-float-text.good { background: #165a3a; color: #ffffff; border: 1.5px solid #86efac; }
+    .map-float-text.toll { background: #fffbeb; color: #92400e; border: 1.5px solid #f59e0b; }
+    .map-float-text.warn { background: #fef3c7; color: #92400e; border: 1.5px solid #d97706; }
+    .map-float-text.gold { background: linear-gradient(135deg, #fef08a, #f59e0b); color: #713f12; border: 1.5px solid #b45309; }
+
+    @keyframes mapFloatRise {
+      0% { opacity: 0; transform: translate(-50%, -70%) scale(0.92); }
+      18% { opacity: 1; transform: translate(-50%, -105%) scale(1); }
+      78% { opacity: 1; transform: translate(-50%, -150%) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -185%) scale(0.96); }
     }
 
     .map-legend {
@@ -1916,9 +1941,93 @@
       padding: 8px 10px; font-size: 0.76rem; font-weight: 800;
     }
 
+    @keyframes missionPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+    .map-mission-pill.done {
+      animation: missionPulse 1.6s ease-in-out infinite;
+    }
+    .btn-claim-mission {
+      width: 100%;
+      min-height: 44px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #165a3a 0%, #1b6b45 100%);
+      color: #fef08a;
+      border: 2px solid #e0a82e;
+      font-size: 0.82rem;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      box-shadow: 0 4px 10px rgba(22, 90, 58, 0.22);
+    }
+    .btn-claim-mission:hover { background: #11472e; color: #ffffff; }
+
+    .dest-filter-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #ecfdf5;
+      border: 1.5px solid #86efac;
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: var(--sign-green-dark);
+    }
+    .dest-filter-clear {
+      background: #ffffff;
+      color: var(--sign-green-dark);
+      border: 1px solid #86efac;
+      border-radius: 999px;
+      padding: 2px 9px;
+      min-height: 28px;
+      font-size: 0.72rem;
+      font-weight: 900;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .dest-filter-clear:hover { background: #dcfce7; }
+
     .receipt-box {
-      background: #ffffff; border: 2px dashed var(--border-strong);
-      border-radius: 13px; padding: 11px; display: flex; flex-direction: column; gap: 5px;
+      position: relative;
+      overflow: hidden;
+      background: #fffdf6;
+      border: 2px solid var(--sign-green);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      box-shadow: 0 4px 12px rgba(22, 90, 58, 0.10);
+    }
+    .receipt-notebook-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 6px;
+      border-bottom: 1.5px dashed var(--border-strong);
+    }
+    .receipt-stamp {
+      display: inline-block;
+      transform: rotate(-7deg);
+      border: 2.5px solid #15803d;
+      color: #15803d;
+      background: rgba(220, 252, 231, 0.92);
+      border-radius: 8px;
+      padding: 3px 8px;
+      font-family: var(--font-sign);
+      font-size: 0.72rem;
+      font-weight: 900;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      box-shadow: 0 2px 6px rgba(21, 128, 61, 0.18);
+      flex-shrink: 0;
     }
     .receipt-line { display: flex; justify-content: space-between; font-size: 0.81rem; font-weight: 700; gap: 8px; }
     .receipt-line.plus { color: #15803d; }
@@ -1930,6 +2039,62 @@
     }
     .receipt-total.pos { background: var(--green-soft); color: #14532d; }
     .receipt-total.neg { background: var(--red-soft); color: #7f1d1d; }
+
+    .receipt-sticker-celebration {
+      background: linear-gradient(180deg, #fefce8 0%, #fffdf6 100%);
+      border: 1.5px solid #e0a82e;
+      border-left: 4px solid #d97706;
+      border-radius: 12px;
+      padding: 9px 11px;
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+    @keyframes stickerGlow {
+      0%, 100% { transform: scale(1); opacity: 0.96; }
+      50% { transform: scale(1.08); opacity: 1; }
+    }
+    .receipt-sticker-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 11px;
+      background: #fef3c7;
+      border: 2px solid #e0a82e;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+      flex-shrink: 0;
+      animation: stickerGlow 2s ease-in-out infinite;
+    }
+    .receipt-sticker-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+    .receipt-sticker-title { font-size: 0.8rem; font-weight: 900; color: #78350f; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .receipt-sticker-verses { font-size: 0.72rem; font-weight: 700; color: #4a3519; line-height: 1.32; }
+
+    .next-region-box {
+      background: #f8f4ea;
+      border: 1.5px solid var(--border-strong);
+      border-left: 4px solid var(--sign-green);
+      border-radius: 12px;
+      padding: 9px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .next-region-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.77rem;
+      font-weight: 900;
+      color: var(--sign-green-dark);
+    }
+    .next-region-sub {
+      font-size: 0.73rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
 
     .rep-summary-card {
       background: #fffbeb; border: 1.5px solid #fcd34d;
@@ -3448,7 +3613,8 @@
         bestStreak: 0,
         missionIndex: 0,
         missionPerfectCount: 0,
-        missionSpecialCount: 0
+        missionSpecialCount: 0,
+        missionReadyToClaim: false
       };
     }
 
@@ -3484,6 +3650,7 @@
       missionPopOpen: false,
       serviceExpanded: false,
       previewDestCity: null,
+      filterDestCity: null,
       trip: {
         legIndex: 0, elapsedHours: 0, cargoIntegrity: 100,
         spentFuel: 0, spentTolls: 0, spentOther: 0, debt: 0, isAnimating: false,
@@ -3562,6 +3729,7 @@
       const missionIndex = Number.isFinite(raw.missionIndex) ? Math.max(0, Math.floor(raw.missionIndex)) : 0;
       const missionPerfectCount = Number.isFinite(raw.missionPerfectCount) ? Math.max(0, Math.floor(raw.missionPerfectCount)) : 0;
       const missionSpecialCount = Number.isFinite(raw.missionSpecialCount) ? Math.max(0, Math.floor(raw.missionSpecialCount)) : 0;
+      const missionReadyToClaim = Boolean(raw.missionReadyToClaim);
 
       return {
         version: 5,
@@ -3586,7 +3754,8 @@
         bestStreak,
         missionIndex,
         missionPerfectCount,
-        missionSpecialCount
+        missionSpecialCount,
+        missionReadyToClaim
       };
     }
 
@@ -4213,26 +4382,99 @@
       return JOURNEY_MISSIONS[idx];
     }
 
+    function isMissionReadyToClaim() {
+      const m = getActiveMission();
+      if (!m) return false;
+      return Boolean(Game.state.missionReadyToClaim || m.getProgress(Game.state) >= m.target);
+    }
+
     function checkMissionCompletion() {
-      const completed = [];
-      while (true) {
-        const m = getActiveMission();
-        if (!m) break;
-        const prog = m.getProgress(Game.state);
-        if (prog >= m.target) {
-          Game.state.money += m.reward;
-          Game.state.missionIndex = (Game.state.missionIndex || 0) + 1;
-          completed.push(m);
-        } else {
-          break;
+      const m = getActiveMission();
+      if (!m) {
+        Game.state.missionReadyToClaim = false;
+        return [];
+      }
+      const prog = m.getProgress(Game.state);
+      if (prog >= m.target) {
+        const newlyReady = !Game.state.missionReadyToClaim;
+        Game.state.missionReadyToClaim = true;
+        if (newlyReady) {
+          SoundEngine.playCoins();
+          triggerRadioPX('bia', `🏆 Missão concluída: "${m.title}"! Clique no troféu para resgatar +${fmtMoney(m.reward)}!`, true);
         }
+        return [m];
       }
-      if (completed.length) {
-        SoundEngine.playCoins();
-        const last = completed[completed.length - 1];
-        triggerRadioPX('bia', `🎯 Missão concluída: "${last.title}"! Você ganhou +${fmtMoney(last.reward)}!`, true);
+      return [];
+    }
+
+    function claimMissionReward() {
+      const m = getActiveMission();
+      if (!m || !isMissionReadyToClaim()) return false;
+      Game.state.money += m.reward;
+      Game.state.missionIndex = (Game.state.missionIndex || 0) + 1;
+      Game.state.missionReadyToClaim = false;
+      const nextM = getActiveMission();
+      if (nextM && nextM.getProgress(Game.state) >= nextM.target) {
+        Game.state.missionReadyToClaim = true;
       }
-      return completed;
+      SoundEngine.playCoins();
+      const curCity = CITIES[Game.state.city];
+      if (curCity) {
+        spawnMapFloatText(curCity.x, curCity.y, `🏆 +${fmtMoney(m.reward)} missão!`, 'gold');
+      }
+      triggerRadioPX('bia', `Prêmio resgatado: +${fmtMoney(m.reward)} no caixa!${nextM ? ` Nova meta: ${nextM.title}.` : ' Todas as missões concluídas!'}`, true);
+      Game.missionPopOpen = false;
+      saveLocal();
+      renderAll();
+      return true;
+    }
+
+    function getNextLockedRegion() {
+      const locked = Object.values(REGIONS)
+        .filter(r => !isRegionUnlocked(r.id))
+        .sort((a, b) => a.cost - b.cost);
+      return locked.length ? locked[0] : null;
+    }
+
+    function renderNextRegionGoalHtml(showUnlockBtn = false) {
+      const s = Game.state;
+      const nextReg = getNextLockedRegion();
+      if (!nextReg) {
+        return `
+          <div class="next-region-box" style="border-left-color:#e0a82e; background:#fefce8;">
+            <div class="next-region-head" style="color:#78350f;">
+              <span>🇧🇷 Todas as 5 regiões liberadas!</span>
+              <span class="tag tag-special">5/5</span>
+            </div>
+            <div class="next-region-sub">Sua transportadora já cruza o Brasil inteiro!</div>
+          </div>
+        `;
+      }
+      const moneyPct = Math.min(100, Math.round((s.money / Math.max(1, nextReg.cost)) * 100));
+      const repPct = Math.min(100, Math.round((s.reputation / Math.max(1, nextReg.minRep)) * 100));
+      const overallPct = Math.round((moneyPct * 0.7) + (repPct * 0.3));
+      const missingMoney = Math.max(0, nextReg.cost - s.money);
+      const missingRep = Math.max(0, Math.round((nextReg.minRep - s.reputation) * 10) / 10);
+      const canUnlock = missingMoney === 0 && missingRep === 0;
+      const parts = [];
+      if (missingMoney > 0) parts.push(`faltam ${fmtMoney(missingMoney)}`);
+      if (missingRep > 0) parts.push(`+${missingRep.toFixed(1).replace('.', ',')} ★`);
+      const statusText = canUnlock
+        ? `Requisitos atingidos! Pronta para desbloquear.`
+        : `Próxima região — ${nextReg.name}: ${parts.join(' e ')}`;
+      return `
+        <div class="next-region-box">
+          <div class="next-region-head">
+            <span>🗺️ Meta: ${escapeHtml(nextReg.name)}</span>
+            <span class="tag ${canUnlock ? 'tag-comum' : 'tag-time'}">${overallPct}%</span>
+          </div>
+          <div class="bar-track" style="height:7px;"><div class="bar-fill bar-cond" style="width:${overallPct}%"></div></div>
+          <div class="next-region-sub">${escapeHtml(statusText)}</div>
+          ${(showUnlockBtn && canUnlock) ? `
+            <button type="button" class="btn-primary" style="min-height:40px; padding:7px 12px; font-size:0.8rem;" onclick="unlockRegion('${nextReg.id}')">🔓 Desbloquear ${escapeHtml(nextReg.name)} (${fmtMoney(nextReg.cost)})</button>
+          ` : ''}
+        </div>
+      `;
     }
 
     function rollRadioOpportunity(force = false) {
@@ -4612,10 +4854,35 @@
       renderSidePanel();
     }
 
+    function toggleMapCityFilter(cityId) {
+      if (Game.phase !== 'freight' || !cityId || !isCityUnlocked(cityId) || cityId === Game.state.city) return;
+      if (Game.filterDestCity === cityId) {
+        clearMapCityFilter();
+        return;
+      }
+      Game.filterDestCity = cityId;
+      Game.sideTab = 'estrada';
+      setPreviewDestination(cityId);
+      const hasMatch = Game.offers.some(f => f.dest === cityId && !getOfferLockReason(f));
+      if (hasMatch && !isDesktopWideMode() && !Game.mobileDrawerOpen) {
+        setMobileDrawerOpen(true);
+      }
+      SoundEngine.playClick();
+      renderSidePanel();
+    }
+
+    function clearMapCityFilter() {
+      Game.filterDestCity = null;
+      setPreviewDestination(null);
+      SoundEngine.playClick();
+      renderSidePanel();
+    }
+
     function chooseFreight(id) {
       const f = Game.offers.find(o => o.id === id);
       if (!f || getOfferLockReason(f)) return;
       Game.previewDestCity = null;
+      Game.filterDestCity = null;
       Game.activeFreight = f;
       Game.plannedLegs = [];
       Game.trip = {
@@ -5184,6 +5451,20 @@
         </g>`;
     }
 
+    function spawnMapFloatText(svgX, svgY, text, tone = 'good') {
+      const layer = document.getElementById('map-toast-layer');
+      if (!layer) return null;
+      const [vx, vy, vw, vh] = Game.currentViewBox;
+      const el = document.createElement('div');
+      el.className = `map-float-text ${tone}`;
+      el.textContent = text;
+      el.style.left = (((svgX - vx) / vw) * 100) + '%';
+      el.style.top = (((svgY - vy) / vh) * 100) + '%';
+      layer.appendChild(el);
+      setTimeout(() => { if (el.remove) el.remove(); }, 1250);
+      return el;
+    }
+
     function runCurrentLeg() {
       const leg = Game.plannedLegs[Game.trip.legIndex];
       if (!leg) return;
@@ -5191,7 +5472,6 @@
 
       if (road.toll > 0) {
         chargeTripCost(road.toll, 'spentTolls');
-        showMapToast(CITIES[leg.from].x, CITIES[leg.from].y, `${road.type === 'balsa' ? '⛴️ Balsa' : '🚧 Pedágio'} ${fmtMoney(road.toll)}`, 'toll');
       }
 
       animateLeg(leg, road);
@@ -5209,6 +5489,7 @@
       const metrics = calcLegMetrics(road, Game.state.conditionPct, Game.state.energyPct);
       const plannedEvent = buildRegionalEvent(road, CITIES[leg.to]);
       let eventTriggered = false;
+      let tollToastShown = false;
       let rescueTriggered = false;
       let progress = 0;
       let lastTime = performance.now();
@@ -5255,8 +5536,17 @@
         );
         updateVehicleCargoBadge(pt.x, pt.y, true);
 
+        if (road.toll > 0 && !tollToastShown && progress >= 0.30) {
+          tollToastShown = true;
+          const tollLabel = road.type === 'balsa'
+            ? `-R$ ${road.toll} balsa`
+            : `-R$ ${road.toll} pedágio`;
+          spawnMapFloatText(pt.x, pt.y - 8, tollLabel, 'toll');
+        }
+
         particleTimer += dt;
-        if (particleTimer > (road.type === 'terra' ? 105 : 155) / Game.speedMultiplier) {
+        const emitInterval = road.type === 'terra' ? 115 : (road.type === 'balsa' ? 150 : 175);
+        if (particleTimer > emitInterval / Game.speedMultiplier) {
           particleTimer = 0;
           const rad = smoothAngle * (Math.PI / 180);
           const backX = pt.x - Math.cos(rad) * 16;
@@ -5323,21 +5613,74 @@
     function spawnParticle(x, y, roadType) {
       const layer = document.getElementById('layer-particles');
       if (!layer) return;
+
+      if (roadType === 'balsa') {
+        // Ondinhas leves em SVG acompanhando a balsa
+        const wave = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        const wx = x.toFixed(1);
+        const wy = (y + 3).toFixed(1);
+        wave.setAttribute('d', `M ${(x - 7).toFixed(1)} ${wy} Q ${(x - 3.5).toFixed(1)} ${(y + 0.5).toFixed(1)} ${wx} ${wy} T ${(x + 7).toFixed(1)} ${wy}`);
+        wave.setAttribute('fill', 'none');
+        wave.setAttribute('stroke', '#e0f2fe');
+        wave.setAttribute('stroke-width', '1.6');
+        wave.setAttribute('stroke-linecap', 'round');
+        wave.setAttribute('opacity', '0.78');
+        layer.appendChild(wave);
+        let op = 0.78;
+        let sc = 1;
+        function fadeWave() {
+          op -= 0.055;
+          sc += 0.045;
+          if (op <= 0) { wave.remove(); return; }
+          wave.setAttribute('opacity', op.toFixed(2));
+          wave.setAttribute('transform', `translate(${wx}, ${wy}) scale(${sc.toFixed(2)}) translate(${(-x).toFixed(1)}, ${(-(y + 3)).toFixed(1)})`);
+          requestAnimationFrame(fadeWave);
+        }
+        requestAnimationFrame(fadeWave);
+        return;
+      }
+
+      if (roadType === 'terra') {
+        // 2 a 3 bolinhas suaves de poeira em SVG atrás do caminhão
+        const count = 2 + Math.floor(Math.random() * 2);
+        for (let i = 0; i < count; i++) {
+          const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          const jitterX = (Math.random() - 0.5) * 9;
+          const jitterY = (Math.random() - 0.5) * 6;
+          let r = 2.6 + Math.random() * 2.0;
+          let op = 0.62;
+          c.setAttribute('cx', (x + jitterX).toFixed(1));
+          c.setAttribute('cy', (y + jitterY).toFixed(1));
+          c.setAttribute('r', r.toFixed(1));
+          c.setAttribute('fill', i % 2 === 0 ? '#b97a45' : '#d6a372');
+          c.setAttribute('opacity', op.toFixed(2));
+          layer.appendChild(c);
+          function fadeDust() {
+            op -= 0.052;
+            r += 0.24;
+            if (op <= 0) { c.remove(); return; }
+            c.setAttribute('opacity', op.toFixed(2));
+            c.setAttribute('r', r.toFixed(1));
+            requestAnimationFrame(fadeDust);
+          }
+          requestAnimationFrame(fadeDust);
+        }
+        return;
+      }
+
       const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
       const jitterX = (Math.random() - 0.5) * 4;
       const jitterY = (Math.random() - 0.5) * 3;
       c.setAttribute('cx', (x + jitterX).toFixed(1));
       c.setAttribute('cy', (y + jitterY).toFixed(1));
-      const isDust = roadType === 'terra';
-      const isWater = roadType === 'balsa';
-      c.setAttribute('r', isDust ? '4.4' : '2.8');
-      c.setAttribute('fill', isDust ? '#b97a45' : (isWater ? '#e0f2fe' : '#e2e8f0'));
-      c.setAttribute('opacity', isDust ? '0.68' : '0.48');
+      c.setAttribute('r', '2.6');
+      c.setAttribute('fill', '#e2e8f0');
+      c.setAttribute('opacity', '0.42');
       layer.appendChild(c);
-      let op = isDust ? 0.68 : 0.48;
-      let r = isDust ? 4.4 : 2.8;
+      let op = 0.42;
+      let r = 2.6;
       function fade() {
-        op -= 0.05; r += isDust ? 0.28 : 0.18;
+        op -= 0.05; r += 0.16;
         if (op <= 0) { c.remove(); return; }
         c.setAttribute('opacity', op.toFixed(2)); c.setAttribute('r', r.toFixed(1));
         requestAnimationFrame(fade);
@@ -5355,6 +5698,11 @@
       Game.state.fuelLiters = Math.round(Game.state.fuelLiters);
       Game.state.conditionPct = Math.round(Game.state.conditionPct);
       Game.state.energyPct = Math.round(Game.state.energyPct);
+
+      const destCity = CITIES[leg.to];
+      if (destCity) {
+        spawnMapFloatText(destCity.x, destCity.y - 6, `✓ Chegou em ${destCity.name}`, 'good');
+      }
 
       const pace = getDrivingPace();
       if (Game.activeFreight.kind === 'fragil' && road.type === 'terra') {
@@ -5516,6 +5864,8 @@
 
       Game.lastReceipt = {
         freight: f,
+        isPerfect,
+        radioOppBonusPct: f.isRadioOpp ? (f.radioOppBonusPct || 25) : 0,
         routeNames: getVisitedCitiesInRoute().map(id => CITIES[id].name).join(' → '),
         elapsedHours: t.elapsedHours,
         statusLabel, statusClass,
@@ -5541,6 +5891,7 @@
       Game.lastReceipt = null;
       Game.activeWeather = null;
       Game.previewDestCity = null;
+      Game.filterDestCity = null;
       Game.serviceExpanded = false;
       Game.phase = 'freight';
       Game.sideTab = 'estrada';
@@ -5953,7 +6304,11 @@
         g.classList.add('city-group');
         g.addEventListener('click', () => {
           showCityHoverInfo(city);
-          addCityToRoute(city.id);
+          if (Game.phase === 'freight' && city.id !== Game.state.city) {
+            toggleMapCityFilter(city.id);
+          } else {
+            addCityToRoute(city.id);
+          }
         });
         g.addEventListener('mouseenter', () => {
           showCityHoverInfo(city);
@@ -6149,12 +6504,12 @@
       }
       const cur = Math.min(m.target, m.getProgress(Game.state));
       const pct = Math.min(100, Math.round((cur / m.target) * 100));
-      const isDone = cur >= m.target;
+      const isDone = isMissionReadyToClaim();
       const progLabel = m.target >= 1000
         ? `${cur.toLocaleString('pt-BR')}/${m.target.toLocaleString('pt-BR')}`
         : `${cur}/${m.target}`;
       pill.className = 'map-mission-pill' + (isDone ? ' done' : '');
-      pill.innerHTML = isDone ? `🏆 ${progLabel} • Pronta!` : `🏆 ${progLabel}`;
+      pill.innerHTML = isDone ? `🏆 Resgatar!` : `🏆 ${progLabel}`;
       pill.setAttribute('aria-expanded', Game.missionPopOpen ? 'true' : 'false');
       pop.innerHTML = `
         <div class="map-mission-pop-head">
@@ -6163,10 +6518,13 @@
         </div>
         <div class="map-mission-pop-title">${escapeHtml(m.title)}</div>
         <div class="bar-track" style="height:6px;"><div class="bar-fill bar-cond" style="width:${pct}%"></div></div>
-        <div class="map-mission-pop-foot">
-          <span>Progresso: ${progLabel}</span>
-          <button type="button" class="map-mission-pop-link" onclick="toggleMissionPopover(false); Game.brasilSubTab='diary'; switchSideTab('brasil');">Diário →</button>
-        </div>
+        ${isDone
+          ? `<button type="button" class="btn-claim-mission" onclick="claimMissionReward()">🎁 Resgatar +${fmtMoney(m.reward)}</button>`
+          : `<div class="map-mission-pop-foot">
+              <span>Progresso: ${progLabel}</span>
+              <button type="button" class="map-mission-pop-link" onclick="toggleMissionPopover(false); Game.brasilSubTab='diary'; switchSideTab('brasil');">Diário →</button>
+            </div>`
+        }
       `;
       pop.classList.toggle('hidden', !Game.missionPopOpen);
       wrap.classList.remove('hidden');
@@ -6336,13 +6694,14 @@
       if (!m) return '';
       const cur = Math.min(m.target, m.getProgress(Game.state));
       const pct = Math.min(100, Math.round((cur / m.target) * 100));
+      const isDone = isMissionReadyToClaim();
       const progLabel = m.target >= 1000
         ? `${cur.toLocaleString('pt-BR')}/${m.target.toLocaleString('pt-BR')}`
         : `${cur}/${m.target}`;
       return `
         <div class="mission-card">
           <div class="mission-head">
-            <span>🎯 MISSÃO DE JORNADA</span>
+            <span>🏆 MISSÃO DE JORNADA</span>
             <span class="mission-reward">+${fmtMoney(m.reward)}</span>
           </div>
           <div class="mission-text">
@@ -6350,6 +6709,7 @@
             <span style="color:var(--sign-green-dark); font-size:0.72rem; white-space:nowrap;">${progLabel}</span>
           </div>
           <div class="bar-track" style="height:6px;"><div class="bar-fill bar-cond" style="width:${pct}%"></div></div>
+          ${isDone ? `<button type="button" class="btn-claim-mission" style="margin-top:4px;" onclick="claimMissionReward()">🎁 Resgatar +${fmtMoney(m.reward)}</button>` : ''}
         </div>
       `;
     }
@@ -6404,10 +6764,26 @@
 
         const playableOffers = Game.offers.filter(f => !getOfferLockReason(f));
         const lockedOffers = Game.offers.filter(f => Boolean(getOfferLockReason(f)));
+        const filterCity = (Game.filterDestCity && CITIES[Game.filterDestCity] && Game.filterDestCity !== Game.state.city)
+          ? CITIES[Game.filterDestCity]
+          : null;
+        let displayedOffers = playableOffers;
+        if (filterCity) {
+          const matched = playableOffers.filter(f => f.dest === filterCity.id);
+          html += `
+            <div class="dest-filter-bar" id="dest-filter-bar">
+              <span>📍 Destino: <strong>${escapeHtml(filterCity.name)}</strong>${matched.length === 0 ? ' • sem frete direto agora' : ''}</span>
+              <button type="button" class="dest-filter-clear" onclick="clearMapCityFilter()" aria-label="Limpar filtro de destino">✕</button>
+            </div>
+          `;
+          if (matched.length > 0) {
+            displayedOffers = matched;
+          }
+        }
 
         html += `
           <div class="freight-list">
-            ${playableOffers.map(f => {
+            ${displayedOffers.map(f => {
               const dest = CITIES[f.dest];
               const isOppMatch = Boolean(opp && (f.isRadioOpp || f.dest === opp.cityId || f.origin === opp.cityId));
               let singleBadge = '';
@@ -6554,43 +6930,59 @@
       } else if (Game.phase === 'summary' && Game.lastReceipt) {
         const r = Game.lastReceipt;
         const newSticker = r.newStickerCity && CITIES[r.newStickerCity] ? CITIES[r.newStickerCity] : null;
+        const stickerMeta = newSticker ? (CITY_STICKERS[newSticker.id] || { badge: '🏅', geo: newSticker.fact, econ: 'Polo regional do Brasil.' }) : null;
+        const repDiff = Math.round((r.newRep - r.oldRep) * 10) / 10;
+        const repDiffStr = repDiff > 0 ? `+${repDiff.toFixed(1).replace('.', ',')} ★` : (repDiff < 0 ? `${repDiff.toFixed(1).replace('.', ',')} ★` : '0,0 ★');
         html += `
-          <div class="sign-header"><span>📋 FECHAMENTO DA CONTA</span></div>
-          <div class="alert-box ${r.statusClass}">${r.statusLabel}</div>
-          ${r.completedMissions && r.completedMissions.length ? r.completedMissions.map(cm => `
-            <div class="alert-box alert-good">🎯 <strong>Missão concluída:</strong> ${escapeHtml(cm.title)} (+${fmtMoney(cm.reward)})!</div>
-          `).join('') : ''}
-          ${newSticker ? `
-            <div class="curiosity-box gold" style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
-              <span>📒 <strong>Nova figurinha:</strong> ${CITY_STICKERS[newSticker.id]?.badge || '🏅'} ${escapeHtml(newSticker.name)} (${newSticker.uf})!</span>
-              <button type="button" class="btn-secondary" style="padding:4px 8px; font-size:0.7rem; min-height:28px; flex-shrink:0;" onclick="openStickerAlbum()">Ver Álbum</button>
-            </div>
-          ` : ''}
-          ${r.curiosity ? `<div class="curiosity-box ${r.freight.isSpecial ? 'gold' : ''}">${r.freight.isSpecial ? '🌟 <strong>Curiosidade do Brasil:</strong>' : '🌎 <strong>Você sabia?</strong>'} ${escapeHtml(r.curiosity)}</div>` : ''}
           <div class="receipt-box">
-            <div style="font-size:0.85rem; font-weight:900;">${r.freight.icon} ${escapeHtml(r.freight.product)} (${fmtTon(r.freight.weight)})</div>
-            <div style="font-size:0.73rem; color:var(--text-muted); font-weight:700;">${r.routeNames} • ${fmtHours(r.elapsedHours)}</div>
-            <div class="receipt-line plus"><span>(+) Frete</span><span>${fmtMoney(r.basePay)}</span></div>
+            <div class="receipt-notebook-head">
+              <div>
+                <div style="font-size:0.68rem; font-weight:900; letter-spacing:0.4px; color:var(--sign-green-dark); text-transform:uppercase;">📒 Recibo de Viagem</div>
+                <div style="font-size:0.9rem; font-weight:900; color:var(--text-main);">${r.freight.icon} ${escapeHtml(r.freight.product)}</div>
+                <div style="font-size:0.72rem; color:var(--text-muted); font-weight:700;">${escapeHtml(r.routeNames)} • ${fmtHours(r.elapsedHours)}</div>
+              </div>
+              ${r.isPerfect ? '<span class="receipt-stamp">ENTREGA PERFEITA</span>' : `<span class="tag ${r.statusClass === 'alert-danger' ? 'tag-pesada' : 'tag-vip'}">${r.statusClass === 'alert-danger' ? 'Atraso' : 'Concluída'}</span>`}
+            </div>
+            <div class="receipt-line plus"><span>(+) Frete${r.radioOppBonusPct ? ` (inclui +${r.radioOppBonusPct}% PX)` : ''}</span><span>${fmtMoney(r.basePay)}</span></div>
             ${r.bonus > 0 ? `<div class="receipt-line plus"><span>(+) Bônus pontualidade</span><span>${fmtMoney(r.bonus)}</span></div>` : ''}
             ${r.perishableFastBonus > 0 ? `<div class="receipt-line plus"><span>(+) ❄️ Perecível expresso (&lt;50% tempo)</span><span>${fmtMoney(r.perishableFastBonus)}</span></div>` : ''}
             ${r.streakBonus > 0 ? `<div class="receipt-line plus"><span>(+) 🔥 Sequência Perfeita (+${r.streakPct}%)</span><span>${fmtMoney(r.streakBonus)}</span></div>` : ''}
             ${r.interBonus > 0 ? `<div class="receipt-line plus"><span>(+) Bônus inter-regional</span><span>${fmtMoney(r.interBonus)}</span></div>` : ''}
             ${r.penalty > 0 ? `<div class="receipt-line minus"><span>(-) Desconto atraso/avaria</span><span>-${fmtMoney(r.penalty)}</span></div>` : ''}
-            <div class="receipt-line minus"><span>(-) Combustível</span><span>-${fmtMoney(r.spentFuel)}</span></div>
-            <div class="receipt-line minus"><span>(-) Pedágios / Balsas</span><span>-${fmtMoney(r.spentTolls)}</span></div>
+            ${r.spentFuel > 0 ? `<div class="receipt-line minus"><span>(-) Combustível</span><span>-${fmtMoney(r.spentFuel)}</span></div>` : ''}
+            ${r.spentTolls > 0 ? `<div class="receipt-line minus"><span>(-) Pedágios / Balsas</span><span>-${fmtMoney(r.spentTolls)}</span></div>` : ''}
             ${r.spentOther > 0 ? `<div class="receipt-line minus"><span>(-) Manutenção / Imprevistos</span><span>-${fmtMoney(r.spentOther)}</span></div>` : ''}
             <div class="receipt-divider"></div>
             <div class="receipt-total ${r.netProfit >= 0 ? 'pos' : 'neg'}">
               <span>${r.netProfit >= 0 ? 'Lucro Líquido' : 'Prejuízo'}</span><span>${fmtMoney(r.netProfit)}</span>
             </div>
-            ${r.netProfit < 0 ? `<div style="font-size:0.73rem; color:#991b1b; font-weight:700;">💡 Dica: compare pedágios, use o ritmo Econômico e abasteça em cidades mais baratas!</div>` : ''}
+            ${r.netProfit < 0 ? `<div style="font-size:0.72rem; color:#991b1b; font-weight:700;">💡 Dica: compare pedágios, use o ritmo Econômico e abasteça em cidades mais baratas!</div>` : ''}
           </div>
+          ${isMissionReadyToClaim() ? `
+            <button type="button" class="btn-claim-mission" onclick="claimMissionReward()">🎁 Missão pronta! Resgatar +${fmtMoney(getActiveMission().reward)}</button>
+          ` : ''}
           <div class="rep-summary-card">
             <div style="display:flex; justify-content:space-between; font-weight:900;">
-              <span>⭐ Reputação</span><span>${fmtRep(r.oldRep)} → ${fmtRep(r.newRep)}</span>
+              <span>⭐ Reputação (${repDiffStr})</span><span>${fmtRep(r.oldRep)} → ${fmtRep(r.newRep)}</span>
             </div>
-            <div style="font-weight:700; color:#92400e;">${r.repReason}</div>
+            <div style="font-weight:700; color:#92400e;">${escapeHtml(r.repReason)}</div>
           </div>
+          ${newSticker ? `
+            <div class="receipt-sticker-celebration">
+              <div class="receipt-sticker-badge" aria-hidden="true">${stickerMeta.badge}</div>
+              <div class="receipt-sticker-info">
+                <div class="receipt-sticker-title">
+                  <span>✨ Novo selo: ${escapeHtml(newSticker.name)} (${newSticker.uf})</span>
+                  <button type="button" class="btn-secondary" style="padding:3px 8px; font-size:0.68rem; min-height:26px;" onclick="openStickerAlbum()">Álbum</button>
+                </div>
+                <div class="receipt-sticker-verses">
+                  <strong>Geografia:</strong> ${escapeHtml(stickerMeta.geo)}<br>
+                  <strong>Economia:</strong> ${escapeHtml(stickerMeta.econ)}
+                </div>
+              </div>
+            </div>
+          ` : (r.curiosity ? `<div class="curiosity-box ${r.freight.isSpecial ? 'gold' : ''}">${r.freight.isSpecial ? '🌟 <strong>Curiosidade do Brasil:</strong>' : '🌎 <strong>Você sabia?</strong>'} ${escapeHtml(r.curiosity)}</div>` : '')}
+          ${renderNextRegionGoalHtml(false)}
         `;
       }
       return html;
@@ -6719,7 +7111,7 @@
             <span>🇧🇷 REGIÕES DO BRASIL</span>
             <span class="tag tag-special">${count}/5 abertas</span>
           </div>
-          <div class="bar-track" style="height:9px;"><div class="bar-fill bar-cond" style="width:${(count / 5) * 100}%"></div></div>
+          ${renderNextRegionGoalHtml(true)}
         `;
         const cards = Object.values(REGIONS).map(r => {
           const unlocked = isRegionUnlocked(r.id);
