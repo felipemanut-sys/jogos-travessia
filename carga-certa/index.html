@@ -1029,30 +1029,50 @@
     .radio-msg { font-size: 0.76rem; font-weight: 700; color: var(--text-main); line-height: 1.3; }
     .radio-reopen-btn {
       pointer-events: auto;
-      width: 44px;
-      height: 44px;
+      width: 48px;
+      height: 48px;
+      padding: 0;
       border-radius: 999px;
       background: var(--bg-card);
       color: var(--sign-green-dark);
-      border: 2px solid var(--border-strong);
-      font-size: 1.15rem;
-      box-shadow: 0 4px 12px rgba(27, 45, 34, 0.16);
+      border: 2.5px solid var(--sign-green);
+      box-shadow: 0 5px 14px rgba(22, 90, 58, 0.24);
       display: inline-flex;
       align-items: center;
       justify-content: center;
       position: relative;
+      transition: transform 0.14s ease, border-color 0.14s ease;
     }
-    .radio-reopen-btn:hover { background: var(--bg-soft); border-color: var(--sign-green); }
+    .radio-reopen-btn:hover { transform: scale(1.06); border-color: var(--sign-yellow); }
+    .radio-reopen-pic {
+      width: 100%;
+      height: 100%;
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg-soft);
+    }
+    .radio-reopen-pic img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: top center;
+      display: block;
+    }
     .radio-reopen-dot {
       position: absolute;
-      top: 4px;
-      right: 4px;
-      width: 9px;
-      height: 9px;
+      top: -1px;
+      right: -1px;
+      width: 13px;
+      height: 13px;
       border-radius: 999px;
-      background: var(--sign-green);
-      border: 1.5px solid var(--bg-card);
+      background: #dc2626;
+      border: 2px solid #fffdf8;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.28);
     }
+    .radio-reopen-dot.hidden { display: none; }
 
     /* SELETOR DE RITMO DE DIREÇÃO */
     .pace-box {
@@ -1486,22 +1506,121 @@
       gap: 6px;
     }
 
-    /* OPORTUNIDADE DO RÁDIO PX */
+    /* OPORTUNIDADE DO RÁDIO PX (COM RETRATO E ATALHO PARA O MAPA) */
     .radio-opp-banner {
-      background: linear-gradient(180deg, #fffbeb 0%, #fef3c7 100%);
+      background: linear-gradient(180deg, #fffdf4 0%, #fef3c7 100%);
       border: 1.5px solid #e0a82e;
-      border-radius: 11px;
-      padding: 7px 10px;
+      border-left: 4px solid #d97706;
+      border-radius: 12px;
+      padding: 8px 10px;
       font-size: 0.74rem;
-      font-weight: 800;
-      color: #713f12;
+      font-weight: 700;
+      color: #5a3410;
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 8px;
+      gap: 9px;
       cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
     }
-    .radio-opp-banner:hover { border-color: #b45309; }
+    .radio-opp-banner:hover {
+      border-color: #b45309;
+      box-shadow: 0 4px 12px rgba(217, 119, 6, 0.18);
+      transform: translateY(-1px);
+    }
+    .radio-opp-avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      overflow: hidden;
+      flex-shrink: 0;
+      border: 2px solid #d97706;
+      background: #fffdf8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .radio-opp-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: top center;
+      display: block;
+    }
+    .radio-opp-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+    .radio-opp-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .radio-opp-speaker { font-size: 0.72rem; font-weight: 900; color: #92400e; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .radio-opp-text { font-size: 0.73rem; font-weight: 700; color: #4a2d0d; line-height: 1.28; }
+    .radio-opp-cta { font-size: 0.68rem; font-weight: 900; color: #165a3a; display: inline-flex; align-items: center; gap: 3px; }
+    .freight-card.opp-highlight {
+      border-color: #d97706 !important;
+      background: linear-gradient(180deg, #fffbeb 0%, #fffdf8 70%) !important;
+      box-shadow: 0 0 0 2px rgba(224, 168, 46, 0.32), 0 4px 12px rgba(217, 119, 6, 0.14);
+    }
+
+    /* CABEÇALHO COMPACTO DO VEÍCULO ATUAL (GARAGEM E VIAGEM) */
+    .garage-current-header {
+      background: #fffdf8;
+      border: 1.5px solid #c8ba9e;
+      border-left: 5px solid var(--sign-green);
+      border-radius: 13px;
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .garage-current-media {
+      width: 96px;
+      height: 54px;
+      border-radius: 10px;
+      background: #f4efe4;
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .garage-current-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+    .garage-current-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+    .garage-current-company { font-size: 0.7rem; font-weight: 900; color: var(--sign-green-dark); text-transform: uppercase; letter-spacing: 0.35px; }
+    .garage-current-name { font-size: 0.94rem; font-weight: 900; color: var(--text-main); line-height: 1.15; }
+    .garage-current-specs { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 2px; }
+
+    .trip-veh-mini {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      background: #f8f4ea;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 5px 8px;
+      margin-bottom: 4px;
+    }
+    .trip-veh-thumb {
+      width: 66px;
+      height: 36px;
+      border-radius: 7px;
+      background: #fffdf8;
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .trip-veh-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+    .trip-veh-meta { flex: 1; min-width: 0; font-size: 0.72rem; line-height: 1.25; }
+    .trip-veh-meta strong { display: block; color: var(--sign-green-dark); font-size: 0.77rem; }
 
     /* ÁLBUM DE FIGURINHAS DAS CIDADES (ABA BRASIL) */
     .sticker-grid {
@@ -1692,55 +1811,98 @@
       border: 3px solid var(--border);
     }
     .modal-card.warn-sign {
-      border: 4px solid var(--sign-black);
-      box-shadow: inset 0 0 0 4px var(--sign-yellow), 0 22px 48px rgba(0,0,0,0.34);
+      background: #fffdf8;
+      border: 3px solid #e0a82e;
+      box-shadow: 0 20px 44px rgba(22, 46, 32, 0.28);
     }
     .warn-sign-banner {
-      background: var(--sign-yellow);
-      color: var(--sign-black);
-      border: 2.5px solid var(--sign-black);
-      border-radius: 11px;
-      padding: 6px 10px;
+      background: #fef3c7;
+      color: #78350f;
+      border: 1.5px solid #e0a82e;
+      border-radius: 999px;
+      padding: 4px 12px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
+      gap: 6px;
       margin: 0 auto;
       font-family: var(--font-sign);
-      font-size: 0.78rem;
+      font-size: 0.74rem;
       font-weight: 900;
-      letter-spacing: 0.6px;
+      letter-spacing: 0.5px;
       text-transform: uppercase;
     }
-    .warn-diamond {
-      width: 54px;
-      height: 54px;
-      margin: 4px auto;
-      background: var(--sign-yellow);
-      border: 3px solid var(--sign-black);
-      border-radius: 9px;
-      transform: rotate(45deg);
+    .event-story-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-align: left;
+      background: #f8f4ea;
+      border: 1.5px solid var(--border);
+      border-left: 4px solid var(--sign-yellow);
+      border-radius: 14px;
+      padding: 10px 12px;
+    }
+    .event-avatar-ring {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      overflow: hidden;
+      flex-shrink: 0;
+      border: 3px solid var(--sign-green);
+      background: #fffdf8;
+      box-shadow: 0 4px 10px rgba(22, 90, 58, 0.16);
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 4px 10px rgba(0,0,0,0.18);
     }
-    .warn-diamond span { transform: rotate(-45deg); font-size: 1.7rem; line-height: 1; }
+    .event-avatar-ring img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: top center;
+      display: block;
+    }
+    .event-speech { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+    .event-speaker-name { font-size: 0.74rem; font-weight: 900; color: var(--sign-green-dark); }
+    .event-speaker-quote { font-size: 0.81rem; font-weight: 700; color: var(--text-main); line-height: 1.32; }
 
     .modal-icon { font-size: 2.4rem; line-height: 1; }
-    .modal-title { font-size: 1.15rem; font-weight: 900; color: var(--text-main); }
-    .modal-text { font-size: 0.84rem; color: var(--text-muted); font-weight: 600; }
+    .modal-title { font-size: 1.12rem; font-weight: 900; color: var(--text-main); }
+    .modal-text { font-size: 0.82rem; color: var(--text-muted); font-weight: 600; }
 
-    .choice-list { display: flex; flex-direction: column; gap: 8px; margin-top: 2px; }
+    .choice-list { display: flex; flex-direction: column; gap: 9px; margin-top: 2px; }
     .choice-btn {
-      text-align: left; background: #ffffff; border: 2px solid var(--border-strong);
-      border-radius: 13px; padding: 10px 12px; display: flex; flex-direction: column; gap: 3px;
+      text-align: left;
+      background: #fffdf8;
+      border: 2px solid var(--border-strong);
+      border-radius: 13px;
+      padding: 11px 13px;
+      min-height: 54px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 3px;
+      transition: transform 0.12s ease, background 0.12s ease, border-color 0.12s ease;
     }
-    .choice-btn:hover { border-color: var(--blue); background: #f0f9ff; }
-    .choice-btn.bonus-choice { border-color: #16a34a; background: #f0fdf4; }
+    .choice-btn:hover { transform: translateY(-1px); }
+    .choice-btn.choice-safe,
+    .choice-btn.bonus-choice {
+      background: #ecfdf5;
+      border-color: #165a3a;
+    }
+    .choice-btn.choice-safe:hover,
     .choice-btn.bonus-choice:hover { background: #dcfce7; }
-    .choice-btn-title { font-size: 0.86rem; font-weight: 900; color: var(--text-main); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-    .choice-btn-desc { font-size: 0.74rem; font-weight: 700; color: var(--text-muted); }
+    .choice-btn.choice-safe .choice-btn-title,
+    .choice-btn.bonus-choice .choice-btn-title { color: #14532d; }
+    .choice-btn.choice-risk {
+      background: #fffbeb;
+      border-color: #c2410c;
+    }
+    .choice-btn.choice-risk:hover { background: #ffedd5; }
+    .choice-btn.choice-risk .choice-btn-title { color: #9a3412; }
+    .choice-btn-title { font-size: 0.88rem; font-weight: 900; color: var(--text-main); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .choice-btn-desc { font-size: 0.74rem; font-weight: 700; color: #3f4b44; }
 
     .howto-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; text-align: left; }
     .howto-step { background: var(--bg-soft); border: 1.5px solid var(--border); border-radius: 13px; padding: 9px; }
@@ -3123,7 +3285,9 @@
         text: 'Câmbio! Escolha seu primeiro frete em São Paulo e bora rodar pelo Brasil!'
       },
       radioOpen: false,
+      radioUnread: true,
       radioTimer: null,
+      radioOppTimer: null,
       mobileDrawerOpen: true,
       focusMode: false,
       legendOpen: false,
@@ -3235,15 +3399,54 @@
       };
     }
 
+    function renderRadioAvatarHtml(charId, extraClass = '') {
+      const ch = RADIO_CHARACTERS[charId] || RADIO_CHARACTERS.bia;
+      return `
+        <img class="${extraClass}" src="${ch.img}" alt="${escapeHtml(ch.name)}" loading="eager" decoding="async" onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='flex';" />
+        <span style="display:none; width:100%; height:100%; align-items:center; justify-content:center;">${ch.avatar}</span>
+      `;
+    }
+
+    function renderVehicleThumbHtml(vehId, colorId) {
+      const v = VEHICLES[vehId] || VEHICLES.van;
+      return `
+        <img src="${v.img}" alt="${escapeHtml(v.name)}" loading="lazy" decoding="async" onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='block';" />
+        <svg viewBox="-30 -16 60 32" width="100%" height="100%" style="display:none;" aria-hidden="true">${getVehicleSVG(v.id, colorId)}</svg>
+      `;
+    }
+
+    function focusRadioOpportunity(cityId) {
+      const city = CITIES[cityId];
+      if (!city || !isCityUnlocked(cityId)) return;
+      SoundEngine.playRadioBeep();
+      const w = 360, h = 235;
+      const nx = Math.max(0, Math.min(MAP_W - w, city.x - w / 2));
+      const ny = Math.max(0, Math.min(MAP_H - h, city.y - h / 2));
+      animateCameraTo([nx, ny, w, h]);
+      setPreviewDestination(cityId);
+      if (Game.radioOpportunity && Game.radioOpportunity.cityId === cityId) {
+        triggerRadioPX(Game.radioOpportunity.speaker, Game.radioOpportunity.text, false);
+      }
+      if (!isDesktopWideMode()) {
+        setMobileDrawerOpen(false);
+      }
+      if (Game.radioOppTimer) clearTimeout(Game.radioOppTimer);
+      Game.radioOppTimer = setTimeout(() => {
+        Game.radioOppTimer = null;
+        if (Game.previewDestCity === cityId) setPreviewDestination(null);
+      }, 4800);
+    }
+
     function closeRadioPX() {
       if (Game.radioTimer) { clearTimeout(Game.radioTimer); Game.radioTimer = null; }
       Game.radioOpen = false;
       renderRadioPX();
     }
 
-    function openRadioPX(autoHideMs = 7000) {
+    function openRadioPX(autoHideMs = 7000, markRead = true) {
       if (Game.radioTimer) { clearTimeout(Game.radioTimer); Game.radioTimer = null; }
       Game.radioOpen = true;
+      if (markRead) Game.radioUnread = false;
       renderRadioPX();
       if (autoHideMs > 0) {
         Game.radioTimer = setTimeout(() => {
@@ -3260,8 +3463,11 @@
       const ch = RADIO_CHARACTERS[Game.radio.charId] || RADIO_CHARACTERS.bia;
       if (!Game.radioOpen) {
         slot.innerHTML = `
-          <button type="button" class="radio-reopen-btn" id="btn-radio-reopen" onclick="openRadioPX()" title="Abrir última mensagem do Rádio PX (${escapeHtml(ch.name)})" aria-label="Abrir Rádio PX">
-            📻<span class="radio-reopen-dot" aria-hidden="true"></span>
+          <button type="button" class="radio-reopen-btn" id="btn-radio-reopen" onclick="openRadioPX(7000, true)" title="Abrir última mensagem do Rádio PX (${escapeHtml(ch.name)})" aria-label="Abrir Rádio PX">
+            <span class="radio-reopen-pic" aria-hidden="true">
+              ${renderRadioAvatarHtml(Game.radio.charId, '')}
+            </span>
+            <span class="radio-reopen-dot ${Game.radioUnread ? '' : 'hidden'}" aria-hidden="true"></span>
           </button>
         `;
         return;
@@ -3269,8 +3475,7 @@
       slot.innerHTML = `
         <div class="radio-px-card" role="status" aria-live="polite" onclick="closeRadioPX()">
           <div class="radio-avatar" aria-hidden="true">
-            <img class="radio-avatar-img" src="${ch.img}" alt="${escapeHtml(ch.name)}" loading="eager" decoding="async" onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='flex';" />
-            <span style="display:none; width:100%; height:100%; align-items:center; justify-content:center;">${ch.avatar}</span>
+            ${renderRadioAvatarHtml(Game.radio.charId, 'radio-avatar-img')}
           </div>
           <div class="radio-body">
             <div class="radio-top">
@@ -3286,8 +3491,9 @@
 
     function triggerRadioPX(charId, text, withBeep = true) {
       Game.radio = { charId: RADIO_CHARACTERS[charId] ? charId : 'bia', text };
+      Game.radioUnread = true;
       if (withBeep) SoundEngine.playRadioBeep();
-      openRadioPX(5500);
+      openRadioPX(5500, false);
     }
 
     function setCompanyName(name, saveNowFlag = true) {
@@ -5880,16 +6086,35 @@
 
     function buildEstradaHtml() {
       let html = '';
+      const activeVeh = getCurrentVehicle();
+      const tripVehMiniHtml = `
+        <div class="trip-veh-mini">
+          <div class="trip-veh-thumb">${renderVehicleThumbHtml(activeVeh.id, Game.state.truckColor)}</div>
+          <div class="trip-veh-meta">
+            <strong>${escapeHtml(activeVeh.name)}</strong>
+            <span>${escapeHtml(Game.state.companyName)} • até ${fmtTon(activeVeh.capacity)}</span>
+          </div>
+        </div>
+      `;
+
       if (Game.phase === 'freight') {
         const city = CITIES[Game.state.city];
+        const opp = (Game.radioOpportunity && isCityUnlocked(Game.radioOpportunity.cityId)) ? Game.radioOpportunity : null;
         if (!isDesktopWideMode()) html += renderMissionCard();
-        if (Game.radioOpportunity && isCityUnlocked(Game.radioOpportunity.cityId)) {
-          const opp = Game.radioOpportunity;
+        if (opp) {
           const oppCity = CITIES[opp.cityId];
+          const oppChar = RADIO_CHARACTERS[opp.speaker] || RADIO_CHARACTERS.bia;
           html += `
-            <div class="radio-opp-banner" onclick="setPreviewDestination('${opp.cityId}'); triggerRadioPX('${opp.speaker}', '📻 ${escapeHtml(opp.text).replace(/'/g, '&#39;')}', false);" onmouseenter="setPreviewDestination('${opp.cityId}')" onmouseleave="setPreviewDestination(null)">
-              <span>📻 <strong>Rádio PX (+${opp.bonusPct}%):</strong> ${escapeHtml(opp.text)}</span>
-              <span class="tag tag-px">${opp.cityId === Game.state.city ? 'Aqui!' : escapeHtml(oppCity.uf)}</span>
+            <div class="radio-opp-banner" role="button" tabindex="0" onclick="focusRadioOpportunity('${opp.cityId}')" onmouseenter="setPreviewDestination('${opp.cityId}')" onmouseleave="setPreviewDestination(null)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();focusRadioOpportunity('${opp.cityId}');}" title="Ver ${escapeHtml(oppCity.name)} no mapa">
+              <div class="radio-opp-avatar" aria-hidden="true">${renderRadioAvatarHtml(opp.speaker, '')}</div>
+              <div class="radio-opp-body">
+                <div class="radio-opp-top">
+                  <span class="radio-opp-speaker">📻 ${escapeHtml(oppChar.name)}</span>
+                  <span class="tag tag-px">+${opp.bonusPct}% PX</span>
+                </div>
+                <div class="radio-opp-text">${escapeHtml(opp.text)}</div>
+                <span class="radio-opp-cta">📍 ${escapeHtml(oppCity.name)} (${escapeHtml(oppCity.uf)}) • Ver no mapa</span>
+              </div>
             </div>
           `;
         }
@@ -5898,13 +6123,14 @@
         html += `
           <div class="sign-header">
             <span>📦 FRETES EM ${escapeHtml(city.name.toUpperCase())}</span>
-            <span class="tag tag-comum">${getCurrentVehicle().short} • ${fmtTon(getCurrentVehicle().capacity)}</span>
+            <span class="tag tag-comum">${activeVeh.short} • ${fmtTon(activeVeh.capacity)}</span>
           </div>
           <div class="freight-list">
             ${orderedOffers.map(f => {
               const lock = getOfferLockReason(f);
               const dest = CITIES[f.dest];
-              const cardCls = lock ? 'locked' : ((f.isSpecial || f.isRadioOpp) ? 'special' : (f.isVip ? 'vip' : (f.regionsCount >= 2 ? 'inter' : '')));
+              const isOppMatch = Boolean(opp && (f.isRadioOpp || f.dest === opp.cityId || f.origin === opp.cityId));
+              const cardCls = lock ? 'locked' : ((f.isSpecial || f.isRadioOpp) ? 'special' : (f.isVip ? 'vip' : (f.regionsCount >= 2 ? 'inter' : ''))) + (isOppMatch && !lock ? ' opp-highlight' : '');
               return `
                 <div class="freight-card ${cardCls}" tabindex="0" onmouseenter="setPreviewDestination('${f.dest}')" onmouseleave="setPreviewDestination(null)" onfocus="setPreviewDestination('${f.dest}')" onblur="setPreviewDestination(null)" ontouchstart="setPreviewDestination('${f.dest}')">
                   <div class="freight-head">
@@ -5913,7 +6139,7 @@
                   </div>
                   <div class="freight-foot">
                     <div class="tags-row">
-                      ${f.isRadioOpp ? `<span class="tag tag-px">📻 +${f.radioBonusPct || 25}%</span>` : ''}
+                      ${isOppMatch ? `<span class="tag tag-px">+${opp.bonusPct}% PX</span>` : ''}
                       ${f.isSpecial ? '<span class="tag tag-special">🌟 Especial</span>' : ''}
                       <span class="tag ${f.tagCls}">${f.tag}</span>
                       <span class="tag tag-time">⚖️ ${fmtTon(f.weight)}</span>
@@ -5956,6 +6182,7 @@
             <span>🗺️ PLANEJAMENTO DE ROTA</span>
             <button class="btn-secondary" style="padding:4px 9px; font-size:0.72rem; min-height:30px;" onclick="backToFreights()">Trocar</button>
           </div>
+          ${tripVehMiniHtml}
           <div class="info-card">
             <div class="info-row"><strong>${f.icon} ${escapeHtml(f.product)} (${fmtTon(f.weight)})</strong><strong style="color:#15803d;">${fmtMoney(f.payment)}</strong></div>
             <div class="info-row"><span>${CITIES[f.origin].name} → <strong>${CITIES[f.dest].name} (${CITIES[f.dest].uf})</strong></span><span class="tag ${f.tagCls}">${f.tag}</span></div>
@@ -6011,6 +6238,7 @@
             <span>🚚 NA ESTRADA!</span>
             <span class="tag tag-special">${pct}%</span>
           </div>
+          ${tripVehMiniHtml}
           <div class="bar-track" style="height:9px;"><div class="bar-fill bar-cond" style="width:${pct}%"></div></div>
           <div class="info-card">
             <div class="info-row"><span>Trecho ${Game.trip.legIndex + 1}/${Game.plannedLegs.length}:</span><strong>${CITIES[leg.from].name} → ${CITIES[leg.to].name}</strong></div>
@@ -6028,6 +6256,7 @@
         const nm = calcLegMetrics(nextRoad, Game.state.conditionPct, Game.state.energyPct);
         html += `
           <div class="sign-header"><span>🛑 PARADA EM ${escapeHtml(city.name.toUpperCase())} (${city.uf})</span></div>
+          ${tripVehMiniHtml}
           <div class="curiosity-box">🌎 <strong>Curiosidade (${REGIONS[city.region].name}):</strong> ${city.fact}</div>
           ${renderPaceSelector()}
           <div class="info-card">
@@ -6085,7 +6314,21 @@
 
     function buildGarageHtml(isWide = false) {
       const s = Game.state;
+      const curVeh = getCurrentVehicle();
+      const curTank = Math.round(curVeh.tankBase * (s.upgrades.tank ? 1.50 : 1.0));
       let html = `
+        <div class="garage-current-header">
+          <div class="garage-current-media">${renderVehicleThumbHtml(curVeh.id, s.truckColor)}</div>
+          <div class="garage-current-info">
+            <span class="garage-current-company">${escapeHtml(s.companyName)}</span>
+            <span class="garage-current-name">${escapeHtml(curVeh.name)}</span>
+            <div class="garage-current-specs">
+              <span class="veh-spec-pill">⚖️ até ${fmtTon(curVeh.capacity)}</span>
+              <span class="veh-spec-pill">⛽ ${curTank}L</span>
+              <span class="veh-spec-pill">⭐ ${fmtRep(s.reputation)}</span>
+            </div>
+          </div>
+        </div>
         <div class="sub-tabs">
           <button class="sub-tab ${Game.garageSubTab === 'vehicles' ? 'active' : ''}" onclick="Game.garageSubTab='vehicles'; SoundEngine.playClick(); renderSidePanel();">🚚 Frota (${s.ownedVehicles.length}/4)</button>
           <button class="sub-tab ${Game.garageSubTab === 'upgrades' ? 'active' : ''}" onclick="Game.garageSubTab='upgrades'; SoundEngine.playClick(); renderSidePanel();">⚙️ Melhorias</button>
@@ -6428,17 +6671,28 @@
       const card = document.getElementById('modal-card');
       card.classList.add('warn-sign');
       const bannerTxt = escapeHtml(ev.signCode || 'SINALIZAÇÃO DE ESTRADA');
+      const spId = ev.speaker && RADIO_CHARACTERS[ev.speaker] ? ev.speaker : 'bia';
+      const speaker = RADIO_CHARACTERS[spId];
+      const quote = ev.radio || ev.text;
+
       card.innerHTML = `
-        <div class="warn-sign-banner">⚠️ ${bannerTxt}</div>
-        <div class="warn-diamond" aria-hidden="true"><span>${ev.icon}</span></div>
+        <div class="warn-sign-banner">${ev.icon} ${bannerTxt}</div>
         <h2 class="modal-title">${escapeHtml(ev.title)}</h2>
+        <div class="event-story-head">
+          <div class="event-avatar-ring" aria-hidden="true">${renderRadioAvatarHtml(spId, '')}</div>
+          <div class="event-speech">
+            <span class="event-speaker-name">📻 ${escapeHtml(speaker.name)}</span>
+            <span class="event-speaker-quote">“${escapeHtml(quote)}”</span>
+          </div>
+        </div>
         <p class="modal-text">${escapeHtml(ev.text)}</p>
         <div class="choice-list" id="event-choices"></div>
       `;
       const wrap = document.getElementById('event-choices');
-      ev.choices.forEach(ch => {
+      ev.choices.forEach((ch, idx) => {
         const btn = document.createElement('button');
-        btn.className = 'choice-btn' + (ch.bonus ? ' bonus-choice' : '');
+        const toneCls = ch.bonus ? ' bonus-choice choice-safe' : (idx === 0 ? ' choice-safe' : ' choice-risk');
+        btn.className = 'choice-btn' + toneCls;
         btn.innerHTML = `
           <span class="choice-btn-title">${ch.title} ${ch.bonus ? '<span class="tag tag-bonus">Vantagem</span>' : ''}</span>
           <span class="choice-btn-desc">${ch.desc}</span>
