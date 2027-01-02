@@ -21,7 +21,9 @@
   <link rel="apple-touch-icon" href="/favicon.png?v=2" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=EB+Garamond:wght@400;600;700&display=swap" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=EB+Garamond:wght@400;600;700&display=swap" media="print" onload="this.media='all'" />
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=EB+Garamond:wght@400;600;700&display=swap" /></noscript>
   <link rel="stylesheet" href="./css/tailwind.css" />
   <link rel="stylesheet" href="./css/style.css" />
 </head>
@@ -52,7 +54,11 @@
             <button onclick="UI.openMedalsModal()" class="btn-soft px-2.5 py-1.5 rounded-lg text-xs font-semibold text-[#ecc470] border-[#d4a84f]/50">🏅 Medalhas <span id="start-medals-count" class="ml-0.5 text-[10px] bg-[#0f1b24] px-1.5 py-0.5 rounded-full">0/8</span></button>
             <button onclick="UI.openCodexModal()" class="btn-soft px-2.5 py-1.5 rounded-lg text-xs font-semibold text-emerald-300 border-[#2e8b6e]/50">📖 Códice <span id="start-codex-count" class="ml-0.5 text-[10px] bg-[#0f1b24] px-1.5 py-0.5 rounded-full text-[#f4ebd9]">0/12</span></button>
             <button id="btn-sound-start" onclick="Sound.toggle()" class="btn-soft px-2 py-1.5 rounded-lg text-xs font-semibold" title="Som Liga/Desliga">🔊</button>
-            <button onclick="UI.toggleFullscreen()" class="btn-soft px-2 py-1.5 rounded-lg text-xs font-semibold" title="Tela Cheia">⛶</button>
+            <button onclick="UI.toggleFullscreen()" class="btn-soft px-2 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center justify-center" title="Tela Cheia" aria-label="Alternar tela cheia">
+              <svg viewBox="0 0 20 20" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3.5 7.5V3.5H7.5M12.5 3.5H16.5V7.5M16.5 12.5V16.5H12.5M7.5 16.5H3.5V12.5"/>
+              </svg>
+            </button>
           </div>
         </div>
 
@@ -250,7 +256,7 @@
 
     <!-- ================= TELA PRINCIPAL DO JOGO ================= -->
     <section id="game-screen" class="hidden parchment-world h-full w-full flex flex-col overflow-hidden">
-      <!-- TOPO MADEIRA/COURO COM FILETE DUPLO BRONZE/OURO E DIVISÓRIAS -->
+      <!-- TOPO MADEIRA PINTADA + PLACAS DE BRONZE + ÍCONES SVG MEDIEVAIS -->
       <header id="game-header" class="hud-bar-medieval shrink-0 px-2.5 sm:px-4 py-1.5">
         <div class="hud-bar-inner">
           <!-- Esquerda: Brasão Escudo + Nome Nobre + Era/Dificuldade + Turno/Ano -->
@@ -265,7 +271,7 @@
                 </span>
                 <span id="hud-challenge-badge" class="hidden challenge-badge"></span>
               </div>
-              <div class="text-[11px] text-[#e3d2b6] flex items-center gap-1.5 mt-0.5">
+              <div class="hud-meta-line text-[11px] text-[#e3d2b6] flex items-center gap-1.5 mt-0.5">
                 <span id="hud-turn-label" class="font-semibold text-[#fbf3e2]">Turno 1</span>
                 <span class="opacity-60">•</span>
                 <span id="hud-year" class="font-semibold text-[#f5d588]">780 d.C.</span>
@@ -277,57 +283,132 @@
 
           <span class="hud-divider" aria-hidden="true"></span>
 
-          <!-- Centro: Placa Central Chanfrada com os 6 Recursos -->
+          <!-- Centro: Placa Central Chanfrada em Bronze Pintado com os 6 Recursos (SVGs inline) -->
           <div class="hud-resources-row hud-resources-plaque">
             <div class="hud-res-cell" title="Comida (explorar terras e caravanas)">
-              <span class="hud-res-top"><span class="hud-res-icon">🌾</span><span id="res-food" class="hud-res-val text-emerald-300">0</span></span>
+              <span class="hud-res-top">
+                <span class="hud-res-icon" aria-hidden="true">
+                  <svg viewBox="0 0 20 20" class="hud-svg-icon hud-svg-food" fill="none">
+                    <path d="M10 17.5V5.5" stroke="#e8c36a" stroke-width="1.5" stroke-linecap="round"/>
+                    <path d="M10 4C11.4 4.8 11.8 6.4 10 7.6C8.2 6.4 8.6 4.8 10 4Z" fill="#f3d27a"/>
+                    <path d="M10 8C7.6 7.4 6.2 8.7 6.5 10.6C8.3 10.8 9.6 9.8 10 8Z" fill="#e2ba58"/>
+                    <path d="M10 8C12.4 7.4 13.8 8.7 13.5 10.6C11.7 10.8 10.4 9.8 10 8Z" fill="#f3d27a"/>
+                    <path d="M10 11.4C7.5 10.9 6.1 12.2 6.5 14C8.3 14.2 9.6 13.2 10 11.4Z" fill="#d9ad48"/>
+                    <path d="M10 11.4C12.5 10.9 13.9 12.2 13.5 14C11.7 14.2 10.4 13.2 10 11.4Z" fill="#ecc668"/>
+                  </svg>
+                </span>
+                <span id="res-food" class="hud-res-val text-emerald-300">0</span>
+              </span>
               <span id="inc-food" class="hud-res-inc text-emerald-300">+0/t</span>
             </div>
             <div class="hud-res-cell" title="Madeira (construções e evoluções)">
-              <span class="hud-res-top"><span class="hud-res-icon">🪵</span><span id="res-wood" class="hud-res-val text-amber-200">0</span></span>
+              <span class="hud-res-top">
+                <span class="hud-res-icon" aria-hidden="true">
+                  <svg viewBox="0 0 20 20" class="hud-svg-icon hud-svg-wood" fill="none">
+                    <path d="M3.5 11.5C3.5 9.8 4.6 8.5 6 8.5H14.5C15.9 8.5 17 9.8 17 11.5C17 13.2 15.9 14.5 14.5 14.5H6C4.6 14.5 3.5 13.2 3.5 11.5Z" fill="#b77b43" stroke="#f0cf91" stroke-width="1.2"/>
+                    <ellipse cx="6" cy="11.5" rx="2.1" ry="3" fill="#e8c488" stroke="#6f431c" stroke-width="1"/>
+                    <circle cx="6" cy="11.5" r="0.8" fill="#7c4b20"/>
+                    <path d="M6.8 6.5H13.6C14.8 6.5 15.7 7.4 15.8 8.5H5.8C5.9 7.4 6.2 6.5 6.8 6.5Z" fill="#9a6130" stroke="#e4bc7a" stroke-width="1"/>
+                  </svg>
+                </span>
+                <span id="res-wood" class="hud-res-val text-amber-200">0</span>
+              </span>
               <span id="inc-wood" class="hud-res-inc text-amber-200">+0/t</span>
             </div>
             <div class="hud-res-cell" title="Pedra (muralhas, Nível 2 e Maravilha)">
-              <span class="hud-res-top"><span class="hud-res-icon">🪨</span><span id="res-stone" class="hud-res-val text-stone-200">0</span></span>
+              <span class="hud-res-top">
+                <span class="hud-res-icon" aria-hidden="true">
+                  <svg viewBox="0 0 20 20" class="hud-svg-icon hud-svg-stone" fill="none">
+                    <polygon points="3,14.5 5.5,7.2 11.2,5.5 16.8,9 15.6,15.2 6.5,15.8" fill="#c9c2b4" stroke="#f2ead9" stroke-width="1.2" stroke-linejoin="round"/>
+                    <path d="M5.5 7.2L10.4 10.6L16.8 9M10.4 10.6L9.6 15.5" stroke="#7c7365" stroke-width="1.1"/>
+                  </svg>
+                </span>
+                <span id="res-stone" class="hud-res-val text-stone-200">0</span>
+              </span>
               <span id="inc-stone" class="hud-res-inc text-stone-300">+0/t</span>
             </div>
             <div class="hud-res-cell" title="Ouro (caravanas, pactos e grandes obras)">
-              <span class="hud-res-top"><span class="hud-res-icon">🪙</span><span id="res-gold" class="hud-res-val text-[#f7d87c]">0</span></span>
+              <span class="hud-res-top">
+                <span class="hud-res-icon" aria-hidden="true">
+                  <svg viewBox="0 0 20 20" class="hud-svg-icon hud-svg-gold" fill="none">
+                    <circle cx="10" cy="10" r="6.8" fill="#dfae44" stroke="#fce29a" stroke-width="1.4"/>
+                    <circle cx="10" cy="10" r="4.3" stroke="#8a5a14" stroke-width="1" stroke-dasharray="1.8 1.4"/>
+                    <path d="M10 7.2L10.9 9.1L12.9 9.4L11.4 10.7L11.8 12.7L10 11.7L8.2 12.7L8.6 10.7L7.1 9.4L9.1 9.1L10 7.2Z" fill="#fff3c4"/>
+                  </svg>
+                </span>
+                <span id="res-gold" class="hud-res-val text-[#f7d87c]">0</span>
+              </span>
               <span id="inc-gold" class="hud-res-inc text-[#f7d87c]">+0/t</span>
             </div>
             <div class="hud-res-cell" title="Conhecimento (pesquisar invenções reais)">
-              <span class="hud-res-top"><span class="hud-res-icon">📜</span><span id="res-knowledge" class="hud-res-val text-sky-300">0</span></span>
+              <span class="hud-res-top">
+                <span class="hud-res-icon" aria-hidden="true">
+                  <svg viewBox="0 0 20 20" class="hud-svg-icon hud-svg-knowledge" fill="none">
+                    <path d="M5.5 4.2H14.2C15.3 4.2 16 5 16 6V13.8C16 14.9 15.2 15.8 14 15.8H6.5C5.4 15.8 4.6 15 4.6 13.9V5.4C4.6 4.7 5 4.2 5.5 4.2Z" fill="#efe0bc" stroke="#d4a84f" stroke-width="1.2"/>
+                    <path d="M4.5 5.8C3.5 5.8 3 6.5 3 7.3C3 8.1 3.6 8.6 4.6 8.6M16 13.2C16.9 13.2 17.5 13.8 17.5 14.5C17.5 15.2 16.9 15.8 15.6 15.8" stroke="#d4a84f" stroke-width="1.2" stroke-linecap="round"/>
+                    <path d="M7.3 8H13.3M7.3 10.6H13.3M7.3 13.1H11" stroke="#7c562c" stroke-width="1.2" stroke-linecap="round"/>
+                  </svg>
+                </span>
+                <span id="res-knowledge" class="hud-res-val text-sky-300">0</span>
+              </span>
               <span id="inc-knowledge" class="hud-res-inc text-sky-300">+0/t</span>
             </div>
             <div class="hud-res-cell hud-res-defense-cell" title="Defesa do Reino (protege nas Cruzadas)">
-              <span class="hud-res-top"><span class="hud-res-icon">🛡️</span><span id="res-defense" class="hud-res-val text-rose-300">0</span></span>
+              <span class="hud-res-top">
+                <span class="hud-res-icon" aria-hidden="true">
+                  <svg viewBox="0 0 20 20" class="hud-svg-icon hud-svg-defense" fill="none">
+                    <path d="M10 2.8L16 5.2V10.1C16 13.8 13.4 16.4 10 17.6C6.6 16.4 4 13.8 4 10.1V5.2L10 2.8Z" fill="#9a3a43" stroke="#f0c874" stroke-width="1.4" stroke-linejoin="round"/>
+                    <path d="M10 5.5V14.6M6.8 9.2H13.2" stroke="#f6dfa0" stroke-width="1.3" stroke-linecap="round"/>
+                  </svg>
+                </span>
+                <span id="res-defense" class="hud-res-val text-rose-300">0</span>
+              </span>
               <span class="hud-res-inc hud-def-sub">Defesa</span>
             </div>
           </div>
 
           <span class="hud-divider" aria-hidden="true"></span>
 
-          <!-- Direita: Placas Chanfradas de Bronze/Latão Envelhecido + Tela Cheia -->
+          <!-- Direita: Placas Chanfradas de Bronze Pintado com SVGs inline + Tela Cheia -->
           <div class="hud-actions flex items-center gap-1.5 relative shrink-0">
-            <button onclick="UI.openDiplomacyModal()" class="hud-bronze-btn hud-bronze-plaque px-2.5 py-1.5 text-xs font-semibold flex items-center gap-1">
-              <span>🐪</span><span class="hidden sm:inline">Diplomacia</span>
+            <button onclick="UI.openDiplomacyModal()" class="hud-bronze-btn hud-bronze-plaque px-2.5 py-1.5 text-xs font-semibold flex items-center gap-1.5" title="Diplomacia & Rotas">
+              <svg viewBox="0 0 20 20" class="hud-svg-icon" fill="none" stroke="#f5d588" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4 16V4.5M4 5.5H13.5L11.8 8.2L13.5 11H4"/>
+                <circle cx="15" cy="14" r="2.2" fill="#d4a84f" stroke="#fbf1da" stroke-width="1"/>
+                <path d="M10.5 15.5H12.6"/>
+              </svg>
+              <span class="hidden sm:inline">Diplomacia</span>
               <span id="caravan-badge" class="hidden ml-0.5 px-1.5 rounded-full bg-[#f5d588] text-[#2a1d13] text-[10px] font-extrabold">0</span>
             </button>
-            <button onclick="UI.openTechModal()" class="relative hud-bronze-btn hud-bronze-plaque px-2.5 py-1.5 text-xs font-semibold flex items-center gap-1">
-              <span>💡</span><span class="hidden sm:inline">Invenções</span>
+            <button onclick="UI.openTechModal()" class="relative hud-bronze-btn hud-bronze-plaque px-2.5 py-1.5 text-xs font-semibold flex items-center gap-1.5" title="Invenções Históricas">
+              <svg viewBox="0 0 20 20" class="hud-svg-icon" fill="none" stroke="#f5d588" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="10" cy="10" r="5.5"/>
+                <circle cx="10" cy="10" r="2"/>
+                <path d="M10 2.5V4.5M10 15.5V17.5M2.5 10H4.5M15.5 10H17.5M4.8 4.8L6.2 6.2M13.8 13.8L15.2 15.2M15.2 4.8L13.8 6.2M6.2 13.8L4.8 15.2"/>
+              </svg>
+              <span class="hidden sm:inline">Invenções</span>
               <span id="tech-ready-dot" class="hidden notif-dot" title="Nova invenção pronta para pesquisar!"></span>
             </button>
-            <button onclick="UI.openJournalModal()" class="hud-bronze-btn hud-bronze-plaque px-2.5 py-1.5 text-xs font-semibold flex items-center gap-1" title="Diário Histórico">
-              <span>📖</span><span class="hidden sm:inline">Diário</span>
+            <button onclick="UI.openJournalModal()" class="hud-bronze-btn hud-bronze-plaque px-2.5 py-1.5 text-xs font-semibold flex items-center gap-1.5" title="Diário Histórico">
+              <svg viewBox="0 0 20 20" class="hud-svg-icon" fill="none" stroke="#f5d588" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M10 5.5C8.3 4.2 5.4 4 3.5 4.8V14.8C5.4 14 8.3 14.2 10 15.5C11.7 14.2 14.6 14 16.5 14.8V4.8C14.6 4 11.7 4.2 10 5.5Z"/>
+                <path d="M10 5.5V15.5"/>
+              </svg>
+              <span class="hidden sm:inline">Diário</span>
             </button>
             <button id="btn-fullscreen-hud" onclick="UI.toggleFullscreen()" class="hud-bronze-btn hud-bronze-plaque hud-fullscreen-btn px-2 py-1.5 text-xs font-bold flex items-center justify-center" title="Tela Cheia" aria-label="Ativar tela cheia">
-              ⛶
+              <svg viewBox="0 0 20 20" class="hud-svg-icon" fill="none" stroke="#f5d588" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3.5 7.5V3.5H7.5M12.5 3.5H16.5V7.5M16.5 12.5V16.5H12.5M7.5 16.5H3.5V12.5"/>
+              </svg>
             </button>
 
             <!-- Menu secundário compacto (inclui Medalhas e Códice) -->
             <div class="relative">
-              <button id="btn-header-menu" onclick="UI.toggleHeaderMenu(event)" class="hud-bronze-btn hud-bronze-plaque px-2.5 py-1.5 text-xs font-semibold flex items-center gap-1" title="Mais opções">
-                <span>⚙️</span><span class="hidden md:inline">Menu</span>
+              <button id="btn-header-menu" onclick="UI.toggleHeaderMenu(event)" class="hud-bronze-btn hud-bronze-plaque px-2.5 py-1.5 text-xs font-semibold flex items-center gap-1.5" title="Mais opções">
+                <svg viewBox="0 0 20 20" class="hud-svg-icon" fill="none" stroke="#f5d588" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+                  <path d="M4 5.8H16M4 10H16M4 14.2H16"/>
+                </svg>
+                <span class="hidden md:inline">Menu</span>
               </button>
               <div id="header-menu-dropdown" class="hidden absolute right-0 mt-1.5 w-48 bg-[#2b1e14] border border-[#c89d54]/70 rounded-xl shadow-2xl p-1.5 z-50 space-y-1">
                 <button onclick="UI.closeHeaderMenu(); UI.openMedalsModal();" class="w-full text-left px-2.5 py-2 rounded-lg hover:bg-[#3e2c1e] text-xs font-semibold text-[#f5d588] flex items-center justify-between">
@@ -344,8 +425,11 @@
                 <button id="btn-sound-menu" onclick="Sound.toggle()" class="w-full text-left px-2.5 py-2 rounded-lg hover:bg-[#3e2c1e] text-xs font-semibold text-[#fbf3e2]">
                   🔊 Som: Ligado
                 </button>
-                <button onclick="UI.closeHeaderMenu(); UI.toggleFullscreen();" class="w-full text-left px-2.5 py-2 rounded-lg hover:bg-[#3e2c1e] text-xs font-semibold text-[#fbf3e2]">
-                  ⛶ Tela Cheia
+                <button onclick="UI.closeHeaderMenu(); UI.toggleFullscreen();" class="w-full text-left px-2.5 py-2 rounded-lg hover:bg-[#3e2c1e] text-xs font-semibold text-[#fbf3e2] flex items-center gap-1.5">
+                  <svg viewBox="0 0 20 20" class="w-3.5 h-3.5 shrink-0" fill="none" stroke="#f5d588" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M3.5 7.5V3.5H7.5M12.5 3.5H16.5V7.5M16.5 12.5V16.5H12.5M7.5 16.5H3.5V12.5"/>
+                  </svg>
+                  <span>Tela Cheia</span>
                 </button>
                 <div class="border-t border-[#c89d54]/30 my-1"></div>
                 <button onclick="UI.closeHeaderMenu(); Game.confirmNewGame();" class="w-full text-left px-2.5 py-2 rounded-lg hover:bg-rose-950/70 text-xs font-semibold text-rose-200">
@@ -379,27 +463,30 @@
 
         <!-- Botão discreto para reabrir a Mesa do Conselheiro quando recolhida (Tablet/Desktop) -->
         <button id="btn-reopen-counselor" onclick="UI.toggleCounselorPanel()" class="hidden counselor-reopen-btn" title="Abrir Mesa do Conselheiro">
-          <span>📜</span>
+          <svg viewBox="0 0 20 20" class="w-4 h-4 shrink-0" fill="none" stroke="#6d471d" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5.5 4.2H14.2C15.3 4.2 16 5 16 6V13.8C16 14.9 15.2 15.8 14 15.8H6.5C5.4 15.8 4.6 15 4.6 13.9V5.4C4.6 4.7 5 4.2 5.5 4.2Z"/>
+            <path d="M7.5 8H13M7.5 10.8H13"/>
+          </svg>
           <span>Conselheiro</span>
         </button>
 
-        <!-- Mesa do Conselheiro em 3 faixas reais: Rolo Topo + Folha Pergaminho + Rolo Base -->
+        <!-- Mesa do Conselheiro em 3 peças pintadas modulares: Topo + Miolo + Base com Selo Único -->
         <aside id="counselor-panel-desktop" class="counselor-panel counselor-parchment counselor-scroll-panel flex-col">
-          <div class="counselor-roller counselor-roller-top shrink-0" aria-hidden="true"></div>
+          <div class="scroll-cap-top shrink-0" aria-hidden="true"></div>
 
-          <div class="counselor-sheet flex-1 min-h-0 flex flex-col overflow-hidden">
+          <div class="scroll-body counselor-sheet flex-1 min-h-0 flex flex-col overflow-hidden">
             <div class="counselor-title-row mb-2 shrink-0">
-              <span class="font-medieval text-xs font-bold uppercase tracking-wider counselor-heading">📜 Mesa do Conselheiro</span>
+              <span class="font-medieval text-xs font-bold uppercase tracking-wider counselor-heading">Mesa do Conselheiro</span>
               <button onclick="UI.toggleCounselorPanel()" class="counselor-collapse-btn" title="Recolher pergaminho" aria-label="Recolher pergaminho">▸</button>
             </div>
 
-            <!-- Abas do Painel -->
-            <div class="counselor-tabs grid grid-cols-2 gap-1.5 p-1 rounded-xl mb-2 shrink-0">
+            <!-- Abas integradas ao papel em tinta sépia -->
+            <div class="counselor-tabs grid grid-cols-2 gap-1.5 mb-2 shrink-0">
               <button id="tab-desktop-tile" onclick="UI.setPanelTab('tile')" class="counselor-tab-btn is-active">
-                🗺️ Terreno
+                Terreno
               </button>
               <button id="tab-desktop-kingdom" onclick="UI.setPanelTab('kingdom')" class="counselor-tab-btn">
-                🏰 Meu Reino
+                Meu Reino
               </button>
             </div>
 
@@ -409,20 +496,25 @@
             <!-- Rodapé da Mesa do Conselheiro: Prévia Próximo Turno + Avançar Era -->
             <div class="counselor-footer pt-2 mt-2 space-y-2 shrink-0">
               <div id="next-turn-preview-desktop" class="next-turn-preview"></div>
-              <button id="btn-advance-era-desktop" onclick="Game.advanceEra()" class="counselor-era-btn w-full py-2 px-3 rounded-xl text-xs font-bold flex items-center justify-between gap-2">
+              <button id="btn-advance-era-desktop" onclick="Game.advanceEra()" class="counselor-era-btn w-full py-2 px-3 text-xs font-bold flex items-center justify-between gap-2">
                 <span id="era-btn-label-desktop" class="truncate">Avançar para Era 2</span>
                 <span id="era-btn-cost-desktop" class="text-[11px] shrink-0"></span>
               </button>
             </div>
           </div>
 
-          <div class="counselor-roller counselor-roller-bottom shrink-0" aria-hidden="true"></div>
-          <img src="./assets/selo-cera-vermelho.webp" alt="" aria-hidden="true" class="counselor-wax-seal" decoding="async" onerror="this.style.display='none'" />
+          <div class="scroll-cap-bot shrink-0" aria-hidden="true">
+            <img src="./assets/selo-cera-vermelho.webp" alt="" aria-hidden="true" class="counselor-wax-seal" decoding="async" onerror="this.style.display='none'" />
+          </div>
         </aside>
 
         <!-- Medalhão Circular "Próximo Turno" (Desktop / Tablet — completo no canto inferior direito) -->
         <button id="btn-next-turn-desktop" onclick="Game.nextTurn()" class="turn-medallion-btn turn-medallion-desktop" title="Avançar para o Próximo Turno">
-          <span class="turn-medallion-icon" aria-hidden="true">⏳</span>
+          <span class="turn-medallion-icon" aria-hidden="true">
+            <svg viewBox="0 0 20 20" class="w-4 h-4" fill="none" stroke="#f7d87c" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5.5 3.5H14.5M5.5 16.5H14.5M6.5 3.5C6.5 7 10 8.8 10 10C10 11.2 6.5 13 6.5 16.5M13.5 3.5C13.5 7 10 8.8 10 10C10 11.2 13.5 13 13.5 16.5"/>
+            </svg>
+          </span>
           <span class="turn-medallion-label">PRÓXIMO<br/>TURNO</span>
           <span id="next-turn-years-desktop" class="turn-medallion-years">(+20 anos)</span>
           <span id="next-turn-medallion-summary" class="turn-medallion-summary"></span>
@@ -431,7 +523,11 @@
 
         <!-- Medalhão Circular "Próximo Turno" (Celular — compacto no canto inferior direito) -->
         <button id="btn-next-turn-mobile" onclick="Game.nextTurn()" class="turn-medallion-btn turn-medallion-mobile" title="Avançar para o Próximo Turno">
-          <span class="turn-medallion-icon" aria-hidden="true">⏳</span>
+          <span class="turn-medallion-icon" aria-hidden="true">
+            <svg viewBox="0 0 20 20" class="w-3.5 h-3.5" fill="none" stroke="#f7d87c" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5.5 3.5H14.5M5.5 16.5H14.5M6.5 3.5C6.5 7 10 8.8 10 10C10 11.2 6.5 13 6.5 16.5M13.5 3.5C13.5 7 10 8.8 10 10C10 11.2 13.5 13 13.5 16.5"/>
+            </svg>
+          </span>
           <span class="turn-medallion-label">TURNO</span>
           <span id="next-turn-years-mobile" class="turn-medallion-years">(+20 anos)</span>
           <span id="next-turn-alert-mobile" class="hidden royal-seal-dot" title="Invenção ou nova Era disponível!"></span>
@@ -441,10 +537,10 @@
       <!-- BARRA INFERIOR FIXA (SOMENTE CELULAR <= 767px) -->
       <footer class="shrink-0 mobile-wood-bar px-3 py-2 items-center gap-2 mobile-bottom-bar">
         <button id="btn-mobile-tile" onclick="UI.openMobileTileSheet()" class="flex-1 py-2 px-2.5 rounded-xl bg-[#24180f] border border-[#c89d54]/55 text-left text-xs text-[#fbf3e2] truncate">
-          🗺️ Toque num hexágono
+          Toque num hexágono
         </button>
         <button id="btn-advance-era-mobile" onclick="Game.advanceEra()" class="hud-bronze-btn hud-bronze-plaque py-2 px-2.5 text-xs font-bold shrink-0">
-          ⬆️ Era
+          Era
         </button>
       </footer>
     </section>
@@ -453,17 +549,17 @@
     <div id="mobile-tile-modal" class="hidden fixed inset-0 z-40 bg-black/65 flex items-end justify-center p-2">
       <div class="counselor-panel counselor-parchment counselor-drawer relative w-full max-w-lg max-h-[82dvh] rounded-2xl p-4 flex flex-col shadow-2xl">
         <img src="./assets/selo-cera-vermelho.webp" alt="" aria-hidden="true" class="counselor-wax-seal" decoding="async" onerror="this.style.display='none'" />
-        <div class="flex items-center justify-between pb-2 mb-2 border-b border-[#8c6232]/35 pr-8">
+        <div class="flex items-center justify-between pb-2 mb-2 border-b border-[#9b7a48]/50 pr-8">
           <h3 id="mobile-sheet-title" class="font-medieval text-base font-bold counselor-heading">Ações do Terreno</h3>
           <button onclick="UI.closeModal('mobile-tile-modal')" class="counselor-collapse-btn px-2.5 py-1 text-xs">Fechar ✕</button>
         </div>
         <!-- Abas no Celular -->
-        <div class="counselor-tabs grid grid-cols-2 gap-1.5 p-1 rounded-xl mb-2.5 shrink-0">
+        <div class="counselor-tabs grid grid-cols-2 gap-1.5 mb-2.5 shrink-0">
           <button id="tab-mobile-tile" onclick="UI.setPanelTab('tile')" class="counselor-tab-btn is-active">
-            🗺️ Terreno
+            Terreno
           </button>
           <button id="tab-mobile-kingdom" onclick="UI.setPanelTab('kingdom')" class="counselor-tab-btn">
-            🏰 Meu Reino
+            Meu Reino
           </button>
         </div>
         <div id="era-mission-section-mobile" class="hidden shrink-0"></div>

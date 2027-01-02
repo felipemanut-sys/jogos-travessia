@@ -2398,6 +2398,541 @@ html, body {
   }
 }
 
+/* =========================================================================
+   ACABAMENTO PINTADO MODULAR + TIPOGRAFIA MEDIEVAL + RELEVO HEXAGONAL
+   ========================================================================= */
+
+/* 1. Tipografia Medieval (Cinzel para títulos/HUD e EB Garamond para pergaminho) */
+.font-medieval,
+.hud-bronze-plaque,
+.hud-resources-plaque .hud-res-val,
+.counselor-heading,
+.counselor-tab-btn,
+.counselor-era-btn,
+.turn-medallion-label {
+  font-family: 'Cinzel', Georgia, serif;
+}
+
+.counselor-parchment,
+.counselor-scroll-panel,
+.counselor-drawer {
+  font-family: 'EB Garamond', Georgia, serif;
+  font-size: 14px;
+  line-height: 1.38;
+}
+.counselor-parchment .text-xs {
+  font-size: 13px;
+  line-height: 1.35;
+}
+.counselor-parchment .text-\[11px\] {
+  font-size: 12px;
+  line-height: 1.32;
+}
+.counselor-parchment .text-\[10px\] {
+  font-size: 11px;
+  line-height: 1.25;
+}
+
+/* 2. Menu Superior (HUD) Pintado (hud-faixa-madeira + hud-placa-bronze + SVGs inline) */
+.parchment-world .hud-bar-medieval {
+  background-color: #3b2616;
+  background-image:
+    url('../assets/hud-faixa-madeira.webp'),
+    linear-gradient(180deg, #3b2616 0%, #2a1a0e 55%, #21140a 100%);
+  background-repeat: repeat-x, no-repeat;
+  background-size: auto 100%, cover;
+  background-position: left center, center;
+  border-bottom: 1.5px solid #b88c42;
+  box-shadow: 0 6px 18px rgba(24, 14, 6, 0.48);
+}
+
+.hud-svg-icon {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+  display: inline-block;
+  vertical-align: middle;
+  filter: drop-shadow(0 1px 1.5px rgba(18, 10, 4, 0.72));
+}
+.hud-resources-plaque .hud-res-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+.hud-resources-plaque .hud-res-val {
+  font-size: 13.5px;
+  font-weight: 700;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.78);
+}
+
+.hud-resources-plaque {
+  background: linear-gradient(180deg, #2b1d12 0%, #1c120a 100%);
+  border-style: solid;
+  border-width: 5px 7px;
+  border-color: #c99d50;
+  border-image: url('../assets/hud-placa-bronze.webp') 18 22 18 22 fill stretch;
+  border-radius: 6px;
+  padding: 2px 5px;
+  box-shadow: 0 2px 7px rgba(0, 0, 0, 0.34);
+}
+.hud-res-cell {
+  padding: 1px 8px;
+  min-width: 52px;
+  border-right: 1px solid rgba(212, 168, 79, 0.24);
+}
+.hud-res-defense-cell {
+  background: rgba(127, 29, 29, 0.22);
+}
+
+.hud-bronze-plaque {
+  background: linear-gradient(180deg, #74532e 0%, #52371c 55%, #3f2913 100%);
+  border-style: solid;
+  border-width: 4px 6px;
+  border-color: #c99d50;
+  border-image: url('../assets/hud-placa-bronze.webp') 18 22 18 22 fill stretch;
+  border-radius: 5px;
+  color: #fbf1da;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  padding: 4px 8px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.36);
+  text-shadow: 0 1px 2px rgba(22, 12, 4, 0.85);
+}
+.hud-bronze-plaque:hover:not(:disabled) {
+  filter: brightness(1.12);
+}
+.hud-fullscreen-btn {
+  min-width: 34px;
+  min-height: 32px;
+  padding: 4px 6px;
+}
+
+/* 3. Mesa do Conselheiro Pintada em 3 Blocos Modulares (Topo + Miolo + Base) */
+@media (min-width: 768px) {
+  #counselor-panel-desktop.counselor-scroll-panel {
+    width: 324px;
+    top: 8px;
+    right: 14px;
+    bottom: 144px;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    padding: 0;
+    background: transparent;
+    background-image: none;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    overflow: visible;
+    filter: drop-shadow(0 12px 22px rgba(42, 26, 12, 0.38));
+  }
+}
+
+.scroll-cap-top,
+.scroll-cap-bot {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 520 / 71;
+  flex-shrink: 0;
+  background-size: 100% 100%, 100% 100%;
+  background-repeat: no-repeat;
+  background-position: center;
+  z-index: 3;
+}
+.scroll-cap-top {
+  background-image:
+    url('../assets/pergaminho-topo.webp'),
+    linear-gradient(180deg, #a67841 0%, #613e1b 55%, #c4985a 100%);
+}
+.scroll-cap-bot {
+  background-image:
+    url('../assets/pergaminho-base.webp'),
+    linear-gradient(180deg, #c4985a 0%, #613e1b 55%, #a67841 100%);
+}
+
+.scroll-body.counselor-sheet {
+  width: 100%;
+  flex: 1 1 auto;
+  min-height: 0;
+  margin-top: -1px;
+  margin-bottom: -1px;
+  padding: 8px 13% 12px 13%;
+  background-color: #eedeb9;
+  background-image:
+    url('../assets/pergaminho-meio.webp'),
+    linear-gradient(180deg, #f2e4c4 0%, #e5d0a3 100%);
+  background-size: 100% auto, 100% 100%;
+  background-repeat: repeat-y, no-repeat;
+  background-position: top center, center;
+  border: 0;
+  box-shadow: none;
+  color: #2b1d10;
+  z-index: 2;
+}
+
+.scroll-cap-bot .counselor-wax-seal {
+  position: absolute;
+  top: auto;
+  right: 12px;
+  bottom: -2px;
+  width: 42px;
+  height: 42px;
+  object-fit: contain;
+  pointer-events: none;
+  z-index: 6;
+  filter: drop-shadow(0 3px 6px rgba(42, 21, 10, 0.45));
+}
+
+/* Abas, divisórias e botão de Era integrados ao papel em tinta sépia */
+.counselor-parchment .counselor-title-row {
+  border-bottom: 1px solid #9b7a48;
+  padding-bottom: 0.35rem;
+}
+.counselor-parchment .counselor-tabs {
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid #9b7a48;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 0 0 2px;
+}
+.counselor-parchment .counselor-tab-btn {
+  padding: 0.3rem 0.25rem;
+  border-radius: 0;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: #6b4c28;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  box-shadow: none;
+}
+.counselor-parchment .counselor-tab-btn:hover {
+  color: #2b1d10;
+  background: rgba(155, 122, 72, 0.1);
+}
+.counselor-parchment .counselor-tab-btn.is-active {
+  background: rgba(155, 122, 72, 0.16);
+  color: #2b1d10;
+  border-color: transparent;
+  border-bottom: 2px solid #7c4a12;
+  box-shadow: none;
+}
+
+.counselor-parchment .counselor-footer {
+  border-top: 1px solid #9b7a48;
+}
+.counselor-parchment .counselor-era-btn {
+  background: rgba(155, 122, 72, 0.16);
+  color: #2b1d10 !important;
+  border: 1.5px solid #9b7a48;
+  border-radius: 4px;
+  box-shadow: inset 0 1px 0 rgba(255, 248, 228, 0.45);
+  letter-spacing: 0.02em;
+}
+.counselor-parchment .counselor-era-btn span {
+  color: #2b1d10 !important;
+}
+.counselor-parchment .counselor-era-btn:hover:not(:disabled) {
+  background: rgba(155, 122, 72, 0.28);
+  border-color: #6b451a;
+}
+.counselor-parchment .counselor-era-btn.era-ready-glow {
+  background: linear-gradient(180deg, rgba(224, 178, 86, 0.55) 0%, rgba(176, 122, 38, 0.45) 100%) !important;
+  border-color: #8a5612 !important;
+  color: #2b1d10 !important;
+}
+
+.counselor-parchment .custom-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.counselor-parchment .custom-scroll::-webkit-scrollbar-thumb {
+  background: rgba(138, 102, 54, 0.36);
+}
+
+/* Gaveta inferior no celular usa pergaminho-meio.webp limpo sem rolos gigantes */
+.counselor-drawer.counselor-parchment {
+  background-color: #eedeb9;
+  background-image:
+    url('../assets/pergaminho-meio.webp'),
+    linear-gradient(180deg, #f2e4c4 0%, #e5d0a3 100%);
+  background-size: 100% auto, 100% 100%;
+  background-repeat: repeat-y, no-repeat;
+  background-position: top center, center;
+  border: 2px solid #9b7a48;
+  padding-left: 1.15rem;
+  padding-right: 1.15rem;
+}
+
+/* 4. Mapa Hexagonal com Camada de Terreno Aquarelada + Camada Irmã de Construção em Relevo */
+.hex-row {
+  position: relative;
+}
+.hex-row:nth-child(1) { z-index: 1; }
+.hex-row:nth-child(2) { z-index: 2; }
+.hex-row:nth-child(3) { z-index: 3; }
+.hex-row:nth-child(4) { z-index: 4; }
+.hex-row:nth-child(5) { z-index: 5; }
+
+.hex-cell {
+  position: relative;
+  width: var(--hex-w);
+  height: var(--hex-h);
+  flex-shrink: 0;
+  clip-path: none;
+  padding: 0;
+  background: transparent;
+  overflow: visible;
+  z-index: 1;
+}
+.hex-cell:hover {
+  z-index: 7;
+}
+.hex-cell.is-selected {
+  background: transparent !important;
+  filter: none;
+  z-index: 9;
+}
+.hex-cell-fog-locked {
+  background: transparent;
+  opacity: 0.04;
+  pointer-events: none;
+}
+
+.hex-terrain-layer {
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+  padding: 1px;
+  transition: filter 0.15s ease, background 0.15s ease;
+  z-index: 1;
+}
+.hex-cell-revealed .hex-terrain-layer {
+  background: #8a6a3f;
+}
+.hex-cell-revealed:hover .hex-terrain-layer {
+  background: #d2a44c;
+}
+.hex-cell.is-capital .hex-terrain-layer {
+  background: linear-gradient(160deg, #e8c26b 0%, #9b6e28 100%);
+}
+.hex-cell.is-wonder .hex-terrain-layer {
+  background: linear-gradient(160deg, #ffe28c 0%, #c8912d 100%);
+}
+.hex-cell.is-selected .hex-terrain-layer {
+  background: linear-gradient(160deg, #fff1b8 0%, #f0c048 100%) !important;
+  padding: 2px;
+  filter: drop-shadow(0 0 8px rgba(247, 216, 124, 0.92));
+}
+.hex-cell-fog-explorable .hex-terrain-layer {
+  padding: 1px;
+  background: #8a6a3f;
+}
+.hex-cell-fog-explorable:hover .hex-terrain-layer,
+.hex-cell-fog-explorable:focus-within .hex-terrain-layer,
+.hex-cell-fog-explorable.is-selected .hex-terrain-layer {
+  background: #d4a44c;
+  filter: drop-shadow(0 0 6px rgba(236, 196, 112, 0.72));
+}
+.hex-cell-fog-locked .hex-terrain-layer {
+  background: rgba(124, 86, 44, 0.12);
+}
+
+/* Terreno aquarelado integrado ao pergaminho */
+.hex-board .tile-terrain-bg {
+  filter: brightness(1.08) sepia(0.14) saturate(0.92);
+  opacity: 0.95;
+}
+.hex-board .tile.has-structure::after {
+  background: radial-gradient(circle at 50% 56%, rgba(42, 28, 12, 0.2) 0%, rgba(42, 28, 12, 0.06) 72%, rgba(42, 28, 12, 0.14) 100%);
+}
+
+/* Camada irmã da construção SEM clip-path (cúpulas e torres sobem em relevo) */
+.hex-structure-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: visible;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.hex-structure-layer .tile-structure {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.hex-structure-layer .tile-structure::before {
+  bottom: 14%;
+  width: 68%;
+  height: 11px;
+  background: radial-gradient(ellipse at center, rgba(36, 22, 10, 0.48) 0%, rgba(36, 22, 10, 0) 74%);
+}
+.hex-structure-layer .tile-structure.tile-lv2::before {
+  width: 78%;
+  height: 13px;
+  background: radial-gradient(ellipse at center, rgba(236, 196, 112, 0.62) 0%, rgba(212, 168, 79, 0) 76%);
+}
+.hex-structure-layer .tile-sprite-wrap {
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  transform: translateY(-9%);
+}
+.hex-structure-layer .tile-sprite-img {
+  width: 94%;
+  height: 94%;
+  max-width: none;
+  max-height: none;
+  object-fit: contain;
+  object-position: center bottom;
+  filter: contrast(1.04) saturate(1.06) drop-shadow(0 3px 4px rgba(34, 21, 10, 0.46));
+}
+.hex-structure-layer .tile-sprite-capital,
+.hex-structure-layer .tile-sprite-wonder {
+  width: 105%;
+  height: 105%;
+  transform: translateY(-5%);
+  filter: contrast(1.06) saturate(1.1) drop-shadow(0 4px 5px rgba(34, 21, 10, 0.54));
+}
+.hex-structure-layer .tile-capital-label {
+  bottom: 9%;
+  z-index: 7;
+}
+.hex-structure-layer .tile-lv2-badge {
+  top: 8%;
+  right: 5%;
+  z-index: 7;
+}
+
+/* Fronteira explorável limpa: marcador discreto (trigo + custo) e rótulo completo só no hover/foco/seleção */
+.hex-board .tile-fog-explorable {
+  background-color: #d4bf96;
+  background-image:
+    linear-gradient(160deg, rgba(138, 104, 58, 0.24) 0%, rgba(110, 79, 40, 0.2) 100%),
+    url('../assets/nevoa-hex-sepia.webp');
+  outline: none;
+}
+.fog-marker-wrap {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  width: 100%;
+  height: 100%;
+}
+.fog-cost-compact {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: rgba(58, 37, 17, 0.78);
+  text-shadow: 0 1px 2px rgba(250, 240, 216, 0.85);
+  transition: opacity 0.15s ease;
+}
+.fog-wheat-svg {
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
+}
+.fog-explore-full {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  opacity: 0;
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 9.5px;
+  font-weight: 700;
+  color: #3b2208;
+  text-shadow: 0 1px 2px rgba(252, 242, 218, 0.96), 0 0 6px rgba(247, 216, 124, 0.92);
+  white-space: nowrap;
+  transition: opacity 0.15s ease;
+}
+.hex-cell-fog-explorable:hover .fog-cost-compact,
+.hex-cell-fog-explorable:focus-within .fog-cost-compact,
+.hex-cell-fog-explorable.is-selected .fog-cost-compact {
+  opacity: 0;
+}
+.hex-cell-fog-explorable:hover .fog-explore-full,
+.hex-cell-fog-explorable:focus-within .fog-explore-full,
+.hex-cell-fog-explorable.is-selected .fog-explore-full {
+  opacity: 1;
+}
+
+/* 5. Centralização Real com Folga Superior para Construções em Relevo */
+@media (min-width: 1024px) {
+  .hex-board-viewport {
+    --hex-w: clamp(76px, min(calc((100vw - 380px) / 8.7), calc((100dvh - 114px) / 4.65)), 150px);
+    --hex-gap: 2px;
+    padding: 16px 352px 14px 16px;
+  }
+  .counselor-is-collapsed .hex-board-viewport {
+    --hex-w: clamp(84px, min(calc((100vw - 156px) / 8.7), calc((100dvh - 114px) / 4.65)), 168px);
+    padding: 16px 20px 14px 20px;
+  }
+  .expanded-mode .hex-board-viewport {
+    --hex-w: clamp(80px, min(calc((100vw - 368px) / 8.6), calc((100dvh - 92px) / 4.55)), 158px);
+    padding: 14px 346px 10px 12px;
+  }
+  .expanded-mode .counselor-is-collapsed .hex-board-viewport {
+    --hex-w: clamp(88px, min(calc((100vw - 148px) / 8.6), calc((100dvh - 92px) / 4.55)), 176px);
+    padding: 14px 16px 10px 16px;
+  }
+}
+
+@media (max-width: 1023px) and (min-width: 768px) {
+  .hex-board-viewport {
+    --hex-w: clamp(60px, min(calc((100vw - 332px) / 8.75), calc((100dvh - 120px) / 4.68)), 100px);
+    padding: 14px 318px 12px 10px;
+  }
+  .counselor-is-collapsed .hex-board-viewport {
+    --hex-w: clamp(66px, min(calc((100vw - 36px) / 8.75), calc((100dvh - 120px) / 4.68)), 114px);
+    padding: 14px 14px 12px 14px;
+  }
+  #counselor-panel-desktop.counselor-scroll-panel {
+    width: 296px;
+    right: 10px;
+  }
+}
+
+@media (max-width: 767px) {
+  .parchment-world .hud-bar-medieval {
+    background-image: linear-gradient(180deg, #3b2616 0%, #24160d 100%);
+  }
+  .hud-resources-plaque {
+    border-width: 3px 4px;
+    padding: 1px 3px;
+  }
+  .hud-bronze-plaque {
+    border-width: 3px 4px;
+    padding: 3px 6px;
+  }
+  .hud-svg-icon {
+    width: 15px;
+    height: 15px;
+  }
+  .hex-board-viewport {
+    padding: 18px 14px 22px;
+  }
+  .fog-cost-compact {
+    font-size: 9.5px;
+  }
+  .fog-explore-full {
+    font-size: 8.5px;
+  }
+}
+
 /* Respeita preferência de movimento reduzido */
 @media (prefers-reduced-motion: reduce) {
   .tile-just-revealed,

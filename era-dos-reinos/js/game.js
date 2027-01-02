@@ -1126,7 +1126,20 @@ const SVG = {
   fog(explorable, exploreCost) {
     if (!explorable) return '';
     const cost = Number.isFinite(exploreCost) ? exploreCost : 10;
-    return `<span class="fog-explore-pill">Explorar ${cost} 🌾</span>`;
+    return `<span class="fog-marker-wrap">` +
+      `<span class="fog-cost-compact">` +
+        `<svg viewBox="0 0 20 20" class="fog-wheat-svg" fill="none" aria-hidden="true">` +
+          `<path d="M10 17.5V5.5" stroke="#5a3b1b" stroke-width="1.6" stroke-linecap="round"/>` +
+          `<path d="M10 4C11.4 4.8 11.8 6.4 10 7.6C8.2 6.4 8.6 4.8 10 4Z" fill="#6b4620"/>` +
+          `<path d="M10 8.2C7.7 7.6 6.3 8.9 6.6 10.7C8.4 10.9 9.6 9.9 10 8.2Z" fill="#6b4620"/>` +
+          `<path d="M10 8.2C12.3 7.6 13.7 8.9 13.4 10.7C11.6 10.9 10.4 9.9 10 8.2Z" fill="#7c5226"/>` +
+          `<path d="M10 11.6C7.6 11.1 6.2 12.4 6.6 14.1C8.4 14.3 9.6 13.3 10 11.6Z" fill="#5e3d1c"/>` +
+          `<path d="M10 11.6C12.4 11.1 13.8 12.4 13.4 14.1C11.6 14.3 10.4 13.3 10 11.6Z" fill="#6b4620"/>` +
+        `</svg>` +
+        `<span>${cost}</span>` +
+      `</span>` +
+      `<span class="fog-explore-full">Explorar • ${cost}</span>` +
+    `</span>`;
   },
   terrainBg(type, flipX, civId) {
     let svg;
@@ -2776,7 +2789,9 @@ const UI = {
     }
     const btn = document.getElementById('btn-fullscreen-hud');
     if (btn) {
-      btn.textContent = active ? '⤡' : '⛶';
+      const expandSvg = '<svg viewBox="0 0 20 20" class="hud-svg-icon" fill="none" stroke="#f5d588" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 7.5V3.5H7.5M12.5 3.5H16.5V7.5M16.5 12.5V16.5H12.5M7.5 16.5H3.5V12.5"/></svg>';
+      const collapseSvg = '<svg viewBox="0 0 20 20" class="hud-svg-icon" fill="none" stroke="#f5d588" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 3.5V7.5H3.5M16.5 7.5H12.5V3.5M12.5 16.5V12.5H16.5M3.5 12.5H7.5V16.5"/></svg>';
+      btn.innerHTML = active ? collapseSvg : expandSvg;
       btn.setAttribute('aria-label', active ? 'Sair da tela cheia' : 'Ativar tela cheia');
       btn.setAttribute('title', active ? 'Sair da tela cheia' : 'Tela Cheia');
     }
@@ -3089,6 +3104,8 @@ const UI = {
         const isSelected = state.selectedTile === tile.index;
 
         const cell = document.createElement('div');
+        const terrainLayer = document.createElement('div');
+        terrainLayer.className = 'hex-terrain-layer';
         const div = document.createElement('div');
         div.id = `tile-${tile.index}`;
 
@@ -3101,10 +3118,14 @@ const UI = {
           ].filter(Boolean).join(' ');
           div.className = `tile tile-fog ${explorable ? 'tile-fog-explorable' : 'tile-fog-locked'} ${isSelected ? 'selected' : ''}`;
           if (explorable) {
+            div.tabIndex = 0;
+            div.setAttribute('role', 'button');
+            div.setAttribute('aria-label', `Explorar território por ${exploreCost} Comida`);
             div.onclick = () => Game.selectTile(tile.index, true);
           }
           div.innerHTML = SVG.fog(explorable, exploreCost);
-          cell.appendChild(div);
+          terrainLayer.appendChild(div);
+          cell.appendChild(terrainLayer);
           rowEl.appendChild(cell);
           continue;
         }
@@ -3122,9 +3143,11 @@ const UI = {
         cell.className = [
           'hex-cell',
           'hex-cell-revealed',
+          hasStructure ? 'has-structure' : '',
           tile.isCityCenter ? 'is-capital' : '',
           tile.building === 'wonder' ? 'is-wonder' : '',
-          isSelected ? 'is-selected' : ''
+          isSelected ? 'is-selected' : '',
+          animCls
         ].filter(Boolean).join(' ');
 
         div.className = [
@@ -3132,8 +3155,7 @@ const UI = {
           `terrain-${tile.terrain}`,
           hasStructure ? 'has-structure' : '',
           specialCls,
-          isSelected ? 'selected' : '',
-          animCls
+          isSelected ? 'selected' : ''
         ].filter(Boolean).join(' ');
         div.onclick = () => Game.selectTile(tile.index, true);
 
@@ -3141,22 +3163,28 @@ const UI = {
           ? 'river-simple'
           : tile.terrain;
         const shouldFlip = tile.terrain !== 'river' && (((tile.index * 7 + row * 3) % 2) === 1);
-        let content = SVG.terrainBg(terrainArtKey, shouldFlip, state.civId);
-        if (tile.isCityCenter) {
-          content += `<div class="tile-structure">
-            ${SVG.cityCenter(state.era, state.civId, false)}
-            <span class="tile-capital-label">${civ.capital}</span>
-          </div>`;
-        } else if (tile.building) {
-          const lv2Cls = tile.level >= 2 ? ' tile-lv2' : '';
-          content += `<div class="tile-structure${lv2Cls}">
-            ${SVG.building(tile.building, tile.level, state.civId, false)}
-            ${tile.level >= 2 ? `<span class="tile-lv2-badge">Nv.2</span>` : ''}
-          </div>`;
+        div.innerHTML = SVG.terrainBg(terrainArtKey, shouldFlip, state.civId);
+        terrainLayer.appendChild(div);
+        cell.appendChild(terrainLayer);
+
+        if (tile.isCityCenter || tile.building) {
+          const structLayer = document.createElement('div');
+          structLayer.className = 'hex-structure-layer';
+          if (tile.isCityCenter) {
+            structLayer.innerHTML = `<div class="tile-structure">
+              ${SVG.cityCenter(state.era, state.civId, false)}
+              <span class="tile-capital-label">${civ.capital}</span>
+            </div>`;
+          } else {
+            const lv2Cls = tile.level >= 2 ? ' tile-lv2' : '';
+            structLayer.innerHTML = `<div class="tile-structure${lv2Cls}">
+              ${SVG.building(tile.building, tile.level, state.civId, false)}
+              ${tile.level >= 2 ? `<span class="tile-lv2-badge">Nv.2</span>` : ''}
+            </div>`;
+          }
+          cell.appendChild(structLayer);
         }
 
-        div.innerHTML = content;
-        cell.appendChild(div);
         rowEl.appendChild(cell);
       }
 
@@ -3180,10 +3208,11 @@ const UI = {
   spawnFloatingText(tileIndex, text) {
     const tileEl = document.getElementById(`tile-${tileIndex}`);
     if (!tileEl) return;
+    const host = tileEl.closest('.hex-cell') || tileEl;
     const span = document.createElement('span');
     span.className = 'floating-yield';
     span.textContent = text;
-    tileEl.appendChild(span);
+    host.appendChild(span);
     setTimeout(() => span.remove(), 1300);
   },
 
